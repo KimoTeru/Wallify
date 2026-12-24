@@ -12,16 +12,12 @@ import androidx.compose.ui.Modifier
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassDock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
-import org.kimoteru.wallify.core.designsystem.ui.glass.NavigationVisibility
 
-/**
- * The dock of a phone, hidden while the screens scroll down. [visibility] is read here and not in the navigation
- * host: it flips on every change of the scroll direction, and only the dock composes again, not the whole host.
- */
+/** The dock of a phone, hidden while the screens scroll down. */
 @Composable
 internal fun MainDock(
     modifier: Modifier = Modifier,
-    visibility: NavigationVisibility,
+    visible: Boolean,
     items: List<GlassNavItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit
@@ -31,7 +27,7 @@ internal fun MainDock(
 
     AnimatedVisibility(
         modifier = modifier,
-        visible = visibility.isVisible,
+        visible = visible,
         enter = slideInVertically { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut()
     ) {

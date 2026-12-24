@@ -153,7 +153,8 @@ fun PhotoGridShimmer(
  * Photo masonry over a paged list with every state: shimmer while loading, an error with retry on the whole content
  * while there are no photos, an empty message, a loader under the list while the next page loads and pull to
  * refresh, which asks the backend whatever the age of the list. A failed refresh over shown photos goes to
- * [onRefreshError] and is repeated when [refreshRetries] grows ([RefreshErrorEffect]). [itemContent] draws one item,
+ * [onRefreshError] and is repeated when its key gets into [refreshRetries] ([RefreshErrorEffect], answered with
+ * [onRefreshRetried]). [itemContent] draws one item,
  * usually a [PhotoCard] with the same [mode]; an item that is not loaded yet is a [PhotoCardPlaceholder].
  */
 @Composable
@@ -162,8 +163,9 @@ fun <T : Any> PagingPhotoGrid(
     paging: LazyPagingItems<T>,
     itemKey: (T) -> Any,
     emptyText: String,
-    refreshRetries: Int,
-    onRefreshError: (list: Long, error: ResponseError?) -> Unit,
+    refreshRetries: Set<Long>,
+    onRefreshError: (list: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
+    onRefreshRetried: (list: Long) -> Unit,
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(),
@@ -173,8 +175,9 @@ fun <T : Any> PagingPhotoGrid(
 
     RefreshErrorEffect(
         paging = paging,
-        retries = refreshRetries,
-        onChange = onRefreshError
+        retryLists = refreshRetries,
+        onChange = onRefreshError,
+        onRetried = onRefreshRetried
     )
 
     ScrollToTopOnRefreshEffect(

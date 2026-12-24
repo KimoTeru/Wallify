@@ -43,19 +43,31 @@ class MainGraphLogic : BaseNavigationLogicCore<UiState, UiEvent, MainGraphNaviga
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.SelectTab -> selectTab(event.tab)
+            is UiEvent.ChangeNavigationVisibility -> updateIsNavigationVisible(event.isVisible)
         }
     }
 
-    /** The stack of the tabs shows [tab]: the back press or a switch from elsewhere changes it too. */
-    fun onTabShown(tab: Tab) = updateSelectedTab(tab)
+    /**
+     * The stack of the tabs shows [tab]: the back press or a switch from elsewhere changes it too. The navigation
+     * the previous tab hid while scrolling is shown again.
+     */
+    fun onTabShown(tab: Tab) {
+        updateSelectedTab(tab)
+        updateIsNavigationVisible(true)
+    }
 
-    /** A tap on the tab already on screen changes nothing. */
+    /** A tap on the tab already on screen changes no tab, but still shows the navigation. */
     private fun selectTab(tab: Tab) {
+        updateIsNavigationVisible(true)
         if (tab != uiState.value.selectedTab) navigate(MainGraphNavigationEvent.SelectTab(tab))
     }
 
     private fun updateSelectedTab(tab: Tab) {
         uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    private fun updateIsNavigationVisible(isVisible: Boolean) {
+        uiState.update { it.copy(isNavigationVisible = isVisible) }
     }
 }
 

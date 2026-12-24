@@ -79,12 +79,13 @@ Android-приложение дополнительно переключает �
 ## Заголовок окна Desktop
 
 Заголовок окна красим под тему, а не оставляем системно-серым. На macOS заголовок прозрачный
-(`apple.awt.transparentTitleBar`, `apple.awt.fullWindowContent`), приложение рисуется под ним и начинается с отступа
-`AppTheme.size.window.titleBarHeight`; светлые или тёмные кнопки окна задаёт `apple.awt.windowAppearance` по схеме
-темы. На Windows и Linux окно без системной рамки (`undecorated`): `WindowFrame` в `desktopApp` рисует свой заголовок
-с кнопками (свернуть, развернуть или восстановить, закрыть), перетаскивание и разворот двойным кликом, а края и углы
-окна для изменения размера (`resizeEdge`, `resizeCorner`) рисуют невидимые полосы, потому что у окна без рамки своих
-краёв нет. Размеры берём из `AppTheme.size.window`, платформу определяет `desktopApp/main.kt`.
+(`apple.awt.transparentTitleBar`, `apple.awt.fullWindowContent`), текст заголовка скрыт
+(`apple.awt.windowTitleVisible`), приложение рисуется под ним и начинается с отступа
+`AppTheme.size.window.titleBarHeight`. Светлые или тёмные кнопки окна задаёт `apple.awt.windowAppearance` по схеме
+темы. На Windows и Linux окно без системной рамки (`undecorated`): `WindowFrame` в `desktopApp` рисует свой
+заголовок с кнопками (свернуть, развернуть или восстановить, закрыть), перетаскивание и разворот двойным кликом, а
+края и углы окна для изменения размера (`resizeEdge`, `resizeCorner`) рисуют невидимые полосы, потому что у окна без
+рамки своих краёв нет. Размеры берём из `AppTheme.size.window`, платформу определяет `desktopApp/AppWindow.kt`.
 
 ## Стекло
 
@@ -103,7 +104,7 @@ Android-приложение дополнительно переключает �
 | Навигация | `GlassDock` (телефон), `GlassRail` (планшет), `GlassDrawer` (большое окно); пункты — `GlassNavItem` |
 | Снекбар | `GlassSnackbar(message, actionLabel, onAction)`: непрозрачное стекло (`GlassLevel.Solid`, над корнем блюра нет), не шире `dialogMaxWidth`, кнопка — `GlassButton` `Solid`. Экраны его не вызывают: рисует только `NotifierManagerUi` корня (`code/presentation.md` § Общие блоки) |
 | Шторка / диалог | `GlassOverlay(isSheet, onDismiss) { close -> … }`: шторка на `Compact`, диалог на остальных. Экран кладёт её в `ScreenOverlay { … }`: `BlurHost` экрана корня рисует её над всем экраном, доком тоже, и размывает всё под ней. Стекло шторки уходит под системную панель, содержимое остаётся выше неё, нижняя линия выключена |
-| Прячущийся док | `NavigationVisibility` + `rememberHideOnScrollConnection`: навигация вешает `nestedScroll` на контейнер своих экранов, прокрутка любого списка доходит до неё сама; док скрывается при прокрутке вниз и возвращается при прокрутке вверх, топбар экрана остаётся. Экраны про навигацию ничего не знают |
+| Прячущийся док | `rememberHideOnScrollConnection(isVisible, onVisibilityChange)`: видимость лежит в `UiState` хоста навигации (`isNavigationVisible`), меняется событием `ChangeNavigationVisibility`; connection своего состояния не имеет и только сообщает о смене значения (не на каждом кадре). Хост вешает `nestedScroll` на контейнер своих экранов, прокрутка любого списка доходит до него сама; док скрывается при прокрутке вниз и возвращается при прокрутке вверх, переключение вкладки его возвращает, топбар экрана остаётся. Экраны про навигацию ничего не знают |
 | Цифры | `GlassStat` (значение и подпись), `Sparkline` (график ряда без осей), `ShareBar` (полоса доли 0…1), `BarChart` (столбцы ряда от максимума, подсвечен последний, подписи краёв и максимума параметрами, для доступности — один `contentDescription`) |
 | Фото | `PhotoCard` (карточка с автором), `PhotoGridLayout` (колонки по ширине окна), `PagingPhotoGrid<T>` (постраничная сетка со всеми состояниями), `UserAvatar`; компоновку (`PhotoGridMode`: мозаика, сетка, список) и число колонок берут из `LocalPhotoGridMode` и `LocalPhotoGridColumns`, их задаёт корень по настройкам пользователя — экран их не выбирает; выбор компоновки рисует `PhotoLayoutCard` (миниатюра раскладки вместо текстового переключателя). Выбор пользователя действует на ленту; «Кураторские», «Случайные» и профиль всегда показывают сетку одинаковых карточек: передают `mode = PhotoGridMode.Grid` в `PagingPhotoGrid` / `PhotoGridLayout` / `PhotoGridShimmer` и в `PhotoCard` / `PhotoCardPlaceholder` (по умолчанию `mode` — значение корня), local заново не провайдят |
 
@@ -129,8 +130,8 @@ Android-приложение дополнительно переключает �
    отрисовке (`graphicsLayer`). Фон — `ScrollGlassBar`: до прокрутки его нет совсем (стекло и блюр создаются, когда
    список сдвинулся), по мере скролла на высоту панели доходит до того же матового стекла, что у дока, с линией
    только по нижнему краю. Контент `FloatingBarScreen` сам помечает источником блюра. Док прячется при прокрутке
-   вниз, топбар остаётся. Профиль вешает на прокрутку `rememberHideOnScrollConnection`, чтобы пряталась навигация, и
-   помечает свою сетку `blurSource()`.
+   вниз, топбар остаётся. Прятать навигацию экран не заботится: это делает `nestedScroll` хоста вкладок; профиль
+   только помечает свою сетку `blurSource()`.
    На широком окне шапка деталей фото от прокрутки инспектора не проявляется: она лежит над фото, а не над ним.
    Размер одного элемента, от которого зависит раскладка другого (высота топбара — отступ списка), не храним в
    состоянии из `onSizeChanged`: он приходит на кадр позже, первый кадр экрана раскладывается без него, и экран
@@ -339,8 +340,8 @@ if (uiState.isFiltersVisible) {
   берём `PhotoGridLayout` и добавляем `item(span = StaggeredGridItemSpan.FullLine)` (образец — `feature:profile`).
 - Ошибка обновления списка: пока элементов нет — `ErrorContentLayout` на месте списка (`PagingPhotoGrid` делает это
   сам); над показанными элементами список остаётся, а сбой идёт в снекбар с «Повторить»: `PagingPhotoGrid` делает это
-  сам по параметрам `refreshRetries` и `onRefreshError`, свой список подключает
-  `RefreshErrorEffect(paging, retries, onChange)` (`ui/paging`) (`code/presentation.md` § Ошибка действия).
+  сам по параметрам `refreshRetries`, `onRefreshError` и `onRefreshRetried`, свой список подключает
+  `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`, без собственного состояния) (`code/presentation.md` § Ошибка действия).
   Текст из ресурсов (`stringResource`) вычисляем до лямбды `LazyStaggeredGridScope`: она не composable.
 - Пока список грузится, показываем `ShimmerBox`, а не пустой экран.
 - Состояние прокрутки сетки — `rememberPhotoGridState(keys…)`: в ключах всё, что заменяет список целиком (тема,
@@ -360,6 +361,7 @@ if (uiState.isFiltersVisible) {
   экранных дикторов у линии описание `common_refreshing`. `PagingPhotoGrid` подключает её сам; в своей сетке
   `PhotoGridLayout(refreshLine = rememberRefreshLine(isRefreshing, onRefresh))`. Линия — всегда первый элемент сетки
   нулевой высоты, поэтому `PhotoGridLayout` с линией уменьшает верхний отступ на шаг сетки (пустой элемент тоже
-  получает промежуток после себя, а у ленивого элемента не бывает отрицательной высоты). На Desktop список обновляют и клавиши F5 и Cmd/Ctrl+R: окно кладёт запросы в
-  `AppTheme(refreshRequests)` (`LocalRefreshRequests`), список подписывается сам.
+  получает промежуток после себя, а у ленивого элемента не бывает отрицательной высоты). На Desktop список обновляют и клавиши F5 и Cmd/Ctrl+R: окно создаёт
+  `rememberRefreshRequests()`, передаёт в `AppTheme(refreshRequests)` и на клавишах вызывает `request()`; список сам не
+  подписывается, подписку держит `rememberRefreshLine`. Без клавиш (Android) параметр `null`.
 - Системные отступы и клавиатура — `WindowInsets`, а не константы.

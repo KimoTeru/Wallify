@@ -1,9 +1,18 @@
 package org.kimoteru.wallify.core.designsystem.ui.adaptive
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.window.core.layout.WindowSizeClass
+import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
 /** Width class of the current window: phone, foldable / small tablet, desktop / large tablet. */
 enum class WindowType {
@@ -11,6 +20,28 @@ enum class WindowType {
     Medium,
     Expanded
 }
+
+/**
+ * The room the floating navigation takes over the screens: the dock below on a phone, the rail at the start on a
+ * tablet. The drawer sits beside the screens, not over them, so it takes none.
+ */
+val WindowType.navigationPadding: PaddingValues
+    @Composable
+    get() {
+        val appPadding = AppTheme.padding
+        val appSize = AppTheme.size
+        // In landscape the camera sits on the start edge, where the status bar was in portrait.
+        val safeStart = WindowInsets.safeDrawing
+            .only(WindowInsetsSides.Start)
+            .asPaddingValues()
+            .calculateStartPadding(LocalLayoutDirection.current)
+
+        return when (this) {
+            WindowType.Compact -> PaddingValues(bottom = appSize.navigation.dockHeight + appSize.navigation.dockInset)
+            WindowType.Medium -> PaddingValues(start = safeStart + appSize.navigation.railWidth + appPadding.medium)
+            WindowType.Expanded -> PaddingValues()
+        }
+    }
 
 /**
  * Layout the user forced instead of the one the window width suggests; `null` means "follow the window".

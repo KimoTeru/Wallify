@@ -11,5 +11,8 @@ kotlin {
             api(projects.feature.profile)
             api(projects.feature.settings)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }

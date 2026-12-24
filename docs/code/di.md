@@ -57,6 +57,9 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
 - Старт — `startKoin<MainApplication> { … }` (импорт `org.koin.plugin.module.dsl.startKoin`). В блоке только то, что
   зависит от платформы: на Android `androidContext(...)`.
 - Desktop: `main` вызывает `startKoin<DesktopApp>()` до создания корневого компонента.
+- В `main()` до `application {}` зависимость, нужная вне композиции и вне компонента (`WindowStateRepository`: геометрию
+  окна читаем один раз), берём `KoinPlatform.getKoin().get<…>()` сразу после `startKoin`. Везде в остальном —
+  конструктор, без service locator: иначе зависимости не видны в сигнатуре и не подменяются в тесте.
 
 ## Фичи
 

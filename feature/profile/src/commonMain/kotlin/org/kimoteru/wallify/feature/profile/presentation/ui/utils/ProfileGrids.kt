@@ -98,8 +98,9 @@ internal fun ProfileGrid(
     listPaging?.let { paging ->
         RefreshErrorEffect(
             paging = paging,
-            retries = uiState.listRetries,
-            onChange = { list, error -> obtainEvent(UiEvent.ListRefreshError(list, error)) }
+            retryLists = uiState.listRetries,
+            onChange = { list, error, hasItems -> obtainEvent(UiEvent.ListRefreshError(list, error, hasItems)) },
+            onRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) }
         )
         ScrollToTopOnRefreshEffect(
             paging = paging,

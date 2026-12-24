@@ -2,7 +2,16 @@
   "mcpServers": {
     "compose-hot-reload": {
       "command": "./gradlew",
-      "args": ["--no-daemon", "--quiet", "--console=plain", ":desktopApp:hotMcpServer"]
+      "args": [
+        "--no-daemon",
+        "--quiet",
+        "--console=plain",
+        ":desktopApp:hotMcpServer"
+      ]
+    },
+    "studio": {
+      "url": "http://127.0.0.1:64342/stream",
+      "type": "http"
     }
   }
 }

@@ -172,7 +172,7 @@ abstract class BaseLogicCore<
     private var retrySnackbar: NotifierModel? = null
 
     /** Lists whose failed refresh is already in the snackbar ([showListRefreshError]). */
-    private val failedLists = mutableSetOf<Long>()
+    private val listFailures = ListRefreshFailures()
 
     val navigateBack: StateEventFlowWithContent<ScreenBackResult?>
         field = MutableStateEventFlowWithContent()
@@ -316,19 +316,19 @@ abstract class BaseLogicCore<
 
     /**
      * Shows a failed refresh of the list [list] over shown items (`RefreshErrorEffect`) with «Повторить», which runs
-     * [onRetry]; `null` [error] means the failure of the list is over. A failure is shown once per list until the list
-     * reports it over: the screen recreated after a rotation reports the same failure again. [onRetry] does not hold
-     * the list: the screen counts the press in its state, and the failed list on screen repeats itself.
+     * [onRetry]; `null` [error] with [hasItems] means the failure of the list is over. A failure is shown once per
+     * list until the list reports it over: the screen recreated after a rotation reports the same failure again.
+     * [onRetry] does not hold the list: the screen puts the press in its state ([withListRetry]), and the failed
+     * list on screen repeats itself.
      */
-    protected fun showListRefreshError(list: Long, error: ResponseError?, onRetry: () -> Unit) {
-        if (error == null) {
-            failedLists.remove(list)
-            return
-        }
-        if (!failedLists.add(list)) return
+    protected fun showListRefreshError(list: Long, error: ResponseError?, hasItems: Boolean, onRetry: () -> Unit) {
+        if (!listFailures.report(list, error, hasItems) || error == null) return
 
         coroutineScope.launch { showErrorWithRetry(error) { onRetry() } }
     }
+
+    /** [retries] of the screen state with the failed list [list] added. */
+    protected fun withListRetry(retries: Set<Long>, list: Long): Set<Long> = listFailures.addRetry(retries, list)
 
     override fun onDestroy() {
         // A repeat belongs to this screen: its snackbar must not stay over the next one. The repeat itself could not

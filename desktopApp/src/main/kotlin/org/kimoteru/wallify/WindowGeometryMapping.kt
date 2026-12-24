@@ -1,0 +1,82 @@
+package org.kimoteru.wallify
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
+import androidx.compose.ui.window.rememberWindowState
+import java.awt.GraphicsEnvironment
+import kotlinx.coroutines.runBlocking
+import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
+import org.kimoteru.wallify.core.model.window.WindowGeometry
+import org.kimoteru.wallify.core.model.window.WindowPlacementMode
+
+private const val DEFAULT_WIDTH = 1100f
+private const val DEFAULT_HEIGHT = 800f
+
+/**
+ * [minSize] is the smallest window allowed: a stored size below it (or no stored geometry) is replaced by the
+ * default.
+ */
+internal fun WindowGeometry?.orDefault(minSize: DpSize): WindowGeometry =
+    this?.takeIf { it.width >= minSize.width.value && it.height >= minSize.height.value }
+        ?: WindowGeometry(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT)
+
+/** A monitor can be gone since the last launch: a position outside every screen is dropped. */
+@Composable
+internal fun rememberWindowState(geometry: WindowGeometry): WindowState {
+    val x = geometry.x
+    val y = geometry.y
+    val position = if (x != null && y != null && isOnScreen(x, y)) {
+        WindowPosition(x.dp, y.dp)
+    } else {
+        WindowPosition.PlatformDefault
+    }
+
+    return rememberWindowState(
+        // The entries of both enums mirror each other by name.
+        placement = WindowPlacement.valueOf(geometry.placement.name),
+        position = position,
+        size = DpSize(geometry.width.dp, geometry.height.dp)
+    )
+}
+
+/**
+ * Size and position are taken from the state only while the window is floating: while it is maximized or fullscreen
+ * the last floating ones stay, they are what un-maximizing returns to. The placement is always taken.
+ */
+internal fun WindowGeometry.updatedFrom(state: WindowState): WindowGeometry {
+    val placement = WindowPlacementMode.valueOf(state.placement.name)
+
+    if (state.placement != WindowPlacement.Floating) return copy(placement = placement)
+
+    return copy(
+        width = if (state.size.isSpecified) state.size.width.value else width,
+        height = if (state.size.isSpecified) state.size.height.value else height,
+        x = if (state.position.isSpecified) state.position.x.value else x,
+        y = if (state.position.isSpecified) state.position.y.value else y,
+        placement = placement
+    )
+}
+
+/** Keeps the last geometry written, which the next one is built on (see [updatedFrom]). */
+internal class WindowGeometrySaver(
+    private var geometry: WindowGeometry,
+    private val repository: WindowStateRepository
+) {
+    suspend fun save(state: WindowState) {
+        geometry = geometry.updatedFrom(state)
+        repository.save(geometry)
+    }
+
+    /** For the close of the window: the process exits right after, so the write must be done by then. */
+    fun saveBlocking(state: WindowState) = runBlocking { save(state) }
+}
+
+private fun isOnScreen(x: Float, y: Float): Boolean =
+    GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.any { screen ->
+        screen.defaultConfiguration.bounds.contains(x.toInt(), y.toInt())
+    }

@@ -67,8 +67,8 @@ object FeedContract {
         val orders: List<SearchOrderUi> = SearchOrderUi.entries,
         val contentFilters: List<ContentFilterUi> = ContentFilterUi.entries,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Presses of «Повторить» on a failed refresh of the photos ([UiEvent.ListRefreshError]). */
-        val listRetries: Int = 0
+        /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
+        val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState
 
     /** Search filters; `null` leaves the value to the backend default. */
@@ -102,7 +102,10 @@ object FeedContract {
         data class OpenPhoto(val photoId: String) : UiEvent
 
         /** The refresh of a list on screen failed over shown photos, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?) : UiEvent
+        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+
+        /** The failed list repeated itself after «Повторить». */
+        data class ListRefreshRetried(val list: Long) : UiEvent
     }
 }
 
@@ -182,7 +185,10 @@ fun FeedUi(
             itemKey = { photo -> photo.id },
             emptyText = stringResource(Res.string.common_photos_empty),
             refreshRetries = uiState.listRetries,
-            onRefreshError = { list, error -> obtainEvent(UiEvent.ListRefreshError(list, error)) },
+            onRefreshError = { list, error, hasItems ->
+                obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
+            },
+            onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
             state = gridState,
             contentPadding = PaddingValues(
                 start = screenPadding.start,

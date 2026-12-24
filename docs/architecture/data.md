@@ -172,8 +172,13 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
 | Настройки и маленькие значения | `core:datastore` (`DataStorePrefs`) | `core:datastore` — только хранилище ключ-значение без смысла полей. Что именно хранится (например, язык), описывает модель в `core:model`, маппинг и доступ — `core:data`; feature читает только через репозиторий |
 | Скачанные файлы | `FileDownloader` (`core:data`), каталог из `CacheDirectoryProvider` (`core:storage`) | Только файлы; кэша данных в памяти и на диске рядом с Room нет |
 
-- Размер, положение и «развёрнуто» окна Desktop хранит `WindowStateStore` в `desktopApp` (`java.util.prefs`): это
-  состояние платформенного окна, а не пользовательская настройка, поэтому в `UserSettings` и DataStore его нет.
+- Размер, положение и режим окна Desktop (`WindowGeometry` в `core:model`) идут через `WindowStateRepository`
+  (`core:domain`) → `core:data` → общий DataStore (ключ `window_geometry`); второго файла DataStore нет. Это состояние
+  платформенного окна, а не пользовательская настройка, поэтому в `UserSettings` его нет. В `desktopApp` остаётся
+  только отображение на Compose/AWT (`WindowGeometryMapping.kt`): минимальный размер, позиция вне экранов, размер и
+  позиция пишутся только в режиме `Floating` (выход из развёрнутого окна возвращает к последним), режим — всегда.
+  Читаем один раз синхронно до `application {}` (`runBlocking`), чтобы окно открылось сразу нужного размера; при
+  закрытии пишем синхронно, чтобы последняя геометрия не потерялась.
 - Бэкап Android выключен целиком: токен сессии лежит в DataStore рядом с настройками, база — копия бэкенда.
   `allowBackup="false"` на Android 12+ не отключает перенос на новое устройство, поэтому все каталоги исключены и в
   `data_extraction_rules.xml` (облако и перенос), и в `backup_rules.xml` (Android 11 и ниже). Если появятся данные,

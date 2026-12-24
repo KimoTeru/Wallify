@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import org.kimoteru.wallify.core.designsystem.extensions.quarter
 import org.kimoteru.wallify.core.presentation.base.BaseComponentLogic
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiState
@@ -26,9 +27,10 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
         when (event) {
             is UiEvent.Show -> open()
             is UiEvent.Close -> close()
-            is UiEvent.UpdateOffsetY -> updateOffsetY(event.y)
+            is UiEvent.DragBy -> dragBy(event.delta)
             is UiEvent.UpdateSheetHeight -> updateSheetHeight(event.height)
-            is UiEvent.UpdateIsRefreshAnimatedOffset -> updateIsRefreshAnimatedOffset(event.isRefresh)
+            is UiEvent.UpdateIsRefreshAnimatedOffset ->
+                if (event.isRefresh) snapToEdge() else updateIsRefreshAnimatedOffset(false)
         }
     }
 
@@ -53,9 +55,16 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
         }
     }
 
-    private fun updateOffsetY(y: Dp) {
+    private fun dragBy(delta: Dp) {
         uiState.update {
-            it.copy(offsetY = y)
+            it.copy(offsetY = (it.offsetY + delta).coerceAtLeast(Dp.Hairline))
+        }
+    }
+
+    private fun snapToEdge() {
+        uiState.update {
+            val target = if (it.offsetY > it.sheetHeight.quarter) it.sheetHeight else Dp.Hairline
+            it.copy(isRefreshAnimatedOffset = true, offsetY = target)
         }
     }
 

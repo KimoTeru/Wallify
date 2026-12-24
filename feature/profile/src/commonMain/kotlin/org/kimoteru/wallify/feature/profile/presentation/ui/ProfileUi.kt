@@ -132,8 +132,8 @@ object ProfileContract {
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Presses of «Повторить» on a failed refresh of the list of the tab ([UiEvent.ListRefreshError]). */
-        val listRetries: Int = 0
+        /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
+        val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState {
 
         /** The collection whose photos the grid shows: it stays open behind the photos tab and returns with its tab. */
@@ -154,7 +154,10 @@ object ProfileContract {
         data object SaveEdit : UiEvent
 
         /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?) : UiEvent
+        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+
+        /** The failed list repeated itself after «Повторить». */
+        data class ListRefreshRetried(val list: Long) : UiEvent
     }
 }
 
