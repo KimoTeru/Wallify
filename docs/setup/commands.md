@@ -61,6 +61,9 @@ Related: `setup/gradle-conventions.md`.
   и проверка разделены пустой строкой.
 - Зависимости — фейки в `commonTest` модуля (`FakeListDao`), передаём в конструктор (`code/di.md`). Мок-библиотек нет.
   Корутины — `runTest`, фоновые подписки — в `backgroundScope` (`SessionExpiryHandlerTest`).
+- Тест `Logic` — образец `RandomLogicTest`: логика и `runTest` на одном `StandardTestDispatcher`, после события —
+  `runCurrent()`. Текст снекбара читается из ресурсов в другом потоке, поэтому его ждём (`awaitShown()`), а не проверяем
+  сразу.
 
 ## TDD
 
