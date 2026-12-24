@@ -271,6 +271,20 @@ class ListRemoteMediatorTest {
         assertEquals(listOf(1, 2, 1, 2), requestedPages)
     }
 
+    @Test
+    fun `item repeated on the next page does not stop the list`() = runTest {
+        backend = listOf("a", "b", "c", "d")
+        mediator.load(LoadType.REFRESH, state)
+        backend = listOf("new", "a", "b", "c", "d")
+        append()
+
+        val result = mediator.load(LoadType.APPEND, stateLoaded(count = 3))
+
+        assertLoaded(result, isEnded = true)
+        assertEquals(listOf(1, 2, 3), requestedPages)
+        assertEquals(listOf("a", "b", "b", "c", "d"), listDao.itemIds(LIST_KEY))
+    }
+
     /** `MediatorResult.Success` has no `equals`, so its flag is compared. */
     private fun assertLoaded(result: RemoteMediator.MediatorResult, isEnded: Boolean) {
         assertEquals(isEnded, assertIs<RemoteMediator.MediatorResult.Success>(result).endOfPaginationReached)

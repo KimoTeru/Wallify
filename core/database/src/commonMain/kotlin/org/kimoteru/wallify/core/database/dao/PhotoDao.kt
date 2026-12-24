@@ -28,9 +28,10 @@ interface PhotoDao {
     )
     suspend fun getList(listKey: String, limit: Int): List<PhotoEntity>
 
+    /** The list in its order; a photo repeated on two pages comes once (`ListDao.countItems`). */
     @Query(
         "SELECT photo.* FROM list_entry INNER JOIN photo ON photo.id = list_entry.itemId " +
-            "WHERE list_entry.listKey = :listKey ORDER BY list_entry.position ASC"
+            "WHERE list_entry.listKey = :listKey GROUP BY list_entry.itemId ORDER BY MIN(list_entry.position) ASC"
     )
     fun pagingSource(listKey: String): PagingSource<Int, PhotoEntity>
 

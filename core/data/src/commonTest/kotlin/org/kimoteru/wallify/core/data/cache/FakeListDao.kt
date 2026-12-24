@@ -34,6 +34,8 @@ internal class FakeListDao : ListDao {
 
     override suspend fun countEntries(listKey: String): Int = entries.count { it.listKey == listKey }
 
+    override suspend fun countItems(listKey: String): Int = itemIds(listKey).distinct().size
+
     override suspend fun getItemIds(listKey: String, fromPosition: Int, toPosition: Int): List<String> =
         entries.filter { it.listKey == listKey && it.position in fromPosition until toPosition }
             .sortedBy { it.position }

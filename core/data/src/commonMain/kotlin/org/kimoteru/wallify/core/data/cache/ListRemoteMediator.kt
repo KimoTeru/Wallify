@@ -23,7 +23,7 @@ import kotlin.time.Duration
  * - Refresh: the first page replaces the head of the saved list, so the list on screen stays until the new data lands.
  *   If the backend fails, the saved list stays and Paging reports the failure through `LoadState.refresh`. A refresh
  *   of the user (`LazyPagingItems.refresh()`) always runs, whatever the age of the list.
- * - Append: the next page is derived from how many items are saved, so it works after a restart too. Paging asks for it
+ * - Append: the next page is derived from how many rows are saved, so it works after a restart too. Paging asks for it
  *   only when the user scrolls near the end ([OpenEndPagingSource]), so a refresh costs one request.
  * - A request of a source that has not seen all saved rows (it read the table before the last write: Paging queues the
  *   APPEND of an empty source while the REFRESH still runs, or of a source reloaded between two writes of a page) is
@@ -65,7 +65,8 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         return try {
             val pageSize = state.config.pageSize
             val isRefresh = loadType == LoadType.REFRESH
-            if (!isRefresh && listDao.countEntries(listKey) > state.loadedCount()) {
+            // Items, not rows: the source shows a repeated item once, so it would never have seen all the rows.
+            if (!isRefresh && listDao.countItems(listKey) > state.loadedCount()) {
                 return MediatorResult.Success(endOfPaginationReached = false)
             }
             val page = if (isRefresh) FIRST_PAGE else nextPage(pageSize)

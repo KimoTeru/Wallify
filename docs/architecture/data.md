@@ -213,7 +213,10 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
   `list_entry` / `list_state`. Сущность — `XxxEntity`, маппер `Xxx.toEntity(…)` и `XxxEntity.toDomain()` — в том же файле, что сущность (`core:database` зависит от `core:model`). Вложенные модели и списки лежат в колонке
   как JSON (`DatabaseConverters`).
 - Порядок списка хранит `list_entry(listKey, position, itemId)`, а не таблица элементов: одно фото может быть в
-  ленте, теме и коллекции одновременно. Возраст списка и одиночного элемента — `list_state(listKey, updatedAt)`,
+  ленте, теме и коллекции одновременно. Бэкенд повторяет элемент на следующей странице, если выше появился новый.
+  Повтор из `list_entry` не удаляем: по числу строк (`countEntries`) считается номер следующей страницы. Его убирает
+  запрос DAO (`GROUP BY itemId ORDER BY MIN(position)`), потому что два одинаковых ключа роняют ленивый список; сколько
+  элементов видит экран — `countItems`. Новый запрос списка пишем так же. Возраст списка и одиночного элемента — `list_state(listKey, updatedAt)`,
   второго механизма свежести нет. Ключи списков — `ListKeys` (`core:data`): вид списка и все параметры, ключ
   начинается с вида, чтобы сбрасывать целиком (`ListKeys.COLLECTIONS_PREFIX`). Ключи одиночных элементов —
   `ItemKeys`, все начинаются с `item:`.

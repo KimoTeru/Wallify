@@ -21,18 +21,20 @@ interface CollectionDao {
     @Query("SELECT * FROM `collection` WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Int>): List<CollectionEntity>
 
-    /** The first [limit] collections of the list [listKey] in the list's order. */
+    /** The first [limit] collections of the list [listKey] in the list's order, each once like in [pagingSource]. */
     @Query(
         "SELECT `collection`.* FROM list_entry " +
             "INNER JOIN `collection` ON `collection`.id = CAST(list_entry.itemId AS INTEGER) " +
-            "WHERE list_entry.listKey = :listKey ORDER BY list_entry.position ASC LIMIT :limit"
+            "WHERE list_entry.listKey = :listKey " +
+            "GROUP BY list_entry.itemId ORDER BY MIN(list_entry.position) ASC LIMIT :limit"
     )
     fun observeList(listKey: String, limit: Int): Flow<List<CollectionEntity>>
 
+    /** The list in its order; a collection repeated on two pages comes once (`ListDao.countItems`). */
     @Query(
         "SELECT `collection`.* FROM list_entry " +
             "INNER JOIN `collection` ON `collection`.id = CAST(list_entry.itemId AS INTEGER) " +
-            "WHERE list_entry.listKey = :listKey ORDER BY list_entry.position ASC"
+            "WHERE list_entry.listKey = :listKey GROUP BY list_entry.itemId ORDER BY MIN(list_entry.position) ASC"
     )
     fun pagingSource(listKey: String): PagingSource<Int, CollectionEntity>
 

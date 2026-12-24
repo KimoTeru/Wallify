@@ -18,8 +18,16 @@ interface ListDao {
     @Query("DELETE FROM list_entry WHERE listKey = :listKey AND position >= :fromPosition")
     suspend fun deleteEntriesFrom(listKey: String, fromPosition: Int)
 
+    /** Saved rows of the list: the backend counts its pages by them, so a repeated item counts every time. */
     @Query("SELECT COUNT(*) FROM list_entry WHERE listKey = :listKey")
     suspend fun countEntries(listKey: String): Int
+
+    /**
+     * Items the screen gets from the list. The backend repeats an item on the next page when a new one was added
+     * above it meanwhile; the paging sources show it once, at its first place.
+     */
+    @Query("SELECT COUNT(DISTINCT itemId) FROM list_entry WHERE listKey = :listKey")
+    suspend fun countItems(listKey: String): Int
 
     /**
      * Ids saved at the positions [fromPosition] until [toPosition] of the list, in order. A write compares them with
