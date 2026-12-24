@@ -73,7 +73,7 @@ class ListRemoteMediatorTest {
 
         val result = mediator.load(LoadType.REFRESH, state)
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = false), result)
+        assertLoaded(result, isEnded = false)
         assertEquals(listOf("a", "b"), listDao.itemIds(LIST_KEY))
         assertEquals(listOf("a", "b"), savedItems)
         assertEquals(1_000L, listDao.states[LIST_KEY])
@@ -86,7 +86,7 @@ class ListRemoteMediatorTest {
 
         val result = append()
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = false), result)
+        assertLoaded(result, isEnded = false)
         assertEquals(listOf(1, 2), requestedPages)
         assertEquals(listOf("a", "b", "c", "d"), listDao.itemIds(LIST_KEY))
     }
@@ -98,7 +98,7 @@ class ListRemoteMediatorTest {
 
         val result = append()
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), result)
+        assertLoaded(result, isEnded = true)
         assertEquals(listOf("a", "b", "c"), listDao.itemIds(LIST_KEY))
     }
 
@@ -110,7 +110,7 @@ class ListRemoteMediatorTest {
 
         val result = append()
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), result)
+        assertLoaded(result, isEnded = true)
         assertEquals(listOf(1, 2), requestedPages)
         assertEquals(listOf("a", "b", "c"), listDao.itemIds(LIST_KEY))
     }
@@ -121,7 +121,7 @@ class ListRemoteMediatorTest {
 
         val result = append()
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), result)
+        assertLoaded(result, isEnded = true)
         assertEquals(listOf(1), requestedPages)
     }
 
@@ -134,8 +134,8 @@ class ListRemoteMediatorTest {
 
         val result = append()
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), emptyPage)
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), result)
+        assertLoaded(emptyPage, isEnded = true)
+        assertLoaded(result, isEnded = true)
         assertEquals(listOf(1, 2, 3), requestedPages)
     }
 
@@ -194,7 +194,7 @@ class ListRemoteMediatorTest {
     fun `prepend has nothing to load`() = runTest {
         val result = mediator.load(LoadType.PREPEND, state)
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = true), result)
+        assertLoaded(result, isEnded = true)
         assertEquals(emptyList(), requestedPages)
     }
 
@@ -205,7 +205,7 @@ class ListRemoteMediatorTest {
 
         val result = mediator.load(LoadType.REFRESH, state)
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = false), result)
+        assertLoaded(result, isEnded = false)
         assertEquals(listOf(1), requestedPages)
     }
 
@@ -242,7 +242,7 @@ class ListRemoteMediatorTest {
 
         val result = mediator.load(LoadType.APPEND, state)
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = false), result)
+        assertLoaded(result, isEnded = false)
         assertEquals(listOf(1), requestedPages)
         assertEquals(listOf("a", "b"), listDao.itemIds(LIST_KEY))
     }
@@ -255,7 +255,7 @@ class ListRemoteMediatorTest {
 
         val result = mediator.load(LoadType.APPEND, stateLoaded(count = 2))
 
-        assertEquals(RemoteMediator.MediatorResult.Success(endOfPaginationReached = false), result)
+        assertLoaded(result, isEnded = false)
         assertEquals(listOf(1, 2), requestedPages)
     }
 
@@ -271,10 +271,15 @@ class ListRemoteMediatorTest {
         assertEquals(listOf(1, 2, 1, 2), requestedPages)
     }
 
+    /** `MediatorResult.Success` has no `equals`, so its flag is compared. */
+    private fun assertLoaded(result: RemoteMediator.MediatorResult, isEnded: Boolean) {
+        assertEquals(isEnded, assertIs<RemoteMediator.MediatorResult.Success>(result).endOfPaginationReached)
+    }
+
     private suspend fun append(): RemoteMediator.MediatorResult =
         mediator.load(LoadType.APPEND, stateLoaded(count = listDao.itemIds(LIST_KEY).size))
 
-    private fun stateLoaded(count: Int) = PagingState(
+    private fun stateLoaded(count: Int) = PagingState<Int, String>(
         pages = listOf(PagingSource.LoadResult.Page(data = List(count) { "x$it" }, prevKey = null, nextKey = null)),
         anchorPosition = null,
         config = PagingConfig(pageSize = PAGE_SIZE),

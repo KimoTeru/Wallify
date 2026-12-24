@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
+import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.koin.core.context.startKoin
@@ -18,8 +19,16 @@ import kotlin.test.assertTrue
 class MainGraphLogicTest {
 
     @BeforeTest
-    fun startKoinWithUnconfinedDispatchers() {
-        startKoin { modules(module { single<AppDispatchers> { FakeAppDispatchers() } }) }
+    fun startKoinWithFakes() {
+        startKoin {
+            modules(
+                module {
+                    single<AppDispatchers> { FakeAppDispatchers() }
+                    // Not used here, but the Koin compiler plugin checks what the base logic injects.
+                    single<IntentNavigator> { FakeIntentNavigator() }
+                }
+            )
+        }
     }
 
     @AfterTest
@@ -50,6 +59,14 @@ class MainGraphLogicTest {
 
         assertTrue(logic.uiState.value.isNavigationVisible)
     }
+}
+
+private class FakeIntentNavigator : IntentNavigator {
+    override fun openAppSettings() = Unit
+
+    override fun openNotificationSettings() = Unit
+
+    override fun openUrl(url: String) = Unit
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -71,7 +71,7 @@ class RefreshableFlowTest {
 
         runCurrent()
 
-        assertEquals(listOf(Resource.Success("SAVED"), Resource.Success("REMOTE")), emitted)
+        assertEquals(listOf<Resource<String>>(Resource.Success("SAVED"), Resource.Success("REMOTE")), emitted)
     }
 
     @Test
@@ -94,7 +94,7 @@ class RefreshableFlowTest {
 
         runCurrent()
 
-        assertEquals(listOf(Resource.Loading, Resource.Error(ERROR)), emitted)
+        assertEquals(listOf<Resource<String>>(Resource.Loading, Resource.Error(ERROR)), emitted)
     }
 
     @Test
@@ -225,7 +225,7 @@ class RefreshableFlowTest {
 
         runCurrent()
 
-        assertEquals(listOf(Resource.Loading, Resource.Error(ERROR)), emitted)
+        assertEquals(listOf<Resource<List<String>>>(Resource.Loading, Resource.Error(ERROR)), emitted)
     }
 
     private fun failure(): Response.Error = Response.Error(ERROR)
