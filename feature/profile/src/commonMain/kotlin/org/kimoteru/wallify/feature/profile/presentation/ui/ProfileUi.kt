@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -226,8 +225,7 @@ fun ProfileUi(
             GlassIconButton(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(appPadding.medium),
+                    .padding(screenPadding.header),
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }

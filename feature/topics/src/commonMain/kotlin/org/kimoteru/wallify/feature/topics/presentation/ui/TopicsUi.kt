@@ -164,7 +164,7 @@ fun TopicsUi(
                         modifier = Modifier.padding(top = appPadding.medium),
                         topics = topics,
                         selectedSlug = uiState.selectedSlug,
-                        contentPadding = PaddingValues(horizontal = screenPadding.start),
+                        contentPadding = PaddingValues(start = screenPadding.start, end = screenPadding.end),
                         obtainEvent = obtainEvent
                     )
                 }

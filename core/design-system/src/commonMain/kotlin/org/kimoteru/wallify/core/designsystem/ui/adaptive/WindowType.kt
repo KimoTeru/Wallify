@@ -23,7 +23,8 @@ enum class WindowType {
 
 /**
  * The room the floating navigation takes over the screens: the dock below on a phone, the rail at the start on a
- * tablet. The drawer sits beside the screens, not over them, so it takes none.
+ * tablet. The drawer sits beside the screens, not over them, so it takes none. The camera cutout on the start edge is
+ * included where the screens reach that edge; the drawer covers it itself.
  */
 val WindowType.navigationPadding: PaddingValues
     @Composable
@@ -37,7 +38,10 @@ val WindowType.navigationPadding: PaddingValues
             .calculateStartPadding(LocalLayoutDirection.current)
 
         return when (this) {
-            WindowType.Compact -> PaddingValues(bottom = appSize.navigation.dockHeight + appSize.navigation.dockInset)
+            WindowType.Compact -> PaddingValues(
+                start = safeStart,
+                bottom = appSize.navigation.dockHeight + appSize.navigation.dockInset
+            )
             WindowType.Medium -> PaddingValues(start = safeStart + appSize.navigation.railWidth + appPadding.medium)
             WindowType.Expanded -> PaddingValues()
         }
