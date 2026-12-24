@@ -1,14 +1,14 @@
 package org.kimoteru.wallify.core.storage
 
-import java.io.File
 import okio.Path
 import okio.Path.Companion.toPath
+import org.kimoteru.wallify.core.common.files.appDirectory
 import org.koin.core.annotation.Singleton
 
 @Singleton
 actual class CacheDirectoryProvider {
     actual fun directory(): Path {
-        val directory = File(System.getProperty("user.home"), ".wallify/$CACHE_DIRECTORY_NAME")
+        val directory = appDirectory().resolve(CACHE_DIRECTORY_NAME)
         directory.mkdirs()
         return directory.absolutePath.toPath()
     }

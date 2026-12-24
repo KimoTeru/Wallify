@@ -184,7 +184,8 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
   `data_extraction_rules.xml` (облако и перенос), и в `backup_rules.xml` (Android 11 и ниже). Если появятся данные,
   которые стоит переносить (только настройки), — отдельный файл DataStore без токена и `include` только его.
 - Пути к файлам и базе дают платформенные провайдеры (`expect`/`actual`); в `commonMain` путей вида `/data/...`
-  нет.
+  нет. На Desktop всё лежит в `~/.wallify`, и путь берём только из `appDirectory()` (`core:common`, `jvmMain`): она
+  закрывает каталог для других пользователей компьютера, в нём лежит токен.
 - Пользовательские настройки — `UserSettings` (`core:model`) через `UserSettingsRepository`; язык и другие поля
   читают оттуда, а не из DataStore напрямую. Меняем их функцией от сохранённого значения
   (`update { settings -> settings.copy(…) }`): репозиторий применяет изменения по очереди. Готовый объект, собранный из

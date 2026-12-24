@@ -132,7 +132,8 @@ flowchart TB
 - Платформенная реализация — `expect`/`actual` в одном модуле: интерфейс или `expect` в `commonMain`, реализации в
   `androidMain` и `jvmMain`. Такой код есть в `core:platform`, `core:storage`, `core:datastore`, `core:database`,
   `core:network`, `core:design-system` (язык приложения, признак широкого макета) и `core:presentation`
-  (`PlatformBackHandler`). Новая платформенная часть в другом модуле допустима, если она нужна самому модулю; список
+  (`PlatformBackHandler`). В `core:common` только `jvmMain`: каталог Desktop-приложения (`appDirectory`), общий для
+  базы, DataStore и скачанных файлов. Новая платформенная часть в другом модуле допустима, если она нужна самому модулю; список
   выше при этом дополняется.
 - Исключение — `take_permission` в `core:presentation`: он есть только в `androidMain`, на Desktop разрешений нет
   и аналога не нужно (`code/presentation.md` § Общие блоки).
