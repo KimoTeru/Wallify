@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
@@ -280,7 +281,7 @@ private fun CollectionCard(
             .aspectRatio(appRatio.image.landscape)
             .clip(RoundedCornerShape(appCorner.large + appCorner.smallSpecial))
             .background(appColor.glass.sub)
-            .debouncedClickable(onClick = onClick)
+            .debouncedClickable(role = Role.Button, onClick = onClick)
     ) {
         CachedAsyncImage(
             modifier = Modifier.fillMaxSize(),

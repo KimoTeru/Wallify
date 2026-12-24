@@ -298,6 +298,10 @@ if (uiState.isFiltersVisible) {
 5. Модификатор — первый параметр composable: `modifier: Modifier = Modifier`, применяется к корневому элементу;
    обязательные параметры идут после него и вызываются по имени.
 6. Клики по кнопкам и карточкам — `debouncedClickable` (защита от двойных нажатий), а не `clickable`.
+   Нажимаемый элемент сообщает программе чтения с экрана роль (`role = Role.Button`, вкладка навигации — `Role.Tab`,
+   вариант выбора — `Role.RadioButton`), выбираемый — ещё и `semantics { selected = … }`. У кнопки без текста есть
+   `contentDescription` из ресурсов (`GlassIconButton` требует его параметром), у иконки рядом с текстом — `null`.
+   Область нажатия кнопки-иконки — `AppTheme.size.control.iconButton` (48 dp).
 7. Анимации включаются флагом темы (`animEnabled`); длительности — `AppTheme.durationAnim`.
 8. Модификаторы дизайн-системы — без `composed {}`: он добавляет каждому элементу (каждой карточке сетки) свою
    композицию с `remember` и мешает пропуску ([Custom modifiers](https://developer.android.com/develop/ui/compose/custom-modifiers)).

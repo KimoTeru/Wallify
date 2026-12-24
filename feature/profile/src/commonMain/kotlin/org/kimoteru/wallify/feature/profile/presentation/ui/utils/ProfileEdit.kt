@@ -22,6 +22,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassTextField
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_bio
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_email
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_first_name
@@ -84,6 +85,7 @@ private fun ColumnScope.ProfileEditContent(
 
         GlassIconButton(
             icon = AppIcons.Close,
+            contentDescription = stringResource(Res.string.common_close),
             onClick = close
         )
     }

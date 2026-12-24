@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
@@ -56,7 +59,7 @@ fun GlassDock(
     ) {
         items.forEachIndexed { index, item ->
             GlassNavIcon(
-                icon = item.icon,
+                item = item,
                 selected = index == selectedIndex,
                 onClick = { onSelect(index) }
             )
@@ -89,7 +92,7 @@ fun GlassRail(
 
         items.forEachIndexed { index, item ->
             GlassNavIcon(
-                icon = item.icon,
+                item = item,
                 selected = index == selectedIndex,
                 onClick = { onSelect(index) }
             )
@@ -143,7 +146,8 @@ fun GlassDrawer(
                     .fillMaxWidth()
                     .clip(CircleShape)
                     .background(background)
-                    .debouncedClickable(onClick = { onSelect(index) })
+                    .semantics { selected = isSelected }
+                    .debouncedClickable(role = Role.Tab, onClick = { onSelect(index) })
                     .padding(horizontal = appPadding.mediumSpecial, vertical = appPadding.mediumSpecial),
                 horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
                 verticalAlignment = Alignment.CenterVertically
@@ -164,7 +168,7 @@ fun GlassDrawer(
 
 @Composable
 private fun GlassNavIcon(
-    icon: ImageVector,
+    item: GlassNavItem,
     selected: Boolean,
     onClick: () -> Unit
 ) {
@@ -182,9 +186,10 @@ private fun GlassNavIcon(
             .size(appSize.navigation.dockItemSize)
             .clip(CircleShape)
             .background(background)
-            .debouncedClickable(onClick = onClick),
+            .semantics { this.selected = selected }
+            .debouncedClickable(role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(icon = icon, tint = tint, size = appSize.icon.medium)
+        AppIcon(icon = item.icon, contentDescription = item.label, tint = tint, size = appSize.icon.medium)
     }
 }

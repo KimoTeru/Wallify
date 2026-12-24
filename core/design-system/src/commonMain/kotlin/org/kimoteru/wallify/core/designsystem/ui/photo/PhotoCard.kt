@@ -17,13 +17,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.avatar.UserAvatar
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_photo
 
 private const val MIN_ASPECT_RATIO = 0.6f
 private const val MAX_ASPECT_RATIO = 1.6f
@@ -59,6 +66,7 @@ fun PhotoCard(
     val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
+    val photoDescription = stringResource(Res.string.common_photo)
     val cardRatio = when (mode) {
         PhotoGridMode.Grid -> appRatio.image.portrait
         PhotoGridMode.Masonry, PhotoGridMode.List -> aspectRatio ?: appRatio.image.square
@@ -68,7 +76,9 @@ fun PhotoCard(
         modifier = modifier
             .aspectRatio(cardRatio.coerceIn(MIN_ASPECT_RATIO, MAX_ASPECT_RATIO))
             .clip(RoundedCornerShape(appCorner.large + appCorner.smallSpecial))
-            .debouncedClickable(onClick = onClick)
+            // The author names the card; without one a screen reader would have nothing to say.
+            .applyIf(authorName == null) { semantics { contentDescription = photoDescription } }
+            .debouncedClickable(role = Role.Button, onClick = onClick)
     ) {
         ProgressiveAsyncImage(
             modifier = Modifier.fillMaxSize(),

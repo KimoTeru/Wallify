@@ -27,6 +27,7 @@ import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
 import org.kimoteru.wallify.core.presentation.photo.toDomain
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_apply
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 import org.kimoteru.wallify.core.resources.generated.resources.common_reset
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_color
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_content
@@ -86,6 +87,7 @@ private fun ColumnScope.FeedFiltersContent(
 
             GlassIconButton(
                 icon = AppIcons.Close,
+                contentDescription = stringResource(Res.string.common_close),
                 onClick = close
             )
         }

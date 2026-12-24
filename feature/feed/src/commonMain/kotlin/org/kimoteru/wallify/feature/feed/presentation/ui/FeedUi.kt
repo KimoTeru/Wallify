@@ -52,6 +52,7 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedFiltersOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photos_empty
+import org.kimoteru.wallify.core.resources.generated.resources.feed_filters_title
 import org.kimoteru.wallify.core.resources.generated.resources.feed_search_hint
 
 object FeedContract {
@@ -163,6 +164,7 @@ fun FeedUi(
                 Box {
                     GlassIconButton(
                         icon = AppIcons.Tune,
+                        contentDescription = stringResource(Res.string.feed_filters_title),
                         level = GlassLevel.Standard,
                         onClick = { obtainEvent(UiEvent.ShowFilters) }
                     )

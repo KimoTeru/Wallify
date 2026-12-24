@@ -11,6 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Bullet
@@ -71,7 +74,7 @@ internal fun PhotoDetails(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .debouncedClickable(onClick = { obtainEvent(UiEvent.OpenAuthor) }),
+                    .debouncedClickable(role = Role.Button, onClick = { obtainEvent(UiEvent.OpenAuthor) }),
                 horizontalArrangement = Arrangement.spacedBy(appPadding.medium),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -232,7 +235,9 @@ private fun PhotoCollections(
             val isPending = collection.id in uiState.pendingCollectionIds
 
             GlassCard(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { selected = isMember },
                 level = GlassLevel.Sub,
                 corners = appCorner.medium,
                 paddingValues = PaddingValues(appPadding.medium),

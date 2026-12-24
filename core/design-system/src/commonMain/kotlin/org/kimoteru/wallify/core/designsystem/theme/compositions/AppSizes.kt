@@ -83,10 +83,11 @@ data class AvatarSize(
     val profile: Dp = 96.dp
 )
 
+/** [iconButton] is the smallest touch target Android asks for. */
 data class ControlSize(
     val height: Dp = 48.dp,
     val chipHeight: Dp = 32.dp,
-    val iconButton: Dp = 44.dp
+    val iconButton: Dp = 48.dp
 )
 
 /**

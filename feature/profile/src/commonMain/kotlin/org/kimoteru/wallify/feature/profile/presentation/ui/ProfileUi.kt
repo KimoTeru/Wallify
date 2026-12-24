@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -35,6 +36,8 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Coll
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileEditOverlay
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
@@ -226,6 +229,7 @@ fun ProfileUi(
                     .statusBarsPadding()
                     .padding(appPadding.medium),
                 icon = AppIcons.Back,
+                contentDescription = stringResource(Res.string.common_back),
                 onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }
             )
         }

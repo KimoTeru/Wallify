@@ -13,6 +13,20 @@
     <string name="common_photos_empty">No photos here yet</string>
     <!-- Screen reader description of the line at the top of a list while the list is refreshing -->
     <string name="common_refreshing">Refreshing</string>
+    <!-- Screen reader description of the icon button that returns to the previous screen -->
+    <string name="common_back">Back</string>
+    <!-- Screen reader description of the icon button that closes a dialog, a sheet or the desktop window -->
+    <string name="common_close">Close</string>
+    <!-- Screen reader description of the icon button that clears the text of a search field -->
+    <string name="common_clear">Clear</string>
+    <!-- Screen reader description of a photo card in a list that does not show the author -->
+    <string name="common_photo">Photo</string>
+    <!-- Screen reader description of the button in the title bar of the desktop window -->
+    <string name="window_minimize">Minimize</string>
+    <!-- Screen reader description of the button in the title bar of the desktop window -->
+    <string name="window_maximize">Maximize</string>
+    <!-- Screen reader description of the button in the title bar of the maximized desktop window -->
+    <string name="window_restore">Restore</string>
 
     <!-- Title of the dialog shown when a request fails -->
     <string name="error_dialog_title">Something went wrong</string>
