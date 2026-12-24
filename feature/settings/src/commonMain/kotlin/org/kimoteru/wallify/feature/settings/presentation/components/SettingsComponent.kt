@@ -97,7 +97,7 @@ class SettingsLogic(
     /** Every choice on the screen is one field of the saved settings: the rest of them stay as they are. */
     private fun saveSettings(change: UserSettings.() -> UserSettings) {
         coroutineScope.launch {
-            updateUserSettings(settings.value.change())
+            handleResponseDefault(request = { updateUserSettings(change) })
         }
     }
 
