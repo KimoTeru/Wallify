@@ -2,6 +2,7 @@ package org.kimoteru.wallify.core.platform.managers.intent
 
 import java.awt.Desktop
 import java.net.URI
+import org.kimoteru.wallify.core.common.log.log
 import org.koin.core.annotation.Singleton
 
 @Singleton
@@ -12,6 +13,8 @@ class JvmIntentNavigator(
     override fun openNotificationSettings() = Unit
 
     override fun openUrl(url: String) {
+        // No desktop or no browser: nothing to do, the app keeps running.
         runCatching { desktop.value.browse(URI(url)) }
+            .onFailure { exception -> log { "The address was not opened: ${exception.message}" } }
     }
 }
