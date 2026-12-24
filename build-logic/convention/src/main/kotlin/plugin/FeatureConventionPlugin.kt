@@ -41,6 +41,11 @@ class FeatureConventionPlugin : Plugin<Project> {
                     featureLibraries.forEach { implementation(library(it)) }
                 }
             }
+            sourceSets.named("commonTest").configure {
+                dependencies {
+                    implementation(library("kotlinx-coroutines-test"))
+                }
+            }
         }
     }
 }

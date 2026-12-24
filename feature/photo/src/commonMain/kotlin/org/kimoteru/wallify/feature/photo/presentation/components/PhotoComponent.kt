@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
@@ -57,9 +58,6 @@ class PhotoLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    /** The photo can be added to the collections of the signed-in user; `null` without a session. */
-    private val collectionsOwner: String? = userRepository.currentUser.value?.username
-
     /** Every change follows the photo in the database again, and the backend is asked again (a retry). */
     private val photoReloadKey = MutableStateFlow(0)
 
@@ -83,12 +81,18 @@ class PhotoLogic(
                     }
             }
 
-            collectionsOwner?.let { username ->
-                launch {
-                    userRepository.getUserCollectionListFlow(username)
-                        .successData()
-                        .collect { collections -> updateCollections(collections) }
-                }
+            // The user may still be read from the database when the screen opens (the app restored on a photo).
+            launch {
+                userRepository.currentUser
+                    .mapDistinctBy { user -> user?.username }
+                    .flatMapLatest { username ->
+                        if (username == null) {
+                            flowOf(emptyList<PhotoCollection>())
+                        } else {
+                            userRepository.getUserCollectionListFlow(username).successData()
+                        }
+                    }
+                    .collect { collections -> updateCollections(collections) }
             }
         }
     }
