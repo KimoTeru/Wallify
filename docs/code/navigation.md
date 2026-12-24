@@ -22,7 +22,8 @@ Related: `code/presentation.md`, `code/di.md`.
    (Android: `defaultComponentContext()`, Desktop: `DefaultComponentContext(LifecycleRegistry)` +
    `LifecycleController`). Desktop создаёт его на UI-потоке (`runOnUiThread`).
 8. Системная кнопка «назад» на Android обрабатывается Decompose (`handleBackButton = true`); свои обработчики —
-   через `PlatformBackHandler`.
+   через `PlatformBackHandler` (на Desktop «назад» — клавиша Esc, её принимает только он). Шторка и диалог экрана
+   (`GlassOverlay`) закрываются по «назад» первыми: внутри содержимого — `PlatformBackHandler(onBack = close)`.
 
 ## Экран по сессии
 

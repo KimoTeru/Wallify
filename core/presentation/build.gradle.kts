@@ -32,5 +32,8 @@ kotlin {
             implementation(libs.moko.permissions.gallery)
             implementation(libs.moko.permissions.storage)
         }
+        jvmMain.dependencies {
+            implementation(libs.androidx.navigationEvent.compose)
+        }
     }
 }

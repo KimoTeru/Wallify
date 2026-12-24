@@ -21,6 +21,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassTextField
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_bio
@@ -52,6 +53,8 @@ internal fun ProfileEditOverlay(
         isSheet = isSheet,
         onDismiss = { obtainEvent(UiEvent.HideEdit) }
     ) { close ->
+        PlatformBackHandler(onBack = close)
+
         ProfileEditContent(
             form = form,
             isSaving = isSaving,

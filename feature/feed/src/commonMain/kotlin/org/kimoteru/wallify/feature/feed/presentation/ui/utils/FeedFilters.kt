@@ -25,6 +25,7 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
 import org.kimoteru.wallify.core.presentation.photo.toDomain
+import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_apply
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
@@ -49,6 +50,8 @@ internal fun FeedFiltersOverlay(
         isSheet = isSheet,
         onDismiss = { obtainEvent(UiEvent.HideFilters) }
     ) { close ->
+        PlatformBackHandler(onBack = close)
+
         FeedFiltersContent(
             uiState = uiState,
             obtainEvent = obtainEvent,
