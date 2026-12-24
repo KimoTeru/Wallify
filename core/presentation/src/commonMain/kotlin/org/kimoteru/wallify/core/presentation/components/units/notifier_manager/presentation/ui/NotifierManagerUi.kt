@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiState
+import org.kimoteru.wallify.core.presentation.extensions.toSnackbarDuration
 
 interface NotifierManagerContract {
     @Immutable
@@ -52,7 +53,7 @@ fun NotifierManagerUi(
         hostState.showSnackbar(
             message = event.message,
             actionLabel = event.actionLabel,
-            duration = event.snackbarDuration
+            duration = event.duration.toSnackbarDuration()
         )
     }
 

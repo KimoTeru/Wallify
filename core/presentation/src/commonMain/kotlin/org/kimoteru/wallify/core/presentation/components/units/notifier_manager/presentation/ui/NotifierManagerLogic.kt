@@ -36,7 +36,7 @@ class NotifierManagerLogic(
         coroutineScope.launch {
             uiState.mapDistinctBy { it.notifierModel }.collectLatest {
                 it ?: return@collectLatest
-                delay(it.snackbarDuration.toMillis())
+                delay(it.duration.toMillis())
                 updateNotifierModel(null)
             }
         }
