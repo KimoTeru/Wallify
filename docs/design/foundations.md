@@ -368,4 +368,6 @@ if (uiState.isFiltersVisible) {
   получает промежуток после себя, а у ленивого элемента не бывает отрицательной высоты). На Desktop список обновляют и клавиши F5 и Cmd/Ctrl+R: окно создаёт
   `rememberRefreshRequests()`, передаёт в `AppTheme(refreshRequests)` и на клавишах вызывает `request()`; список сам не
   подписывается, подписку держит `rememberRefreshLine`. Без клавиш (Android) параметр `null`.
-- Системные отступы и клавиатура — `WindowInsets`, а не константы.
+- Системные отступы и клавиатура — `WindowInsets`, а не константы. Клавиатуру под оверлеем учитывает сам
+  `GlassOverlay`: содержимое сжимается до места над ней, поэтому длинная форма внутри прокручивается
+  (`weight(1f, fill = false)` и `verticalScroll`). На Android для этого у `MainActivity` стоит `adjustResize`.
