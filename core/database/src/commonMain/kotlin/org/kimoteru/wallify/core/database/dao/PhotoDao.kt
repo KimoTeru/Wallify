@@ -36,7 +36,7 @@ interface PhotoDao {
     fun pagingSource(listKey: String): PagingSource<Int, PhotoEntity>
 
     @Query("UPDATE photo SET currentUserCollectionIds = :collectionIds WHERE id = :id")
-    suspend fun updateCollectionIds(id: String, collectionIds: List<Int>)
+    suspend fun updateCollectionIds(id: String, collectionIds: List<String>)
 
     /** Drops the photos that no saved list holds any more (their lists were pruned). */
     @Query("DELETE FROM photo WHERE id NOT IN (SELECT itemId FROM list_entry)")

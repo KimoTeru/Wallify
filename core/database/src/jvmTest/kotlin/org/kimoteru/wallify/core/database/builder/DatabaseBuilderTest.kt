@@ -42,6 +42,26 @@ class DatabaseBuilderTest {
         database.close()
     }
 
+    /** The version is the same until the release, so the changed tables are told only by their hash. */
+    @Test
+    fun databaseWithChangedTablesOfTheSameVersionIsCreatedAnew() = runTest {
+        val old = open()
+        old.listDao().insertEntries(listOf(ListEntryEntity(listKey = "list", position = 0, itemId = "old")))
+        old.close()
+
+        val connection = BundledSQLiteDriver().open(file.absolutePath)
+        connection.execSQL("ALTER TABLE list_entry RENAME COLUMN itemId TO oldId")
+        connection.execSQL("UPDATE room_master_table SET identity_hash = 'old'")
+        connection.close()
+
+        val database = open()
+        assertEquals(0, database.listDao().countEntries("list"))
+
+        database.listDao().insertEntries(listOf(ListEntryEntity(listKey = "list", position = 0, itemId = "new")))
+        assertEquals(1, database.listDao().countEntries("list"))
+        database.close()
+    }
+
     @Test
     fun savedDataSurvivesARestart() = runTest {
         val first = open()

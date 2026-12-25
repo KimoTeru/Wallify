@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "8b1d6bbf0791e1c42d661d825ef5e626",
+    "identityHash": "c3b004c7650d5f0a882c5912073325c6",
     "entities": [
       {
         "tableName": "photo",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `color` TEXT NOT NULL, `blurHash` TEXT, `description` TEXT, `urlRaw` TEXT NOT NULL, `urlFull` TEXT NOT NULL, `urlRegular` TEXT NOT NULL, `urlSmall` TEXT NOT NULL, `urlThumb` TEXT NOT NULL, `htmlUrl` TEXT, `downloadLocation` TEXT, `location` TEXT, `tags` TEXT NOT NULL, `downloads` INTEGER, `exif` TEXT, `currentUserCollectionIds` TEXT NOT NULL, `user` TEXT, `isDetailed` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `color` TEXT NOT NULL, `blurHash` TEXT, `description` TEXT, `altDescription` TEXT, `createdAt` TEXT, `updatedAt` TEXT, `promotedAt` TEXT, `isPublicDomain` INTEGER, `urlRaw` TEXT NOT NULL, `urlFull` TEXT NOT NULL, `urlLarge` TEXT NOT NULL, `urlRegular` TEXT NOT NULL, `urlSmall` TEXT NOT NULL, `urlThumb` TEXT NOT NULL, `htmlUrl` TEXT, `downloadLocation` TEXT, `location` TEXT, `tags` TEXT NOT NULL, `downloads` INTEGER, `exif` TEXT, `currentUserCollectionIds` TEXT NOT NULL, `user` TEXT, `isDetailed` INTEGER NOT NULL, `latitude` REAL, `longitude` REAL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -43,6 +43,31 @@
             "affinity": "TEXT"
           },
           {
+            "fieldPath": "altDescription",
+            "columnName": "altDescription",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "promotedAt",
+            "columnName": "promotedAt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isPublicDomain",
+            "columnName": "isPublicDomain",
+            "affinity": "INTEGER"
+          },
+          {
             "fieldPath": "urlRaw",
             "columnName": "urlRaw",
             "affinity": "TEXT",
@@ -51,6 +76,12 @@
           {
             "fieldPath": "urlFull",
             "columnName": "urlFull",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "urlLarge",
+            "columnName": "urlLarge",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -119,6 +150,16 @@
             "columnName": "isDetailed",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "coordinates.latitude",
+            "columnName": "latitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "coordinates.longitude",
+            "columnName": "longitude",
+            "affinity": "REAL"
           }
         ],
         "primaryKey": {
@@ -249,12 +290,12 @@
       },
       {
         "tableName": "collection",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `totalPhotos` INTEGER NOT NULL, `isPrivate` INTEGER NOT NULL, `coverPhoto` TEXT, `user` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `totalPhotos` INTEGER NOT NULL, `isPrivate` INTEGER NOT NULL, `coverPhoto` TEXT, `user` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
             "columnName": "id",
-            "affinity": "INTEGER",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -466,7 +507,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8b1d6bbf0791e1c42d661d825ef5e626')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c3b004c7650d5f0a882c5912073325c6')"
     ]
   }
 }

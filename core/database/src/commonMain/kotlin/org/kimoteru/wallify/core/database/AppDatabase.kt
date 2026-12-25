@@ -4,6 +4,7 @@ import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import androidx.room.RoomOpenDelegate
 import androidx.room.TypeConverters
 import org.kimoteru.wallify.core.database.converter.DatabaseConverters
 import org.kimoteru.wallify.core.database.dao.CollectionDao
@@ -30,7 +31,7 @@ import org.kimoteru.wallify.core.database.entity.UserEntity
         ListEntryEntity::class,
         ListStateEntity::class
     ],
-    version = 1,
+    version = AppDatabase.VERSION,
     exportSchema = true
 )
 @TypeConverters(DatabaseConverters::class)
@@ -43,8 +44,15 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun statsDao(): StatsDao
     abstract fun listDao(): ListDao
 
+    /** Changes with every change of the tables. Room has no open way to it. */
+    @Suppress("RestrictedApi")
+    internal fun schemaHash(): String = (createOpenDelegate() as RoomOpenDelegate).identityHash
+
     companion object {
         const val FILE_NAME = "wallify.db"
+
+        /** Stays 1 until the first release: a changed schema resets the cache by itself (`SchemaResetDriver`). */
+        const val VERSION = 1
     }
 }
 

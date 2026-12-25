@@ -77,7 +77,7 @@ class ListPagingTest {
 
     private suspend fun loadPage(
         offset: Int? = null,
-        size: Int = 10,
+        size: Int = 10
     ): PagingSource.LoadResult.Page<Int, PhotoEntity> {
         val params = PagingSource.LoadParams.Refresh(key = offset, loadSize = size, placeholdersEnabled = true)
 
@@ -91,14 +91,21 @@ class ListPagingTest {
         color = "#000000",
         blurHash = null,
         description = null,
+        altDescription = null,
+        createdAt = null,
+        updatedAt = null,
+        promotedAt = null,
+        isPublicDomain = null,
         urlRaw = id,
         urlFull = id,
+        urlLarge = id,
         urlRegular = id,
         urlSmall = id,
         urlThumb = id,
         htmlUrl = null,
         downloadLocation = null,
         location = null,
+        coordinates = null,
         tags = emptyList(),
         downloads = null,
         exif = null,
