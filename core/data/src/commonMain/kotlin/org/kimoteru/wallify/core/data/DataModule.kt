@@ -8,6 +8,7 @@ import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.session.SessionDataCleaner
 import org.kimoteru.wallify.core.data.session.SessionExpiryHandler
 import org.kimoteru.wallify.core.data.session.SessionHeadersSynchronizer
+import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.RequestStatsRepository
 import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.kimoteru.wallify.core.domain.repository.UserRepository
@@ -69,6 +70,7 @@ class DataModule {
         session: SessionRepository,
         databaseCleaner: CacheDatabaseCleaner,
         fileDownloader: FileDownloader,
+        downloadRepository: DownloadRepository,
         userRepository: UserRepository,
         requestStatsRepository: RequestStatsRepository,
         imageCacheManager: ImageCacheManager,
@@ -77,6 +79,7 @@ class DataModule {
         session = session,
         databaseCleaner = databaseCleaner,
         fileDownloader = fileDownloader,
+        downloadRepository = downloadRepository,
         userRepository = userRepository,
         requestStatsRepository = requestStatsRepository,
         imageCacheManager = imageCacheManager,

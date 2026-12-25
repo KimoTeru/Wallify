@@ -10,7 +10,7 @@ import org.koin.core.annotation.Singleton
 @Singleton
 class DataStoreRequestStatsDataSource(
     private val prefs: DataStorePrefs,
-    private val json: Json,
+    private val json: Json
 ) : RequestStatsLocalDataSource {
     override suspend fun read(): RequestStats {
         val raw = prefs.getNullable(key)

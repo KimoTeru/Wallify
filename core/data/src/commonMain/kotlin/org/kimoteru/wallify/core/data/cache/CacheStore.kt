@@ -47,6 +47,9 @@ class CacheStore(
             val summary = photo.toEntity(isDetailed = false).keepingUrlsOf(old)
             if (old != null && old.isDetailed) {
                 summary.copy(
+                    isPublicDomain = old.isPublicDomain,
+                    location = old.location,
+                    coordinates = old.coordinates,
                     tags = old.tags,
                     downloads = old.downloads,
                     exif = old.exif,
@@ -90,6 +93,7 @@ class CacheStore(
             copy(
                 urlRaw = old.urlRaw,
                 urlFull = old.urlFull,
+                urlLarge = old.urlLarge,
                 urlRegular = old.urlRegular,
                 urlSmall = old.urlSmall,
                 urlThumb = old.urlThumb
@@ -97,7 +101,7 @@ class CacheStore(
         }
 
     /** The photo joined or left the collection: its saved list of the user's collections follows. */
-    suspend fun changePhotoMembership(photoId: String, collectionId: Int, isMember: Boolean) {
+    suspend fun changePhotoMembership(photoId: String, collectionId: String, isMember: Boolean) {
         val saved = photoDao.get(photoId) ?: return
         val ids = if (isMember) {
             (saved.currentUserCollectionIds + collectionId).distinct()
@@ -131,15 +135,18 @@ class CacheStore(
         )
     }
 
-    /** Saves a profile loaded by its own request. The email comes only for the current user, so it is not lost here. */
+    /**
+     * Saves a profile loaded by its own request. The email comes only for the current user, so it is not lost here.
+     * The saved row is found by the id: the username may have been changed on the website, and the signed-in user
+     * must not lose the current-user mark with it.
+     */
     suspend fun saveUser(user: User) {
-        val old = userDao.getByUsername(user.username)
-        userDao.upsert(
-            user.copy(email = user.email ?: old?.email).toEntity(
-                isCurrent = old?.isCurrent ?: false,
-                isDetailed = true
-            )
+        val old = userDao.getByIds(listOf(user.id)).firstOrNull()
+        val entity = user.copy(email = user.email ?: old?.email).toEntity(
+            isCurrent = old?.isCurrent ?: false,
+            isDetailed = true
         )
+        if (entity != old) userDao.upsert(entity)
     }
 
     /** Saves the signed-in user and marks it as the current one; the mark of any previous user is dropped after. */
@@ -164,7 +171,7 @@ class CacheStore(
         saveCollections(collections)
         listDao.putEntries(
             listKey = listKey,
-            itemIds = collections.map { it.id.toString() },
+            itemIds = collections.map { it.id },
             startPosition = 0,
             isRefresh = true
         )

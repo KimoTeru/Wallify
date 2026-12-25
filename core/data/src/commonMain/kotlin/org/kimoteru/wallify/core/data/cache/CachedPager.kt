@@ -22,7 +22,8 @@ import kotlin.time.Duration
  * Paging calls the mediator for the next page whenever a load of the source returns `nextKey = null`
  * (`PageFetcherSnapshot`, not `prefetchDistance`), and Room does so right after the first page is saved, so a refresh
  * would cost two requests. [OpenEndPagingSource] hides that end until the list is saved to its last page, and
- * `prefetchDistance` is a third of a page: the next page is asked for only when the user scrolls near the end.
+ * `prefetchDistance` is only a few items: a wide window shows most of a page at once, and with a larger distance the
+ * second page would be asked for without any scroll.
  *
  * Placeholders are on: Room invalidates the source on any write to its tables, and the reloaded source starts at the
  * refresh key `anchorPosition - initialLoadSize / 2`, which is an offset in the table. Without placeholders the
@@ -42,7 +43,7 @@ internal fun <E : Any, T : Any> CacheLoader.pager(
 ): Flow<PagingData<T>> = Pager(
     config = PagingConfig(
         pageSize = DEFAULT_PAGE_SIZE,
-        prefetchDistance = DEFAULT_PAGE_SIZE / PREFETCH_DIVIDER,
+        prefetchDistance = PREFETCH_DISTANCE,
         initialLoadSize = DEFAULT_PAGE_SIZE,
         enablePlaceholders = true
     ),
@@ -59,4 +60,4 @@ internal fun <E : Any, T : Any> CacheLoader.pager(
     pagingSourceFactory = { OpenEndPagingSource(pagingSource()) { listDao.isEnded(listKey) == true } }
 ).flow.map { data -> data.map(toDomain) }
 
-private const val PREFETCH_DIVIDER = 3
+private const val PREFETCH_DISTANCE = 3

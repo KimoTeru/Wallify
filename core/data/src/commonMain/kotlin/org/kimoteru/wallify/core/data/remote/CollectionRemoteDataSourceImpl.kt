@@ -23,13 +23,13 @@ class CollectionRemoteDataSourceImpl(
             .map { collections -> collections.map { collection -> collection.toDomain() } }
     }
 
-    override suspend fun getCollection(id: Int): Response<PhotoCollection> {
+    override suspend fun getCollection(id: String): Response<PhotoCollection> {
         return collectionsApi.getCollection(id = id)
             .map { it.toDomain() }
     }
 
     override suspend fun getCollectionPhotos(
-        id: Int,
+        id: String,
         page: Int,
         size: Int,
         orientation: PhotoOrientation?,
@@ -44,7 +44,7 @@ class CollectionRemoteDataSourceImpl(
         ).map { photos -> photos.map { photo -> photo.toDomain() } }
     }
 
-    override suspend fun getRelatedCollections(id: Int): Response<List<PhotoCollection>> {
+    override suspend fun getRelatedCollections(id: String): Response<List<PhotoCollection>> {
         return collectionsApi.getRelatedCollections(id = id)
             .map { collections -> collections.map { collection -> collection.toDomain() } }
     }
@@ -60,7 +60,7 @@ class CollectionRemoteDataSourceImpl(
     }
 
     override suspend fun updateCollection(
-        id: Int,
+        id: String,
         title: String?,
         description: String?,
         isPrivate: Boolean?
@@ -71,17 +71,17 @@ class CollectionRemoteDataSourceImpl(
         ).map { it.toDomain() }
     }
 
-    override suspend fun deleteCollection(id: Int): Response<Unit> {
+    override suspend fun deleteCollection(id: String): Response<Unit> {
         return collectionsApi.deleteCollection(id = id)
     }
 
-    override suspend fun addPhotoToCollection(collectionId: Int, photoId: String): Response<CollectionPhotoChange> {
+    override suspend fun addPhotoToCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange> {
         return collectionsApi.addPhoto(collectionId = collectionId, photoId = photoId)
             .map { it.toDomain() }
     }
 
     override suspend fun removePhotoFromCollection(
-        collectionId: Int,
+        collectionId: String,
         photoId: String
     ): Response<CollectionPhotoChange> {
         return collectionsApi.removePhoto(collectionId = collectionId, photoId = photoId)

@@ -1,14 +1,20 @@
 package org.kimoteru.wallify.core.data.download
 
-import io.ktor.client.call.body
-import io.ktor.client.request.get
+import io.ktor.client.request.head
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
+import okio.buffer
+import okio.use
 import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.extensions.Empty
@@ -37,8 +43,15 @@ class FileDownloader(
     private val locksGuard = Mutex()
     private val locks = mutableMapOf<String, Mutex>()
 
-    /** Returns the cached file for [url] or downloads it. [name] is the file name without extension. */
-    suspend fun getOrDownload(url: String?, name: String): Response<Path> = withContext(dispatchers.io) {
+    /**
+     * Returns the cached file for [url] or downloads it. [name] is the file name without extension. [onProgress] gets
+     * the received bytes and the weight of the file, `null` if the server does not tell it.
+     */
+    suspend fun getOrDownload(
+        url: String?,
+        name: String,
+        onProgress: (received: Long, total: Long?) -> Unit = { _, _ -> }
+    ): Response<Path> = withContext(dispatchers.io) {
         val safeUrl = url?.nullIfBlank()
             ?: return@withContext Response.Error(ResponseError("Empty URL"))
 
@@ -48,8 +61,17 @@ class FileDownloader(
             if (isUsable(target)) {
                 Response.Success(target)
             } else {
-                download(safeUrl, target)
+                download(safeUrl, target, onProgress)
             }
+        }
+    }
+
+    /** How many bytes the file at [url] has; only the headers are asked for, nothing is downloaded. */
+    suspend fun sizeOf(url: String): Response<Long> = withContext(dispatchers.io) {
+        responseOf {
+            val response = client.client.head(url)
+            check(response.status.isSuccess()) { "The size was not told: ${response.status}" }
+            checkNotNull(response.contentLength()) { "The server does not tell the size" }
         }
     }
 
@@ -70,30 +92,52 @@ class FileDownloader(
         }
     }
 
-    private suspend fun download(url: String, target: Path): Response<Path> {
-        val response = try {
-            client.client.get(url)
+    /** The file goes to the disk in parts: a photo of tens of megabytes is never whole in memory. */
+    private suspend fun download(
+        url: String,
+        target: Path,
+        onProgress: (received: Long, total: Long?) -> Unit
+    ): Response<Path> {
+        val temp = directory() / "${target.name}.tmp"
+
+        return try {
+            client.client.prepareGet(url).execute { response ->
+                if (!response.status.isSuccess()) {
+                    return@execute Response.Error(ResponseError(response.status.description, response.status.value))
+                }
+
+                fileSystem.createDirectories(directory())
+                val received = save(response.bodyAsChannel(), temp) { onProgress(it, response.contentLength()) }
+                check(received > 0L) { "Downloaded file is empty" }
+
+                fileSystem.atomicMove(temp, target)
+                Response.Success(target)
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (exception: Exception) {
-            return Response.Error(ResponseError(exception.message ?: "Download error"))
+            Response.Error(ResponseError(exception.message ?: "Download error"))
+        } finally {
+            fileSystem.delete(temp, mustExist = false)
+        }
+    }
+
+    private suspend fun save(channel: ByteReadChannel, file: Path, onReceived: (Long) -> Unit): Long {
+        val buffer = ByteArray(BUFFER_SIZE)
+        var received = 0L
+
+        fileSystem.sink(file).buffer().use { sink ->
+            while (true) {
+                val count = channel.readAvailable(buffer)
+                if (count < 0) break
+
+                sink.write(buffer, 0, count)
+                received += count
+                onReceived(received)
+            }
         }
 
-        if (!response.status.isSuccess()) {
-            return Response.Error(ResponseError(response.status.description, response.status.value))
-        }
-
-        return responseOf {
-            val bytes = response.body<ByteArray>()
-            check(bytes.isNotEmpty()) { "Downloaded file is empty" }
-
-            val folder = directory()
-            fileSystem.createDirectories(folder)
-            val temp = folder / "${target.name}.tmp"
-            fileSystem.write(temp) { write(bytes) }
-            fileSystem.atomicMove(temp, target)
-            target
-        }
+        return received
     }
 
     private fun isUsable(path: Path): Boolean =
@@ -112,5 +156,6 @@ class FileDownloader(
 
     private companion object {
         const val DOWNLOADS_DIRECTORY = "downloads"
+        const val BUFFER_SIZE = 64 * 1024
     }
 }

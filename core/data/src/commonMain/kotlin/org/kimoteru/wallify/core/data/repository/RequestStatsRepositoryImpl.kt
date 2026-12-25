@@ -49,7 +49,7 @@ class RequestStatsRepositoryImpl(
     private val dispatchers: AppDispatchers,
     private val time: TimeProvider,
     private val timeZone: TimeZoneProvider,
-    scope: CoroutineScope,
+    scope: CoroutineScope
 ) : RequestStatsRepository {
 
     private val loaded = CompletableDeferred<Unit>()

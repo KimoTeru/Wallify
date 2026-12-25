@@ -11,6 +11,7 @@ import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.kimoteru.wallify.core.domain.repository.UserSettingsRepository
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepository
 import org.kimoteru.wallify.core.network.headers.HeadersRequest
+
 /**
  * Keeps [HeadersCollectorRepository] in sync with the session and settings, so the HTTP client
  * always sends the current user token (`Bearer <token>`) and `Accept-Language`.

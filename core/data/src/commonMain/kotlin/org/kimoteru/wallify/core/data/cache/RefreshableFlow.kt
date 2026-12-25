@@ -17,7 +17,8 @@ import kotlin.time.Duration
  * One item with the database as the single source of truth: the screen only ever sees what the database holds.
  *
  * The saved row is emitted at once ([Resource.Success]) or, if there is none yet, [Resource.Loading]. Unless the row
- * was loaded less than [ttl] ago (its age is kept under [key], see [ItemKeys]), [remoteCall] asks the backend and
+ * was loaded less than [ttl] ago (its age is kept under [key], see [ItemKeys]) or [policy] saves the request
+ * ([CacheLoader.needsLoad]), [remoteCall] asks the backend and
  * [save] writes the answer into the database, which makes [roomFlow] emit the new row. Every later change of the row
  * (a refresh, a write from another screen) is emitted the same way.
  *
@@ -32,6 +33,7 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableFlow(
     dispatchers: AppDispatchers,
     key: String,
     ttl: Duration,
+    policy: LoadPolicy = LoadPolicy.Background,
     roomFlow: () -> Flow<Entity?>,
     remoteCall: suspend () -> Response<Remote>,
     save: suspend (Remote) -> Unit,
@@ -43,7 +45,10 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableFlow(
         if (isFirst) {
             isFirst = false
             send(entity?.let { Resource.Success(toDomain(it)) } ?: Resource.Loading)
-            if (entity != null && loader.isFresh(key, ttl)) return@collect
+            // Without a row a fresh age means nothing: the row was removed, and there is nothing to show.
+            if (!loader.needsLoad(key, ttl, hasSaved = entity != null, policy = policy) && entity != null) {
+                return@collect
+            }
             launch {
                 refresh(
                     hasSaved = entity != null,
@@ -82,7 +87,7 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableListFlow(
             isFirst = false
             val isFresh = loader.isFresh(key, ttl)
             send(if (entities.isEmpty() && !isFresh) Resource.Loading else Resource.Success(entities.map(toDomain)))
-            if (isFresh) return@collect
+            if (!loader.needsLoad(key, ttl, hasSaved = entities.isNotEmpty())) return@collect
             launch {
                 refresh(
                     hasSaved = entities.isNotEmpty(),

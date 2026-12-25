@@ -13,6 +13,7 @@ import org.kimoteru.wallify.core.data.cache.CacheStore
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.ItemKeys
 import org.kimoteru.wallify.core.data.cache.ListKeys
+import org.kimoteru.wallify.core.data.cache.LoadPolicy
 import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
 import org.kimoteru.wallify.core.data.cache.refreshableListFlow
@@ -45,18 +46,19 @@ class CollectionRepositoryImpl(
             ttl = CacheTtl.Feed,
             pagingSource = { collectionDao.pagingSource(ListKeys.COLLECTIONS_FEED) },
             toDomain = { entity -> entity.toDomain() },
-            itemId = { collection -> collection.id.toString() },
+            itemId = { collection -> collection.id },
             fetch = { page, size -> collectionRemoteDataSource.getCollections(page = page, size = size) },
             saveItems = cacheStore::saveCollections
         )
     }
 
-    override fun getCollectionFlow(id: Int): Flow<Resource<PhotoCollection>> {
+    override fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>> {
         return refreshableFlow(
             loader = cacheLoader,
             dispatchers = dispatchers,
             key = ItemKeys.collection(id),
             ttl = CacheTtl.Item,
+            policy = LoadPolicy.OnceOnly,
             roomFlow = { collectionDao.observe(id) },
             remoteCall = { collectionRemoteDataSource.getCollection(id = id) },
             save = cacheStore::saveCollection,
@@ -65,7 +67,7 @@ class CollectionRepositoryImpl(
     }
 
     override fun getCollectionPhotosFlow(
-        id: Int,
+        id: String,
         orientation: PhotoOrientation?,
         order: PhotosOrder?
     ): Flow<PagingData<Photo>> {
@@ -90,7 +92,7 @@ class CollectionRepositoryImpl(
         )
     }
 
-    override fun getRelatedCollectionsFlow(id: Int): Flow<Resource<List<PhotoCollection>>> {
+    override fun getRelatedCollectionsFlow(id: String): Flow<Resource<List<PhotoCollection>>> {
         val listKey = ListKeys.relatedCollections(id)
         return refreshableListFlow(
             loader = cacheLoader,
@@ -117,7 +119,7 @@ class CollectionRepositoryImpl(
     }
 
     override suspend fun updateCollection(
-        id: Int,
+        id: String,
         title: String?,
         description: String?,
         isPrivate: Boolean?
@@ -130,7 +132,7 @@ class CollectionRepositoryImpl(
         ).onSuccess { collection -> saveChanged(collection) }
     }
 
-    override suspend fun deleteCollection(id: Int): Response<Unit> = withContext(dispatchers.io) {
+    override suspend fun deleteCollection(id: String): Response<Unit> = withContext(dispatchers.io) {
         collectionRemoteDataSource.deleteCollection(id = id)
             .onSuccess {
                 cacheLoader.saveQuietly {
@@ -141,7 +143,7 @@ class CollectionRepositoryImpl(
     }
 
     override suspend fun addPhotoToCollection(
-        collectionId: Int,
+        collectionId: String,
         photoId: String
     ): Response<CollectionPhotoChange> = withContext(dispatchers.io) {
         collectionRemoteDataSource.addPhotoToCollection(collectionId = collectionId, photoId = photoId)
@@ -149,7 +151,7 @@ class CollectionRepositoryImpl(
     }
 
     override suspend fun removePhotoFromCollection(
-        collectionId: Int,
+        collectionId: String,
         photoId: String
     ): Response<CollectionPhotoChange> = withContext(dispatchers.io) {
         collectionRemoteDataSource.removePhotoFromCollection(collectionId = collectionId, photoId = photoId)

@@ -12,7 +12,7 @@ import androidx.paging.PagingState
  */
 internal class OpenEndPagingSource<E : Any>(
     private val source: PagingSource<Int, E>,
-    private val isEnded: suspend () -> Boolean,
+    private val isEnded: suspend () -> Boolean
 ) : PagingSource<Int, E>() {
 
     override val jumpingSupported: Boolean = source.jumpingSupported

@@ -9,6 +9,7 @@ import org.kimoteru.wallify.core.data.cache.CacheStore
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.ItemKeys
 import org.kimoteru.wallify.core.data.cache.ListKeys
+import org.kimoteru.wallify.core.data.cache.LoadPolicy
 import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
 import org.kimoteru.wallify.core.data.remote.TopicRemoteDataSource
@@ -56,6 +57,7 @@ class TopicRepositoryImpl(
             dispatchers = dispatchers,
             key = ItemKeys.topic(idOrSlug),
             ttl = CacheTtl.Item,
+            policy = LoadPolicy.OnceOnly,
             roomFlow = { topicDao.observeByIdOrSlug(idOrSlug) },
             remoteCall = { topicRemoteDataSource.getTopic(idOrSlug = idOrSlug) },
             save = cacheStore::saveTopic,

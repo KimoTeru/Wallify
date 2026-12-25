@@ -87,18 +87,21 @@ class UserRepositoryImpl(
 
     /**
      * Writes the answer into the database; [currentUser] follows from there. A saved user loaded less than
-     * [CacheTtl.Item] ago for the same [authorization] is not asked again, so a start of the app costs no request.
+     * [CacheTtl.Item] ago for the same [authorization] is not asked again, so a start of the app costs no request; an
+     * older one is asked for only within the hourly budget of the background.
      * A user saved for another session (a sign-in, maybe into another account) is always loaded anew. The answer is
      * the full profile, so it also counts as the load of [getUserFlow]: the own profile does not ask for the same
      * user once more.
      */
     private suspend fun refreshCurrentUser(authorization: String): Response<User> = withContext(dispatchers.io) {
         val session = authorization.sessionId()
-        val freshUser = userDao.getCurrent()
+        val shownUser = userDao.getCurrent()
             ?.takeIf { prefs.getNullable(currentUserSessionKey) == session }
-            ?.takeIf { saved -> cacheLoader.isFresh(ItemKeys.user(saved.username), CacheTtl.Item) }
+            ?.takeUnless { saved ->
+                cacheLoader.needsLoad(ItemKeys.user(saved.username), CacheTtl.Item, hasSaved = true)
+            }
 
-        if (freshUser != null) Response.Success(freshUser.toDomain()) else loadCurrentUser(session)
+        if (shownUser != null) Response.Success(shownUser.toDomain()) else loadCurrentUser(session)
     }
 
     private suspend fun loadCurrentUser(session: Int): Response<User> = userRemoteDataSource.getCurrentUser()
@@ -182,7 +185,7 @@ class UserRepositoryImpl(
             ttl = CacheTtl.UserCollections,
             pagingSource = { collectionDao.pagingSource(listKey) },
             toDomain = { entity -> entity.toDomain() },
-            itemId = { collection -> collection.id.toString() },
+            itemId = { collection -> collection.id },
             fetch = { page, size ->
                 userRemoteDataSource.getUserCollections(username = username, page = page, size = size)
             },
