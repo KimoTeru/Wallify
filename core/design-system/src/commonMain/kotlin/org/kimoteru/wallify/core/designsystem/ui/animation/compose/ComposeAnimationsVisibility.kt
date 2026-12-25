@@ -62,7 +62,7 @@ fun <T> HidingAnimatedContent(
     AnimatedContent(
         modifier = modifier,
         targetState = targetState,
-        label = targetState.toString(),
+        label = "hidingAnimatedContent",
         transitionSpec = {
             fadeIn(
                 animationSpec = tween(
@@ -102,10 +102,8 @@ fun HidingVerticalDownAnimated(
     AnimatedVisibility(
         modifier = modifier,
         visible = visible,
-        enter = fadeIn(animationSpec = tween(duration))
-                + expandVertically(animationSpec = tween(duration)),
-        exit = fadeOut(animationSpec = tween(duration))
-                + shrinkVertically(animationSpec = tween(duration)),
+        enter = fadeIn(animationSpec = tween(duration)) + expandVertically(animationSpec = tween(duration)),
+        exit = fadeOut(animationSpec = tween(duration)) + shrinkVertically(animationSpec = tween(duration)),
         content = content
     )
 }
@@ -120,14 +118,10 @@ fun HidingVerticalTopAnimated(
     AnimatedVisibility(
         modifier = modifier,
         visible = visible,
-        enter = fadeIn(animationSpec = tween(duration))
-                + slideInVertically(animationSpec = tween(duration)) {
-            it.half
-        },
-        exit = fadeOut(animationSpec = tween(duration))
-                + slideOutVertically(animationSpec = tween(duration)) {
-            it.half
-        },
+        enter = fadeIn(animationSpec = tween(duration)) +
+            slideInVertically(animationSpec = tween(duration)) { it.half },
+        exit = fadeOut(animationSpec = tween(duration)) +
+            slideOutVertically(animationSpec = tween(duration)) { it.half },
         content = content
     )
 }

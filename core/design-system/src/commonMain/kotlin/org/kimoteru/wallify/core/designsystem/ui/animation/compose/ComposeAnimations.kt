@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+// The labels are constant: one that follows the target stops the animation, and the screen keeps the old value until
+// something else composes it again (`AnimatedValuesTest`).
+
 @Composable
 fun animateColor(
     targetValue: Color,
@@ -26,7 +29,7 @@ fun animateColor(
     visible: Boolean = true
 ) = animateColorAsState(
     targetValue = if (visible) targetValue else defaultValue ?: Color.Transparent,
-    label = targetValue.toString(),
+    label = "animateColor",
     animationSpec = animationSpec
 ).value
 
@@ -38,7 +41,7 @@ fun animateDp(
     finishedListener: ((Dp) -> Unit)? = null
 ) = animateDpAsState(
     targetValue = if (visible) targetValue else Dp.Hairline,
-    label = targetValue.toString(),
+    label = "animateDp",
     animationSpec = animationSpec,
     finishedListener = finishedListener
 ).value
@@ -50,7 +53,7 @@ fun animateFloat(
     finishedListener: ((Float) -> Unit)? = null
 ) = animateFloatAsState(
     targetValue = targetValue,
-    label = targetValue.toString(),
+    label = "animateFloat",
     animationSpec = animationSpec,
     finishedListener = finishedListener
 ).value
@@ -61,7 +64,7 @@ fun animateInt(
     animationSpec: AnimationSpec<Int> = tween(AppTheme.durationAnim.small)
 ) = animateIntAsState(
     targetValue = targetValue,
-    label = targetValue.toString(),
+    label = "animateInt",
     animationSpec = animationSpec
 ).value
 
@@ -116,5 +119,5 @@ fun animateAlpha(
 ) = animateFloatAsState(
     targetValue = if (visible) targetValue else 0f,
     animationSpec = animationSpec,
-    label = targetValue.toString()
+    label = "animateAlpha"
 ).value

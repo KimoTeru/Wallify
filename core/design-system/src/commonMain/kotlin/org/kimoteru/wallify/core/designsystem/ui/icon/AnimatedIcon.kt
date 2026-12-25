@@ -1,0 +1,204 @@
+package org.kimoteru.wallify.core.designsystem.ui.icon
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.TraversableNode
+import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAction
+import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.traverseDescendants
+import androidx.compose.ui.platform.InspectorInfo
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalDurationAnim
+import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalMotion
+
+/** The moment at which an icon looks as it is drawn. */
+private const val REST = 1f
+
+private object IconMotionKey
+
+/** Draws [icon] and plays its motion; the moment is read only while drawing, so nothing is composed for it. */
+internal fun Modifier.animatedIcon(
+    icon: ImageVector,
+    tint: Color,
+    isActive: Boolean,
+    isLooping: Boolean
+): Modifier = this then AnimatedIconElement(icon, tint, isActive, isLooping)
+
+/** A control answers for its own icons only: [playIcons] of a card around it stops here. */
+internal fun Modifier.iconMotionScope(): Modifier = this then IconMotionScopeElement
+
+/** Plays the icons under this node, except the ones of controls inside. */
+internal fun DelegatableNode.playIcons() = traverseDescendants(IconMotionKey) { node ->
+    if (node is AnimatedIconNode) node.play()
+    TraverseDescendantsAction.SkipSubtreeAndContinueTraversal
+}
+
+/** The paths of an icon, in the units of its viewport. */
+internal fun ImageVector.toParts(): List<Path> =
+    root.filterIsInstance<VectorPath>().map { part -> part.pathData.toPath().apply { fillType = part.pathFillType } }
+
+internal fun DrawScope.drawIcon(parts: List<Path>, motion: IconMotion, moment: Float, tint: Color) {
+    val scale = size.minDimension / ICON_VIEWPORT
+
+    withTransform({ scale(scale, scale, Offset.Zero) }) {
+        parts.forEachIndexed { index, part ->
+            withTransform({ if (moment < REST) motion.move(this, index, moment) }) { drawPath(part, tint) }
+        }
+    }
+}
+
+private data object IconMotionScopeElement : ModifierNodeElement<IconMotionScopeNode>() {
+
+    override fun create() = IconMotionScopeNode()
+
+    override fun update(node: IconMotionScopeNode) = Unit
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "iconMotionScope"
+    }
+}
+
+private class IconMotionScopeNode : Modifier.Node(), TraversableNode {
+    override val traverseKey: Any = IconMotionKey
+}
+
+private data class AnimatedIconElement(
+    private val icon: ImageVector,
+    private val tint: Color,
+    private val isActive: Boolean,
+    private val isLooping: Boolean
+) : ModifierNodeElement<AnimatedIconNode>() {
+
+    override fun create() = AnimatedIconNode(icon, tint, isActive, isLooping)
+
+    override fun update(node: AnimatedIconNode) = node.update(icon, tint, isActive, isLooping)
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "animatedIcon"
+        properties["icon"] = icon.name
+    }
+}
+
+private class AnimatedIconNode(
+    private var icon: ImageVector,
+    private var tint: Color,
+    private var isActive: Boolean,
+    private var isLooping: Boolean
+) : Modifier.Node(), DrawModifierNode, TraversableNode, CompositionLocalConsumerModifierNode {
+
+    override val traverseKey: Any = IconMotionKey
+
+    private var parts = icon.toParts()
+    private var motion = iconMotion(icon.name)
+    private var moment: Animatable<Float, AnimationVector1D> = Animatable(REST)
+    private var job: Job? = null
+
+    override fun onAttach() {
+        if (isLooping) loop() else if (motion.isDrawnIn) play()
+    }
+
+    /** The scope of the node is gone with its animation: shown again, the icon must not stand halfway. */
+    override fun onDetach() {
+        job = null
+        moment = Animatable(REST)
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawIcon(parts = parts, motion = motion, moment = moment.value, tint = tint.takeOrElse { Color.Black })
+    }
+
+    fun update(icon: ImageVector, tint: Color, isActive: Boolean, isLooping: Boolean) {
+        val isReplaced = icon != this.icon
+        val isActivated = isActive && !this.isActive
+        val isLoopChanged = isLooping != this.isLooping
+
+        this.icon = icon
+        this.tint = tint
+        this.isActive = isActive
+        this.isLooping = isLooping
+
+        if (isReplaced) {
+            parts = icon.toParts()
+            motion = iconMotion(icon.name)
+            job?.cancel()
+        }
+        when {
+            isLooping && (isLoopChanged || isReplaced) -> loop()
+            isLoopChanged && !isReplaced -> finish()
+            isReplaced || isActivated -> play()
+        }
+        invalidateDraw()
+    }
+
+    /** A motion that runs is not started over: the pointer comes to a control right before it is pressed. */
+    fun play() {
+        val duration = currentValueOf(LocalDurationAnim).medium
+        if (job?.isActive == true) return
+        if (!currentValueOf(LocalMotion).presses || duration == 0) {
+            moment = Animatable(REST)
+            return
+        }
+
+        start { animateTo(REST, tween(duration, easing = LinearEasing)) }
+    }
+
+    /** The press that has started the work moves the icon already: the loop goes on from there, not from the start. */
+    private fun loop() {
+        val duration = currentValueOf(LocalDurationAnim).large
+        if (!currentValueOf(LocalMotion).presses) return
+
+        val played = job?.takeIf { it.isActive }
+        if (played == null) {
+            start { repeat(duration) }
+        } else {
+            val current = moment
+            job = coroutineScope.launch {
+                played.join()
+                current.snapTo(0f)
+                current.repeat(duration)
+            }
+        }
+    }
+
+    private suspend fun Animatable<Float, AnimationVector1D>.repeat(duration: Int) {
+        animateTo(REST, infiniteRepeatable(tween(duration, easing = LinearEasing)))
+    }
+
+    /** The work is over: the icon goes the rest of its way and stays. */
+    private fun finish() {
+        val duration = currentValueOf(LocalDurationAnim).medium
+        val current = moment
+
+        job?.cancel()
+        job = coroutineScope.launch {
+            current.animateTo(REST, tween((duration * (REST - current.value)).toInt(), easing = LinearEasing))
+        }
+    }
+
+    /** The first moment is set at once: a coroutine starts later, and the drawn look would flash for a frame. */
+    private fun start(animation: suspend Animatable<Float, AnimationVector1D>.() -> Unit) {
+        job?.cancel()
+        moment = Animatable(0f).also { started -> job = coroutineScope.launch { started.animation() } }
+        invalidateDraw()
+    }
+}

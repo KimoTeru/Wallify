@@ -30,7 +30,7 @@ fun Modifier.animatedBackground(
     val animatedColor by animateColorAsState(
         targetValue = if (visible) color else Color.Transparent,
         animationSpec = animationSpec,
-        label = color.toString()
+        label = "animatedBackground"
     )
     return this.background(animatedColor)
 }
