@@ -11,12 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** Tile with a value and its small uppercase caption, e.g. the number of downloads. */
+/**
+ * Tile with a value and its small uppercase caption, e.g. the number of downloads. In a card it is recessed; right on
+ * the background of a screen it is a card itself: pass [GlassLevel.Standard] as [level].
+ */
 @Composable
 fun GlassStat(
     modifier: Modifier = Modifier,
     value: String,
-    label: String
+    label: String,
+    level: GlassLevel = GlassLevel.Sub
 ) {
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
@@ -25,7 +29,7 @@ fun GlassStat(
 
     Column(
         modifier = modifier
-            .glassSurface(GlassLevel.Sub, RoundedCornerShape(appCorner.medium))
+            .glassSurface(level, RoundedCornerShape(appCorner.small))
             .padding(horizontal = appPadding.small, vertical = appPadding.mediumSpecial),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(appPadding.smallExtra, Alignment.CenterVertically)
@@ -40,7 +44,7 @@ fun GlassStat(
         Text(
             text = label.uppercase(),
             style = appTypography.h8.semiBold,
-            color = appColor.text.subtitle,
+            color = appColor.text.common,
             textAlign = TextAlign.Center
         )
     }

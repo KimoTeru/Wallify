@@ -22,9 +22,9 @@ enum class WindowType {
 }
 
 /**
- * The room the floating navigation takes over the screens: the dock below on a phone, the rail at the start on a
- * tablet. The drawer sits beside the screens, not over them, so it takes none. The camera cutout on the start edge is
- * included where the screens reach that edge; the drawer covers it itself.
+ * The room the floating navigation takes over the screens, always below: the dock on a phone, the button of the folded
+ * rail on wider windows, so the end of a list can be scrolled clear of it. The camera cutout on the start edge is
+ * included.
  */
 val WindowType.navigationPadding: PaddingValues
     @Composable
@@ -42,8 +42,10 @@ val WindowType.navigationPadding: PaddingValues
                 start = safeStart,
                 bottom = appSize.navigation.dockHeight + appSize.navigation.dockInset
             )
-            WindowType.Medium -> PaddingValues(start = safeStart + appSize.navigation.railWidth + appPadding.medium)
-            WindowType.Expanded -> PaddingValues()
+            WindowType.Medium, WindowType.Expanded -> PaddingValues(
+                start = safeStart,
+                bottom = appSize.navigation.railWidth + appPadding.medium
+            )
         }
     }
 
@@ -67,6 +69,17 @@ fun rememberWindowType(): WindowType {
         windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> WindowType.Medium
         else -> WindowType.Compact
     }
+}
+
+/**
+ * The window has room for two columns of text beside the rail: a full desktop window, wider than the start of
+ * [WindowType.Expanded]. A screen of cards needs no such check, its grid counts the columns itself.
+ */
+@Composable
+fun rememberIsWideWindow(): Boolean {
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    val isWide = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
+    return isWide && rememberWindowType() == WindowType.Expanded
 }
 
 /**

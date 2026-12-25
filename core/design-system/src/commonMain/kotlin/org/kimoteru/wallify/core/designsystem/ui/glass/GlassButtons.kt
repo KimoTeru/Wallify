@@ -5,10 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,17 +19,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
 
-/** Look of a [GlassButton]: glass capsule, solid inverted capsule for the main action, ghost for quiet ones. */
+/**
+ * Look of a [GlassButton]: glass, solid inverted for the main action, ghost for quiet ones, [Danger] for the one that
+ * cannot be undone.
+ */
 enum class GlassButtonStyle {
     Glass,
     Solid,
-    Ghost
+    Ghost,
+    Danger
 }
 
+/**
+ * [progress] is shown while the action of the button runs. A button that goes through several labels (start, running,
+ * done) gives its [stage]: the label then changes with an animation. The button itself is not dimmed meanwhile, the
+ * screen decides what a press on it does.
+ */
 @Composable
 fun GlassButton(
     modifier: Modifier = Modifier,
@@ -37,43 +49,59 @@ fun GlassButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     level: GlassLevel = GlassLevel.Elevated,
+    progress: ButtonProgress? = null,
+    stage: Any? = null,
     onClick: () -> Unit
 ) {
     val appAlpha = AppTheme.alpha
     val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
     val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
 
-    val contentColor = when (style) {
-        GlassButtonStyle.Glass -> appColor.text.title
-        GlassButtonStyle.Solid -> appColor.text.reversed
-        GlassButtonStyle.Ghost -> appColor.text.subtitle
-    }
+    val fillColor = if (style == GlassButtonStyle.Danger) appColor.basic.error else appColor.basic.button.primary
+    val fill = rememberButtonFill(
+        share = (progress as? ButtonProgress.Share)?.value,
+        isSolid = style == GlassButtonStyle.Solid || style == GlassButtonStyle.Danger,
+        color = fillColor,
+        onTrack = if (style == GlassButtonStyle.Ghost) appColor.text.subtitle else appColor.text.title,
+        onFill = appColor.text.reversed
+    )
+
+    // A capsule at the usual height; with two lines of text the corner stays and still fits the corner of a panel.
+    val shape = RoundedCornerShape(appCorner.large)
 
     Row(
         modifier = modifier
             .alpha(if (enabled) appAlpha.full else appAlpha.medium)
-            .clip(CircleShape)
+            .heightIn(min = appSize.control.height)
+            .clip(shape)
             .applyIf(style) { buttonStyle ->
                 when (buttonStyle) {
-                    GlassButtonStyle.Glass -> glassSurface(level, CircleShape)
-                    GlassButtonStyle.Solid -> background(appColor.basic.button.primary)
-                    GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, CircleShape)
+                    GlassButtonStyle.Glass -> glassSurface(level, shape)
+                    GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, shape)
+                    GlassButtonStyle.Solid, GlassButtonStyle.Danger -> {
+                        background(fillColor.withAlpha(appAlpha.small))
+                    }
                 }
             }
+            .buttonFill(fill)
+            .applyIfComposable(progress != null) {
+                progress?.let { buttonProgress(progress = it, contentColor = fill.contentColor) } ?: this
+            }
             .debouncedClickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .splitColor(fill)
             .padding(horizontal = appPadding.largeSpecial, vertical = appPadding.mediumSpecial),
-        horizontalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        icon?.let { AppIcon(icon = it, tint = contentColor, size = appSize.icon.mediumSpecial) }
-
-        Text(
+        ButtonLabel(
             text = text,
-            style = appTypography.h6.semiBold,
-            color = contentColor
+            icon = icon,
+            progress = progress,
+            contentColor = fill.contentColor,
+            stage = stage
         )
     }
 }

@@ -9,8 +9,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
+import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalOverlayHost
 import org.kimoteru.wallify.core.designsystem.ui.glass.OverlayHost
+import org.kimoteru.wallify.core.designsystem.ui.system_bars.SystemBarsGradient
 
 /**
  * Shared Haze state of the current blur scope, or null when there is no [BlurHost].
@@ -23,7 +26,7 @@ internal val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
  * (`FloatingBarScreen` does it for its list), the frosted bars (top bar, dock, rail) are siblings of that content,
  * and the overlays of the screen (`ScreenOverlay`: sheets and dialogs) are drawn here, after everything the screen
  * owns. The host itself is no source: an effect inside a source cannot sample it. See `docs/design/foundations.md`
- * § Блюр.
+ * § Блюр. Without a state no surface samples the screen, so the plain material gets none.
  */
 @Composable
 fun BlurHost(
@@ -32,15 +35,47 @@ fun BlurHost(
 ) {
     val hazeState = rememberHazeState()
     val overlayHost = remember { OverlayHost() }
+    val hasBlur = LocalGlassLook.current.material != GlassMaterial.Plain
 
     CompositionLocalProvider(
-        LocalHazeState provides hazeState,
+        LocalHazeState provides hazeState.takeIf { hasBlur },
         LocalOverlayHost provides overlayHost
     ) {
         Box(modifier = modifier) {
             content()
 
+            SystemBarsGradient()
+
             overlayHost.content?.invoke(this)
+        }
+    }
+}
+
+/**
+ * Glass inside the scrolling content of a screen: a panel over its own photo. The content of the screen is the blur
+ * source of the bars, and an effect inside a source cannot sample it, so [backdrop] is a source of its own here and
+ * the panels of [content] are its siblings. [backdrop] fills the place [content] takes, or sets a larger one itself
+ * with [modifier].
+ */
+@Composable
+fun GlassBackdrop(
+    modifier: Modifier = Modifier,
+    backdrop: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val hazeState = rememberHazeState()
+    val hasBlur = LocalGlassLook.current.material != GlassMaterial.Plain
+
+    CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { hasBlur }) {
+        Box(modifier = modifier) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .blurSource(),
+                content = backdrop
+            )
+
+            content()
         }
     }
 }
