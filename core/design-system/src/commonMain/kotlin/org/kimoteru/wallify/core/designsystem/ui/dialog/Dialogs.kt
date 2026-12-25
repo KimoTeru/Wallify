@@ -244,48 +244,64 @@ fun DefaultDialog(
 
         content?.invoke()
 
-        if (primaryButtonText != null && onPrimaryClick != null) {
-            DefaultTextIconButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (isNeedLargePaddingPrimaryButton) appPadding.medium else appPadding.largeSpecial),
-                text = primaryButtonText,
-                icon = primaryButtonIcon,
-                enabled = primaryButtonEnabled,
-                textStyle = primaryButtonTextStyle,
-                backgroundColor = primaryButtonColor,
-                onClick = onPrimaryClick
-            )
-        }
+        DialogButton(
+            topPadding = if (isNeedLargePaddingPrimaryButton) appPadding.medium else appPadding.largeSpecial,
+            text = primaryButtonText,
+            icon = primaryButtonIcon,
+            enabled = primaryButtonEnabled,
+            textStyle = primaryButtonTextStyle,
+            color = primaryButtonColor,
+            onClick = onPrimaryClick
+        )
 
-        if (secondaryButtonText != null && onSecondaryClick != null) {
-            DefaultTextIconButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (primaryButtonText != null && onPrimaryClick != null) appPadding.small else appPadding.largeSpecial),
-                text = secondaryButtonText,
-                icon = secondaryButtonIcon,
-                enabled = secondaryButtonEnabled,
-                textStyle = secondaryButtonTextStyle,
-                backgroundColor = secondaryButtonColor,
-                onClick = onSecondaryClick
-            )
-        }
+        val hasPrimaryButton = primaryButtonText != null && onPrimaryClick != null
 
-        if (tertiaryButtonText != null && onTertiaryClick != null) {
-            DefaultTextIconButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = appPadding.small),
-                text = tertiaryButtonText,
-                icon = tertiaryButtonIcon,
-                enabled = tertiaryButtonEnabled,
-                textStyle = tertiaryButtonTextStyle,
-                backgroundColor = tertiaryButtonColor,
-                onClick = onTertiaryClick
-            )
-        }
+        DialogButton(
+            topPadding = if (hasPrimaryButton) appPadding.small else appPadding.largeSpecial,
+            text = secondaryButtonText,
+            icon = secondaryButtonIcon,
+            enabled = secondaryButtonEnabled,
+            textStyle = secondaryButtonTextStyle,
+            color = secondaryButtonColor,
+            onClick = onSecondaryClick
+        )
+
+        DialogButton(
+            topPadding = appPadding.small,
+            text = tertiaryButtonText,
+            icon = tertiaryButtonIcon,
+            enabled = tertiaryButtonEnabled,
+            textStyle = tertiaryButtonTextStyle,
+            color = tertiaryButtonColor,
+            onClick = onTertiaryClick
+        )
     }
+}
+
+/** One full-width button of [DefaultDialog]; without a [text] or an [onClick] there is no button. */
+@Composable
+private fun DialogButton(
+    topPadding: Dp,
+    text: String?,
+    icon: @Composable (() -> Unit)?,
+    enabled: Boolean,
+    textStyle: TextStyle,
+    color: Color,
+    onClick: (() -> Unit)?
+) {
+    if (text == null || onClick == null) return
+
+    DefaultTextIconButton(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = topPadding),
+        text = text,
+        icon = icon,
+        enabled = enabled,
+        textStyle = textStyle,
+        backgroundColor = color,
+        onClick = onClick
+    )
 }
 
 @Composable
