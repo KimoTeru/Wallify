@@ -9,6 +9,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
 import kotlinx.coroutines.runBlocking
 import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
 import org.kimoteru.wallify.core.model.window.WindowGeometry
@@ -16,6 +17,7 @@ import org.kimoteru.wallify.core.model.window.WindowPlacementMode
 
 private const val DEFAULT_WIDTH = 1100f
 private const val DEFAULT_HEIGHT = 800f
+private const val MIN_VISIBLE_WIDTH = 100
 
 /**
  * [minSize] is the smallest window allowed: a stored size below it (or no stored geometry) is replaced by the
@@ -30,7 +32,7 @@ internal fun WindowGeometry?.orDefault(minSize: DpSize): WindowGeometry =
 internal fun rememberWindowState(geometry: WindowGeometry): WindowState {
     val x = geometry.x
     val y = geometry.y
-    val position = if (x != null && y != null && isOnScreen(x, y)) {
+    val position = if (x != null && y != null && isOnScreen(x, y, geometry.width)) {
         WindowPosition(x.dp, y.dp)
     } else {
         WindowPosition.PlatformDefault
@@ -76,7 +78,15 @@ internal class WindowGeometrySaver(
     fun saveBlocking(state: WindowState) = runBlocking { save(state) }
 }
 
-private fun isOnScreen(x: Float, y: Float): Boolean =
-    GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.any { screen ->
-        screen.defaultConfiguration.bounds.contains(x.toInt(), y.toInt())
+/**
+ * Whether enough of the top edge is on some screen to grab the title bar. The corner alone is not the measure: a window
+ * pushed a little over the left edge is still in its place.
+ */
+private fun isOnScreen(x: Float, y: Float, width: Float): Boolean {
+    val topEdge = Rectangle(x.toInt(), y.toInt(), width.toInt(), 1)
+
+    return GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.any { screen ->
+        val visible = screen.defaultConfiguration.bounds.intersection(topEdge)
+        !visible.isEmpty && visible.width >= MIN_VISIBLE_WIDTH
     }
+}
