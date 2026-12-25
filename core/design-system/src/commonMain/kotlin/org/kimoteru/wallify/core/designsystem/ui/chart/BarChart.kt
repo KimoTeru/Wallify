@@ -35,14 +35,16 @@ fun BarChart(
     maxLabel: String,
     contentDescription: String,
     highlightIndex: Int = values.lastIndex,
-    barColor: Color = AppTheme.color.text.title.withAlpha(AppTheme.alpha.medium),
-    highlightColor: Color = AppTheme.color.text.title,
+    barColor: Color = AppTheme.color.basic.primary.withAlpha(AppTheme.alpha.medium),
+    highlightColor: Color = AppTheme.color.basic.primary,
     trackColor: Color = AppTheme.color.glass.divider,
     labelStyle: TextStyle = AppTheme.typography.h8.medium,
     labelColor: Color = AppTheme.color.text.subtitle
 ) {
     val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+
+    val growth = rememberGrowth()
 
     Column(
         modifier = modifier.clearAndSetSemantics { this.contentDescription = contentDescription },
@@ -71,7 +73,7 @@ fun BarChart(
             val radius = CornerRadius(barWidth / 2, barWidth / 2)
 
             values.forEachIndexed { index, value ->
-                val barHeight = (value / maxValue * size.height).coerceAtLeast(minBarHeight)
+                val barHeight = (value / maxValue * size.height * growth.value).coerceAtLeast(minBarHeight)
                 drawRoundRect(
                     color = when {
                         index == highlightIndex -> highlightColor

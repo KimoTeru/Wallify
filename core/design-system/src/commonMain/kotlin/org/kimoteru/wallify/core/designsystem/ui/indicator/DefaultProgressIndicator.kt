@@ -73,7 +73,9 @@ fun DefaultProgressIndicator(
         modifier = modifier
             .size(appSize.progressIndicator.sizeMedium)
             .drawWithCache {
-                val gradientBrush = Brush.sweepGradient(colors = listOf(Color.Transparent, arcColor, arcColor, Color.Transparent))
+                val gradientBrush = Brush.sweepGradient(
+                    colors = listOf(Color.Transparent, arcColor, arcColor, Color.Transparent)
+                )
                 val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
                 val radius = size.minDimension / 2 - stroke.width
                 val center = Offset(size.width / 2, size.height / 2)

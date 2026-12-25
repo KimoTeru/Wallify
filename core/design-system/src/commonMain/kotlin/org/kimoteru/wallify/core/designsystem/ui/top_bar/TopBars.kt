@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,11 +74,14 @@ fun DefaultTopBar(
     actionsRight: @Composable RowScope.() -> Unit = {}
 ) {
     val appPadding = AppTheme.padding
+    val appSize = AppTheme.size
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(paddingValues),
+            .padding(paddingValues)
+            // As high as with a button in it, so the title stays in place from screen to screen.
+            .heightIn(min = appSize.control.iconButton),
         verticalAlignment = Alignment.CenterVertically
     ) {
         actionsLeft()

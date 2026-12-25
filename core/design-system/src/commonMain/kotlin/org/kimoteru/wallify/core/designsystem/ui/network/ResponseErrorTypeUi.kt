@@ -27,7 +27,7 @@ enum class ResponseErrorTypeUi(
     internal val domain: ResponseErrorType,
     val title: StringResource,
     val description: StringResource,
-    val hasCode: Boolean = true,
+    val hasCode: Boolean = true
 ) {
     Network(
         domain = ResponseErrorType.Network,
@@ -69,7 +69,7 @@ enum class ResponseErrorTypeUi(
         domain = ResponseErrorType.Unknown,
         title = Res.string.error_dialog_title,
         description = Res.string.error_unknown_description
-    ),
+    )
 }
 
 fun ResponseErrorTypeUi.toDomain(): ResponseErrorType = domain

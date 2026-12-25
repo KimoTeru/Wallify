@@ -24,7 +24,7 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 fun Sparkline(
     modifier: Modifier = Modifier,
     values: List<Long>,
-    lineColor: Color = AppTheme.color.text.title
+    lineColor: Color = AppTheme.color.basic.primary
 ) {
     val appAlpha = AppTheme.alpha
     val appBorderWidth = AppTheme.borderWidth
