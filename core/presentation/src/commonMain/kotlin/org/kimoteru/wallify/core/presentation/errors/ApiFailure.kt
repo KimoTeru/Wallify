@@ -25,7 +25,7 @@ sealed interface ApiFailure<out E : ApiError> {
  */
 fun <E : ApiError> resolveApiFailure(
     error: ResponseError,
-    typed: E?,
+    typed: E?
 ): ApiFailure<E> = when {
     error.type == ResponseErrorType.RateLimited -> ApiFailure.RateLimited
     typed != null -> ApiFailure.Typed(typed)

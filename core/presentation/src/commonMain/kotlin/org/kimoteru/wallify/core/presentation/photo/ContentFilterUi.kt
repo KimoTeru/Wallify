@@ -9,10 +9,10 @@ import org.kimoteru.wallify.core.resources.generated.resources.content_filter_lo
 /** Label of a content filter. */
 enum class ContentFilterUi(
     internal val domain: ContentFilter,
-    val label: StringResource,
+    val label: StringResource
 ) {
     Low(ContentFilter.Low, Res.string.content_filter_low),
-    High(ContentFilter.High, Res.string.content_filter_high),
+    High(ContentFilter.High, Res.string.content_filter_high)
 }
 
 fun ContentFilterUi.toDomain(): ContentFilter = domain

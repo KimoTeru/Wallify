@@ -12,11 +12,11 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_m
 enum class PhotoLayoutUi(
     internal val domain: PhotoLayout,
     val label: StringResource,
-    val gridMode: PhotoGridMode,
+    val gridMode: PhotoGridMode
 ) {
     Masonry(PhotoLayout.Masonry, Res.string.settings_layout_masonry, PhotoGridMode.Masonry),
     Grid(PhotoLayout.Grid, Res.string.settings_layout_grid, PhotoGridMode.Grid),
-    List(PhotoLayout.List, Res.string.settings_layout_list, PhotoGridMode.List),
+    List(PhotoLayout.List, Res.string.settings_layout_list, PhotoGridMode.List)
 }
 
 fun PhotoLayoutUi.toDomain(): PhotoLayout = domain

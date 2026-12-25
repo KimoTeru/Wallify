@@ -11,8 +11,8 @@ import org.kimoteru.wallify.core.resources.generated.resources.error_collection_
  */
 enum class CollectionApiError(
     override val code: Int,
-    override val message: StringResource? = null,
+    override val message: StringResource? = null
 ) : ApiError {
     FORBIDDEN(403, Res.string.error_collection_forbidden),
-    NOT_FOUND(404, Res.string.error_collection_not_found),
+    NOT_FOUND(404, Res.string.error_collection_not_found)
 }

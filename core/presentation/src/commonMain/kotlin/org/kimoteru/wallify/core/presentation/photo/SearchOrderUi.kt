@@ -9,10 +9,10 @@ import org.kimoteru.wallify.core.resources.generated.resources.order_relevant
 /** Label of a search order. */
 enum class SearchOrderUi(
     internal val domain: SearchOrder,
-    val label: StringResource,
+    val label: StringResource
 ) {
     Relevant(SearchOrder.Relevant, Res.string.order_relevant),
-    Latest(SearchOrder.Latest, Res.string.order_latest),
+    Latest(SearchOrder.Latest, Res.string.order_latest)
 }
 
 fun SearchOrderUi.toDomain(): SearchOrder = domain

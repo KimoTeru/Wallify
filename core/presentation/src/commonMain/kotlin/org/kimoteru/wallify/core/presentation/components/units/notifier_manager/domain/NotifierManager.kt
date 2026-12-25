@@ -13,11 +13,20 @@ interface NotifierManager {
     fun showShort(message: String)
     fun showLong(message: String)
 
+    /** Tells that something is done with the photo [imageUrl]. */
+    fun showDone(message: String, imageUrl: String)
+
     /**
-     * Shows [message] with a button [actionLabel]; pressing it closes the snackbar and calls [onAction]. Returns the
-     * shown snackbar for [dismiss], or `null` when [message] is blank and nothing is shown.
+     * Shows [message] with a button [actionLabel]; pressing it closes the snackbar and calls [onAction]. [imageUrl] is
+     * the photo of a finished action. Returns the shown snackbar for [dismiss], or `null` when [message] is blank and
+     * nothing is shown.
      */
-    fun showWithAction(message: String, actionLabel: String, onAction: () -> Unit): NotifierModel?
+    fun showWithAction(
+        message: String,
+        actionLabel: String,
+        imageUrl: String? = null,
+        onAction: () -> Unit
+    ): NotifierModel?
 
     /** Closes [model] if it is still on screen; another snackbar shown after it stays. */
     fun dismiss(model: NotifierModel)
