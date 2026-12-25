@@ -91,13 +91,14 @@ private const val DEFAULT_DENIED_REASON = "access_denied"
 
 /**
  * Only the permissions the screens use; the user sees the list on the authorization page. `write_photos` is needed by
- * [PhotosApi.updatePhoto] alone, which no screen calls: add it here together with the first such screen.
+ * [PhotosApi.updatePhoto]; a session from before it was asked for has to sign in again to change a photo.
  */
 private val OAUTH_SCOPES = listOf(
     "public",
     "read_user",
     "write_user",
     "read_photos",
+    "write_photos",
     "read_collections",
     "write_collections"
 )

@@ -19,5 +19,5 @@ interface RequestStatsCollector {
 data class RequestRecord(
     val endpoint: String,
     val rateLimit: Int?,
-    val rateLimitRemaining: Int?,
+    val rateLimitRemaining: Int?
 )

@@ -13,7 +13,7 @@ import org.kimoteru.wallify.core.network.model.response.user.toDomain
 @Serializable
 data class CollectionResponse(
     @SerialName("id")
-    val id: Int,
+    val id: String,
 
     @SerialName("title")
     val title: String,

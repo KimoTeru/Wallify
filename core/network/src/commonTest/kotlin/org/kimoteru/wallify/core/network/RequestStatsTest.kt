@@ -82,7 +82,7 @@ class RequestStatsTest {
 private fun client(
     collector: RequestStatsCollectorImpl,
     status: HttpStatusCode,
-    headers: Headers,
+    headers: Headers
 ): HttpClient = HttpClientFactory(
     networkConfig = StaticNetworkConfig(baseUrl = "https://api.example.com/"),
     headersCollector = HeadersCollectorRepositoryImpl(),
