@@ -16,16 +16,16 @@ interface CollectionRepository {
     fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>>
 
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend. */
-    fun getCollectionFlow(id: Int): Flow<Resource<PhotoCollection>>
+    fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>>
 
     fun getCollectionPhotosFlow(
-        id: Int,
+        id: String,
         orientation: PhotoOrientation? = null,
         order: PhotosOrder? = null
     ): Flow<PagingData<Photo>>
 
     /** Behaves like [getCollectionFlow]. */
-    fun getRelatedCollectionsFlow(id: Int): Flow<Resource<List<PhotoCollection>>>
+    fun getRelatedCollectionsFlow(id: String): Flow<Resource<List<PhotoCollection>>>
 
     suspend fun createCollection(
         title: String,
@@ -35,16 +35,16 @@ interface CollectionRepository {
 
     /** `null` arguments leave the field as it is. */
     suspend fun updateCollection(
-        id: Int,
+        id: String,
         title: String? = null,
         description: String? = null,
         isPrivate: Boolean? = null
     ): Response<PhotoCollection>
 
-    suspend fun deleteCollection(id: Int): Response<Unit>
+    suspend fun deleteCollection(id: String): Response<Unit>
 
     /** Adding a photo that is already in the collection has no effect. */
-    suspend fun addPhotoToCollection(collectionId: Int, photoId: String): Response<CollectionPhotoChange>
+    suspend fun addPhotoToCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange>
 
-    suspend fun removePhotoFromCollection(collectionId: Int, photoId: String): Response<CollectionPhotoChange>
+    suspend fun removePhotoFromCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange>
 }

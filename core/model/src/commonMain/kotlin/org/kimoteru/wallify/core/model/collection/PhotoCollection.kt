@@ -10,7 +10,7 @@ import org.kimoteru.wallify.core.model.user.User
  */
 @Serializable
 data class PhotoCollection(
-    val id: Int,
+    val id: String,
     val title: String,
     val description: String?,
     val totalPhotos: Int,

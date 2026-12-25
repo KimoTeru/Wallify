@@ -22,7 +22,7 @@ data class RequestStats(
     val rateLimit: RateLimit? = null,
 
     @SerialName("daily")
-    val daily: List<DailyRequests> = emptyList(),
+    val daily: List<DailyRequests> = emptyList()
 ) {
     companion object {
         val Empty: RequestStats = RequestStats()
@@ -36,7 +36,7 @@ data class DailyRequests(
     val day: Long,
 
     @SerialName("count")
-    val count: Long,
+    val count: Long
 )
 
 /** [endpoint] is the method and the path template, e.g. `GET /photos/{id}`. */
@@ -46,7 +46,7 @@ data class EndpointStat(
     val endpoint: String,
 
     @SerialName("count")
-    val count: Long,
+    val count: Long
 )
 
 /**
@@ -67,5 +67,5 @@ data class RateLimit(
     val receivedAtMillis: Long = 0L,
 
     @SerialName("is_estimated")
-    val isEstimated: Boolean = false,
+    val isEstimated: Boolean = false
 )

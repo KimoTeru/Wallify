@@ -37,9 +37,12 @@ interface PhotoRepository {
 
     /**
      * Reports that the app downloads the photo; call it every time before the file is fetched.
-     * Returns the URL of the file in [quality], which the browser saves instead of showing.
+     * Returns the URL of the file in [quality]. The downloads of the user go through [DownloadRepository].
      */
     suspend fun trackDownload(photoId: String, quality: ImageQuality): Response<String>
+
+    /** Weight of the original file in bytes. The image server answers it, so the request limit is not spent. */
+    suspend fun getOriginalSize(photo: Photo): Response<Long>
 
     /** Needs the user token with the photo write scope. */
     suspend fun updatePhoto(id: String, params: UpdatePhotoParams): Response<Photo>
