@@ -23,7 +23,7 @@ fun RefreshErrorEffect(
     paging: LazyPagingItems<*>,
     retryLists: Set<Long>,
     onChange: (list: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRetried: (list: Long) -> Unit,
+    onRetried: (list: Long) -> Unit
 ) {
     val list = currentCompositeKeyHashCode
     val hasItems = paging.itemCount > 0

@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 /**
  * Requests to refresh the list on screen that do not come from a gesture (the F5 and Cmd/Ctrl+R keys of the desktop
  * window). The window makes them with [rememberRefreshRequests], passes them to `AppTheme` and calls [request]; the
- * lists do not subscribe: `rememberRefreshLine` does.
+ * lists do not subscribe: `rememberRefreshIndicator` does.
  */
 @Stable
 class RefreshRequests {
