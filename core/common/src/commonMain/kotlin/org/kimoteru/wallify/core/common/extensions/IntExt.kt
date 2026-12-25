@@ -9,7 +9,7 @@ val Int.half: Int get() = this / 2
 val Int.quarter: Int get() = this / 4
 val Int.fifth: Int get() = this / 5
 
-val Int?.isPair: Boolean get() =  this != null && this % 2 == 0
+val Int?.isPair: Boolean get() = this != null && this % 2 == 0
 
 val Int?.isMoreZero: Boolean get() = this != null && this > 0
 val Int?.isMoreOne: Boolean get() = this != null && this > 1

@@ -27,6 +27,15 @@ class ExtensionsTest {
     }
 
     @Test
+    fun millionsHaveOneDigitAfterThePoint() {
+        assertEquals("25.6", (4128L * 6192L).toMillionsString())
+        assertEquals("4.6", 4_644_244L.toMillionsString())
+        assertEquals("24.0", 24_000_000L.toMillionsString())
+        assertEquals("0.1", 900L.toMillionsString())
+        assertEquals("0.0", 0L.toMillionsString())
+    }
+
+    @Test
     fun toCompactStringShortensBigCounters() {
         assertEquals("999", 999L.toCompactString())
         assertEquals("1k", 1_000L.toCompactString())

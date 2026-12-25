@@ -9,7 +9,7 @@ import kotlinx.coroutines.CancellationException
 data class ResponseError(
     val message: String,
     val code: Int = DEBUG_ERROR_CODE,
-    val isRateLimited: Boolean = false,
+    val isRateLimited: Boolean = false
 ) {
     /** Kind of the failure, for the screen to pick its text. */
     val type: ResponseErrorType
