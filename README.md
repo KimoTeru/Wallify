@@ -50,21 +50,49 @@ Wallify/
 │   ├── design-system/   # Theme, tokens, UI components
 │   └── resources/       # All strings, fonts and images (public Res)
 ├── feature/
-│   ├── root/            # Top-level navigation graph, error dialog, snackbars, offline banner
+│   ├── root/            # Top-level navigation graph, snackbars (a failed action, no internet)
 │   ├── splash/
 │   ├── auth/            # Sign-in screen, shown until the user has a session
 │   ├── main/            # Tabs of the signed-in user: dock, rail or drawer
 │   ├── feed/            # Photo feed with search and filters
 │   ├── topics/          # Curated topics and their photos
 │   ├── random/          # Random photos
-│   ├── photo/           # Photo details: EXIF, statistics, collections, download
+│   ├── photo/           # Photo details: EXIF, tags, the user's collections, download
 │   ├── profile/         # Photographer profile and the user's own studio
-│   └── settings/        # Account, color scheme, service numbers
+│   └── settings/        # Account, theme, language, layouts, image quality, request statistics
 └── build-logic/         # Convention plugins
 ```
 
-The module dependency graph and the rules behind it are in
+An arrow points from a module to what it depends on. Screens never reach the network, the database or the storage:
+they see only the interfaces of `core:domain`, and `core:data` implements them.
+
+```mermaid
+flowchart TB
+    apps["androidApp, desktopApp"] --> features["feature:*"]
+    apps --> data["core:data"]
+    features --> presentation["core:presentation"]
+    features --> domain["core:domain"]
+    presentation --> designSystem["core:design-system"]
+    data --> domain
+    data --> infra["core:network, core:database,<br/>core:datastore, core:storage"]
+    domain --> model["core:model"]
+    infra --> model
+```
+
+The full graph and the rules behind it are in
 [`docs/architecture/overview.md`](docs/architecture/overview.md).
+
+## Design Decisions
+
+- **The database is the single source of truth.** Screens read Room, the network only writes into it. Saved photos
+  appear at once and stay available offline, and a list is asked for again only when it is older than its lifetime:
+  the demo key allows 50 requests an hour.
+- **One result type.** Every data operation returns `Response<T>`; failures are told apart by their type, not by the
+  codes of a particular backend. Everything specific to the backend lives in `core:network`.
+- **A failure never hides content.** With something on screen it goes to a snackbar with a repeat, without it the
+  message takes the place of the content.
+- **Blur only where it is seen.** The top bar, the dock and the sheets blur what is under them; cards and buttons use
+  a plain translucent tone, because every effect over a scrolling list is computed again on each frame.
 
 ## Getting Started
 
@@ -108,6 +136,8 @@ download tracking and attribution (`docs/architecture/data.md` § Бэкенд �
   (`docs/setup/config-and-secrets.md` § Вход пользователя). Nothing is downloaded and no server of your own is needed.
 - The secret key is built into the application. For a public release move requests that need it behind your own proxy
   (`docs/setup/config-and-secrets.md`).
+- The session token is stored unencrypted in the app's private storage: the sandbox on Android, `~/.wallify` on Desktop,
+  which only the owner of the account on the computer can open.
 
 ## License
 
