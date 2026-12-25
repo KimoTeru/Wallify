@@ -9,6 +9,8 @@
     <string name="common_apply">Apply</string>
     <!-- Button of a filter dialog that clears the chosen values -->
     <string name="common_reset">Reset</string>
+    <!-- Button of a form that saves the changes -->
+    <string name="common_save">Save</string>
     <!-- Message of a photo list that has nothing to show -->
     <string name="common_photos_empty">No photos here yet</string>
     <!-- Screen reader description of the line at the top of a list while the list is refreshing -->
@@ -19,6 +21,10 @@
     <string name="common_close">Close</string>
     <!-- Screen reader description of the icon button that clears the text of a search field -->
     <string name="common_clear">Clear</string>
+    <!-- Screen reader description of the icon button that enlarges a photo -->
+    <string name="common_zoom_in">Zoom in</string>
+    <!-- Screen reader description of the icon button that makes an enlarged photo smaller -->
+    <string name="common_zoom_out">Zoom out</string>
     <!-- Screen reader description of a photo card in a list that does not show the author -->
     <string name="common_photo">Photo</string>
     <!-- Screen reader description of the button in the title bar of the desktop window -->
@@ -69,6 +75,8 @@
     <string name="error_profile_invalid">Some fields were not accepted. Check them and try again.</string>
     <!-- Failure snackbar of saving the profile: the session has no right to change the profile (HTTP 403) -->
     <string name="error_profile_forbidden">The app has no permission to change your profile. Sign in again.</string>
+    <!-- Failure snackbar of saving a photo: the session has no right to change photos (HTTP 403) -->
+    <string name="error_photo_forbidden">The app has no permission to change your photos. Sign in again.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the code from the browser (HTTP 400) -->
     <string name="error_auth_code_rejected">The sign-in was not completed. Please try again.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the app itself (HTTP 401) -->
@@ -113,19 +121,52 @@
     <string name="nav_feed">All photos</string>
     <!-- Main navigation: photos grouped by topic; also the title of that screen -->
     <string name="nav_topics">Curated</string>
+    <!-- Main navigation: collections of the whole photo service; also the title of that screen -->
+    <string name="nav_collections">Collections</string>
     <!-- Main navigation: random photos; also the title of that screen -->
     <string name="nav_random">Random</string>
     <!-- Main navigation: the profile of the signed-in user -->
     <string name="nav_studio">Studio</string>
     <!-- Main navigation: the settings screen; also the title of that screen -->
     <string name="nav_settings">Settings</string>
+    <!-- Name of the round button in the corner that opens the main navigation, for screen readers -->
+    <string name="nav_menu">Menu</string>
 
     <!-- Hint of the search field above the photo feed -->
     <string name="feed_search_hint">Search photos</string>
+    <!-- Tab of the search results: people who publish photos -->
+    <string name="feed_tab_users">Authors</string>
+    <!-- Message of the search results when no author was found -->
+    <string name="feed_users_empty">No authors found</string>
+    <!-- Title over the large photo at the top of the feed: one random photo, a new one every day -->
+    <string name="feed_photo_of_the_day">Photo of the day</string>
     <!-- Title of the search filters sheet and dialog -->
     <string name="feed_filters_title">Search filters</string>
     <!-- Note under the title of the search filters: they work only together with a search text -->
     <string name="feed_filters_note">Filters apply to search results.</string>
+    <!-- Menu of the menu bar: what is done with the open photo and the window -->
+    <string name="menu_file">File</string>
+    <!-- Menu of the menu bar: how the content is shown -->
+    <string name="menu_view">View</string>
+    <!-- Menu of the menu bar: the screens of the app -->
+    <string name="menu_go">Go</string>
+    <!-- Menu of the menu bar: the window itself -->
+    <string name="menu_window">Window</string>
+    <!-- Item of the menu bar: loads the list on screen again -->
+    <string name="command_refresh">Refresh</string>
+    <!-- Item of the menu bar: returns an enlarged photo to its own size -->
+    <string name="command_zoom_reset">Actual size</string>
+    <!-- Item of the menu bar: opens the search of photos -->
+    <string name="command_search">Search photos</string>
+    <!-- Item of the menu bar -->
+    <string name="command_minimize">Minimize</string>
+    <!-- Item of the menu bar: the window takes the whole screen or leaves it -->
+    <string name="command_full_screen">Full screen</string>
+    <!-- Item of the menu bar -->
+    <string name="command_close_window">Close window</string>
+    <!-- Section title of the settings of the desktop app: the list of the keys -->
+    <string name="settings_shortcuts">Keyboard shortcuts</string>
+
     <!-- Section of the search filters: orientation of the photo -->
     <string name="feed_filter_orientation">Orientation</string>
     <!-- Section of the search filters: dominant color of the photo -->
@@ -164,8 +205,16 @@
     <string name="color_blue">Blue</string>
     <!-- Order of search results: the best match first -->
     <string name="order_relevant">Relevant</string>
-    <!-- Order of search results: the newest first -->
+    <!-- Order of photos: the newest first -->
     <string name="order_latest">Latest</string>
+    <!-- Order of photos: the oldest first -->
+    <string name="order_oldest">Oldest</string>
+    <!-- Order of photos: the most popular first -->
+    <string name="order_popular">Popular</string>
+    <!-- Order of photos: the most viewed first -->
+    <string name="order_views">Most viewed</string>
+    <!-- Order of photos: the most downloaded first -->
+    <string name="order_downloads">Most downloaded</string>
     <!-- Content filter value: the backend default -->
     <string name="content_filter_low">Standard</string>
     <!-- Content filter value: removes content that may be unsuitable for younger audiences -->
@@ -178,10 +227,113 @@
     <string name="photo_attribution">Photo by %1$s on Unsplash</string>
     <!-- Button that opens the photo page of the photo service in the browser -->
     <string name="photo_open_source">Open on Unsplash</string>
-    <!-- Button that downloads the photo through the browser -->
+    <!-- Button and command: opens the share menu of the system with the link to the original picture -->
+    <string name="photo_share">Share the photo</string>
+    <!-- Message where the system has no share menu: the link is in the clipboard instead -->
+    <string name="photo_link_copied">The link is copied</string>
+    <!-- Button that downloads the photo -->
     <string name="photo_download">Download</string>
+    <!-- The same button while the photo is downloaded and the weight is not known yet; opens the downloads -->
+    <string name="photo_downloading">Downloading…</string>
+    <!-- The same button while the photo is downloaded; %1$d is the number of percents, then a percent sign -->
+    <string name="photo_downloading_percent">Downloading %1$d%</string>
+    <!-- The same button after the download: shows the file in its folder -->
+    <string name="downloads_reveal">Show in folder</string>
+    <!-- The same button after the download on a phone: opens the file in the gallery -->
+    <string name="downloads_open_file">Open the photo file</string>
+    <!-- Title of the screen of the downloads and its item in the menu bar -->
+    <string name="downloads_title">Downloads</string>
+    <!-- The screen of the downloads has nothing to show -->
+    <string name="downloads_empty">Nothing downloaded yet</string>
+    <!-- Hint on the empty screen of the downloads -->
+    <string name="downloads_empty_description">Open a photo and press “Download”: it will appear here.</string>
+    <!-- Button that takes the ended downloads off the list; the files stay -->
+    <string name="downloads_clear">Clear the list</string>
+    <!-- Button that opens the photo of a download in the app, for screen readers -->
+    <string name="downloads_open_photo">Open the photo</string>
+    <!-- Button that stops a download -->
+    <string name="downloads_cancel">Cancel the download</string>
+    <!-- Button that takes an ended download off the list; the file stays -->
+    <string name="downloads_remove">Remove from the list</string>
+    <!-- State of a download that waits for its turn -->
+    <string name="downloads_waiting">In the queue</string>
+    <!-- State of a download that has failed -->
+    <string name="downloads_failed">Not downloaded</string>
+    <!-- State of a running download; %1$s of %2$s megabytes -->
+    <string name="downloads_progress">%1$s of %2$s MB</string>
+    <!-- Message after a photo was saved -->
+    <string name="downloads_saved">The photo is saved</string>
+    <!-- Button of the message after a photo was saved -->
+    <string name="downloads_show">Show</string>
+    <!-- Message when a saved file cannot be opened -->
+    <string name="downloads_file_gone">The file is not there any more</string>
+    <!-- Section of the settings and the note in it -->
+    <string name="settings_downloads_description">Photos are saved to the Wallify folder: in Downloads on a computer, in the gallery on a phone.</string>
+    <!-- Button of the settings that opens the downloads -->
+    <string name="settings_downloads_open">Open downloads</string>
+    <!-- Caption of the size of a photo in pixels -->
+    <string name="photo_size">Size</string>
     <!-- Size of a photo in pixels; %1$d is the width, %2$d is the height -->
     <string name="photo_dimensions">%1$d × %2$d px</string>
+    <!-- Section title: the description, the place, the dates and the license of a photo -->
+    <string name="photo_about">About the photo</string>
+    <!-- Button that puts the photo on the desktop or on the home screen of a phone -->
+    <string name="photo_set_wallpaper">Set as wallpaper</string>
+    <!-- The same button while the photo is asked for -->
+    <string name="photo_wallpaper_preparing">Getting the photo…</string>
+    <!-- The same button while the system takes the picture -->
+    <string name="photo_wallpaper_applying">Setting the wallpaper…</string>
+    <!-- The same button after the photo was put on the desktop -->
+    <string name="photo_wallpaper_done">Wallpaper is set</string>
+    <!-- Message after the photo was put on the desktop, seen on any screen -->
+    <string name="photo_wallpaper_set">The wallpaper has changed</string>
+    <!-- Section title: the numbers of the file of a photo -->
+    <string name="photo_file">File</string>
+    <!-- Caption of the number of megapixels of a photo -->
+    <string name="photo_megapixels">Resolution</string>
+    <!-- Number of megapixels; %1$s is a number like 25.6 -->
+    <string name="photo_megapixels_value">%1$s MP</string>
+    <!-- Caption of the weight of the original file -->
+    <string name="photo_weight">Weight of the original</string>
+    <!-- Weight of a file; %1$s is a number of megabytes like 4.6 -->
+    <string name="photo_weight_value">%1$s MB</string>
+    <!-- Caption of the ratio of the sides of a photo -->
+    <string name="photo_ratio">Aspect ratio</string>
+    <!-- Caption of the main color of a photo -->
+    <string name="photo_color">Main color</string>
+    <!-- Caption of the id of a photo in the photo service -->
+    <string name="photo_id">Photo ID</string>
+    <!-- Caption of the coordinates of the place of a photo -->
+    <string name="photo_coordinates">Coordinates</string>
+    <!-- Caption of the day a photo was published -->
+    <string name="photo_published">Published</string>
+    <!-- Caption of the day the data of a photo was changed last -->
+    <string name="photo_updated">Updated</string>
+    <!-- Caption of the day the editors of the photo service chose a photo -->
+    <string name="photo_promoted">Editors’ choice</string>
+    <!-- Caption of the license of a photo -->
+    <string name="photo_license">License</string>
+    <!-- License of a photo without rights reserved -->
+    <string name="photo_license_public">Public domain</string>
+    <!-- The usual license of a photo -->
+    <string name="photo_license_service">Unsplash License</string>
+    <!-- A day; %1$d is the day of the month, %2$s is the name of the month, %3$d is the year -->
+    <string name="photo_date">%2$s %1$d, %3$d</string>
+    <!-- Names of the months inside a date -->
+    <string-array name="photo_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
     <!-- Section title: camera data of a photo -->
     <string name="photo_exif_title">Camera data</string>
     <!-- Label of the camera of a photo -->
@@ -210,6 +362,16 @@
     <string name="photo_collections_title">Your collections</string>
     <!-- Message when the signed-in user has no collections -->
     <string name="photo_collections_empty">You have no collections yet.</string>
+    <!-- Button under the user's own photo and title of the form it opens -->
+    <string name="photo_edit">Edit photo</string>
+    <!-- Field of the photo form -->
+    <string name="photo_edit_description">Description</string>
+    <!-- Field of the photo form and caption on the photo screen: the place where the photo was taken -->
+    <string name="photo_edit_location">Location</string>
+    <!-- Field of the photo form: the maker of the camera -->
+    <string name="photo_edit_make">Camera brand</string>
+    <!-- Field of the photo form: the model of the camera -->
+    <string name="photo_edit_model">Camera model</string>
 
     <!-- Tab of the profile: photos of the user -->
     <string name="profile_tab_photos">Photos</string>
@@ -225,8 +387,6 @@
     <string name="profile_collections_empty">No collections yet</string>
     <!-- Number of photos of a collection; %1$d is the number -->
     <string name="profile_collection_photos">%1$d photos</string>
-    <!-- Button that leaves the photos of a collection and returns to the list of collections -->
-    <string name="profile_collection_back">All collections</string>
     <!-- Button on the own profile: opens the form to change the profile -->
     <string name="profile_edit">Edit profile</string>
     <!-- Button on the own profile: opens the photo service's page for uploading photos in the browser -->
@@ -249,9 +409,6 @@
     <string name="profile_edit_bio">About you</string>
     <!-- Field of the profile form: Instagram username without the at sign -->
     <string name="profile_edit_instagram">Instagram username</string>
-    <!-- Button of the profile form: saves the changes -->
-    <string name="profile_edit_save">Save</string>
-
     <!-- Section title of the settings: the signed-in account -->
     <string name="settings_account">Account</string>
     <!-- Section title of the settings: look of the app -->
@@ -262,6 +419,80 @@
     <string name="settings_theme_night">Night</string>
     <!-- Choice of the color scheme: light -->
     <string name="settings_theme_day">Day</string>
+    <!-- Label of the choice of the glass of the navigation panels -->
+    <string name="settings_glass">Glass</string>
+    <!-- Choice of the glass: matte, blurs what is under it -->
+    <string name="settings_glass_frosted">Frosted</string>
+    <!-- Choice of the glass: clear, bends what is under it at the edges -->
+    <string name="settings_glass_liquid">Liquid Glass</string>
+    <!-- Note under the glass choice: where the full effect is available -->
+    <string name="settings_glass_description">Liquid Glass bends the photos under the panels and buttons. Before Android 13 it is shown in a simpler form.</string>
+    <!-- Slider of the glass: how much of the photo is seen through it -->
+    <string name="settings_glass_transparency">Transparency</string>
+    <!-- Slider of the glass: how much the photo under it is blurred -->
+    <string name="settings_glass_blur">Blur</string>
+    <!-- Slider of the clear glass: how much it bends the photo at its edges -->
+    <string name="settings_glass_refraction">Refraction</string>
+    <!-- Slider of the glass: how bright the light on its rim is -->
+    <string name="settings_glass_highlight">Highlights</string>
+    <!-- Value of a slider in percent; %1$d is the number -->
+    <string name="settings_percent">%1$d%</string>
+    <!-- Text on the sample of the glass over the sliders -->
+    <string name="settings_glass_sample">Glass sample</string>
+    <!-- Button that returns the sliders of the glass to their default values -->
+    <string name="settings_glass_reset">Reset glass</string>
+    <!-- Section title of the settings: how heavy the drawing is -->
+    <string name="settings_graphics">Graphics</string>
+    <!-- Choice of the graphics: by the power of the device -->
+    <string name="settings_graphics_auto">Auto</string>
+    <!-- Choice of the graphics: for slow phones -->
+    <string name="settings_graphics_light">Light</string>
+    <!-- Choice of the graphics: between the light and the full ones -->
+    <string name="settings_graphics_balanced">Balanced</string>
+    <!-- Choice of the graphics: everything the app has -->
+    <string name="settings_graphics_full">Full</string>
+    <!-- Explanation under the choice of the graphics; the value is the label of the choice the app makes by itself -->
+    <string name="settings_graphics_description">Light has no blur and less motion and suits slow phones. Balanced has matte glass, full has everything. Auto on this device: %1$s.</string>
+    <!-- Label of the choice of how long the transitions of the interface are -->
+    <string name="settings_animation">Animations</string>
+    <!-- Choice of the animations: none -->
+    <string name="settings_animation_off">Off</string>
+    <!-- Choice of the animations: shorter than usual -->
+    <string name="settings_animation_fast">Fast</string>
+    <!-- Choice of the animations: the usual length -->
+    <string name="settings_animation_normal">Normal</string>
+    <!-- Choice of the animations: longer than usual -->
+    <string name="settings_animation_slow">Slow</string>
+    <!-- Switch: changes of the screens, a photo that flies out of its card -->
+    <string name="settings_motion_transitions">Screen transitions</string>
+    <!-- Switch: cards that come one after another when a screen opens -->
+    <string name="settings_motion_entrances">Cards coming in</string>
+    <!-- Switch: cards and buttons that shrink while they are pressed, and their icons that move -->
+    <string name="settings_motion_presses">Reaction to a press</string>
+    <!-- Switch: the photo of the day that scrolls slower than the feed -->
+    <string name="settings_motion_parallax">Depth on scroll</string>
+    <!-- Explanation under the choice of the animations -->
+    <string name="settings_animation_description">Leave only the motion you like. "Off" stops all of it.</string>
+    <!-- Section title of the settings: vibration -->
+    <string name="settings_haptic">Vibration</string>
+    <!-- Strength of the vibration: none -->
+    <string name="settings_haptic_off">Off</string>
+    <!-- Strength of the vibration: weaker than usual -->
+    <string name="settings_haptic_light">Light</string>
+    <!-- Strength of the vibration: the usual one -->
+    <string name="settings_haptic_normal">Normal</string>
+    <!-- Strength of the vibration: stronger than usual -->
+    <string name="settings_haptic_strong">Strong</string>
+    <!-- Switch: vibration of buttons and cards -->
+    <string name="settings_haptic_presses">Buttons and cards</string>
+    <!-- Switch: vibration of tabs, switches, choices and sliders -->
+    <string name="settings_haptic_choices">Tabs, switches and sliders</string>
+    <!-- Switch: vibration of a pull that has gone far enough -->
+    <string name="settings_haptic_gestures">Pull gestures</string>
+    <!-- Switch: vibration when an action has ended well or has failed -->
+    <string name="settings_haptic_results">Done and failed</string>
+    <!-- Explanation under the choice of the vibration -->
+    <string name="settings_haptic_description">You feel every choice at once. If there is no vibration, check the touch vibration in the system settings.</string>
     <!-- Section title of the settings: arrangement of the whole screen (navigation, panels, columns) -->
     <string name="settings_screen_layout">Screen layout</string>
     <!-- Choice of the screen layout: follows the window size -->
@@ -270,7 +501,7 @@
     <string name="settings_screen_layout_compact">Compact</string>
     <!-- Choice of the screen layout: the tablet arrangement with the side rail -->
     <string name="settings_screen_layout_medium">Medium</string>
-    <!-- Choice of the screen layout: the desktop arrangement with the permanent drawer -->
+    <!-- Choice of the screen layout: the desktop arrangement with the side rail and two panes -->
     <string name="settings_screen_layout_expanded">Expanded</string>
     <!-- Note under the screen layout choice -->
     <string name="settings_screen_layout_description">Compact is the phone layout, Medium the tablet one, Expanded the desktop one. Auto follows the window size.</string>
@@ -348,4 +579,26 @@
     <string name="settings_about">About</string>
     <!-- Text of the about section: all photos come from the photo service -->
     <string name="settings_about_description">All photos are provided by Unsplash and belong to their photographers.</string>
+
+    <!-- Screen reader description of the button that opens the form of a new collection; also the title of that form -->
+    <string name="collection_new">New collection</string>
+    <!-- Screen reader description of the button that opens the form of the own collection; also the title of that form -->
+    <string name="collection_edit">Edit collection</string>
+    <!-- Field of the collection form: title -->
+    <string name="collection_form_title">Title</string>
+    <!-- Field of the collection form: description -->
+    <string name="collection_form_description">Description</string>
+    <!-- Switch of the collection form: only the owner sees the collection -->
+    <string name="collection_form_private">Only I can see it</string>    <!-- Screen reader description of the button that deletes the own collection; also the button of its confirmation -->
+    <string name="collection_delete">Delete collection</string>
+    <!-- Title of the dialog that confirms the removal of a collection -->
+    <string name="collection_delete_title">Delete this collection?</string>
+    <!-- Description of the dialog that confirms the removal of a collection -->
+    <string name="collection_delete_description">The collection will be deleted from your Unsplash account and cannot be restored. Its photos will stay.</string>
+    <!-- Mark of a collection that only its owner sees -->
+    <string name="collection_private">Private</string>
+    <!-- Tab of a collection: collections like this one -->
+    <string name="collection_tab_related">Similar</string>
+    <!-- Message when there are no collections like this one -->
+    <string name="collection_related_empty">No similar collections</string>
 </resources>
