@@ -10,21 +10,24 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.stats.RequestStatsLocalDataSource
+import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.kimoteru.wallify.core.network.stats.RequestRecord
 import org.kimoteru.wallify.core.network.stats.RequestStatsCollector
-import org.kimoteru.wallify.core.platform.time.TimeProvider
-import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
+import org.kimoteru.wallify.core.testing.fake.FakeTimeZoneProvider
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RequestStatsRepositoryImplTest {
 
     private val hour = 1.hours.inWholeMilliseconds
     private val collector = FakeCollector()
+    private val local = FakeLocal()
 
     @Test
     fun limitOfAnEarlierHourIsAnEstimateOfTheFullOne() = runTest {
@@ -69,28 +72,81 @@ class RequestStatsRepositoryImplTest {
         assertEquals(rateLimit.limit, rateLimit.remaining)
     }
 
+    @Test
+    fun everyRequestIsCountedAndTheBusiestEndpointComesFirst() = runTest {
+        val repository = repository(saved = RequestStats.Empty, nowMillis = 0)
+
+        listOf("GET /me", "GET /photos", "GET /photos").forEach { endpoint -> record(endpoint) }
+
+        val stats = repository.stats.value
+        assertEquals(3, stats.total)
+        assertEquals(listOf(EndpointStat("GET /photos", 2), EndpointStat("GET /me", 1)), stats.endpoints)
+        assertEquals(3, repository.lastDays(stats, days = 1).single().count)
+    }
+
+    @Test
+    fun burstOfRequestsIsSavedOnce() = runTest {
+        val repository = repository(saved = RequestStats.Empty, nowMillis = 0)
+        repeat(3) { record("GET /photos") }
+        assertEquals(0, local.writes)
+
+        advanceTimeBy(1.minutes)
+
+        assertEquals(1, local.writes)
+        assertEquals(repository.stats.value, local.saved)
+    }
+
+    @Test
+    fun resetForgetsTheCountersAndKeepsTheLimit() = runTest {
+        val repository = repository(saved = savedLimit(remaining = 7), nowMillis = 5.minutes.inWholeMilliseconds)
+        record("GET /photos")
+
+        repository.reset()
+
+        assertEquals(savedLimit(remaining = 7), repository.stats.value)
+        assertEquals(savedLimit(remaining = 7), local.saved)
+    }
+
+    @Test
+    fun countersThatCannotBeReadStartAnew() = runTest {
+        local.readError = IllegalStateException("broken file")
+        val repository = repository(saved = savedLimit(remaining = 7), nowMillis = 0)
+
+        record("GET /photos")
+
+        assertEquals(1, repository.stats.value.total)
+    }
+
+    private fun record(endpoint: String) {
+        collector.records.tryEmit(RequestRecord(endpoint = endpoint, rateLimit = null, rateLimitRemaining = null))
+    }
+
     private fun savedLimit(remaining: Int) = RequestStats(
         rateLimit = RateLimit(limit = 50, remaining = remaining, receivedAtMillis = 1_000L)
     )
 
     private fun TestScope.repository(saved: RequestStats, nowMillis: Long) = RequestStatsRepositoryImpl(
-        local = FakeLocal(saved),
+        local = local.also { it.saved = saved },
         collector = collector,
         dispatchers = FakeAppDispatchers(UnconfinedTestDispatcher(testScheduler)),
-        time = object : TimeProvider {
-            override fun nowEpochMillis(): Long = nowMillis
-        },
-        timeZone = object : TimeZoneProvider {
-            override fun offsetMillis(epochMillis: Long): Long = 0L
-        },
+        time = FakeTimeProvider(now = nowMillis),
+        timeZone = FakeTimeZoneProvider(),
         scope = backgroundScope
     )
 }
 
-private class FakeLocal(private var saved: RequestStats) : RequestStatsLocalDataSource {
-    override suspend fun read(): RequestStats = saved
+private class FakeLocal : RequestStatsLocalDataSource {
+    var saved = RequestStats.Empty
+    var readError: Exception? = null
+    var writes = 0
+
+    override suspend fun read(): RequestStats {
+        readError?.let { throw it }
+        return saved
+    }
 
     override suspend fun write(stats: RequestStats) {
+        writes++
         saved = stats
     }
 }

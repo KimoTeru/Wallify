@@ -5,17 +5,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.repository.ConnectivityRepository
-import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
+import org.kimoteru.wallify.core.testing.fake.FakeConnectivityRepository
+import org.kimoteru.wallify.core.testing.fake.FakeSessionRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CurrentUserSyncTest {
@@ -110,7 +107,7 @@ class CurrentUserSyncTest {
 
     @Test
     fun failureOfflineIsRepeatedWhenConnectionReturns() = runTest(UnconfinedTestDispatcher()) {
-        val connectivity = FakeConnectivityRepository(initial = false)
+        val connectivity = FakeConnectivityRepository().apply { isOnline.value = false }
         val users = FakeUsers(SERVER_ERROR, Response.Success(USER))
         val sync = createSync(users, connectivity = connectivity, scope = backgroundScope)
 
@@ -118,7 +115,7 @@ class CurrentUserSyncTest {
         assertEquals(1, users.refreshCalls)
         assertNotNull(sync.loadError.value)
 
-        connectivity.setOnline(true)
+        connectivity.isOnline.value = true
 
         assertEquals(2, users.refreshCalls)
         assertEquals(USER, users.current)
@@ -127,24 +124,24 @@ class CurrentUserSyncTest {
 
     @Test
     fun failureWhileOnlineWaitsForTheNextReturnOfTheConnection() = runTest(UnconfinedTestDispatcher()) {
-        val connectivity = FakeConnectivityRepository(initial = true)
+        val connectivity = FakeConnectivityRepository()
         val users = FakeUsers(SERVER_ERROR, Response.Success(USER))
         createSync(users, connectivity = connectivity, scope = backgroundScope)
 
         headers.updateAuthorization("Bearer token")
         assertEquals(1, users.refreshCalls)
 
-        connectivity.setOnline(false)
+        connectivity.isOnline.value = false
         assertEquals(1, users.refreshCalls)
 
-        connectivity.setOnline(true)
+        connectivity.isOnline.value = true
         assertEquals(2, users.refreshCalls)
     }
 
     private fun createSync(
         users: FakeUsers,
         session: FakeSessionRepository = FakeSessionRepository(),
-        connectivity: FakeConnectivityRepository = FakeConnectivityRepository(initial = true),
+        connectivity: FakeConnectivityRepository = FakeConnectivityRepository(),
         scope: CoroutineScope
     ) = CurrentUserSync(
         headersCollector = headers,
@@ -201,31 +198,4 @@ private class FakeUsers(vararg results: Response<User>) {
         clearCalls++
         current = null
     }
-}
-
-internal class FakeSessionRepository(token: String? = null) : SessionRepository {
-    private val state = MutableStateFlow(token)
-
-    override val authToken: Flow<String?> = state
-
-    override suspend fun updateAuthToken(token: String?) {
-        state.value = token
-    }
-
-    override suspend fun clear() {
-        state.value = null
-    }
-}
-
-private class FakeConnectivityRepository(initial: Boolean) : ConnectivityRepository {
-    override val isOnline: StateFlow<Boolean>
-        field = MutableStateFlow(initial)
-
-    fun setOnline(value: Boolean) {
-        isOnline.value = value
-    }
-
-    override fun start() = Unit
-
-    override fun stop() = Unit
 }

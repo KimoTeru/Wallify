@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
-import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.testing.data.SampleData
 
 class DataStoreUserSettingsDataSourceTest {
 
@@ -18,11 +18,9 @@ class DataStoreUserSettingsDataSourceTest {
 
     @Test
     fun savedSettingsAreReadBack() = runTest {
-        val settings = UserSettings(themeMode = ThemeMode.Night, photoColumns = 3)
+        source.write(SampleData.userSettings)
 
-        source.write(settings)
-
-        assertEquals(settings, source.read())
+        assertEquals(SampleData.userSettings, source.read())
     }
 
     @Test

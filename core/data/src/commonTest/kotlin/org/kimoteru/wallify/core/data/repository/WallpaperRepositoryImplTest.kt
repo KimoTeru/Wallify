@@ -1,0 +1,119 @@
+package org.kimoteru.wallify.core.data.repository
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.kimoteru.wallify.core.common.response.Response
+import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.domain.repository.WallpaperResult
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
+import org.kimoteru.wallify.core.testing.data.photo
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
+import org.kimoteru.wallify.core.testing.fake.FakeWallpaperSetter
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class WallpaperRepositoryImplTest {
+
+    private val dispatcher = UnconfinedTestDispatcher()
+    private val downloads = FakeDownloadRepository()
+    private val setter = FakeWallpaperSetter()
+    private val results = mutableListOf<WallpaperResult>()
+
+    @Test
+    fun everyStageIsShownAndTheEndIsTold() = test { repository ->
+        val download = CompletableDeferred<Response<String>>()
+        downloads.originalAnswer = { download.await() }
+        val applying = CompletableDeferred<Unit>().also { setter.gate = it }
+
+        repository.set(photo("lake"))
+        assertEquals(WallpaperStage.Preparing, repository.change.value?.stage)
+
+        download.complete(Response.Success("/photos/lake"))
+        assertEquals(WallpaperStage.Applying, repository.change.value?.stage)
+
+        applying.complete(Unit)
+        assertEquals(WallpaperStage.Done, repository.change.value?.stage)
+        assertEquals(listOf("/photos/lake"), setter.setFiles)
+        assertEquals(listOf<WallpaperResult>(WallpaperResult.Changed(photo("lake"))), results)
+    }
+
+    @Test
+    fun downloadTellsItsProgress() = test { repository ->
+        downloads.originalAnswer = { onProgress ->
+            onProgress(0.4f)
+            CompletableDeferred<Response<String>>().await()
+        }
+
+        repository.set(photo("lake"))
+
+        assertEquals(WallpaperStage.Downloading(0.4f), repository.change.value?.stage)
+    }
+
+    @Test
+    fun samePhotoIsNotSetTwiceAtOnceButIsSetAgainLater() = test { repository ->
+        val applying = CompletableDeferred<Unit>().also { setter.gate = it }
+        repository.set(photo("lake"))
+        repository.set(photo("lake"))
+        applying.complete(Unit)
+        assertEquals(1, setter.setFiles.size)
+
+        repository.set(photo("lake"))
+
+        assertEquals(2, setter.setFiles.size)
+    }
+
+    @Test
+    fun anotherPhotoTakesThePlaceOfTheRunningOne() = test { repository ->
+        val first = CompletableDeferred<Response<String>>()
+        downloads.originalAnswer = { first.await() }
+        repository.set(photo("lake"))
+        downloads.originalAnswer = null
+
+        repository.set(photo("sea"))
+        first.complete(Response.Success("/photos/lake"))
+
+        assertEquals(listOf("/photos/sea"), setter.setFiles)
+        assertEquals("sea", repository.change.value?.photo?.id)
+    }
+
+    @Test
+    fun failedChangeLeavesNoStageAndTellsWhy() = test { repository ->
+        val error = ResponseError(message = "refused")
+        setter.failure = error
+
+        repository.set(photo("lake"))
+
+        assertNull(repository.change.value)
+        assertEquals(listOf<WallpaperResult>(WallpaperResult.Failed(photo("lake"), error)), results)
+    }
+
+    @Test
+    fun downloadStoppedByTheUserEndsInSilence() = test { repository ->
+        downloads.originalAnswer = { null }
+
+        repository.set(photo("lake"))
+
+        assertNull(repository.change.value)
+        assertTrue(results.isEmpty())
+        assertTrue(setter.setFiles.isEmpty())
+    }
+
+    private fun test(block: suspend TestScope.(WallpaperRepositoryImpl) -> Unit) = runTest(dispatcher) {
+        val repository = WallpaperRepositoryImpl(
+            downloadRepository = downloads,
+            wallpaperSetter = setter,
+            dispatchers = FakeAppDispatchers(dispatcher),
+            scope = backgroundScope
+        )
+        backgroundScope.launch { repository.results.collect { result -> results += result } }
+        block(repository)
+    }
+}

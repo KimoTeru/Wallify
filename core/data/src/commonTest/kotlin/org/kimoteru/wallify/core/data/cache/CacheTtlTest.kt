@@ -6,6 +6,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
+import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -16,7 +18,11 @@ class CacheTtlTest {
 
     private val time = FakeTimeProvider(now = 1_000_000L)
     private val listDao = FakeListDao()
-    private val cacheLoader = CacheLoader(listDao = listDao, time = time)
+    private val cacheLoader = CacheLoader(
+        listDao = listDao,
+        budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time),
+        time = time
+    )
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())
     private var requests = 0
@@ -50,18 +56,18 @@ class CacheTtlTest {
     )
 
     @Test
-    fun `ttl of a photo is a week and ttl of other items stays a day`() {
-        assertEquals(7.days, CacheTtl.Photo)
-        assertEquals(1.days, CacheTtl.Item)
-        assertTrue(CacheTtl.Photo < CacheTtl.Retention)
+    fun `nothing is removed before it is old`() {
+        val ages = listOf(CacheTtl.Feed, CacheTtl.Item, CacheTtl.Photo, CacheTtl.UserCollections, CacheTtl.Slow)
+
+        ages.forEach { ttl -> assertTrue(ttl < CacheTtl.Retention) }
     }
 
     @Test
-    fun `photo is not requested again within a week but is after it`() = runTest {
+    fun `photo is not requested again within two weeks but is after them`() = runTest {
         backgroundScope.launch { item(CacheTtl.Photo).toList(mutableListOf()) }
         runCurrent()
 
-        time.now += 6.days.inWholeMilliseconds
+        time.now += 13.days.inWholeMilliseconds
         backgroundScope.launch { item(CacheTtl.Photo).toList(mutableListOf()) }
         runCurrent()
         assertEquals(1, requests)

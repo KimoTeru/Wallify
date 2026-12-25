@@ -11,16 +11,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.database.AppDatabase
-import org.kimoteru.wallify.core.database.entity.ListEntryEntity
 import org.kimoteru.wallify.core.database.entity.ListStateEntity
 import org.kimoteru.wallify.core.database.entity.StatisticsEntity
 import org.kimoteru.wallify.core.database.entity.toEntity
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
-import org.kimoteru.wallify.core.model.photo.Photo
-import org.kimoteru.wallify.core.model.photo.PhotoUrls
 import org.kimoteru.wallify.core.model.stats.StatSeries
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.testing.data.photo
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 
 class CacheDatabaseCleanerTest {
 
@@ -92,7 +91,7 @@ class CacheDatabaseCleanerTest {
     private suspend fun saveOneOfEach(listAge: Long) {
         database.photoDao().upsertAll(listOf(photo("photo").toEntity(isDetailed = true)))
         database.userDao().upsertAll(listOf(user("me").toEntity(isDetailed = true, isCurrent = true)))
-        database.collectionDao().upsert(collection(7).toEntity())
+        database.collectionDao().upsert(collection("7").toEntity())
         database.topicDao().upsert(topic("topic").toEntity())
         database.statsDao().upsertStatistics(
             StatisticsEntity(
@@ -128,24 +127,6 @@ class CacheDatabaseCleanerTest {
         }
     }
 
-    private fun photo(id: String): Photo = Photo(
-        id = id,
-        width = 1,
-        height = 1,
-        color = "#000000",
-        blurHash = null,
-        description = null,
-        urls = PhotoUrls(raw = "raw", full = "full", regular = "regular", small = "small", thumb = "thumb"),
-        htmlUrl = null,
-        downloadLocation = null,
-        location = null,
-        tags = emptyList(),
-        downloads = null,
-        exif = null,
-        currentUserCollectionIds = emptyList(),
-        user = null
-    )
-
     private fun user(id: String): User = User(
         id = id,
         username = id,
@@ -163,7 +144,7 @@ class CacheDatabaseCleanerTest {
         profileUrl = null
     )
 
-    private fun collection(id: Int): PhotoCollection = PhotoCollection(
+    private fun collection(id: String): PhotoCollection = PhotoCollection(
         id = id,
         title = "Collection",
         description = null,

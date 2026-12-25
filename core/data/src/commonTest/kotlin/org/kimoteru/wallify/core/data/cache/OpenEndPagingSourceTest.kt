@@ -68,7 +68,7 @@ class OpenEndPagingSourceTest {
         )
 
     private class FakeSource(
-        private val result: () -> LoadResult<Int, String>,
+        private val result: () -> LoadResult<Int, String>
     ) : PagingSource<Int, String>() {
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, String> = result()
 
