@@ -1,0 +1,71 @@
+package org.kimoteru.wallify.core.designsystem.ui.image
+
+import coil3.PlatformContext
+import coil3.decode.ImageSource
+import coil3.request.Options
+import coil3.size.Precision
+import coil3.size.Scale
+import coil3.size.Size
+import coil3.toBitmap
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import okio.Buffer
+import okio.FileSystem
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Color
+import org.jetbrains.skia.IRect
+import org.jetbrains.skia.Image
+
+class SmoothImageDecoderTest {
+
+    /** Stripes of one pixel become gray. The nearest pixel would leave them black and white. */
+    @Test
+    fun smallerImageMixesItsPixels() = runTest {
+        listOf(200, 100, 60).forEach { size ->
+            val result = decode(Size(size, size))
+
+            assertEquals(size, result.width)
+            for (x in 5 until size - 5) {
+                val gray = Color.getR(result.getColor(x, size / 2))
+                assertTrue(abs(gray - MIDDLE_GRAY) < TOLERANCE, "$size: $gray at $x")
+            }
+        }
+    }
+
+    @Test
+    fun imageIsNotEnlarged() = runTest {
+        assertEquals(SOURCE_SIZE, decode(Size(SOURCE_SIZE * 2, SOURCE_SIZE * 2)).width)
+        assertEquals(SOURCE_SIZE, decode(Size.ORIGINAL).width)
+    }
+
+    private suspend fun decode(size: Size): Bitmap {
+        val options = Options(
+            context = PlatformContext.INSTANCE,
+            size = size,
+            scale = Scale.FILL,
+            precision = Precision.INEXACT
+        )
+        val source = ImageSource(source = Buffer().write(stripes()), fileSystem = FileSystem.SYSTEM)
+
+        return SmoothImageDecoder(source, options).decode().image.toBitmap()
+    }
+
+    private fun stripes(): ByteArray {
+        val bitmap = Bitmap()
+        bitmap.allocN32Pixels(SOURCE_SIZE, SOURCE_SIZE)
+        for (x in 0 until SOURCE_SIZE) {
+            val color = if (x % 2 == 0) Color.BLACK else Color.WHITE
+            bitmap.erase(color, IRect.makeXYWH(x, 0, 1, SOURCE_SIZE))
+        }
+        return checkNotNull(Image.makeFromBitmap(bitmap).encodeToData()).bytes
+    }
+
+    private companion object {
+        const val SOURCE_SIZE = 400
+        const val MIDDLE_GRAY = 128
+        const val TOLERANCE = 12
+    }
+}

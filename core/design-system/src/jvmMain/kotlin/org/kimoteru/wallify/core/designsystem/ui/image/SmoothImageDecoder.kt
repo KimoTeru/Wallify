@@ -1,0 +1,98 @@
+package org.kimoteru.wallify.core.designsystem.ui.image
+
+import coil3.ImageLoader
+import coil3.asImage
+import coil3.decode.DecodeResult
+import coil3.decode.DecodeUtils
+import coil3.decode.Decoder
+import coil3.decode.ImageSource
+import coil3.fetch.SourceFetchResult
+import coil3.request.Options
+import coil3.request.maxBitmapSize
+import coil3.size.Precision
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.Rect
+import org.jetbrains.skia.SamplingMode
+
+/**
+ * The decoder of Coil for Desktop with smooth scaling. Its own one makes an image smaller by the nearest pixel: most of
+ * the pixels are thrown away, and a photo gets grain and stairs on its lines. The size of the result is counted the
+ * same way, so nothing else changes. Android has a smooth decoder of the system.
+ *
+ * A filter of Skia looks at 2–4 pixels around a point, so more than twice smaller it skips pixels too; that is why a
+ * small image is made by halves.
+ */
+internal class SmoothImageDecoder(
+    private val source: ImageSource,
+    private val options: Options
+) : Decoder {
+
+    override suspend fun decode(): DecodeResult {
+        val bytes = source.source().use { it.readByteArray() }
+
+        return Image.makeFromEncoded(bytes).use { image ->
+            val bitmap = image.toBitmap(scale = image.scale()).setImmutable()
+
+            DecodeResult(image = bitmap.asImage(), isSampled = bitmap.width < image.width)
+        }
+    }
+
+    private fun Image.scale(): Double {
+        val target = DecodeUtils.computeDstSize(
+            srcWidth = width,
+            srcHeight = height,
+            targetSize = options.size,
+            scale = options.scale,
+            maxSize = options.maxBitmapSize
+        )
+        val scale = DecodeUtils.computeSizeMultiplier(
+            srcWidth = width,
+            srcHeight = height,
+            dstWidth = target.first,
+            dstHeight = target.second,
+            scale = options.scale,
+            maxSize = options.maxBitmapSize
+        )
+
+        return if (options.precision == Precision.INEXACT) scale.coerceAtMost(1.0) else scale
+    }
+
+    /** By halves while the result is at least twice smaller, then the rest at once. */
+    private fun Image.toBitmap(scale: Double): Bitmap {
+        val outWidth = (width * scale).toInt().coerceAtLeast(1)
+        val outHeight = (height * scale).toInt().coerceAtLeast(1)
+
+        if (width < outWidth * 2 || height < outHeight * 2) return drawn(outWidth, outHeight, SamplingMode.MITCHELL)
+
+        return drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
+            Image.makeFromBitmap(half.setImmutable()).use { image ->
+                image.toBitmap(scale = outWidth / image.width.toDouble())
+            }
+        }
+    }
+
+    private fun Image.drawn(outWidth: Int, outHeight: Int, sampling: SamplingMode): Bitmap {
+        val bitmap = Bitmap()
+        bitmap.allocN32Pixels(outWidth, outHeight)
+
+        Canvas(bitmap).use { canvas ->
+            canvas.drawImageRect(
+                image = this,
+                src = Rect.makeWH(width.toFloat(), height.toFloat()),
+                dst = Rect.makeWH(outWidth.toFloat(), outHeight.toFloat()),
+                samplingMode = sampling,
+                paint = null,
+                strict = true
+            )
+        }
+
+        return bitmap
+    }
+
+    class Factory : Decoder.Factory {
+        override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder =
+            SmoothImageDecoder(source = result.source, options = options)
+    }
+}

@@ -1,91 +1,156 @@
 package org.kimoteru.wallify.core.designsystem.ui.shimmer
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.toSize
+import kotlin.math.PI
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-private const val SHIMMER_DURATION_MILLIS = 1200
-private const val SHIMMER_HIGHLIGHT_ALPHA = 0.35f
-private const val SHIMMER_BAND_FRACTION = 0.6f
+/** One pass of the light and the rest after it: without a rest the light looks nervous. */
+private const val PERIOD_MILLIS = 2600L
+private const val PASS_SHARE = 0.9f
+
+/** Width of the light as a share of its whole way over the window. */
+private const val LIGHT_SHARE = 1.1f
+
+/** The light goes from the top start corner down, more sideways than down. */
+private val Direction = Offset(x = 0.88f, y = 0.47f)
+
+private const val LIGHT_ALPHA = 0.28f
+
+/** So many colors make the edges of the light melt: with three of them the middle of a gradient is seen as a line. */
+private const val LIGHT_STEPS = 16
+
+/** More than one, so the light does not begin at once, but less than two: the outer colors would not be seen. */
+private const val EDGE_SOFTNESS = 1.4f
 
 /**
- * Animated loading placeholder. Pure Compose Multiplatform, no external placeholder library.
+ * Animated loading placeholder. All the placeholders on the screen are lit by one wide soft light in the colors of the
+ * app icon: it goes over the window, not over each of them, so a mosaic shines as a whole. Placeholders that come later
+ * join it in step, they all live by the clock of the frames.
  *
- * The progress of the highlight is read only in the draw phase: a running shimmer redraws the box and composes
- * nothing again.
+ * The moment is read only in the draw phase: a running shimmer redraws the box and composes nothing again. With the
+ * animations off the placeholder is still.
  */
 @Composable
 fun ShimmerBox(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = AppTheme.color.basic.dark.copy(alpha = AppTheme.alpha.small),
-    highlightColor: Color = AppTheme.color.basic.white.copy(alpha = SHIMMER_HIGHLIGHT_ALPHA),
-    shape: Shape = RoundedCornerShape(AppTheme.corner.mediumSpecial),
+    backgroundColor: Color = AppTheme.color.glass.elevated,
+    shape: Shape = RoundedCornerShape(AppTheme.corner.small),
     content: (@Composable BoxScope.() -> Unit)? = null
 ) {
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val progress = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = SHIMMER_DURATION_MILLIS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmerProgress"
-    )
+    val appDurationAnim = AppTheme.durationAnim
+    val appGradient = AppTheme.gradient
 
     Box(
         modifier = modifier
             .clip(shape)
             .background(backgroundColor)
-            .shimmer(highlightColor = highlightColor, progress = progress),
+            .applyIf(appDurationAnim.small > 0) { then(ShimmerElement(appGradient.mark.map { it.first() })) },
         content = { content?.invoke(this) }
     )
 }
 
-/**
- * Draws a moving highlight band over the content. The band is built once per size and color ([drawWithCache]) and
- * only moved on every frame, so the animation allocates nothing.
- *
- * The band is a diagonal gradient that fades out on both sides (the brush clamps to transparent beyond it), so it is
- * drawn over the whole box, shifted by the progress: a rectangle only as wide as the band cuts the diagonal and shows
- * a column with hard edges on tall cards.
- */
-private fun Modifier.shimmer(
-    highlightColor: Color,
-    progress: State<Float>
-): Modifier = drawWithCache {
-    val bandWidth = size.width * SHIMMER_BAND_FRACTION
-    val band = Brush.linearGradient(
-        colors = listOf(Color.Transparent, highlightColor, Color.Transparent),
-        start = Offset.Zero,
-        end = Offset(bandWidth, size.height)
-    )
+/** [moment] 0…1 of the period as the way of the light, 0…1: it speeds up and slows down softly, then rests. */
+internal fun shimmerWay(moment: Float): Float = EaseInOutSine.transform((moment / PASS_SHARE).coerceAtMost(1f))
 
-    onDrawWithContent {
-        drawContent()
-        val startX = -bandWidth + (size.width + bandWidth) * progress.value
-        // The brush moves with the translation, the rectangle stays on the box: the same picture as a gradient
-        // from startX to startX + bandWidth over the whole box.
-        translate(left = startX) {
-            drawRect(brush = band, topLeft = Offset(-startX, 0f), size = size)
+/** The [colors] one after another, seen in the middle and melting to nothing at both ends. */
+internal fun lightColors(colors: List<Color>): List<Color> = List(LIGHT_STEPS + 1) { step ->
+    val place = step.toFloat() / LIGHT_STEPS
+    val along = place * colors.lastIndex
+    val index = along.toInt().coerceAtMost(colors.lastIndex - 1)
+    val seen = sin(PI.toFloat() * place).coerceAtLeast(0f).pow(EDGE_SOFTNESS)
+
+    lerp(colors[index], colors[index + 1], along - index).copy(alpha = LIGHT_ALPHA * seen)
+}
+
+private data class ShimmerElement(private val colors: List<Color>) : ModifierNodeElement<ShimmerNode>() {
+
+    override fun create() = ShimmerNode(colors)
+
+    override fun update(node: ShimmerNode) = node.update(colors)
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "shimmer"
+    }
+}
+
+private class ShimmerNode(private var colors: List<Color>) :
+    Modifier.Node(),
+    DrawModifierNode,
+    CompositionLocalConsumerModifierNode {
+
+    private var way by mutableFloatStateOf(0f)
+    private var light: Brush? = null
+    private var lightWidth = 0f
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            while (true) {
+                withInfiniteAnimationFrameMillis { time ->
+                    way = shimmerWay((time % PERIOD_MILLIS).toFloat() / PERIOD_MILLIS)
+                }
+            }
         }
     }
+
+    fun update(colors: List<Color>) {
+        this.colors = colors
+        light = null
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        if (way <= 0f || way >= 1f) return
+
+        val window = currentValueOf(LocalWindowInfo).containerSize.toSize()
+        val distance = window.width * Direction.x + window.height * Direction.y
+        val width = distance * LIGHT_SHARE
+        val place = requireLayoutCoordinates().positionInRoot()
+        // Where the light begins along its way, seen from this box.
+        val start = (distance + width) * way - width - (place.x * Direction.x + place.y * Direction.y)
+        if (start >= size.width * Direction.x + size.height * Direction.y || start + width <= 0f) return
+
+        val shift = Direction * start
+        // The brush moves with the canvas, the rectangle stays on the box: the gradient is made only once.
+        translate(left = shift.x, top = shift.y) {
+            drawRect(brush = lightOf(width), topLeft = -shift, size = size)
+        }
+    }
+
+    private fun lightOf(width: Float): Brush = light?.takeIf { lightWidth == width }
+        ?: Brush.linearGradient(colors = lightColors(colors), start = Offset.Zero, end = Direction * width)
+            .also { made ->
+                light = made
+                lightWidth = width
+            }
 }
