@@ -23,7 +23,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         extensions.configure<ApplicationExtension> {
             namespace = ProjectConfig.APPLICATION_ID
-            compileSdk = ProjectConfig.COMPILE_SDK
+            compileSdk {
+                version = release(ProjectConfig.COMPILE_SDK) {
+                    minorApiLevel = ProjectConfig.COMPILE_SDK_MINOR
+                }
+            }
             defaultConfig {
                 applicationId = ProjectConfig.APPLICATION_ID
                 minSdk = ProjectConfig.MIN_SDK
@@ -37,6 +41,15 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
             buildFeatures.compose = true
             packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            lint {
+                // The modules are checked through the application: their Android code gets into it.
+                checkDependencies = true
+                warningsAsErrors = true
+                // Versions are raised on purpose (setup/gradle-conventions.md); a release elsewhere is not a failure.
+                disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+                // `collectAsEffect` and `collectComponentEvents` are effects named after the flow calls they stand for.
+                disable += "ComposableNaming"
+            }
             buildTypes.getByName("release") {
                 isMinifyEnabled = true
                 isShrinkResources = true

@@ -15,6 +15,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("kotlinMultiplatform"))
         pluginManager.apply(libsPlugin("androidMultiplatformLibrary"))
+        // Without it a multiplatform module gives Android Lint nothing, and `:androidApp:lintDebug` skips it silently.
+        pluginManager.apply("com.android.lint")
 
         extensions.configure<KotlinMultiplatformExtension> {
             jvm {
@@ -22,7 +24,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             }
             (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
                 namespace = androidNamespace()
-                compileSdk = ProjectConfig.COMPILE_SDK
+                compileSdk {
+                    version = release(ProjectConfig.COMPILE_SDK) {
+                        minorApiLevel = ProjectConfig.COMPILE_SDK_MINOR
+                    }
+                }
                 minSdk = ProjectConfig.MIN_SDK
                 compilerOptions.jvmTarget.set(ProjectConfig.jvmTarget)
             }

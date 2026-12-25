@@ -9,6 +9,29 @@ plugins {
     alias(libs.plugins.koinCompiler) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.androidx.room) apply false
+    alias(libs.plugins.detekt)
+}
+
+// Static analysis of the whole repository as one task: it reads the sources without compiling them, so it takes
+// seconds and does not care about targets and source sets.
+detekt {
+    buildUponDefaultConfig = true
+    parallel = true
+    basePath = layout.projectDirectory
+    config.setFrom("config/detekt/detekt.yml")
+    // Findings from before detekt was connected; new ones fail the task.
+    baseline = file("config/detekt/baseline.xml")
+    source.setFrom(
+        fileTree(layout.projectDirectory) {
+            include("androidApp/src/**/*.kt", "desktopApp/src/**/*.kt", "build-logic/convention/src/**/*.kt")
+            include("core/*/src/**/*.kt", "feature/*/src/**/*.kt")
+        }
+    )
+}
+
+dependencies {
+    detektPlugins(libs.detekt.composeRules)
+    detektPlugins(libs.detekt.ktlint)
 }
 
 tasks.register("allTests") {

@@ -1,0 +1,102 @@
+# Rules of detekt over its defaults (`buildUponDefaultConfig`). A rule is off here only when it contradicts a rule of
+# the project or reports what the project does on purpose; the reason stands next to it.
+
+config:
+  validation: true
+
+complexity:
+  # code/quality.md § Принципы: a composable up to 100 lines; other functions here are shorter anyway.
+  LongMethod:
+    allowedLines: 100
+  # `obtainUiEvent` is one flat `when` over the events of a screen.
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+  # A logic has a short `updateXxx` for every field of its state (code/presentation.md, п. 3), a DAO a query each.
+  TooManyFunctions:
+    active: false
+  LongParameterList:
+    active: false
+
+exceptions:
+  # The borders of the layers turn any failure into a `Response` (architecture/data.md § Response).
+  TooGenericExceptionCaught:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][A-Za-z0-9_]*)*'
+  # `XxxUi.kt` holds the contract, the preview and the screen (code/presentation.md § Форма экрана).
+  MatchingDeclarationName:
+    active: false
+  # The sources of build-logic lie without the common prefix of their package.
+  InvalidPackageDeclaration:
+    excludes: ['**/build-logic/**']
+
+style:
+  # code/code-style.md § Форматирование: a file ends right after its last character.
+  NewLineAtEndOfFile:
+    active: false
+  # The path of an icon is one line of data.
+  MaxLineLength:
+    excludes: ['**/AppIcons.kt']
+  # Sizes, colors and durations are tokens with names already; the rest are tests and the `combine` overloads.
+  MagicNumber:
+    active: false
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+
+# Formatting, the same as `.editorconfig` (code/code-style.md § Форматирование).
+ktlint:
+  FinalNewline:
+    insertFinalNewLine: false
+  TrailingCommaOnCallSite:
+    useTrailingCommaOnCallSite: false
+  TrailingCommaOnDeclarationSite:
+    useTrailingCommaOnDeclarationSite: false
+  ImportOrdering:
+    layout: '*'
+  # The author chooses between one line and several, and between a body and an expression.
+  FunctionSignature:
+    active: false
+  ClassSignature:
+    active: false
+  FunctionExpressionBody:
+    active: false
+  BlankLineBetweenWhenConditions:
+    active: false
+  # `if (…) a` and `else b` on two lines need no braces.
+  MultiLineIfElse:
+    active: false
+  # Several short parameters or arguments may share a line: the `combine` overloads, the edges of a window.
+  Wrapping:
+    active: false
+  ArgumentListWrapping:
+    active: false
+  ParameterListWrapping:
+    active: false
+  # The rules of detekt with the same meaning are configured above.
+  PackageName:
+    active: false
+  MaximumLineLength:
+    active: false
+  Filename:
+    active: false
+
+Compose:
+  # The project puts `modifier` first and the required parameters after it (code/presentation.md, п. 1).
+  ComposableParamOrder:
+    active: false
+  LambdaParameterEventTrailing:
+    active: false
+  # An event tells what has happened, so `onRefreshRetried` is right here (code/presentation.md, п. 4).
+  ParameterNaming:
+    active: false
+  # The theme and the glass are given through locals on purpose (design/foundations.md).
+  CompositionLocalAllowlist:
+    active: false
+  # `PreviewXxxUi` is public in every feature (code/presentation.md § Каркас Ui).
+  PreviewPublic:
+    active: false
