@@ -41,36 +41,37 @@ fun GlassTextField(
 
     val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)
 
-    Column(
+    // The label and the panel are the decoration of the field, not its neighbours: a screen reader names the field by
+    // the label, and a tap anywhere on the panel starts the input.
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(appPadding.small)
-    ) {
-        Text(
-            text = label.uppercase(),
-            style = appTypography.caps.semiBold,
-            color = appColor.text.subtitle
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = appSize.control.height)
-                .glassSurface(GlassLevel.Sub, RoundedCornerShape(appCorner.medium))
-                .padding(horizontal = appPadding.mediumSpecial, vertical = appPadding.medium),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = enabled,
-                singleLine = maxLines == 1,
-                minLines = minLines,
-                maxLines = maxLines,
-                textStyle = textStyle,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                cursorBrush = SolidColor(appColor.text.title)
+        enabled = enabled,
+        singleLine = maxLines == 1,
+        minLines = minLines,
+        maxLines = maxLines,
+        textStyle = textStyle,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        cursorBrush = SolidColor(appColor.text.title)
+    ) { innerTextField ->
+        Column(verticalArrangement = Arrangement.spacedBy(appPadding.small)) {
+            Text(
+                text = label.uppercase(),
+                style = appTypography.caps.semiBold,
+                color = appColor.text.subtitle
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = appSize.control.height)
+                    .glassSurface(GlassLevel.Sub, RoundedCornerShape(appCorner.medium))
+                    .padding(horizontal = appPadding.mediumSpecial, vertical = appPadding.medium),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                innerTextField()
+            }
         }
     }
 }

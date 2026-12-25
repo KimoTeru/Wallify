@@ -58,27 +58,30 @@ fun GlassSearchField(
     ) {
         AppIcon(icon = AppIcons.Search, tint = appColor.text.subtitle, size = appSize.icon.mediumSpecial)
 
-        Box(modifier = Modifier.weight(1f)) {
-            if (value.isEmpty()) {
-                Text(
-                    text = hint,
-                    style = textStyle,
-                    color = appColor.text.fieldHint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            textStyle = textStyle,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+            cursorBrush = SolidColor(appColor.text.title)
+        ) { innerTextField ->
+            // Inside the field, so a screen reader names the empty field by the hint.
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (value.isEmpty()) {
+                    Text(
+                        text = hint,
+                        style = textStyle,
+                        color = appColor.text.fieldHint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                textStyle = textStyle,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                cursorBrush = SolidColor(appColor.text.title)
-            )
+                innerTextField()
+            }
         }
 
         if (value.isNotEmpty()) {
