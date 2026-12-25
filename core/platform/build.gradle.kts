@@ -17,6 +17,8 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutinesSwing)
+            // The share menus of macOS and Windows: Java has no way to them.
+            implementation(libs.nucleus.share)
         }
     }
 }
