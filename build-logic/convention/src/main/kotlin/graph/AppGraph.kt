@@ -25,8 +25,10 @@ private val graphProjects = listOf(
     ":feature:auth",
     ":feature:feed",
     ":feature:topics",
+    ":feature:collections",
     ":feature:random",
     ":feature:photo",
+    ":feature:downloads",
     ":feature:profile",
     ":feature:settings"
 )
