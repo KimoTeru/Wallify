@@ -10,6 +10,7 @@ import org.gradle.api.tasks.JavaExec
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.desktop.DesktopExtension
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.kimoteru.wallify.buildlogic.config.PluginIds
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
@@ -33,6 +34,10 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
                     buildTypes.release.proguard {
                         configurationFiles.from(layout.projectDirectory.file("proguard-rules.pro"))
                     }
+                    // A packaged app writes an archive of its loaded classes when it is closed for the first time,
+                    // and the next launches start faster. `AotPrebuild` is faster still, but it launches the app
+                    // while packaging.
+                    buildTypes.release.aot { mode = AotMode.AppCdsAuto }
                     nativeDistributions {
                         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
                         // Not in the trimmed runtime of a packaged app by default: the local HTTP server that catches
