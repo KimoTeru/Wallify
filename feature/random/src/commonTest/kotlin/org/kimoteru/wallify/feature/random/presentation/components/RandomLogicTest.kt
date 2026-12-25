@@ -68,6 +68,16 @@ class RandomLogicTest {
     }
 
     @Test
+    fun photoRepeatedInASetIsShownOnce() = runTest(dispatcher) {
+        photoRepository.answer = { Response.Success(listOf(photo("a"), photo("b"), photo("a"))) }
+
+        val logic = createLogic()
+        runCurrent()
+
+        assertEquals(listOf("a", "b"), logic.uiState.value.photos.map { it.id })
+    }
+
+    @Test
     fun shuffleAsksForANewSet() = runTest(dispatcher) {
         photoRepository.answer = { Response.Success(listOf(photo("a"))) }
         val logic = createLogic()

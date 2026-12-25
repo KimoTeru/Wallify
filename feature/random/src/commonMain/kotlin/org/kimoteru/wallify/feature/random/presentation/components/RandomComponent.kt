@@ -95,9 +95,12 @@ class RandomLogic(
         uiState.update { it.copy(isLoading = isLoading) }
     }
 
-    /** A successful load replaces the set (its cards follow) and clears an earlier error. */
+    /**
+     * A successful load replaces the set (its cards follow) and clears an earlier error. The backend may repeat a photo
+     * in one set, and the grid fails on two cards with one key.
+     */
     private fun showLoadedPhotos(photos: List<Photo>) {
-        loadedPhotos.value = photos
+        loadedPhotos.value = photos.distinctBy { photo -> photo.id }
         updateError(null)
     }
 
