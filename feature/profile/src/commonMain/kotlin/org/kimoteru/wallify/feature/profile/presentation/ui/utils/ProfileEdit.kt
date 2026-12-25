@@ -71,6 +71,32 @@ private fun ColumnScope.ProfileEditContent(
     obtainEvent: (UiEvent) -> Unit,
     close: () -> Unit
 ) {
+    val appPadding = AppTheme.padding
+
+    ProfileEditTitle(close = close)
+
+    ProfileEditFields(
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .verticalScroll(rememberScrollState()),
+        form = form,
+        enabled = !isSaving,
+        onChange = { field, value -> obtainEvent(UiEvent.ChangeEditField(field, value)) }
+    )
+
+    GlassButton(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = appPadding.medium),
+        text = stringResource(Res.string.profile_edit_save),
+        style = GlassButtonStyle.Solid,
+        enabled = form.isValid && !isSaving,
+        onClick = { obtainEvent(UiEvent.SaveEdit) }
+    )
+}
+
+@Composable
+private fun ProfileEditTitle(close: () -> Unit) {
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
@@ -92,106 +118,87 @@ private fun ColumnScope.ProfileEditContent(
             onClick = close
         )
     }
+}
+
+@Composable
+private fun ProfileEditFields(
+    modifier: Modifier = Modifier,
+    form: EditForm,
+    enabled: Boolean,
+    onChange: (EditField, String) -> Unit
+) {
+    val appPadding = AppTheme.padding
 
     Column(
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .verticalScroll(rememberScrollState()),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(appPadding.medium)
     ) {
-
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.username,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Username, value))
-            },
+            onValueChange = { value -> onChange(EditField.Username, value) },
             label = stringResource(Res.string.profile_edit_username),
-            enabled = !isSaving
+            enabled = enabled
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.firstName,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.FirstName, value))
-            },
+            onValueChange = { value -> onChange(EditField.FirstName, value) },
             label = stringResource(Res.string.profile_edit_first_name),
-            enabled = !isSaving
+            enabled = enabled
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.lastName,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.LastName, value))
-            },
+            onValueChange = { value -> onChange(EditField.LastName, value) },
             label = stringResource(Res.string.profile_edit_last_name),
-            enabled = !isSaving
+            enabled = enabled
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.email,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Email, value))
-            },
+            onValueChange = { value -> onChange(EditField.Email, value) },
             label = stringResource(Res.string.profile_edit_email),
-            enabled = !isSaving,
+            enabled = enabled,
             keyboardType = KeyboardType.Email
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.portfolio,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Portfolio, value))
-            },
+            onValueChange = { value -> onChange(EditField.Portfolio, value) },
             label = stringResource(Res.string.profile_edit_portfolio),
-            enabled = !isSaving,
+            enabled = enabled,
             keyboardType = KeyboardType.Uri
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.location,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Location, value))
-            },
+            onValueChange = { value -> onChange(EditField.Location, value) },
             label = stringResource(Res.string.profile_edit_location),
-            enabled = !isSaving
+            enabled = enabled
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.instagram,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Instagram, value))
-            },
+            onValueChange = { value -> onChange(EditField.Instagram, value) },
             label = stringResource(Res.string.profile_edit_instagram),
-            enabled = !isSaving
+            enabled = enabled
         )
 
         GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             value = form.bio,
-            onValueChange = { value ->
-                obtainEvent(UiEvent.ChangeEditField(EditField.Bio, value))
-            },
+            onValueChange = { value -> onChange(EditField.Bio, value) },
             label = stringResource(Res.string.profile_edit_bio),
-            enabled = !isSaving,
+            enabled = enabled,
             minLines = BIO_MIN_LINES,
             maxLines = BIO_MAX_LINES
         )
     }
-
-    GlassButton(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = appPadding.medium),
-        text = stringResource(Res.string.profile_edit_save),
-        style = GlassButtonStyle.Solid,
-        enabled = form.isValid && !isSaving,
-        onClick = { obtainEvent(UiEvent.SaveEdit) }
-    )
 }

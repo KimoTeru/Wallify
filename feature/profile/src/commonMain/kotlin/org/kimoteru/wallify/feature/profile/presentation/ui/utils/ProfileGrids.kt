@@ -78,8 +78,6 @@ internal fun ProfileGrid(
     contentPadding: PaddingValues,
     obtainEvent: (UiEvent) -> Unit
 ) {
-    val appRatio = AppTheme.ratio
-
     val openedCollection = uiState.shownCollection
     val photoPaging = when {
         uiState.selectedTab == Tab.Photos -> photos.collectAsLazyPagingItems()
@@ -142,54 +140,70 @@ internal fun ProfileGrid(
         }
 
         photoPaging?.let { paging ->
-            items(
-                count = paging.itemCount,
-                key = { index -> paging.keyAt(index) { card -> card.id } },
-                // A type per kind of item lets the grid reuse the nodes of a card for another card.
-                contentType = { index ->
-                    if (paging.peek(index) != null) PHOTO_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
-                }
-            ) { index ->
-                val card = paging[index]
-
-                if (card != null) {
-                    PhotoCard(
-                        card = card,
-                        mode = PhotoGridMode.Grid,
-                        onClick = { obtainEvent(UiEvent.OpenPhoto(card.id)) }
-                    )
-                } else {
-                    PhotoCardPlaceholder(mode = PhotoGridMode.Grid)
-                }
-            }
-
+            photoItems(paging = paging, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
             statusItems(paging = paging, emptyText = emptyText)
         }
 
         collectionPaging?.let { paging ->
-            items(
-                count = paging.itemCount,
-                key = { index -> paging.keyAt(index) { card -> card.collection.id } },
-                contentType = { index ->
-                    if (paging.peek(index) != null) COLLECTION_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
-                }
-            ) { index ->
-                val card = paging[index]
-
-                if (card != null) {
-                    CollectionCard(
-                        card = card,
-                        onClick = { obtainEvent(UiEvent.OpenCollection(card.collection)) }
-                    )
-                } else {
-                    PhotoCardPlaceholder(
-                        mode = PhotoGridMode.Grid,
-                        aspectRatio = appRatio.image.landscape
-                    )
-                }
-            }
-
+            collectionItems(
+                paging = paging,
+                onOpen = { collection -> obtainEvent(UiEvent.OpenCollection(collection)) }
+            )
             statusItems(paging = paging, emptyText = emptyText)
+        }
+    }
+}
+
+private fun LazyStaggeredGridScope.photoItems(
+    paging: LazyPagingItems<PhotoCardUi>,
+    onOpen: (photoId: String) -> Unit
+) {
+    items(
+        count = paging.itemCount,
+        key = { index -> paging.keyAt(index) { card -> card.id } },
+        // A type per kind of item lets the grid reuse the nodes of a card for another card.
+        contentType = { index ->
+            if (paging.peek(index) != null) PHOTO_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+        }
+    ) { index ->
+        val card = paging[index]
+
+        if (card != null) {
+            PhotoCard(
+                card = card,
+                mode = PhotoGridMode.Grid,
+                onClick = { onOpen(card.id) }
+            )
+        } else {
+            PhotoCardPlaceholder(mode = PhotoGridMode.Grid)
+        }
+    }
+}
+
+private fun LazyStaggeredGridScope.collectionItems(
+    paging: LazyPagingItems<CollectionCardUi>,
+    onOpen: (PhotoCollection) -> Unit
+) {
+    items(
+        count = paging.itemCount,
+        key = { index -> paging.keyAt(index) { card -> card.collection.id } },
+        contentType = { index ->
+            if (paging.peek(index) != null) COLLECTION_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+        }
+    ) { index ->
+        val appRatio = AppTheme.ratio
+        val card = paging[index]
+
+        if (card != null) {
+            CollectionCard(
+                card = card,
+                onClick = { onOpen(card.collection) }
+            )
+        } else {
+            PhotoCardPlaceholder(
+                mode = PhotoGridMode.Grid,
+                aspectRatio = appRatio.image.landscape
+            )
         }
     }
 }
