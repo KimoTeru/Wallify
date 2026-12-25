@@ -47,4 +47,7 @@ data class TextStyles(private val base: TextStyle) {
     val bold = base.copy(fontWeight = FontWeight.Bold)
 }
 
+/** For a number that changes in place: in the font «0» is almost twice as wide as «1», and the text would jump. */
+fun TextStyle.tabularNumbers(): TextStyle = copy(fontFeatureSettings = "tnum")
+
 val LocalTypography = staticCompositionLocalOf { AppTypography() }

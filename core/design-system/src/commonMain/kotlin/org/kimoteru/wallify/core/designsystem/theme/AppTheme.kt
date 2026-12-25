@@ -10,6 +10,7 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.AppCorners
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppDurationAnim
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppElevations
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppGradient
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppMotion
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppPaddings
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppRatios
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppScales
@@ -24,6 +25,7 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalCorners
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalDurationAnim
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalElevations
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalGradients
+import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalMotion
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalPaddings
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalRatios
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalScales
@@ -81,6 +83,11 @@ object AppTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalDurationAnim.current
+
+    val motion: AppMotion
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalMotion.current
 
     val size: AppSizes
         @Composable
