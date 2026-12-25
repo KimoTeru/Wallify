@@ -4,8 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 
-/** There is no back button on Desktop: the Compose window sends the Esc key as "back". */
+/**
+ * There is no back button on Desktop: the Compose window sends the Esc key as "back", and the menu bar and its keys
+ * have a command for it.
+ */
 @Composable
 actual fun PlatformBackHandler(
     enabled: Boolean,
@@ -16,4 +21,6 @@ actual fun PlatformBackHandler(
         isBackEnabled = enabled,
         onBackCompleted = onBack
     )
+
+    CommandHandler(AppCommand.Back, isEnabled = enabled, onRun = onBack)
 }
