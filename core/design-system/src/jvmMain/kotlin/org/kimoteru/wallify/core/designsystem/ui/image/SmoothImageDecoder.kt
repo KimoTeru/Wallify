@@ -33,7 +33,11 @@ internal class SmoothImageDecoder(
         val bytes = source.source().use { it.readByteArray() }
 
         return Image.makeFromEncoded(bytes).use { image ->
-            val bitmap = image.toBitmap(scale = image.scale()).setImmutable()
+            val scale = image.scale()
+            val bitmap = image.toBitmap(
+                outWidth = (image.width * scale).toInt().coerceAtLeast(1),
+                outHeight = (image.height * scale).toInt().coerceAtLeast(1)
+            ).setImmutable()
 
             DecodeResult(image = bitmap.asImage(), isSampled = bitmap.width < image.width)
         }
@@ -60,15 +64,12 @@ internal class SmoothImageDecoder(
     }
 
     /** By halves while the result is at least twice smaller, then the rest at once. */
-    private fun Image.toBitmap(scale: Double): Bitmap {
-        val outWidth = (width * scale).toInt().coerceAtLeast(1)
-        val outHeight = (height * scale).toInt().coerceAtLeast(1)
-
+    private fun Image.toBitmap(outWidth: Int, outHeight: Int): Bitmap {
         if (width < outWidth * 2 || height < outHeight * 2) return drawn(outWidth, outHeight, SamplingMode.MITCHELL)
 
         return drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
             Image.makeFromBitmap(half.setImmutable()).use { image ->
-                image.toBitmap(scale = outWidth / image.width.toDouble())
+                image.toBitmap(outWidth, outHeight)
             }
         }
     }

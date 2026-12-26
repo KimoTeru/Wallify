@@ -41,24 +41,32 @@ class SmoothImageDecoderTest {
         assertEquals(SOURCE_SIZE, decode(Size.ORIGINAL).width)
     }
 
-    private suspend fun decode(size: Size): Bitmap {
+    /** Half of an odd side is rounded, and the rounding must not get into the size of the result. */
+    @Test
+    fun veryNarrowImageKeepsItsProportions() = runTest {
+        val result = decode(size = Size(2, 40), image = stripes(width = 5, height = 100))
+
+        assertEquals(2 to 40, result.width to result.height)
+    }
+
+    private suspend fun decode(size: Size, image: ByteArray = stripes()): Bitmap {
         val options = Options(
             context = PlatformContext.INSTANCE,
             size = size,
             scale = Scale.FILL,
             precision = Precision.INEXACT
         )
-        val source = ImageSource(source = Buffer().write(stripes()), fileSystem = FileSystem.SYSTEM)
+        val source = ImageSource(source = Buffer().write(image), fileSystem = FileSystem.SYSTEM)
 
         return SmoothImageDecoder(source, options).decode().image.toBitmap()
     }
 
-    private fun stripes(): ByteArray {
+    private fun stripes(width: Int = SOURCE_SIZE, height: Int = SOURCE_SIZE): ByteArray {
         val bitmap = Bitmap()
-        bitmap.allocN32Pixels(SOURCE_SIZE, SOURCE_SIZE)
-        for (x in 0 until SOURCE_SIZE) {
+        bitmap.allocN32Pixels(width, height)
+        for (x in 0 until width) {
             val color = if (x % 2 == 0) Color.BLACK else Color.WHITE
-            bitmap.erase(color, IRect.makeXYWH(x, 0, 1, SOURCE_SIZE))
+            bitmap.erase(color, IRect.makeXYWH(x, 0, 1, height))
         }
         return checkNotNull(Image.makeFromBitmap(bitmap).encodeToData()).bytes
     }
