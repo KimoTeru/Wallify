@@ -33,6 +33,8 @@ class RefreshRequests internal constructor(private val timeSource: TimeSource) {
 
     /** Asks the lists on screen to refresh. A request that nobody listens to at the moment is dropped. */
     fun request() {
+        if (flow.subscriptionCount.value == 0) return
+
         val isHeld = lastAsked?.let { mark -> mark.elapsedNow() < KEY_PAUSE } == true
         lastAsked = timeSource.markNow()
         if (isHeld) return
