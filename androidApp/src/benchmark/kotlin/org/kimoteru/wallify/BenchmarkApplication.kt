@@ -32,6 +32,7 @@ class BenchmarkApplication : MainApplication() {
         super.onCreate()
 
         val data = DemoData(DemoPictures(directory = cacheDir))
+        val collections = FakeCollectionRepository(collections = data.collections, photos = data.photos)
 
         loadKoinModules(
             module {
@@ -39,15 +40,13 @@ class BenchmarkApplication : MainApplication() {
                 single<ConnectivityRepository> { FakeConnectivityRepository() }
                 single<PhotoRepository> { FakePhotoRepository(data.photos) }
                 single<TopicRepository> { FakeTopicRepository(topics = data.topics, photos = data.photos) }
-                single<CollectionRepository> {
-                    FakeCollectionRepository(collections = data.collections, photos = data.photos)
-                }
+                single<CollectionRepository> { collections }
                 single<UserRepository> {
                     FakeUserRepository(
                         currentUser = data.currentUser,
                         users = data.users,
                         savedPhotos = data.photos,
-                        savedCollections = data.collections,
+                        savedCollections = collections.all,
                         statistics = data.statistics
                     )
                 }

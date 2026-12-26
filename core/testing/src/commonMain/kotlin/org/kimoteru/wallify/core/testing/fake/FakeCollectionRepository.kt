@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.testing.fake
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
@@ -34,6 +35,9 @@ class FakeCollectionRepository(
     private val photos: List<Photo> = SampleData.photos
 ) : CollectionRepository {
     private val stored = MutableStateFlow(collections)
+
+    /** For the profile of the same user ([FakeUserRepository]): what is made here is seen there. */
+    val all: StateFlow<List<PhotoCollection>> = stored
 
     /** Answers instead of the stored collections: loading, a failure, a collection of the test. */
     val collection = MutableStateFlow<Resource<PhotoCollection>?>(null)

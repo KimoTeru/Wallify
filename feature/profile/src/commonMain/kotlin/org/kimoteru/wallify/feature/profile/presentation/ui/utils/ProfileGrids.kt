@@ -5,7 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
@@ -26,6 +27,23 @@ import org.kimoteru.wallify.core.resources.generated.resources.profile_collectio
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
+
+/** Only what the header draws of the photo. */
+private val BackdropSaver = listSaver<PhotoCardUi?, Any?>(
+    save = { card -> card?.run { listOf(id, imageUrl, lowImageUrl, colorArgb) }.orEmpty() },
+    restore = { saved ->
+        saved.takeIf { it.isNotEmpty() }?.let { (id, imageUrl, lowImageUrl, colorArgb) ->
+            PhotoCardUi(
+                id = id as String,
+                imageUrl = imageUrl as String,
+                lowImageUrl = lowImageUrl as String,
+                aspectRatio = null,
+                colorArgb = colorArgb as Long?,
+                author = null
+            )
+        }
+    }
+)
 
 /**
  * Photos and collections of one profile in a single grid of equal cards, whatever layout the feed uses. The header
@@ -50,8 +68,9 @@ internal fun ProfileGrid(
     // The photos, the same photos filtered and the collections are different lists in one grid: each opens at the top.
     val gridState = rememberPhotoGridState(uiState.selectedTab, uiState.orientation, uiState.order)
 
-    // The first photo that came stays over the profile, whatever tab or filter is chosen after it.
-    var backdrop by remember { mutableStateOf<PhotoCardUi?>(null) }
+    // The first photo that came stays over the profile, whatever tab or filter is chosen after it. It is saved: the
+    // profile left on its collections comes back without the photos.
+    var backdrop by rememberSaveable(stateSaver = BackdropSaver) { mutableStateOf<PhotoCardUi?>(null) }
     val firstPhoto = photoPaging?.itemSnapshotList?.firstOrNull()
     LaunchedEffect(firstPhoto) {
         if (backdrop == null) backdrop = firstPhoto

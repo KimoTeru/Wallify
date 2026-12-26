@@ -49,6 +49,17 @@ class ScreenBackgroundTest {
     @Test
     fun photoCoversTheScreenUnderIt() = covers { SampleScreens.Photo() }
 
+    /** Without photos nothing but the background hides the old screen. */
+    @Test
+    fun emptyScreensCoverTheScreenUnderThem() {
+        covers { SampleScreens.Feed(cards = emptyList()) }
+        covers { SampleScreens.Topics(cards = emptyList()) }
+        covers { SampleScreens.Collections(cards = emptyList()) }
+        covers { SampleScreens.Collection(cards = emptyList()) }
+        covers { SampleScreens.Random(cards = emptyList()) }
+        covers { SampleScreens.Profile(cards = emptyList()) }
+    }
+
     /** The glass decides what is drawn under the content, so each has its turn. */
     private fun covers(screen: @Composable () -> Unit) = GlassMaterial.entries.forEach { material ->
         screenTest(

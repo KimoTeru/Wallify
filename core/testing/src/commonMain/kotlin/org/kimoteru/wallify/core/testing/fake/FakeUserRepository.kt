@@ -3,6 +3,8 @@ package org.kimoteru.wallify.core.testing.fake
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.kimoteru.wallify.core.common.response.Resource
@@ -30,7 +32,7 @@ class FakeUserRepository(
     currentUser: User? = null,
     private val users: List<User> = SampleData.users,
     private val savedPhotos: List<Photo> = SampleData.photos,
-    private val savedCollections: List<PhotoCollection> = SampleData.collections,
+    private val savedCollections: StateFlow<List<PhotoCollection>> = MutableStateFlow(SampleData.collections),
     private val statistics: Statistics = SampleData.statistics
 ) : UserRepository {
     override val currentUser = MutableStateFlow(currentUser)
@@ -105,11 +107,13 @@ class FakeUserRepository(
     }
 
     override fun getUserCollectionsFlow(username: String): Flow<PagingData<PhotoCollection>> =
-        flowOf(pagingOf(collectionsOf(username)))
+        savedCollections.map { saved -> pagingOf(saved.of(username)) }
 
     override fun getUserCollectionListFlow(username: String): Flow<Resource<List<PhotoCollection>>> {
         collectionRequests += username
-        return collections.map { answer -> answer ?: Resource.Success(collectionsOf(username)) }
+        return combine(collections, savedCollections) { answer, saved ->
+            answer ?: Resource.Success(saved.of(username))
+        }
     }
 
     override fun getUserStatisticsFlow(username: String, quantity: Int?): Flow<Resource<Statistics>> {
@@ -117,6 +121,6 @@ class FakeUserRepository(
         return flowOf(Resource.Success(statistics))
     }
 
-    private fun collectionsOf(username: String): List<PhotoCollection> =
-        savedCollections.filter { it.user?.username == username }
+    private fun List<PhotoCollection>.of(username: String): List<PhotoCollection> =
+        filter { it.user?.username == username }
 }
