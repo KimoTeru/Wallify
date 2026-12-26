@@ -18,9 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-
-/** Longer than the debounce of the app's clicks: a quicker second press is dropped on purpose. */
-private const val PRESS_PAUSE_MILLIS = 320L
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
 /** Draws a component in the theme of the app, in English, in a place of the size of a phone. */
 @OptIn(ExperimentalTestApi::class)
@@ -62,7 +60,7 @@ internal fun ComposeUiTest.control(name: String): SemanticsNodeInteraction =
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.press(name: String) {
-    Thread.sleep(PRESS_PAUSE_MILLIS)
+    forgetLastPress()
     control(name).performClick()
     waitForIdle()
 }

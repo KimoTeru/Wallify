@@ -60,7 +60,7 @@ import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
 /** Every screen in every window, language and color scheme, and with the largest font: no text is cut off. */
 @OptIn(ExperimentalTestApi::class)
-class ScreenLayoutTest {
+abstract class ScreenLayoutTest internal constructor(private val window: TestWindow) {
 
     @Test
     fun signInFits() = everywhere { Auth() }
@@ -118,59 +118,21 @@ class ScreenLayoutTest {
     @Test
     fun removalOfACollectionFits() = everywhere { Collection(isDeleteVisible = true) }
 
-    /** The window buttons of macOS push a title down, not aside: it starts where the content under it does. */
-    @Test
-    fun titleStandsUnderTheWindowButtonsAtTheEdgeOfTheContent() {
-        val screens = mapOf<String, @Composable () -> Unit>(
-            "Curated" to { Topics() },
-            "Collections" to { Collections(form = null) },
-            "Random" to { Random() },
-            "Settings" to { Settings() }
-        )
-
-        val gutter = AppPaddings().medium
-        val caption = WindowCaption(height = AppPaddings().large, startWidth = AppSizes().avatar.profile)
-
-        val tops = screens.map { (title, screen) ->
-            var top = caption.height
-            screenTest(window = TestWindow.Desktop, windowCaption = caption, screen = screen) {
-                val bounds = onAllNodesWithText(title).onFirst().getUnclippedBoundsInRoot()
-
-                assertEquals(gutter, bounds.left, title)
-                assertTrue(bounds.top >= caption.height, title)
-                top = bounds.top
-            }
-            top
-        }
-
-        assertEquals(1, tops.distinct().size, "the title jumps between the tabs: $tops")
-    }
-
-    /** The cards are narrower than the window and centered; the title starts over them, not at the window edge. */
-    @Test
-    fun titleOfTheSettingsStartsWhereTheCardsDo() = screenTest(window = TestWindow.Tablet, screen = { Settings() }) {
-        val title = onAllNodesWithText("Settings").onFirst().getUnclippedBoundsInRoot()
-
-        assertEquals((Dp(TestWindow.Tablet.width) - AppSizes().panel.contentMaxWidth) / 2, title.left)
-    }
-
     private fun everywhere(height: Float? = null, screen: @Composable () -> Unit) {
         val problems = buildList {
-            TestWindow.entries.forEach { window ->
-                listOf("en", "ru").forEach { language ->
-                    Looks.forEach { (isDarkTheme, fontScale) ->
-                        screenTest(
-                            window = window,
-                            height = height ?: window.height,
-                            languageTag = language,
-                            isDarkTheme = isDarkTheme,
-                            fontScale = fontScale,
-                            screen = screen
-                        ) {
-                            waitForIdle()
-                            cutTexts().forEach { text ->
-                                add("$window $language dark=$isDarkTheme x$fontScale: $text")
-                            }
+            listOf("en", "ru").forEach { language ->
+                Looks.forEach { (isDarkTheme, fontScale) ->
+                    screenTest(
+                        window = window,
+                        height = height ?: window.height,
+                        languageTag = language,
+                        isDarkTheme = isDarkTheme,
+                        fontScale = fontScale,
+                        screen = screen
+                    ) {
+                        waitForIdle()
+                        cutTexts().forEach { text ->
+                            add("$window $language dark=$isDarkTheme x$fontScale: $text")
                         }
                     }
                 }
@@ -237,7 +199,7 @@ class ScreenLayoutTest {
     )
 
     @Composable
-    private fun Topics() = TopicsUi(
+    internal fun Topics() = TopicsUi(
         component = object : TopicsComponent {
             override val topics = loaded(
                 Topic("t1", "nature", "Nature and its patterns", null, 1, coverPhoto = null, isIllustration = false)
@@ -250,7 +212,7 @@ class ScreenLayoutTest {
     )
 
     @Composable
-    private fun Random() = RandomUi(
+    internal fun Random() = RandomUi(
         component = object : RandomComponent {
             @Composable
             override fun getUiState() = RandomContract.UiState(photos = listOf(card("p1", LONG_NAME)))
@@ -273,7 +235,7 @@ class ScreenLayoutTest {
     )
 
     @Composable
-    private fun Collections(form: CollectionForm?) = CollectionsUi(
+    internal fun Collections(form: CollectionForm?) = CollectionsUi(
         component = object : CollectionsComponent {
             override val collections = loaded(collectionCard("1", LONG_NAME), collectionCard("2", "Sky"))
 
@@ -322,7 +284,7 @@ class ScreenLayoutTest {
     )
 
     @Composable
-    private fun Settings() = SettingsUi(
+    internal fun Settings() = SettingsUi(
         component = object : SettingsComponent {
             @Composable
             override fun getUiState() = SettingsContract.UiState(
@@ -347,3 +309,52 @@ class ScreenLayoutTest {
         val HasTextLayout = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
     }
 }
+
+/** A class per window: they run in processes of their own at the same time. */
+class PhoneLayoutTest : ScreenLayoutTest(TestWindow.Phone)
+
+@OptIn(ExperimentalTestApi::class)
+class TabletLayoutTest : ScreenLayoutTest(TestWindow.Tablet) {
+
+    /** The cards are narrower than the window and centered; the title starts over them, not at the window edge. */
+    @Test
+    fun titleOfTheSettingsStartsWhereTheCardsDo() = screenTest(window = TestWindow.Tablet, screen = { Settings() }) {
+        val title = onAllNodesWithText("Settings").onFirst().getUnclippedBoundsInRoot()
+
+        assertEquals((Dp(TestWindow.Tablet.width) - AppSizes().panel.contentMaxWidth) / 2, title.left)
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
+
+    /** The window buttons of macOS push a title down, not aside: it starts where the content under it does. */
+    @Test
+    fun titleStandsUnderTheWindowButtonsAtTheEdgeOfTheContent() {
+        val screens = mapOf<String, @Composable () -> Unit>(
+            "Curated" to { Topics() },
+            "Collections" to { Collections(form = null) },
+            "Random" to { Random() },
+            "Settings" to { Settings() }
+        )
+
+        val gutter = AppPaddings().medium
+        val caption = WindowCaption(height = AppPaddings().large, startWidth = AppSizes().avatar.profile)
+
+        val tops = screens.map { (title, screen) ->
+            var top = caption.height
+            screenTest(window = TestWindow.Desktop, windowCaption = caption, screen = screen) {
+                val bounds = onAllNodesWithText(title).onFirst().getUnclippedBoundsInRoot()
+
+                assertEquals(gutter, bounds.left, title)
+                assertTrue(bounds.top >= caption.height, title)
+                top = bounds.top
+            }
+            top
+        }
+
+        assertEquals(1, tops.distinct().size, "the title jumps between the tabs: $tops")
+    }
+}
+
+class ShortLayoutTest : ScreenLayoutTest(TestWindow.Short)

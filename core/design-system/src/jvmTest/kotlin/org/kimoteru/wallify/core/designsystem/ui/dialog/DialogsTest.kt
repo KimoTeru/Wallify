@@ -15,8 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.kimoteru.wallify.core.designsystem.componentTest
 import org.kimoteru.wallify.core.designsystem.press
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-@OptIn(ExperimentalTestApi::class)
 class DialogsTest {
 
     private val events = mutableListOf<String>()
@@ -73,7 +73,7 @@ class DialogsTest {
         assertEquals(emptyList(), events)
         onAllNodesWithContentDescription("Close").assertCountEquals(0)
 
-        Thread.sleep(320)
+        forgetLastPress()
         onRoot().performMouseInput { click(topCenter) }
         waitForIdle()
         assertEquals(listOf("dismiss"), events)

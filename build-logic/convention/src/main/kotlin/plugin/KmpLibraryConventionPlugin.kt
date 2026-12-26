@@ -26,6 +26,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         // Test classes run in several processes at once. The other half of the processors is for the other modules.
         tasks.withType<Test>().configureEach {
             maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+            // A test process lives for seconds: the slow optimizing compiler never pays off.
+            jvmArgs("-XX:TieredStopAtLevel=1")
         }
 
         extensions.configure<KotlinMultiplatformExtension> {

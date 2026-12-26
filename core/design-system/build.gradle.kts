@@ -24,6 +24,7 @@ kotlin {
         }
         // The motion of an icon is seen only in its pixels, and Compose draws them with its native library.
         jvmTest.dependencies {
+            implementation(projects.core.testing)
             implementation(compose.desktop.currentOs)
             implementation(libs.compose.uiTest)
         }

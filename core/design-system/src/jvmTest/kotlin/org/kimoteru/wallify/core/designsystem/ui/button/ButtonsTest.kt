@@ -29,6 +29,7 @@ import org.kimoteru.wallify.core.designsystem.ui.selection.DefaultSelector
 import org.kimoteru.wallify.core.designsystem.ui.selection.LabeledOption
 import org.kimoteru.wallify.core.designsystem.ui.tab_row.DefaultTabRow
 import org.kimoteru.wallify.core.designsystem.ui.tab_row.TextTabRow
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
 /** Everything that is pressed: the press comes with the right value and only when the control is enabled. */
 @OptIn(ExperimentalTestApi::class)
@@ -124,7 +125,7 @@ class ButtonsTest {
                 }
             }
         ) {
-            Thread.sleep(320)
+            forgetLastPress()
             onNodeWithTag("box").performClick()
             waitForIdle()
             assertEquals(true, isChecked)

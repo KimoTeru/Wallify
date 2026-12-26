@@ -63,12 +63,10 @@ import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.testing.data.photoUrls
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
-
-/** Longer than the debounce of the app's clicks. */
-private const val PRESS_PAUSE_MILLIS = 320L
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class SharedBlocksTest {
@@ -268,7 +266,7 @@ class SharedBlocksTest {
     }
 
     private fun ComposeUiTest.press(control: SemanticsNodeInteraction) {
-        Thread.sleep(PRESS_PAUSE_MILLIS)
+        forgetLastPress()
         control.performClick()
         waitForIdle()
     }

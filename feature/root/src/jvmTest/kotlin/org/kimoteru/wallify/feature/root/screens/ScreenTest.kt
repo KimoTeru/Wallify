@@ -23,6 +23,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
 /** Window sizes the screens are tested in, in dp: a phone, a tablet, a computer and a phone on its side. */
 internal enum class TestWindow(val width: Float, val height: Float) {
@@ -31,9 +32,6 @@ internal enum class TestWindow(val width: Float, val height: Float) {
     Desktop(1300f, 900f),
     Short(780f, 360f)
 }
-
-/** Longer than the debounce of the app's clicks: a quicker second press is dropped on purpose. */
-private const val PRESS_PAUSE_MILLIS = 320L
 
 /**
  * Draws a screen in memory, without a window, in [languageTag] and lets [block] press its controls. A tall [height]
@@ -71,7 +69,7 @@ internal fun SkikoComposeUiTest.control(name: String, index: Int = 0): Semantics
 
 @OptIn(ExperimentalTestApi::class)
 internal fun SkikoComposeUiTest.press(name: String, index: Int = 0) {
-    Thread.sleep(PRESS_PAUSE_MILLIS)
+    forgetLastPress()
     control(name, index).performClick()
     waitForIdle()
 }
