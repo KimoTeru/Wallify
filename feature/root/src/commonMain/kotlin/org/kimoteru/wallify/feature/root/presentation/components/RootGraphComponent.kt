@@ -109,6 +109,7 @@ class RootGraphLogic(
         initialValue = UiState(
             hasSystemFrame = systemFeatures.hasSystemFrame,
             hasCommandKey = systemFeatures.hasCommandKey,
+            hasSystemSplash = systemFeatures.hasSystemSplash,
             glassLook = UserSettings.Default.toGlassLook(systemFeatures.deviceTier),
             motion = UserSettings.Default.toAppMotion(systemFeatures.deviceTier)
         )
@@ -118,6 +119,7 @@ class RootGraphLogic(
         UiState(
             hasSystemFrame = systemFeatures.hasSystemFrame,
             hasCommandKey = systemFeatures.hasCommandKey,
+            hasSystemSplash = systemFeatures.hasSystemSplash,
             notifierManagerState = notifierManagerState,
             themeMode = settings.themeMode.toPresentation(),
             glassLook = settings.toGlassLook(tier),

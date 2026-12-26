@@ -10,14 +10,15 @@ import androidx.annotation.RequiresApi
 import java.time.Duration
 import java.time.Instant
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
+import org.kimoteru.wallify.core.presentation.ui.CONTENT_WAIT_MILLIS
 
 /** The feed comes out from under the splash, the way screens replace each other in the app. */
 private const val EXIT_MILLIS = 300L
 private const val ICON_EXIT_MILLIS = 200L
 private const val ICON_EXIT_SCALE = 1.25f
 
-/** How long a written mark waits for the feed. Without a network the placeholders of the feed are shown after it. */
-private const val MAX_WAIT_MILLIS = 800L
+/** The written mark is seen whole for a moment, however fast the feed is. */
+private const val WRITTEN_MILLIS = 200L
 
 /**
  * The system takes its splash away with the first frame of the app: in the middle of the animation of the icon and
@@ -26,12 +27,12 @@ private const val MAX_WAIT_MILLIS = 800L
  */
 @RequiresApi(Build.VERSION_CODES.S)
 internal fun ComponentActivity.keepSplashUntilContent() = splashScreen.setOnExitAnimationListener { splash ->
-    val writtenAt = SystemClock.uptimeMillis() + splash.remainingAnimationMillis()
+    val writtenAt = SystemClock.uptimeMillis() + splash.remainingAnimationMillis() + WRITTEN_MILLIS
 
     val leaveWhenReady = object : Runnable {
         override fun run() {
             val waited = SystemClock.uptimeMillis() - writtenAt
-            val isReady = fullyDrawnReporter.isFullyDrawnReported || waited >= MAX_WAIT_MILLIS
+            val isReady = fullyDrawnReporter.isFullyDrawnReported || waited >= CONTENT_WAIT_MILLIS
 
             if (waited >= 0 && isReady) splash.leave() else splash.postOnAnimation(this)
         }

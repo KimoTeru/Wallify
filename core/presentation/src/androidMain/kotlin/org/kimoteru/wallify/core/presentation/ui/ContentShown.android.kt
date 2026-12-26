@@ -4,4 +4,4 @@ import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.runtime.Composable
 
 @Composable
-actual fun ReportContentShown(isShown: () -> Boolean) = ReportDrawnWhen(isShown)
+internal actual fun ReportToSystem(isShown: () -> Boolean) = ReportDrawnWhen(isShown)

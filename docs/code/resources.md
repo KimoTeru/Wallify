@@ -61,9 +61,11 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
   В заголовок своего окна её не кладём.
 - Сплэш один. На Android 12+ его показывает система: анимированный `ic_splash`, а `keepSplashUntilContent` даёт
   анимации закончиться и ждёт содержимого первого экрана (`ReportContentShown`: в ленте это фото дня), но не дольше
-  0,8 с. Знак виден при любом запуске (`icon_preferred`, Android 13+), а фон — в теме, выбранной в приложении
-  (`keepSplashTheme`): со второго запуска, систему об этом просит само приложение. Экран `feature:splash` там пуст и сразу уступает место (`SystemFeatures.hasSystemSplash`). На
-  Desktop и старых Android знак рисует он сам. Библиотеку `core-splashscreen` не берём: до Android 12 она показывает
+  10 с (`CONTENT_WAIT_MILLIS`): сбой запроса ожидание заканчивает сам, предел нужен для зависшего. Знак виден
+  при любом запуске (`icon_preferred`, Android 13+), а фон — в теме, выбранной в приложении (`keepSplashTheme`): со
+  второго запуска, систему об этом просит само приложение. Экран `feature:splash` там пуст и сразу уступает место
+  (`SystemFeatures.hasSystemSplash`). На Desktop и старых Android знак рисует он сам: сначала до конца (`SplashUi`),
+  потом тот же рисунок лежит поверх первого экрана, пока тот грузится (`SplashCover`). Библиотеку `core-splashscreen` не берём: до Android 12 она показывает
   неподвижную иконку.
 
 ## Изображения

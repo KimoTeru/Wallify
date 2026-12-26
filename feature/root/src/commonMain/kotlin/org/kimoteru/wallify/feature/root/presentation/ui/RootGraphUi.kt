@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.arkivanov.decompose.extensions.compose.stack.Children
@@ -16,6 +18,7 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.StackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.animation.fade
 import com.arkivanov.decompose.extensions.compose.stack.animation.isBack
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppMotion
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurHost
@@ -31,6 +34,8 @@ import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
+import org.kimoteru.wallify.core.presentation.ui.ContentShown
+import org.kimoteru.wallify.core.presentation.ui.LocalContentShown
 import org.kimoteru.wallify.core.presentation.ui.ReportContentShown
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
@@ -46,6 +51,7 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEve
 import org.kimoteru.wallify.feature.root.presentation.ui.utils.RootCommands
 import org.kimoteru.wallify.feature.root.presentation.ui.utils.photoTransition
 import org.kimoteru.wallify.feature.root.presentation.ui.utils.screenTransition
+import org.kimoteru.wallify.feature.splash.presentation.ui.SplashCover
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashUi
 
 object RootGraphContract {
@@ -56,6 +62,9 @@ object RootGraphContract {
 
         /** The commands are pressed with Cmd, not with Ctrl. */
         val hasCommandKey: Boolean = false,
+
+        /** The splash belongs to the system: the app draws none over its first screen. */
+        val hasSystemSplash: Boolean = false,
 
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
         val themeMode: ThemeModeUi = ThemeModeUi.System,
@@ -104,6 +113,10 @@ fun RootGraphUi(
     val appColor = AppTheme.color
 
     val flight = remember { PhotoFlight() }
+    val content = remember { ContentShown() }
+    val stack by component.stack.subscribeAsState()
+    // An app restored past the splash has nothing to cover.
+    val hasStartedWithSplash = rememberSaveable { component.stack.value.active.instance is Child.Splash }
 
     RootCommands(component = component)
 
@@ -116,7 +129,7 @@ fun RootGraphUi(
             .fillMaxSize()
             .background(appColor.basic.background)
     ) {
-        CompositionLocalProvider(LocalPhotoFlight provides flight) {
+        CompositionLocalProvider(LocalPhotoFlight provides flight, LocalContentShown provides content) {
             Children(
                 stack = component.stack,
                 modifier = Modifier.fillMaxSize(),
@@ -142,6 +155,10 @@ fun RootGraphUi(
                 }
             }
         }
+    }
+
+    if (hasStartedWithSplash && !uiState.hasSystemSplash && stack.active.instance !is Child.Splash) {
+        SplashCover(isContentShown = content.isShown)
     }
 
     NotifierManagerUi(
