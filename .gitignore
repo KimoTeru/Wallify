@@ -81,10 +81,8 @@ desktop.ini
 !**/src/**/composeResources/**/*.jpg
 !**/src/**/composeResources/**/*.webp
 !desktopApp/src/main/resources/**/*.png
-# The accepted look of the screens, without what a comparison puts beside it
-!**/src/jvmTest/screenshots/*.png
-**/src/jvmTest/screenshots/*_actual.png
-**/src/jvmTest/screenshots/*_compare.png
+# The accepted look of the screens (`src/jvmTest/screenshots`) is ignored too: the pictures already in git stay there, and
+# a new one gets in only on purpose, with `git add -f`
 # Pictures of the docs
 !docs/**/*.png
 !docs/**/*.gif
