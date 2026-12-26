@@ -92,7 +92,8 @@ fun MainGraphUi(
     val lastPress = remember { LastPress() }
     val dockScroll = rememberDockScroll()
 
-    LaunchedEffect(uiState.selectedTab) { dockScroll.expand() }
+    // The scroll beside the rail is counted too: the dock of a window made narrow starts whole.
+    LaunchedEffect(uiState.selectedTab, windowType) { dockScroll.expand() }
 
     // The screens mark their content as the blur source; the dock and the rail are its siblings here, so they frost
     // what is under them. Sheets of the screens (`ScreenOverlay`) are drawn by the root screen above all of it.

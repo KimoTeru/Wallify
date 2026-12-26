@@ -189,7 +189,10 @@ private fun WindowWidthByLayoutEffect(
                 }
 
                 windowState.placement = WindowPlacement.Floating
-                windowState.size = DpSize(width.coerceAtLeast(windowSizes.minWidth), windowState.size.height)
+                windowState.size = DpSize(
+                    width = width.coerceAtLeast(windowSizes.minimumWidth(windowType)),
+                    height = windowState.size.height
+                )
             }
     }
 }
