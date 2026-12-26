@@ -22,12 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,12 +31,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.extensions.mapRange
-import org.kimoteru.wallify.core.common.extensions.quarter
-import org.kimoteru.wallify.core.designsystem.extensions.quarter
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.HidingVerticalTopAnimated
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateDp
@@ -70,7 +62,7 @@ interface DefaultBottomSheetContract : BaseContract {
         data object Show : UiEvent
         data object Close : UiEvent
         data class UpdateIsRefreshAnimatedOffset(val isRefresh: Boolean) : UiEvent
-        data class UpdateOffsetY(val y: Dp) : UiEvent
+        data class DragBy(val delta: Dp) : UiEvent
         data class UpdateSheetHeight(val height: Dp) : UiEvent
     }
 }
@@ -102,11 +94,8 @@ fun DefaultBottomSheet(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    var localOffsetY by remember { mutableStateOf(uiState.offsetY) }
-    var animatedTargetOffsetY by remember { mutableStateOf(uiState.offsetY) }
-
     val animatedOffsetY = animateDp(
-        animatedTargetOffsetY,
+        targetValue = uiState.offsetY,
         animationSpec = tween(if (uiState.isRefreshAnimatedOffset) appDurationAnim.small else 0),
         finishedListener = {
             if (it >= uiState.sheetHeight) obtainUiEvent(UiEvent.Close)
@@ -115,19 +104,6 @@ fun DefaultBottomSheet(
 
     PlatformBackHandler(enabled = uiState.isVisible) {
         obtainUiEvent(UiEvent.Close)
-    }
-
-    LaunchedEffect(uiState.isRefreshAnimatedOffset) {
-        if (uiState.isRefreshAnimatedOffset) {
-            animatedTargetOffsetY =
-                if (uiState.offsetY > uiState.sheetHeight.quarter) uiState.sheetHeight
-                else Dp.Hairline
-            obtainUiEvent(UiEvent.UpdateOffsetY(animatedTargetOffsetY))
-        }
-    }
-
-    LaunchedEffect(uiState.offsetY) {
-        if (!uiState.isRefreshAnimatedOffset) animatedTargetOffsetY = uiState.offsetY
     }
 
     val offsetY = if (uiState.isRefreshAnimatedOffset) animatedOffsetY else uiState.offsetY
@@ -178,7 +154,6 @@ fun DefaultBottomSheet(
                             pointerInput(Unit) {
                                 detectDragGestures(
                                     onDragStart = {
-                                        localOffsetY = uiState.offsetY
                                         obtainUiEvent(
                                             UiEvent.UpdateIsRefreshAnimatedOffset(false)
                                         )
@@ -189,14 +164,7 @@ fun DefaultBottomSheet(
                                         )
                                     }
                                 ) { change, dragAmount ->
-                                    val delta = dragAmount.y.toDp()
-
-                                    if (localOffsetY <= 0.dp && delta < 0.dp) return@detectDragGestures
-
-                                    localOffsetY += delta
-                                    obtainUiEvent(
-                                        UiEvent.UpdateOffsetY(localOffsetY)
-                                    )
+                                    obtainUiEvent(UiEvent.DragBy(dragAmount.y.toDp()))
                                     change.consume()
                                 }
                             }

@@ -35,9 +35,10 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
                     }
                     nativeDistributions {
                         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-                        // The sign-in redirect is caught by a local HTTP server (`JvmAuthBrowser`); the trimmed
-                        // runtime of a packaged app does not include its module by default.
-                        modules("jdk.httpserver")
+                        // Not in the trimmed runtime of a packaged app by default: the local HTTP server that catches
+                        // the sign-in redirect (`JvmAuthBrowser`) and `sun.misc.Unsafe`, without which DataStore
+                        // cannot read its file and the app stays on the splash.
+                        modules("jdk.httpserver", "jdk.unsupported")
                         // Shown as the app name in Applications / Start menu; the id stays in `bundleID`.
                         packageName = ProjectConfig.APP_NAME
                         packageVersion = ProjectConfig.VERSION_NAME

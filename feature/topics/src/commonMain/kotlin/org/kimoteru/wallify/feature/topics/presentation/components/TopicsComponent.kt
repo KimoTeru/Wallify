@@ -83,7 +83,9 @@ class TopicsLogic(
             is UiEvent.SelectTopic -> updateSelectedSlug(event.slug)
             is UiEvent.FirstTopicShown -> selectFirstTopic(event.slug)
             is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.photoId))
-            is UiEvent.ListRefreshError -> showListRefreshError(event.list, event.error) { addListRetry() }
+            is UiEvent.ListRefreshError ->
+                showListRefreshError(event.list, event.error, event.hasItems) { addListRetry(event.list) }
+            is UiEvent.ListRefreshRetried -> removeListRetry(event.list)
         }
     }
 
@@ -100,9 +102,13 @@ class TopicsLogic(
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** «Повторить» on a failed refresh of a list: the failed list on screen repeats itself when the count grows. */
-    private fun addListRetry() {
-        uiState.update { it.copy(listRetries = it.listRetries.inc()) }
+    /** «Повторить» on a failed refresh of the list [list]: the failed list on screen repeats itself. */
+    private fun addListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = withListRetry(it.listRetries, list)) }
+    }
+
+    private fun removeListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = it.listRetries - list) }
     }
 }
 

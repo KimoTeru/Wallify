@@ -19,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -76,8 +78,6 @@ internal fun ProfileGrid(
     contentPadding: PaddingValues,
     obtainEvent: (UiEvent) -> Unit
 ) {
-    val appRatio = AppTheme.ratio
-
     val openedCollection = uiState.shownCollection
     val photoPaging = when {
         uiState.selectedTab == Tab.Photos -> photos.collectAsLazyPagingItems()
@@ -98,8 +98,9 @@ internal fun ProfileGrid(
     listPaging?.let { paging ->
         RefreshErrorEffect(
             paging = paging,
-            retries = uiState.listRetries,
-            onChange = { list, error -> obtainEvent(UiEvent.ListRefreshError(list, error)) }
+            retryLists = uiState.listRetries,
+            onChange = { list, error, hasItems -> obtainEvent(UiEvent.ListRefreshError(list, error, hasItems)) },
+            onRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) }
         )
         ScrollToTopOnRefreshEffect(
             paging = paging,
@@ -139,54 +140,70 @@ internal fun ProfileGrid(
         }
 
         photoPaging?.let { paging ->
-            items(
-                count = paging.itemCount,
-                key = { index -> paging.keyAt(index) { card -> card.id } },
-                // A type per kind of item lets the grid reuse the nodes of a card for another card.
-                contentType = { index ->
-                    if (paging.peek(index) != null) PHOTO_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
-                }
-            ) { index ->
-                val card = paging[index]
-
-                if (card != null) {
-                    PhotoCard(
-                        card = card,
-                        mode = PhotoGridMode.Grid,
-                        onClick = { obtainEvent(UiEvent.OpenPhoto(card.id)) }
-                    )
-                } else {
-                    PhotoCardPlaceholder(mode = PhotoGridMode.Grid)
-                }
-            }
-
+            photoItems(paging = paging, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
             statusItems(paging = paging, emptyText = emptyText)
         }
 
         collectionPaging?.let { paging ->
-            items(
-                count = paging.itemCount,
-                key = { index -> paging.keyAt(index) { card -> card.collection.id } },
-                contentType = { index ->
-                    if (paging.peek(index) != null) COLLECTION_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
-                }
-            ) { index ->
-                val card = paging[index]
-
-                if (card != null) {
-                    CollectionCard(
-                        card = card,
-                        onClick = { obtainEvent(UiEvent.OpenCollection(card.collection)) }
-                    )
-                } else {
-                    PhotoCardPlaceholder(
-                        mode = PhotoGridMode.Grid,
-                        aspectRatio = appRatio.image.landscape
-                    )
-                }
-            }
-
+            collectionItems(
+                paging = paging,
+                onOpen = { collection -> obtainEvent(UiEvent.OpenCollection(collection)) }
+            )
             statusItems(paging = paging, emptyText = emptyText)
+        }
+    }
+}
+
+private fun LazyStaggeredGridScope.photoItems(
+    paging: LazyPagingItems<PhotoCardUi>,
+    onOpen: (photoId: String) -> Unit
+) {
+    items(
+        count = paging.itemCount,
+        key = { index -> paging.keyAt(index) { card -> card.id } },
+        // A type per kind of item lets the grid reuse the nodes of a card for another card.
+        contentType = { index ->
+            if (paging.peek(index) != null) PHOTO_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+        }
+    ) { index ->
+        val card = paging[index]
+
+        if (card != null) {
+            PhotoCard(
+                card = card,
+                mode = PhotoGridMode.Grid,
+                onClick = { onOpen(card.id) }
+            )
+        } else {
+            PhotoCardPlaceholder(mode = PhotoGridMode.Grid)
+        }
+    }
+}
+
+private fun LazyStaggeredGridScope.collectionItems(
+    paging: LazyPagingItems<CollectionCardUi>,
+    onOpen: (PhotoCollection) -> Unit
+) {
+    items(
+        count = paging.itemCount,
+        key = { index -> paging.keyAt(index) { card -> card.collection.id } },
+        contentType = { index ->
+            if (paging.peek(index) != null) COLLECTION_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+        }
+    ) { index ->
+        val appRatio = AppTheme.ratio
+        val card = paging[index]
+
+        if (card != null) {
+            CollectionCard(
+                card = card,
+                onClick = { onOpen(card.collection) }
+            )
+        } else {
+            PhotoCardPlaceholder(
+                mode = PhotoGridMode.Grid,
+                aspectRatio = appRatio.image.landscape
+            )
         }
     }
 }
@@ -254,7 +271,8 @@ private fun CollectionTitle(
             text = collection.title,
             style = appTypography.h5.semiBold,
             color = appColor.text.title,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -279,7 +297,7 @@ private fun CollectionCard(
             .aspectRatio(appRatio.image.landscape)
             .clip(RoundedCornerShape(appCorner.large + appCorner.smallSpecial))
             .background(appColor.glass.sub)
-            .debouncedClickable(onClick = onClick)
+            .debouncedClickable(role = Role.Button, onClick = onClick)
     ) {
         CachedAsyncImage(
             modifier = Modifier.fillMaxSize(),

@@ -1,9 +1,12 @@
 package org.kimoteru.wallify.core.designsystem.ui.layout
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +16,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
 import org.kimoteru.wallify.core.designsystem.ui.network.networkErrorDescription
 import org.kimoteru.wallify.core.designsystem.ui.network.networkErrorTitle
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -40,7 +44,8 @@ fun ErrorContentLayout(
 
 /**
  * Centered message on the whole content of a screen with an optional action: a failed load ([ErrorContentLayout]) or
- * an empty list (only [title]).
+ * an empty list (only [title]). It scrolls when the window is lower than the text (a phone on its side, a large font);
+ * inside a scrolling list, where the height is endless, the list scrolls it and it takes its own height.
  */
 @Composable
 fun ContentMessageLayout(
@@ -54,31 +59,34 @@ fun ContentMessageLayout(
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(appPadding.large),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(appPadding.medium, Alignment.CenterVertically)
-    ) {
-        Text(
-            text = title,
-            style = appTypography.h4.semiBold,
-            color = appColor.text.title,
-            textAlign = TextAlign.Center
-        )
-
-        description?.let {
+    BoxWithConstraints(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .applyIfComposable(constraints.hasBoundedHeight) { verticalScroll(rememberScrollState()) }
+                .padding(appPadding.large),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(appPadding.medium, Alignment.CenterVertically)
+        ) {
             Text(
-                text = it,
-                style = appTypography.h6.regular,
-                color = appColor.text.subtitle,
+                text = title,
+                style = appTypography.h4.semiBold,
+                color = appColor.text.title,
                 textAlign = TextAlign.Center
             )
-        }
 
-        if (actionText != null && onAction != null) {
-            GlassButton(text = actionText, onClick = onAction)
+            description?.let {
+                Text(
+                    text = it,
+                    style = appTypography.h6.regular,
+                    color = appColor.text.subtitle,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            if (actionText != null && onAction != null) {
+                GlassButton(text = actionText, onClick = onAction)
+            }
         }
     }
 }

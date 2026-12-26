@@ -22,7 +22,8 @@ Related: `code/presentation.md`, `code/di.md`.
    (Android: `defaultComponentContext()`, Desktop: `DefaultComponentContext(LifecycleRegistry)` +
    `LifecycleController`). Desktop создаёт его на UI-потоке (`runOnUiThread`).
 8. Системная кнопка «назад» на Android обрабатывается Decompose (`handleBackButton = true`); свои обработчики —
-   через `PlatformBackHandler`.
+   через `PlatformBackHandler` (на Desktop «назад» — клавиша Esc, её принимает только он). Шторка и диалог экрана
+   (`GlassOverlay`) закрываются по «назад» первыми: внутри содержимого — `PlatformBackHandler(onBack = close)`.
 
 ## Экран по сессии
 
@@ -71,7 +72,7 @@ Related: `code/presentation.md`, `code/di.md`.
 Переходы стека — `stackAnimation { fade() + scale() }` и подобные из Decompose Compose; значения длительности — из
 `AppTheme.durationAnim`.
 
-Вкладки (`MainScreens`) переключаются сразу, без анимации: каждая вкладка — источник блюра дока, а Haze размывает
+Вкладки (`MainGraphUi`) переключаются сразу, без анимации: каждая вкладка — источник блюра дока, а Haze размывает
 источник без прозрачности слоёв вокруг него. При переходе под доком оказались бы обе вкладки в полную силу, и его
 блюр показывал бы старую вкладку до конца перехода (`design/foundations.md` § Блюр). Корневой стек анимируется: у
 каждого его экрана свой `BlurHost`, и экраны друг друга не размывают.

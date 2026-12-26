@@ -97,7 +97,9 @@ class FeedLogic(
             is UiEvent.ResetFilters -> updateDraftFilters(SearchFilters())
             is UiEvent.ApplyFilters -> updateFilters(uiState.value.draftFilters)
             is UiEvent.OpenPhoto -> navigate(FeedNavigationEvent.OpenPhoto(event.photoId))
-            is UiEvent.ListRefreshError -> showListRefreshError(event.list, event.error) { addListRetry() }
+            is UiEvent.ListRefreshError ->
+                showListRefreshError(event.list, event.error, event.hasItems) { addListRetry(event.list) }
+            is UiEvent.ListRefreshRetried -> removeListRetry(event.list)
         }
     }
 
@@ -148,9 +150,13 @@ class FeedLogic(
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** «Повторить» on a failed refresh of the photos: the list on screen repeats itself when the count grows. */
-    private fun addListRetry() {
-        uiState.update { it.copy(listRetries = it.listRetries.inc()) }
+    /** «Повторить» on a failed refresh of the list [list]: the list on screen repeats itself. */
+    private fun addListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = withListRetry(it.listRetries, list)) }
+    }
+
+    private fun removeListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = it.listRetries - list) }
     }
 
     private fun Photo.toCard(quality: ImageQuality): PhotoCardUi = toCardUi(

@@ -19,7 +19,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
@@ -61,7 +65,8 @@ fun PhotoLayoutCard(
             .clip(shape)
             .background(background)
             .border(if (selected) appBorderWidth.medium else appBorderWidth.small, borderColor, shape)
-            .debouncedClickable(onClick = onClick)
+            .semantics { this.selected = selected }
+            .debouncedClickable(role = Role.RadioButton, onClick = onClick)
             .padding(appPadding.mediumSpecial),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
@@ -80,7 +85,8 @@ fun PhotoLayoutCard(
             style = appTypography.h7.semiBold,
             color = contentColor,
             textAlign = TextAlign.Center,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

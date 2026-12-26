@@ -22,9 +22,10 @@ interface TopicDao {
     @Query("SELECT * FROM topic WHERE id = :idOrSlug OR slug = :idOrSlug LIMIT 1")
     fun observeByIdOrSlug(idOrSlug: String): Flow<TopicEntity?>
 
+    /** The list in its order; a topic repeated on two pages comes once (`ListDao.countItems`). */
     @Query(
         "SELECT topic.* FROM list_entry INNER JOIN topic ON topic.id = list_entry.itemId " +
-            "WHERE list_entry.listKey = :listKey ORDER BY list_entry.position ASC"
+            "WHERE list_entry.listKey = :listKey GROUP BY list_entry.itemId ORDER BY MIN(list_entry.position) ASC"
     )
     fun pagingSource(listKey: String): PagingSource<Int, TopicEntity>
 

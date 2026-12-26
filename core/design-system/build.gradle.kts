@@ -18,5 +18,8 @@ kotlin {
             api(libs.haze)
             implementation(libs.haze.blur)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }

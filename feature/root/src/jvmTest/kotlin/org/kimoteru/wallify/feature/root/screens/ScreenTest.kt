@@ -1,0 +1,82 @@
+package org.kimoteru.wallify.feature.root.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.Density
+import kotlin.test.assertEquals
+import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+
+/** Window sizes the screens are tested in, in dp: a phone, a tablet, a computer and a phone on its side. */
+internal enum class TestWindow(val width: Float, val height: Float) {
+    Phone(400f, 900f),
+    Tablet(700f, 1000f),
+    Desktop(1300f, 900f),
+    Short(780f, 360f),
+}
+
+/** Longer than the debounce of the app's clicks: a quicker second press is dropped on purpose. */
+private const val PRESS_PAUSE_MILLIS = 320L
+
+/**
+ * Draws a screen in memory, without a window, in [languageTag] and lets [block] press its controls. A tall [height]
+ * keeps every control of a scrolling screen in view.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun screenTest(
+    window: TestWindow = TestWindow.Phone,
+    height: Float = window.height,
+    languageTag: String = "en",
+    isDarkTheme: Boolean = true,
+    fontScale: Float = 1f,
+    screen: @Composable () -> Unit,
+    block: SkikoComposeUiTest.() -> Unit
+) = runSkikoComposeUiTest(size = Size(window.width, height), density = Density(1f, fontScale)) {
+    setContent {
+        AppTheme(isDarkTheme = isDarkTheme, languageTag = languageTag) {
+            Box(modifier = Modifier.fillMaxSize().background(AppTheme.color.basic.background)) {
+                screen()
+            }
+        }
+    }
+
+    block()
+}
+
+/** The [index]-th control named [name]: by its text or, for an icon, by its description. */
+@OptIn(ExperimentalTestApi::class)
+internal fun SkikoComposeUiTest.control(name: String, index: Int = 0): SemanticsNodeInteraction =
+    onAllNodes(hasClickAction() and (hasText(name) or hasContentDescription(name)))[index]
+
+@OptIn(ExperimentalTestApi::class)
+internal fun SkikoComposeUiTest.press(name: String, index: Int = 0) {
+    Thread.sleep(PRESS_PAUSE_MILLIS)
+    control(name, index).performClick()
+    waitForIdle()
+}
+
+/** Remembers what a screen asked its logic for. */
+internal class RecordedEvents {
+    private val events = mutableListOf<Any>()
+
+    fun add(event: Any) {
+        events += event
+    }
+
+    /** [expected] is exactly what came since the last check. */
+    fun assertNext(vararg expected: Any) {
+        assertEquals(expected.toList(), events.toList())
+        events.clear()
+    }
+}

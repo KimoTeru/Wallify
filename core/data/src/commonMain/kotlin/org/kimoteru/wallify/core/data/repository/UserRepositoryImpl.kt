@@ -110,8 +110,10 @@ class UserRepositoryImpl(
 
     override fun clearCurrentUser() {
         scope.launch {
-            userDao.deleteCurrent()
-            prefs.remove(currentUserSessionKey)
+            // Nobody waits for this launch, so a failing write would crash the app; `SessionDataCleaner` empties the
+            // whole table on the same sign-out anyway.
+            cacheLoader.saveQuietly { userDao.deleteCurrent() }
+            cacheLoader.saveQuietly { prefs.remove(currentUserSessionKey) }
         }
     }
 

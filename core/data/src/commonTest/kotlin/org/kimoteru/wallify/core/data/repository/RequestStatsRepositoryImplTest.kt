@@ -6,8 +6,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.stats.RequestStatsLocalDataSource
@@ -18,6 +20,7 @@ import org.kimoteru.wallify.core.network.stats.RequestStatsCollector
 import org.kimoteru.wallify.core.platform.time.TimeProvider
 import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RequestStatsRepositoryImplTest {
 
     private val hour = 1.hours.inWholeMilliseconds
@@ -73,7 +76,7 @@ class RequestStatsRepositoryImplTest {
     private fun TestScope.repository(saved: RequestStats, nowMillis: Long) = RequestStatsRepositoryImpl(
         local = FakeLocal(saved),
         collector = collector,
-        dispatchers = FakeAppDispatchers(),
+        dispatchers = FakeAppDispatchers(UnconfinedTestDispatcher(testScheduler)),
         time = object : TimeProvider {
             override fun nowEpochMillis(): Long = nowMillis
         },

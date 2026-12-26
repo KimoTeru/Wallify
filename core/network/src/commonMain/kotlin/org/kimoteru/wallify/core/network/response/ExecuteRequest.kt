@@ -12,6 +12,8 @@ import org.kimoteru.wallify.core.common.extensions.SemicolonSpace
 import org.kimoteru.wallify.core.common.response.DetailedResponse
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.common.response.getOrNull
+import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.network.json.networkJson
 import org.kimoteru.wallify.core.network.model.ApiErrorBody
 
@@ -55,7 +57,7 @@ suspend inline fun <reified T> HttpResponse.toResponse(): Response<T> {
         return Response.Success(bodyOrUnit<T>())
     }
 
-    val raw = runCatching { bodyAsText() }.getOrNull()?.nullIfBlank()
+    val raw = responseOf { bodyAsText() }.getOrNull()?.nullIfBlank()
     val parsed = raw?.let(::decodeErrorBody)
     val message = parsed?.errors?.takeIf { it.isNotEmpty() }?.joinToString(String.SemicolonSpace)
         ?: parsed?.message?.nullIfBlank()

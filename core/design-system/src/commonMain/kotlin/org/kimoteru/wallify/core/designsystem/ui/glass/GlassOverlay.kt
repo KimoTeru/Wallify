@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,7 +37,9 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
  * Opaque glass-edged sheet over a blurred screen: a bottom sheet on phones ([isSheet]) and a centered dialog
  * elsewhere. Tapping outside dismisses it. [content] gets `close`, which plays the exit animation and then calls
  * [onDismiss]. Put it into [ScreenOverlay]: the root screen draws it above everything, the navigation included.
- * A sheet's glass runs under the system navigation bar, the content stays above it, and the bottom hairline is off.
+ * A sheet's glass runs under the system navigation bar and the keyboard, the content stays above them, and the bottom
+ * hairline is off. A dialog moves up into the room above the keyboard. The content shrinks with that room, so a long
+ * one scrolls itself (`weight(1f, fill = false)` and `verticalScroll`).
  */
 @Composable
 fun GlassOverlay(
@@ -73,13 +79,15 @@ fun GlassOverlay(
                     if (sheet) {
                         widthIn(max = appSize.panel.sheetMaxWidth).fillMaxWidth()
                     } else {
-                        width(appSize.panel.dialogWidth)
+                        imePadding().width(appSize.panel.dialogWidth)
                     }
                 }
                 .debouncedClickable(animateClick = false)
                 .glassSurface(GlassLevel.Solid, shape, edges)
                 .padding(horizontal = appPadding.medium, vertical = appPadding.small)
-                .applyIfComposable(isSheet) { navigationBarsPadding() },
+                .applyIfComposable(isSheet) {
+                    windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (isSheet) {

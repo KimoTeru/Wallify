@@ -1,18 +1,11 @@
 package org.kimoteru.wallify.feature.topics.presentation.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
@@ -22,12 +15,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
@@ -44,18 +35,17 @@ import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
-import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicChips
+import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsBar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photos_empty
-import org.kimoteru.wallify.core.resources.generated.resources.nav_topics
 
 object TopicsContract {
     @Immutable
     data class UiState(
         val selectedSlug: String? = null,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Presses of «Повторить» on a failed refresh of the topics or the photos ([UiEvent.ListRefreshError]). */
-        val listRetries: Int = 0
+        /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
+        val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
@@ -67,7 +57,10 @@ object TopicsContract {
         data class OpenPhoto(val photoId: String) : UiEvent
 
         /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?) : UiEvent
+        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+
+        /** The failed list repeated itself after «Повторить». */
+        data class ListRefreshRetried(val list: Long) : UiEvent
     }
 }
 
@@ -93,11 +86,6 @@ fun TopicsUi(
     modifier: Modifier = Modifier,
     component: TopicsComponent
 ) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-    val isShortWindow = rememberIsShortWindow()
-
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val topics = component.topics.collectAsLazyPagingItems()
@@ -107,8 +95,9 @@ fun TopicsUi(
     // A list already on screen that failed to refresh stays, the failure goes to the snackbar with a repeat.
     RefreshErrorEffect(
         paging = topics,
-        retries = uiState.listRetries,
-        onChange = { list, error -> obtainEvent(UiEvent.ListRefreshError(list, error)) }
+        retryLists = uiState.listRetries,
+        onChange = { list, error, hasItems -> obtainEvent(UiEvent.ListRefreshError(list, error, hasItems)) },
+        onRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) }
     )
 
     // `peek` reads one item without copying the list (`itemSnapshotList` copies all of it on every composition) and
@@ -126,45 +115,12 @@ fun TopicsUi(
         modifier = modifier,
         scrolledPx = { gridState.scrolledPx() },
         bar = {
-            if (isShortWindow) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(screenPadding.header),
-                    horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(Res.string.nav_topics),
-                        style = appTypography.h5.semiBold,
-                        color = appColor.text.title,
-                        maxLines = 1
-                    )
-
-                    TopicChips(
-                        modifier = Modifier.weight(1f),
-                        topics = topics,
-                        selectedSlug = uiState.selectedSlug,
-                        obtainEvent = obtainEvent
-                    )
-                }
-            } else {
-                Column {
-                    DefaultTopBar(
-                        title = stringResource(Res.string.nav_topics),
-                        titleStyle = appTypography.h2.bold,
-                        paddingValues = screenPadding.header
-                    )
-
-                    TopicChips(
-                        modifier = Modifier.padding(top = appPadding.medium),
-                        topics = topics,
-                        selectedSlug = uiState.selectedSlug,
-                        contentPadding = PaddingValues(horizontal = screenPadding.start),
-                        obtainEvent = obtainEvent
-                    )
-                }
-            }
+            TopicsBar(
+                topics = topics,
+                selectedSlug = uiState.selectedSlug,
+                screenPadding = screenPadding,
+                obtainEvent = obtainEvent
+            )
         }
     ) { topPadding ->
         val contentPadding = PaddingValues(
@@ -192,7 +148,10 @@ fun TopicsUi(
                 itemKey = { photo -> photo.id },
                 emptyText = stringResource(Res.string.common_photos_empty),
                 refreshRetries = uiState.listRetries,
-                onRefreshError = { list, error -> obtainEvent(UiEvent.ListRefreshError(list, error)) },
+                onRefreshError = { list, error, hasItems ->
+                    obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
+                },
+                onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
                 mode = PhotoGridMode.Grid,
                 state = gridState,
                 contentPadding = contentPadding

@@ -1,6 +1,5 @@
 package org.kimoteru.wallify.feature.root.presentation.components
 
-import androidx.compose.material3.SnackbarDuration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -18,6 +17,7 @@ import org.kimoteru.wallify.core.presentation.base.BaseNavigationComponentCore
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationLogicCore
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierDuration
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.getNotifierManagerLogic
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
@@ -117,7 +117,7 @@ class RootGraphLogic(
                         notifierManagerLogic.show(
                             NotifierModel(
                                 message = getString(Res.string.error_no_internet),
-                                snackbarDuration = SnackbarDuration.Indefinite
+                                duration = NotifierDuration.Indefinite
                             )
                         )
                     }

@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.FrameWindowScope
@@ -40,10 +41,16 @@ import java.awt.Cursor
 import java.awt.MouseInfo
 import java.awt.Point
 import java.awt.Rectangle
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
+import org.kimoteru.wallify.core.resources.generated.resources.window_maximize
+import org.kimoteru.wallify.core.resources.generated.resources.window_minimize
+import org.kimoteru.wallify.core.resources.generated.resources.window_restore
 
 /**
  * Frame of a window without the system decorations (Windows, Linux): the app draws its own title bar with the
@@ -137,20 +144,33 @@ private fun WindowTitleBar(
             overflow = TextOverflow.Ellipsis
         )
 
-        WindowButton(icon = AppIcons.Minimize, onClick = onMinimize)
+        WindowButton(
+            icon = AppIcons.Minimize,
+            contentDescription = stringResource(Res.string.window_minimize),
+            onClick = onMinimize
+        )
 
         WindowButton(
             icon = if (isMaximized) AppIcons.Restore else AppIcons.CropSquare,
+            contentDescription = stringResource(
+                if (isMaximized) Res.string.window_restore else Res.string.window_maximize
+            ),
             onClick = onToggleMaximize
         )
 
-        WindowButton(icon = AppIcons.Close, isClose = true, onClick = onClose)
+        WindowButton(
+            icon = AppIcons.Close,
+            contentDescription = stringResource(Res.string.common_close),
+            isClose = true,
+            onClick = onClose
+        )
     }
 }
 
 @Composable
 private fun WindowButton(
     icon: ImageVector,
+    contentDescription: String,
     isClose: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -174,11 +194,17 @@ private fun WindowButton(
             .fillMaxHeight()
             .background(background)
             .hoverable(interactionSource)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            ),
         contentAlignment = Alignment.Center
     ) {
         AppIcon(
             icon = icon,
+            contentDescription = contentDescription,
             tint = tint,
             size = appSize.icon.small
         )

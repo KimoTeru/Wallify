@@ -89,13 +89,15 @@ private const val RESPONSE_TYPE_CODE = "code"
 private const val GRANT_TYPE_AUTHORIZATION_CODE = "authorization_code"
 private const val DEFAULT_DENIED_REASON = "access_denied"
 
-/** Every permission the backend offers; the user sees the list on the authorization page. */
+/**
+ * Only the permissions the screens use; the user sees the list on the authorization page. `write_photos` is needed by
+ * [PhotosApi.updatePhoto] alone, which no screen calls: add it here together with the first such screen.
+ */
 private val OAUTH_SCOPES = listOf(
     "public",
     "read_user",
     "write_user",
     "read_photos",
-    "write_photos",
     "read_collections",
     "write_collections"
 )

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
@@ -24,7 +25,7 @@ fun Modifier.iconContainer(
         .clip(shape)
         .applyIfNotNull {
             onClick?.let {
-                debouncedClickable(onClick = it)
+                debouncedClickable(role = Role.Button, onClick = it)
             }
         }
         .background(color)

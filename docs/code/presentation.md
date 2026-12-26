@@ -146,16 +146,19 @@ override val logic: XxxLogic = retainedLogic { get<XxxLogic>() }
 5. Свой показ сбоя с повтором (загрузка упала над показанными данными) — `showErrorWithRetry(error) { … }` базовой
    логики: те же правила для лимита и сети.
 6. Обновление постраничного списка, упавшее над показанными элементами: Ui не зовёт `NotifierManager`. Событие и
-   счётчик — в контракте фичи, `BaseContract` о списках не знает: `UiEvent.ListRefreshError(list: Long,
-   error: ResponseError?)` и `UiState.listRetries: Int`. Экран передаёт их списку явно:
-   `PagingPhotoGrid(refreshRetries = uiState.listRetries, onRefreshError = { list, error ->
-   obtainEvent(…ListRefreshError…) })`, свой список — `RefreshErrorEffect(paging, retries, onChange)` (`ui/paging`).
-   В событии только данные, без лямбд: лямбда из Ui в логике переживает поворот экрана и держит
-   старые объекты Compose. Логика отвечает
-   `showListRefreshError(event.list, event.error) { addListRetry() }` (`addListRetry()` прибавляет `listRetries`):
-   сбой списка показывается один раз, пока список не сообщит, что сбой прошёл (после поворота тот же сбой приходит
-   снова), «Повторить» прибавляет счётчик, и упавший список сам вызывает `retry()` (`design/foundations.md`
-   § Списки).
+   повторы — в контракте фичи, `BaseContract` о списках не знает: `UiEvent.ListRefreshError(list: Long,
+   error: ResponseError?, hasItems: Boolean)`, `UiEvent.ListRefreshRetried(list)` и
+   `UiState.listRetries: Set<Long>`. Экран передаёт их списку явно: `PagingPhotoGrid(refreshRetries =
+   uiState.listRetries, onRefreshError = …, onRefreshRetried = …)`, свой список —
+   `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`). Эффект своего состояния не держит:
+   «показан ли сбой» и «повтор обработан» решает логика. В событии только данные, без лямбд: лямбда из Ui в логике
+   переживает поворот экрана и держит старые объекты Compose. Логика отвечает
+   `showListRefreshError(list, error, hasItems) { addListRetry(list) }` (`addListRetry` кладёт список в
+   `listRetries` через `withListRetry`) и `removeListRetry(list)` на `ListRefreshRetried`: сбой списка
+   показывается один раз, пока список не сообщит, что сбой прошёл (после поворота тот же сбой приходит снова;
+   `null` без элементов — старт новой композиции, а не конец сбоя), «Повторить» добавляет список в `listRetries`, и
+   упавший список сам вызывает `retry()` и сообщает `ListRefreshRetried` (`design/foundations.md` § Списки).
+   Учёт показанных сбоев — `ListRefreshFailures` (тест рядом).
 7. Снекбар с повтором не переживает экран: повтор запускается в `coroutineScope` логики, а при `onDestroy` логика
    закрывает свой снекбар (`NotifierManager.dismiss`). Повтор из уже закрытого экрана и не выполнился бы: scope
    отменён.

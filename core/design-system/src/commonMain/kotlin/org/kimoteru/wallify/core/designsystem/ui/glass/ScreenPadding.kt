@@ -2,9 +2,12 @@ package org.kimoteru.wallify.core.designsystem.ui.glass
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -14,12 +17,14 @@ import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
 /**
- * Space that floating navigation (dock or rail) takes over the screen content. The navigation host provides it,
- * screens read it through [rememberScreenPadding] so lists scroll under the dock and stop clear of it at the end.
+ * Space that the navigation takes at the start and at the bottom of the screen content, the camera cutout on the
+ * start edge included (`WindowType.navigationPadding`). The navigation host provides it, screens read it through
+ * [rememberScreenPadding] so lists scroll under the dock and stop clear of it at the end. `null` without a host: the
+ * screen itself reaches the start edge of the window.
  */
-val LocalNavigationPadding = compositionLocalOf { PaddingValues() }
+val LocalNavigationPadding = compositionLocalOf<PaddingValues?> { null }
 
-/** Margins of a screen: its own gutter plus the system bars and the floating navigation. */
+/** Margins of a screen: its own gutter plus the system bars, the camera cutout and the navigation. */
 @Immutable
 data class ScreenPadding(
     val start: Dp,
@@ -42,13 +47,16 @@ data class ScreenPadding(
 @Composable
 fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
     val layoutDirection = LocalLayoutDirection.current
-    val navigation = LocalNavigationPadding.current
     val systemBars = WindowInsets.systemBars.asPaddingValues()
+    // On its side the phone has the camera on one side edge and may have the navigation buttons on the other.
+    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
+    val navigation = LocalNavigationPadding.current
+        ?: PaddingValues(start = sides.calculateStartPadding(layoutDirection))
 
     return ScreenPadding(
         start = gutter + navigation.calculateStartPadding(layoutDirection),
         top = gutter + systemBars.calculateTopPadding() + navigation.calculateTopPadding(),
-        end = gutter + navigation.calculateEndPadding(layoutDirection),
+        end = gutter + sides.calculateEndPadding(layoutDirection) + navigation.calculateEndPadding(layoutDirection),
         bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
     )
 }

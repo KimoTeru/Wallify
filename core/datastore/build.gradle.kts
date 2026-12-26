@@ -13,5 +13,8 @@ kotlin {
             implementation(libs.koin.annotations)
             implementation(libs.kotlinx.coroutines.core)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }

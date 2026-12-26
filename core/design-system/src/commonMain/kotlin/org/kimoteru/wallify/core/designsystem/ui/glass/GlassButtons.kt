@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,6 +16,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
@@ -63,7 +63,7 @@ fun GlassButton(
                     GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, CircleShape)
                 }
             }
-            .debouncedClickable(enabled = enabled, onClick = onClick)
+            .debouncedClickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = appPadding.largeSpecial, vertical = appPadding.mediumSpecial),
         horizontalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
@@ -78,11 +78,15 @@ fun GlassButton(
     }
 }
 
-/** Round glass button with an icon, for actions on top of photos and in bars. */
+/**
+ * Round glass button with an icon, for actions on top of photos and in bars. It has no text, so a screen reader names
+ * it by [contentDescription].
+ */
 @Composable
 fun GlassIconButton(
     modifier: Modifier = Modifier,
     icon: ImageVector,
+    contentDescription: String,
     tint: Color = AppTheme.color.text.title,
     level: GlassLevel = GlassLevel.Elevated,
     onClick: () -> Unit
@@ -93,9 +97,14 @@ fun GlassIconButton(
         modifier = modifier
             .size(appSize.control.iconButton)
             .glassSurface(level = level, shape = CircleShape)
-            .debouncedClickable(onClick = onClick),
+            .debouncedClickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(icon = icon, tint = tint, size = appSize.icon.mediumSpecial)
+        AppIcon(
+            icon = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            size = appSize.icon.mediumSpecial
+        )
     }
 }

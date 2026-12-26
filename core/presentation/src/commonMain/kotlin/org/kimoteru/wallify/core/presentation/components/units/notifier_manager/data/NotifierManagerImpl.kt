@@ -1,9 +1,9 @@
 package org.kimoteru.wallify.core.presentation.components.units.notifier_manager.data
 
-import androidx.compose.material3.SnackbarDuration
 import org.kimoteru.wallify.core.common.flow.MutableStateEventFlowWithContent
 import org.kimoteru.wallify.core.common.flow.StateEventFlowWithContent
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierDuration
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.koin.core.annotation.Singleton
 
@@ -17,17 +17,17 @@ class NotifierManagerImpl : NotifierManager {
         field = MutableStateEventFlowWithContent<NotifierModel>()
 
     override fun showShort(message: String) {
-        emit(NotifierModel(message = message, snackbarDuration = SnackbarDuration.Short))
+        emit(NotifierModel(message = message, duration = NotifierDuration.Short))
     }
 
     override fun showLong(message: String) {
-        emit(NotifierModel(message = message, snackbarDuration = SnackbarDuration.Long))
+        emit(NotifierModel(message = message, duration = NotifierDuration.Long))
     }
 
     override fun showWithAction(message: String, actionLabel: String, onAction: () -> Unit): NotifierModel? {
         val model = NotifierModel(
             message = message,
-            snackbarDuration = SnackbarDuration.Long,
+            duration = NotifierDuration.Long,
             actionLabel = actionLabel,
             onAction = onAction
         )

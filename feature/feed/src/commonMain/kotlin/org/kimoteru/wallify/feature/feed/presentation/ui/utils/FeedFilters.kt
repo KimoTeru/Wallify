@@ -25,8 +25,10 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
 import org.kimoteru.wallify.core.presentation.photo.toDomain
+import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_apply
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 import org.kimoteru.wallify.core.resources.generated.resources.common_reset
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_color
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_content
@@ -48,6 +50,8 @@ internal fun FeedFiltersOverlay(
         isSheet = isSheet,
         onDismiss = { obtainEvent(UiEvent.HideFilters) }
     ) { close ->
+        PlatformBackHandler(onBack = close)
+
         FeedFiltersContent(
             uiState = uiState,
             obtainEvent = obtainEvent,
@@ -65,7 +69,6 @@ private fun ColumnScope.FeedFiltersContent(
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
-    val filters = uiState.draftFilters
 
     Column(
         modifier = Modifier
@@ -73,22 +76,7 @@ private fun ColumnScope.FeedFiltersContent(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(appPadding.largeSpecial)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.feed_filters_title),
-                style = appTypography.h4.semiBold,
-                color = appColor.text.title
-            )
-
-            GlassIconButton(
-                icon = AppIcons.Close,
-                onClick = close
-            )
-        }
+        FiltersTitle(close = close)
 
         Text(
             text = stringResource(Res.string.feed_filters_note),
@@ -96,62 +84,13 @@ private fun ColumnScope.FeedFiltersContent(
             color = appColor.text.subtitle
         )
 
-        FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
-                verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-            ) {
-                uiState.orientations.forEach { orientation ->
-                    GlassChip(
-                        text = stringResource(orientation.label),
-                        selected = filters.orientation == orientation.toDomain(),
-                        icon = orientation.icon,
-                        onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
-                    )
-                }
-            }
-        }
+        OrientationFilter(uiState = uiState, obtainEvent = obtainEvent)
 
-        FilterSection(title = stringResource(Res.string.feed_filter_color)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
-                verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-            ) {
-                uiState.colors.forEach { color ->
-                    GlassChip(
-                        text = stringResource(color.label),
-                        selected = filters.color == color.toDomain(),
-                        onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
-                    )
-                }
-            }
-        }
+        ColorFilter(uiState = uiState, obtainEvent = obtainEvent)
 
-        FilterSection(title = stringResource(Res.string.feed_filter_order)) {
-            GlassSegmentedControl(
-                modifier = Modifier.fillMaxWidth(),
-                options = uiState.orders.map { order -> stringResource(order.label) },
-                selectedIndex = uiState.orders.indexOfFirst { order ->
-                    order.toDomain() == (filters.order ?: SearchOrderUi.Relevant.toDomain())
-                },
-                onSelect = { index ->
-                    obtainEvent(UiEvent.SelectOrder(uiState.orders[index].toDomain()))
-                }
-            )
-        }
+        OrderFilter(uiState = uiState, obtainEvent = obtainEvent)
 
-        FilterSection(title = stringResource(Res.string.feed_filter_content)) {
-            GlassSegmentedControl(
-                modifier = Modifier.fillMaxWidth(),
-                options = uiState.contentFilters.map { filter -> stringResource(filter.label) },
-                selectedIndex = uiState.contentFilters.indexOfFirst { filter ->
-                    filter.toDomain() == (filters.contentFilter ?: ContentFilterUi.Low.toDomain())
-                },
-                onSelect = { index ->
-                    obtainEvent(UiEvent.SelectContentFilter(uiState.contentFilters[index].toDomain()))
-                }
-            )
-        }
+        ContentStrictnessFilter(uiState = uiState, obtainEvent = obtainEvent)
     }
 
     Row(
@@ -174,6 +113,115 @@ private fun ColumnScope.FeedFiltersContent(
             onClick = {
                 obtainEvent(UiEvent.ApplyFilters)
                 close()
+            }
+        )
+    }
+}
+
+@Composable
+private fun FiltersTitle(close: () -> Unit) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(Res.string.feed_filters_title),
+            style = appTypography.h4.semiBold,
+            color = appColor.text.title
+        )
+
+        GlassIconButton(
+            icon = AppIcons.Close,
+            contentDescription = stringResource(Res.string.common_close),
+            onClick = close
+        )
+    }
+}
+
+@Composable
+private fun OrientationFilter(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val appPadding = AppTheme.padding
+
+    FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
+            verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
+        ) {
+            uiState.orientations.forEach { orientation ->
+                GlassChip(
+                    text = stringResource(orientation.label),
+                    selected = uiState.draftFilters.orientation == orientation.toDomain(),
+                    icon = orientation.icon,
+                    onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorFilter(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val appPadding = AppTheme.padding
+
+    FilterSection(title = stringResource(Res.string.feed_filter_color)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
+            verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
+        ) {
+            uiState.colors.forEach { color ->
+                GlassChip(
+                    text = stringResource(color.label),
+                    selected = uiState.draftFilters.color == color.toDomain(),
+                    onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrderFilter(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    FilterSection(title = stringResource(Res.string.feed_filter_order)) {
+        GlassSegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            options = uiState.orders.map { order -> stringResource(order.label) },
+            selectedIndex = uiState.orders.indexOfFirst { order ->
+                order.toDomain() == (uiState.draftFilters.order ?: SearchOrderUi.Relevant.toDomain())
+            },
+            onSelect = { index ->
+                obtainEvent(UiEvent.SelectOrder(uiState.orders[index].toDomain()))
+            }
+        )
+    }
+}
+
+@Composable
+private fun ContentStrictnessFilter(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    FilterSection(title = stringResource(Res.string.feed_filter_content)) {
+        GlassSegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            options = uiState.contentFilters.map { filter -> stringResource(filter.label) },
+            selectedIndex = uiState.contentFilters.indexOfFirst { filter ->
+                filter.toDomain() == (uiState.draftFilters.contentFilter ?: ContentFilterUi.Low.toDomain())
+            },
+            onSelect = { index ->
+                obtainEvent(UiEvent.SelectContentFilter(uiState.contentFilters[index].toDomain()))
             }
         )
     }

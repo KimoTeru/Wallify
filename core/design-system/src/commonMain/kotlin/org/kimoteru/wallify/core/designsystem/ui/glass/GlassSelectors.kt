@@ -22,6 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -62,7 +65,8 @@ fun GlassChip(
                     glassSurface(level, CircleShape)
                 }
             }
-            .debouncedClickable(onClick = onClick)
+            .semantics { this.selected = selected }
+            .debouncedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = appPadding.mediumSpecial),
         horizontalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
@@ -139,7 +143,8 @@ fun GlassSegmentedControl(
                         .weight(1f)
                         .height(appSize.control.chipHeight)
                         .clip(CircleShape)
-                        .debouncedClickable(onClick = { onSelect(index) }),
+                        .semantics { selected = index == safeIndex }
+                        .debouncedClickable(role = Role.RadioButton, onClick = { onSelect(index) }),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

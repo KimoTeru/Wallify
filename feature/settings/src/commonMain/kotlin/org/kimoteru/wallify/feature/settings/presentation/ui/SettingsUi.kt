@@ -3,39 +3,29 @@ package org.kimoteru.wallify.feature.settings.presentation.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
-import org.kimoteru.wallify.core.common.extensions.toCompactString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberCanUseExpandedLayout
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoLayoutCard
 import org.kimoteru.wallify.core.model.settings.AppLanguage
 import org.kimoteru.wallify.core.model.settings.SupportedLanguages
 import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
-import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.presentation.settings.ImageQualityUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoColumnsUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
@@ -44,41 +34,16 @@ import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
 import org.kimoteru.wallify.feature.settings.presentation.components.SettingsComponent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.EndpointShare
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.ImageQualityChoice
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.RequestDays
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.SettingsSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.StatsRow
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AboutSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AccountSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AppearanceSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.ImageQualitySection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.LanguageSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.PhotoLayoutSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.RequestsSection
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.ScreenLayoutSection
 import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.auth_sign_out
 import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
-import org.kimoteru.wallify.core.resources.generated.resources.settings_about
-import org.kimoteru.wallify.core.resources.generated.resources.settings_about_description
-import org.kimoteru.wallify.core.resources.generated.resources.settings_account
-import org.kimoteru.wallify.core.resources.generated.resources.settings_appearance
-import org.kimoteru.wallify.core.resources.generated.resources.settings_columns
-import org.kimoteru.wallify.core.resources.generated.resources.settings_columns_auto
-import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality
-import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_description
-import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_detail
-import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_download
-import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_list
-import org.kimoteru.wallify.core.resources.generated.resources.settings_language
-import org.kimoteru.wallify.core.resources.generated.resources.settings_language_description
-import org.kimoteru.wallify.core.resources.generated.resources.settings_layout
-import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_description
-import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_layout
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_description
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_empty
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_remaining
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_remaining_estimated
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_remaining_unknown
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_remaining_value
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_reset
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_title
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_top
-import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_total
-import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_layout_description
 
 object SettingsContract {
     /** The account block: the name, the line under it (the email, or the handle without one) and the avatar. */
@@ -166,7 +131,6 @@ fun SettingsUi(
     modifier: Modifier = Modifier,
     component: SettingsComponent
 ) {
-    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appSize = AppTheme.size
     val appTypography = AppTheme.typography
@@ -201,242 +165,31 @@ fun SettingsUi(
                 .padding(top = topPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-        Column(
-            modifier = Modifier.widthIn(max = appSize.panel.contentMaxWidth),
-            verticalArrangement = Arrangement.spacedBy(appPadding.medium)
-        ) {
-            uiState.account?.let { account ->
-                SettingsSection(title = stringResource(Res.string.settings_account)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(appPadding.medium),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        UserAvatar(
-                            avatar = account.avatar,
-                            size = appSize.avatar.large
-                        )
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = account.name,
-                                style = appTypography.h5.semiBold,
-                                color = appColor.text.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-
-                            Text(
-                                text = account.subtitle,
-                                style = appTypography.h7.medium,
-                                color = appColor.text.subtitle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    GlassButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.auth_sign_out),
-                        icon = AppIcons.Logout,
-                        onClick = { obtainEvent(UiEvent.SignOut) }
-                    )
-                }
-            }
-
-            SettingsSection(title = stringResource(Res.string.settings_appearance)) {
-                GlassSegmentedControl(
-                    modifier = Modifier.fillMaxWidth(),
-                    options = uiState.themeModes.map { mode -> stringResource(mode.label) },
-                    selectedIndex = uiState.themeModes.indexOf(uiState.themeMode),
-                    onSelect = { index ->
-                        obtainEvent(UiEvent.SelectTheme(uiState.themeModes[index]))
-                    }
-                )
-            }
-
-            SettingsSection(title = stringResource(Res.string.settings_language)) {
-                GlassSegmentedControl(
-                    modifier = Modifier.fillMaxWidth(),
-                    options = uiState.languages.map { language -> language.name },
-                    selectedIndex = uiState.languages.indexOfFirst { language ->
-                        language.tag == uiState.languageTag
-                    },
-                    onSelect = { index ->
-                        obtainEvent(UiEvent.SelectLanguage(uiState.languages[index].tag))
-                    }
-                )
-
-                Text(
-                    text = stringResource(Res.string.settings_language_description),
-                    style = appTypography.h7.regular,
-                    color = appColor.text.subtitle
-                )
-            }
-
-            // Phones never reach the Expanded layout, so there is nothing to choose between there.
-            if (canUseExpandedLayout) {
-                SettingsSection(title = stringResource(Res.string.settings_screen_layout)) {
-                    GlassSegmentedControl(
-                        modifier = Modifier.fillMaxWidth(),
-                        options = uiState.screenLayouts.map { screenLayout -> stringResource(screenLayout.label) },
-                        selectedIndex = uiState.screenLayouts.indexOf(uiState.screenLayout),
-                        onSelect = { index ->
-                            obtainEvent(UiEvent.SelectScreenLayout(uiState.screenLayouts[index]))
-                        }
-                    )
-
-                    Text(
-                        text = stringResource(Res.string.settings_screen_layout_description),
-                        style = appTypography.h7.regular,
-                        color = appColor.text.subtitle
-                    )
-                }
-            }
-
-            SettingsSection(title = stringResource(Res.string.settings_layout)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(appPadding.small)
-                ) {
-                    uiState.photoLayouts.forEach { photoLayout ->
-                        PhotoLayoutCard(
-                            modifier = Modifier.weight(1f),
-                            mode = photoLayout.gridMode,
-                            label = stringResource(photoLayout.label),
-                            selected = photoLayout == uiState.photoLayout,
-                            onClick = { obtainEvent(UiEvent.SelectPhotoLayout(photoLayout)) }
-                        )
-                    }
+            Column(
+                modifier = Modifier.widthIn(max = appSize.panel.contentMaxWidth),
+                verticalArrangement = Arrangement.spacedBy(appPadding.medium)
+            ) {
+                uiState.account?.let { account ->
+                    AccountSection(account = account, obtainEvent = obtainEvent)
                 }
 
-                if (uiState.isPhotoColumnsAvailable) {
-                    Text(
-                        text = stringResource(Res.string.settings_columns).uppercase(),
-                        style = appTypography.caps.semiBold,
-                        color = appColor.text.subtitle
-                    )
+                AppearanceSection(uiState = uiState, obtainEvent = obtainEvent)
 
-                    GlassSegmentedControl(
-                        modifier = Modifier.fillMaxWidth(),
-                        options = uiState.columnOptions.map { columns ->
-                            columns.count?.toString() ?: stringResource(Res.string.settings_columns_auto)
-                        },
-                        selectedIndex = uiState.columnOptions.indexOf(uiState.photoColumns),
-                        onSelect = { index ->
-                            obtainEvent(UiEvent.SelectPhotoColumns(uiState.columnOptions[index]))
-                        }
-                    )
+                LanguageSection(uiState = uiState, obtainEvent = obtainEvent)
+
+                // Phones never reach the Expanded layout, so there is nothing to choose between there.
+                if (canUseExpandedLayout) {
+                    ScreenLayoutSection(uiState = uiState, obtainEvent = obtainEvent)
                 }
 
-                Text(
-                    text = stringResource(Res.string.settings_layout_description),
-                    style = appTypography.h7.regular,
-                    color = appColor.text.subtitle
-                )
+                PhotoLayoutSection(uiState = uiState, obtainEvent = obtainEvent)
+
+                ImageQualitySection(uiState = uiState, obtainEvent = obtainEvent)
+
+                RequestsSection(uiState = uiState, obtainEvent = obtainEvent)
+
+                AboutSection()
             }
-
-            SettingsSection(title = stringResource(Res.string.settings_image_quality)) {
-                ImageQualityChoice(
-                    title = stringResource(Res.string.settings_image_quality_list),
-                    qualities = uiState.viewImageQualities,
-                    selected = uiState.listImageQuality,
-                    onSelect = { obtainEvent(UiEvent.SelectListImageQuality(it)) }
-                )
-
-                ImageQualityChoice(
-                    title = stringResource(Res.string.settings_image_quality_detail),
-                    qualities = uiState.viewImageQualities,
-                    selected = uiState.detailImageQuality,
-                    onSelect = { obtainEvent(UiEvent.SelectDetailImageQuality(it)) }
-                )
-
-                ImageQualityChoice(
-                    title = stringResource(Res.string.settings_image_quality_download),
-                    qualities = uiState.downloadImageQualities,
-                    selected = uiState.downloadImageQuality,
-                    onSelect = { obtainEvent(UiEvent.SelectDownloadImageQuality(it)) }
-                )
-
-                Text(
-                    text = stringResource(Res.string.settings_image_quality_description),
-                    style = appTypography.h7.regular,
-                    color = appColor.text.subtitle
-                )
-            }
-
-            SettingsSection(title = stringResource(Res.string.settings_requests_title)) {
-                StatsRow(
-                    firstValue = uiState.requestTotal.toCompactString(),
-                    firstLabel = stringResource(Res.string.settings_requests_total),
-                    secondValue = uiState.rateLimit?.let { rateLimit ->
-                        stringResource(
-                            Res.string.settings_requests_remaining_value,
-                            rateLimit.remaining.toLong().toCompactString(),
-                            rateLimit.limit.toLong().toCompactString()
-                        )
-                    } ?: stringResource(Res.string.settings_requests_remaining_unknown),
-                    secondLabel = stringResource(
-                        if (uiState.rateLimit?.isEstimated == true) {
-                            Res.string.settings_requests_remaining_estimated
-                        } else {
-                            Res.string.settings_requests_remaining
-                        }
-                    )
-                )
-
-                RequestDays(
-                    days = uiState.requestDays,
-                    total = uiState.requestDaysTotal,
-                    max = uiState.requestDaysMax
-                )
-
-                Text(
-                    text = stringResource(Res.string.settings_requests_top).uppercase(),
-                    style = appTypography.caps.semiBold,
-                    color = appColor.text.subtitle
-                )
-
-                if (uiState.topEndpoints.isEmpty()) {
-                    Text(
-                        text = stringResource(Res.string.settings_requests_empty),
-                        style = appTypography.h6.regular,
-                        color = appColor.text.common
-                    )
-                } else {
-                    uiState.topEndpoints.forEach { endpoint ->
-                        EndpointShare(
-                            endpoint = endpoint.endpoint,
-                            count = endpoint.count,
-                            total = uiState.requestTotal
-                        )
-                    }
-                }
-
-                GlassButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(Res.string.settings_requests_reset),
-                    icon = AppIcons.Refresh,
-                    enabled = uiState.canResetRequestStats,
-                    onClick = { obtainEvent(UiEvent.ResetRequestStats) }
-                )
-
-                Text(
-                    text = stringResource(Res.string.settings_requests_description),
-                    style = appTypography.h7.regular,
-                    color = appColor.text.subtitle
-                )
-            }
-
-            SettingsSection(title = stringResource(Res.string.settings_about)) {
-                Text(
-                    text = stringResource(Res.string.settings_about_description),
-                    style = appTypography.h6.regular,
-                    color = appColor.text.common
-                )
-            }
-        }
         }
     }
 }

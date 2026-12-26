@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -35,6 +35,8 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Coll
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileEditOverlay
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
@@ -132,8 +134,8 @@ object ProfileContract {
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Presses of «Повторить» on a failed refresh of the list of the tab ([UiEvent.ListRefreshError]). */
-        val listRetries: Int = 0
+        /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
+        val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState {
 
         /** The collection whose photos the grid shows: it stays open behind the photos tab and returns with its tab. */
@@ -154,7 +156,10 @@ object ProfileContract {
         data object SaveEdit : UiEvent
 
         /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?) : UiEvent
+        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+
+        /** The failed list repeated itself after «Повторить». */
+        data class ListRefreshRetried(val list: Long) : UiEvent
     }
 }
 
@@ -220,9 +225,9 @@ fun ProfileUi(
             GlassIconButton(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(appPadding.medium),
+                    .padding(screenPadding.header),
                 icon = AppIcons.Back,
+                contentDescription = stringResource(Res.string.common_back),
                 onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }
             )
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import org.kimoteru.wallify.core.common.log.log
 import org.koin.core.annotation.Singleton
 
 @Singleton
@@ -32,5 +33,6 @@ class AndroidIntentNavigator(
         }
         // No app can open the address (no browser): nothing to do, the app keeps running.
         runCatching { context.startActivity(intent) }
+            .onFailure { exception -> log { "The address was not opened: ${exception.message}" } }
     }
 }

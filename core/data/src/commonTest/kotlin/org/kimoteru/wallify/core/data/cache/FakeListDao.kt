@@ -34,6 +34,8 @@ internal class FakeListDao : ListDao {
 
     override suspend fun countEntries(listKey: String): Int = entries.count { it.listKey == listKey }
 
+    override suspend fun countItems(listKey: String): Int = itemIds(listKey).distinct().size
+
     override suspend fun getItemIds(listKey: String, fromPosition: Int, toPosition: Int): List<String> =
         entries.filter { it.listKey == listKey && it.position in fromPosition until toPosition }
             .sortedBy { it.position }
@@ -78,11 +80,12 @@ internal class FakeTimeProvider(var now: Long = 0L) : TimeProvider {
     override fun nowEpochMillis(): Long = now
 }
 
-/** Runs everything at once in the test: the work the data layer moves to `io` stays deterministic. */
+/**
+ * Runs everything at once in the test: the work the data layer moves to `io` stays deterministic. Code that calls
+ * `delay` in a scope of `runTest` needs a [dispatcher] on the scheduler of that test.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class FakeAppDispatchers : AppDispatchers {
-    private val dispatcher = UnconfinedTestDispatcher()
-
+internal class FakeAppDispatchers(dispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()) : AppDispatchers {
     override val io: CoroutineDispatcher = dispatcher
     override val main: CoroutineDispatcher = dispatcher
     override val default: CoroutineDispatcher = dispatcher

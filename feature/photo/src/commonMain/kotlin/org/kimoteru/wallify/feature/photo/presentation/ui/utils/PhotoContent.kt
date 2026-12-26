@@ -5,14 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -64,7 +67,9 @@ internal fun PhotoCompactContent(
 
         PhotoDetails(
             modifier = Modifier
-                .navigationBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
                 .padding(appPadding.medium),
             photo = photo,
             uiState = uiState,
@@ -92,7 +97,9 @@ internal fun PhotoWideContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .statusBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top)
+                )
                 .padding(appPadding.medium)
                 .clip(RoundedCornerShape(appCorner.large + appCorner.smallSpecial))
                 .background(appColor.basic.background)
@@ -109,11 +116,11 @@ internal fun PhotoWideContent(
 
         PhotoDetails(
             modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
                 .width(appSize.panel.inspectorWidth)
                 .fillMaxHeight()
                 .verticalScroll(scroll)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
                 .padding(
                     top = appPadding.large,
                     start = appPadding.medium,

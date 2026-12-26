@@ -27,7 +27,8 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
    привязка — функция внутри `@Module`-класса: `@Singleton fun json(): Json = Json { … }`. Параметры функции
    подставляются из графа. Use case'ы `core:domain` регистрируются так, в `DataModule`: `domain` и `common` про Koin не
    знают.
-5. Параметры, которые передаёт вызывающий (`parametersOf`), помечаем `@InjectedParam` в конструкторе.
+5. Параметры, которые передаёт вызывающий (`parametersOf`), помечаем `@InjectedParam` в конструкторе, а сам класс —
+   `@Factory`: `@Singleton` запомнил бы параметр первого вызова (scope закрытого экрана) и отдавал его следующим.
 6. Значения из сборки и окружения (ключи бэкенда) в `startKoin` не передаём: они генерируются в константы
    `ApiBuildConfig` модуля `core:network`, а `NetworkModule` сам собирает из них `ApiCredentials` и `NetworkConfig`
    (`setup/config-and-secrets.md`). Тип, который приходит в граф снаружи как готовый объект, помечаем `@Provided` на
@@ -57,6 +58,9 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
 - Старт — `startKoin<MainApplication> { … }` (импорт `org.koin.plugin.module.dsl.startKoin`). В блоке только то, что
   зависит от платформы: на Android `androidContext(...)`.
 - Desktop: `main` вызывает `startKoin<DesktopApp>()` до создания корневого компонента.
+- В `main()` до `application {}` зависимость, нужная вне композиции и вне компонента (`WindowStateRepository`: геометрию
+  окна читаем один раз), берём `KoinPlatform.getKoin().get<…>()` сразу после `startKoin`. Везде в остальном —
+  конструктор, без service locator: иначе зависимости не видны в сигнатуре и не подменяются в тесте.
 
 ## Фичи
 

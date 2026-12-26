@@ -12,7 +12,11 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 /**
  * Icons drawn in code as [ImageVector], so they need no resource files and work on every target.
@@ -293,18 +297,22 @@ object AppIcons {
     ).path(fill = SolidColor(Color.Black), pathBuilder = pathBuilder).build()
 }
 
-/** Any icon of [AppIcons]; the size follows the modifier, the default is the medium icon size. */
+/**
+ * Any icon of [AppIcons]; the size follows the modifier, the default is the medium icon size. [contentDescription] is
+ * for an icon that is a button without a text; a decorative icon next to a text keeps `null`.
+ */
 @Composable
 fun AppIcon(
     modifier: Modifier = Modifier,
     icon: ImageVector,
+    contentDescription: String? = null,
     tint: Color = AppTheme.color.text.title,
     size: Dp = AppTheme.size.icon.medium
 ) {
     Icon(
         modifier = modifier.size(size),
         imageVector = icon,
-        contentDescription = null,
+        contentDescription = contentDescription,
         tint = tint
     )
 }
@@ -317,7 +325,7 @@ fun IconBack(
     Icon(
         modifier = modifier,
         imageVector = AppIcons.Back,
-        contentDescription = null,
+        contentDescription = stringResource(Res.string.common_back),
         tint = tint
     )
 }
@@ -330,7 +338,7 @@ fun IconClose(
     Icon(
         modifier = modifier,
         imageVector = AppIcons.Close,
-        contentDescription = null,
+        contentDescription = stringResource(Res.string.common_close),
         tint = tint
     )
 }

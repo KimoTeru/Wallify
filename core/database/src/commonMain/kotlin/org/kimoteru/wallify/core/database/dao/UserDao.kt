@@ -37,9 +37,10 @@ interface UserDao {
     @Query("DELETE FROM user WHERE isCurrent = 1")
     suspend fun deleteCurrent()
 
+    /** The list in its order; a user repeated on two pages comes once (`ListDao.countItems`). */
     @Query(
         "SELECT user.* FROM list_entry INNER JOIN user ON user.id = list_entry.itemId " +
-            "WHERE list_entry.listKey = :listKey ORDER BY list_entry.position ASC"
+            "WHERE list_entry.listKey = :listKey GROUP BY list_entry.itemId ORDER BY MIN(list_entry.position) ASC"
     )
     fun pagingSource(listKey: String): PagingSource<Int, UserEntity>
 

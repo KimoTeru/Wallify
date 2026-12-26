@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.model.settings.UserSettings
 class UpdateUserSettingsUseCase(
     private val repository: UserSettingsRepository,
     dispatchers: AppDispatchers
-) : SuspendUseCase<UserSettings, Response<UserSettings>>(dispatchers) {
-    override suspend fun execute(params: UserSettings): Response<UserSettings> =
+) : SuspendUseCase<(UserSettings) -> UserSettings, Response<UserSettings>>(dispatchers) {
+    override suspend fun execute(params: (UserSettings) -> UserSettings): Response<UserSettings> =
         repository.update(params)
 }

@@ -13,8 +13,8 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiState
 import org.kimoteru.wallify.core.presentation.extensions.toMillis
+import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.Singleton
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
@@ -23,7 +23,8 @@ fun KoinComponent.getNotifierManagerLogic(coroutineScope: CoroutineScope): Notif
     return get { parametersOf(coroutineScope) }
 }
 
-@Singleton
+/** Belongs to one root: the app reopened in the same process has a new root with its own [coroutineScope]. */
+@Factory
 class NotifierManagerLogic(
     @InjectedParam private val coroutineScope: CoroutineScope
 ) : BaseComponentLogic<UiState, UiEvent, Nothing>() {
@@ -35,7 +36,7 @@ class NotifierManagerLogic(
         coroutineScope.launch {
             uiState.mapDistinctBy { it.notifierModel }.collectLatest {
                 it ?: return@collectLatest
-                delay(it.snackbarDuration.toMillis())
+                delay(it.duration.toMillis())
                 updateNotifierModel(null)
             }
         }

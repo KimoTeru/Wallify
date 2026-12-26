@@ -3,9 +3,12 @@ package org.kimoteru.wallify.core.designsystem.ui.paging
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 
-/** Stable key for the item at [index]: the item's own id when it is loaded, otherwise the index. */
+/**
+ * Stable key for the item at [index]: the item's own id when it is loaded, otherwise a key of the placeholder. The
+ * plain index would meet an equal number that is the id of a loaded item, and a lazy list fails on equal keys.
+ */
 inline fun <T : Any> LazyPagingItems<T>.keyAt(index: Int, crossinline id: (T) -> Any): Any =
-    peek(index)?.let(id) ?: index
+    peek(index)?.let(id) ?: "placeholder:$index"
 
 fun LazyPagingItems<*>.clampIndex(index: Int): Int = index.coerceIn(0, itemCount)
 

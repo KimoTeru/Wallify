@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,8 +55,6 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -72,12 +69,6 @@ private const val HIGHLIGHT_BAND_FRACTION = 0.35f
 private const val HIGHLIGHT_STILL_PROGRESS = 0.5f
 private const val FALLBACK_IDLE_MILLIS = 200
 private const val REFRESH_START_WAIT_MILLIS = 1_000L
-
-/**
- * Requests to refresh the list on screen that do not come from a gesture (the F5 and Cmd/Ctrl+R keys of the desktop
- * window). Empty by default: the app that has such keys provides them in `AppTheme`.
- */
-val LocalRefreshRequests = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
 
 /**
  * The line at the top of a list that shows a refresh: an item of the grid whose height grows with the pull, stays
@@ -112,7 +103,7 @@ fun rememberRefreshLine(
     val idleMillis = appDuration.smallExtra.takeIf { it > 0 } ?: FALLBACK_IDLE_MILLIS
     val refreshing = rememberUpdatedState(isRefreshing)
     val currentOnRefresh = rememberUpdatedState(onRefresh)
-    val requests = LocalRefreshRequests.current
+    val refreshRequests = LocalRefreshRequests.current
 
     val pullFraction = remember { mutableFloatStateOf(0f) }
     val refreshProgress = animateFloatAsState(
@@ -142,8 +133,8 @@ fun rememberRefreshLine(
         )
     }
 
-    LaunchedEffect(requests) {
-        requests.collect {
+    LaunchedEffect(refreshRequests) {
+        refreshRequests?.requests?.collect {
             if (!refreshing.value) currentOnRefresh.value()
         }
     }

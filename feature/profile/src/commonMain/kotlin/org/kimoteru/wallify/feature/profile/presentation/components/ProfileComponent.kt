@@ -170,7 +170,9 @@ class ProfileLogic(
             is UiEvent.HideEdit -> updateEditForm(null)
             is UiEvent.ChangeEditField -> changeEditField(event.field, event.value)
             is UiEvent.SaveEdit -> saveEdit()
-            is UiEvent.ListRefreshError -> showListRefreshError(event.list, event.error) { addListRetry() }
+            is UiEvent.ListRefreshError ->
+                showListRefreshError(event.list, event.error, event.hasItems) { addListRetry(event.list) }
+            is UiEvent.ListRefreshRetried -> removeListRetry(event.list)
         }
     }
 
@@ -282,9 +284,13 @@ class ProfileLogic(
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** «Повторить» on a failed refresh of the list of the tab: it repeats itself when the count grows. */
-    private fun addListRetry() {
-        uiState.update { it.copy(listRetries = it.listRetries.inc()) }
+    /** «Повторить» on a failed refresh of the list [list] of the tab: it repeats itself. */
+    private fun addListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = withListRetry(it.listRetries, list)) }
+    }
+
+    private fun removeListRetry(list: Long) {
+        uiState.update { it.copy(listRetries = it.listRetries - list) }
     }
 
     /** All photos of a profile are the same author's, so the cards show none. */

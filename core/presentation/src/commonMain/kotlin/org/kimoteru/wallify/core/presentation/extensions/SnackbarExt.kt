@@ -1,10 +1,19 @@
 package org.kimoteru.wallify.core.presentation.extensions
 
 import androidx.compose.material3.SnackbarDuration
+import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierDuration
 
-fun SnackbarDuration.toMillis(): Long =
+fun NotifierDuration.toMillis(): Long =
     when (this) {
-        SnackbarDuration.Indefinite -> Long.MAX_VALUE
-        SnackbarDuration.Long -> 10_000L
-        SnackbarDuration.Short -> 4_000L
+        NotifierDuration.Indefinite -> Long.MAX_VALUE
+        NotifierDuration.Long -> 10_000L
+        NotifierDuration.Short -> 4_000L
+    }
+
+/** Only for the Ui: the logic does not know Material. */
+fun NotifierDuration.toSnackbarDuration(): SnackbarDuration =
+    when (this) {
+        NotifierDuration.Indefinite -> SnackbarDuration.Indefinite
+        NotifierDuration.Long -> SnackbarDuration.Long
+        NotifierDuration.Short -> SnackbarDuration.Short
     }

@@ -34,16 +34,14 @@ fun GlassStat(
             text = value,
             style = appTypography.h4.bold,
             color = appColor.text.title,
-            textAlign = TextAlign.Center,
-            maxLines = 1
+            textAlign = TextAlign.Center
         )
 
         Text(
             text = label.uppercase(),
             style = appTypography.h8.semiBold,
             color = appColor.text.subtitle,
-            textAlign = TextAlign.Center,
-            maxLines = 2
+            textAlign = TextAlign.Center
         )
     }
 }

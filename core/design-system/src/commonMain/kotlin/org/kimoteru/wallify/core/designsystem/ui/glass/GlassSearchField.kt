@@ -15,12 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_clear
 
 /**
  * Search capsule: submits with the keyboard search action, shows a clear button while it holds text.
@@ -54,33 +58,37 @@ fun GlassSearchField(
     ) {
         AppIcon(icon = AppIcons.Search, tint = appColor.text.subtitle, size = appSize.icon.mediumSpecial)
 
-        Box(modifier = Modifier.weight(1f)) {
-            if (value.isEmpty()) {
-                Text(
-                    text = hint,
-                    style = textStyle,
-                    color = appColor.text.fieldHint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            textStyle = textStyle,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+            cursorBrush = SolidColor(appColor.text.title)
+        ) { innerTextField ->
+            // Inside the field, so a screen reader names the empty field by the hint.
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (value.isEmpty()) {
+                    Text(
+                        text = hint,
+                        style = textStyle,
+                        color = appColor.text.fieldHint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                textStyle = textStyle,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                cursorBrush = SolidColor(appColor.text.title)
-            )
+                innerTextField()
+            }
         }
 
         if (value.isNotEmpty()) {
             AppIcon(
-                modifier = Modifier.debouncedClickable(onClick = onClear),
+                modifier = Modifier.debouncedClickable(role = Role.Button, onClick = onClear),
                 icon = AppIcons.Close,
+                contentDescription = stringResource(Res.string.common_clear),
                 tint = appColor.text.subtitle,
                 size = appSize.icon.mediumSpecial
             )
