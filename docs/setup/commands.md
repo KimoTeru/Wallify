@@ -32,6 +32,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ```
 ./gradlew :<module>:jvmTest             # тесты одного модуля
 ./gradlew allTests                      # тесты всех модулей
+./gradlew koverHtmlReport -Pcoverage    # покрытие тестами, отчёт в build/reports/kover/html
 ./gradlew detekt                        # ошибки Kotlin и Compose, форматирование; несколько секунд
 ./gradlew :androidApp:lintDebug         # Android Lint приложения и всех модулей
 ./gradlew :androidApp:assembleDebug     # Android

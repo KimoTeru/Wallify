@@ -16,6 +16,7 @@ composeMultiplatform = "1.13.0"
 # The two go together: https://mrmans0n.github.io/compose-rules/latest/detekt/#supported-versions-matrix
 # 2.0.0-alpha.7 is the one built on Kotlin 2.4; the stable 1.23 cannot read the syntax of the project.
 detekt = "2.0.0-alpha.7"
+kover = "0.9.11"
 detektComposeRules = "0.6.10"
 junit = "4.13.2"
 kotlin = "2.4.21"
@@ -135,6 +136,7 @@ koinCompiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koinCompi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 androidx-room = { id = "androidx.room", version.ref = "androidxRoom" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 
 wallify-kmp-library = { id = "wallify.kmp.library", version = "unspecified" }
 wallify-compose = { id = "wallify.compose", version = "unspecified" }

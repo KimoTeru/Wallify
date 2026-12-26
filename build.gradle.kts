@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.detekt)
+    alias(libs.plugins.kover) apply false
 }
 
 // Static analysis of the whole repository as one task: it reads the sources without compiling them, so it takes
@@ -32,6 +33,29 @@ detekt {
 dependencies {
     detektPlugins(libs.detekt.composeRules)
     detektPlugins(libs.detekt.ktlint)
+}
+
+// Coverage of all modules in one report: ./gradlew koverHtmlReport -Pcoverage. Only on demand, it slows the tests down.
+if (providers.gradleProperty("coverage").isPresent) {
+    apply(plugin = libs.plugins.kover.get().pluginId)
+
+    subprojects {
+        pluginManager.withPlugin(rootProject.libs.plugins.kover.get().pluginId) {
+            rootProject.dependencies.add("kover", this@subprojects)
+        }
+    }
+
+    configure<kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension> {
+        reports {
+            filters {
+                excludes {
+                    // Written by the compiler and the plugins, not by us.
+                    classes("*.generated.resources.*", "*.ApiBuildConfig", "*_Impl", "*_Impl$*", "*ComposableSingletons$*")
+                    annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+                }
+            }
+        }
+    }
 }
 
 tasks.register("allTests") {
