@@ -29,6 +29,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassRail
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalNavigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberHideOnScrollConnection
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.app_name
@@ -126,16 +127,14 @@ fun MainGraphUi(
                     stack = component.stack,
                     modifier = Modifier
                         .fillMaxSize()
-                        .nestedScroll(
-                            rememberHideOnScrollConnection(
-                                isVisible = uiState.isNavigationVisible,
-                                onVisibilityChange = { isVisible ->
-                                    if (windowType == WindowType.Compact) {
-                                        obtainEvent(UiEvent.ChangeNavigationVisibility(isVisible))
-                                    }
-                                }
+                        .applyIfComposable(windowType == WindowType.Compact) {
+                            nestedScroll(
+                                rememberHideOnScrollConnection(
+                                    isVisible = uiState.isNavigationVisible,
+                                    onVisibilityChange = { obtainEvent(UiEvent.ChangeNavigationVisibility(it)) }
+                                )
                             )
-                        )
+                        }
                 ) { child ->
                     when (val instance = child.instance) {
                         is Child.Feed -> FeedUi(component = instance.component)
