@@ -120,7 +120,8 @@ fun MainGraphUi(
                 // The tabs switch at once, without a transition: each is the blur source of the dock, and Haze blurs
                 // a source without the alpha of the layers around it, so a fade would show the old tab under it.
                 // The scroll of any list of the screens reaches the dock through nested scroll (the screens know
-                // nothing about it); on the rail and the drawer nobody reads it, so it is harmless there.
+                // nothing about it). The rail and the drawer stay, and a scroll beside them must not hide the dock of a
+                // window made narrow later.
                 Children(
                     stack = component.stack,
                     modifier = Modifier
@@ -128,7 +129,11 @@ fun MainGraphUi(
                         .nestedScroll(
                             rememberHideOnScrollConnection(
                                 isVisible = uiState.isNavigationVisible,
-                                onVisibilityChange = { obtainEvent(UiEvent.ChangeNavigationVisibility(it)) }
+                                onVisibilityChange = { isVisible ->
+                                    if (windowType == WindowType.Compact) {
+                                        obtainEvent(UiEvent.ChangeNavigationVisibility(isVisible))
+                                    }
+                                }
                             )
                         )
                 ) { child ->

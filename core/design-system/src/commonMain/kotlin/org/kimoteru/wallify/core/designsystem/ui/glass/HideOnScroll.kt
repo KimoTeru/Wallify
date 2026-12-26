@@ -26,10 +26,16 @@ fun rememberHideOnScrollConnection(
 
     return remember {
         object : NestedScrollConnection {
+            /** The way in one direction: a slow finger passes less than the threshold on every frame. */
+            private var passed = 0f
+
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (passed * available.y < 0f) passed = 0f
+                passed += available.y
+
                 val target = when {
-                    available.y < -SCROLL_THRESHOLD -> false
-                    available.y > SCROLL_THRESHOLD -> true
+                    passed < -SCROLL_THRESHOLD -> false
+                    passed > SCROLL_THRESHOLD -> true
                     else -> currentIsVisible
                 }
                 if (target != currentIsVisible) currentOnVisibilityChange(target)
