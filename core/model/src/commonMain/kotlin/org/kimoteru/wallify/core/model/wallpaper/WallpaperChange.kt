@@ -8,10 +8,16 @@ data class WallpaperChange(
     val stage: WallpaperStage
 )
 
+/** Radius of the blur around a photo that does not cover the screen, of the width of the screen. */
+const val WALLPAPER_BLUR_SHARE = 0.08f
+
 /** Where a wallpaper is seen. */
 enum class WallpaperScreen { Home, Lock }
 
-/** The part of a photo that fills the screen: its edges as shares of the sides, 0…1 from the top left. */
+/**
+ * The part of a photo that fills the screen: its edges as shares of the sides, 0…1 from the top left. An edge may be
+ * past the photo (below 0, above 1): the screen shows the same photo there, blurred ([WALLPAPER_BLUR_SHARE]).
+ */
 data class WallpaperCrop(
     val left: Float,
     val top: Float,

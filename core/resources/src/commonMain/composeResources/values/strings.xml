@@ -296,7 +296,7 @@
     <!-- Message after the photo was put on the desktop, seen on any screen -->
     <string name="photo_wallpaper_set">The wallpaper has changed</string>
     <!-- Section title: the numbers of the file of a photo -->
-    <string name="wallpaper_hint">Drag and enlarge the photo</string>
+    <string name="wallpaper_hint">Drag the photo, enlarge it or make it smaller</string>
 
     <string name="wallpaper_home">Home screen</string>
 

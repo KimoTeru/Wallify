@@ -85,9 +85,28 @@ class ZoomStateTest {
     fun framedPhotoIsDraggedAtItsOwnSizeToItsEdge() {
         assertPart(left = 1 / 3f, top = 0f, right = 2 / 3f, bottom = 1f)
 
-        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(9_000f, 9_000f))
+        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(530f, 60f))
 
         assertPart(left = 0f, top = 0f, right = 1 / 3f, bottom = 1f)
+    }
+
+    /** The left edge of the photo is in 500 pixels, it sticks for 40 more and stops at 175 past the edge. */
+    @Test
+    fun framedPhotoIsLedPastItsEdgeButNotAway() {
+        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(640f, 0f))
+        assertPart(left = -1 / 15f, top = 0f, right = 4 / 15f, bottom = 1f)
+
+        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(9_000f, 0f))
+        assertPart(left = -175 / 1500f, top = 0f, right = 325 / 1500f, bottom = 1f)
+    }
+
+    @Test
+    fun framedPhotoGetsSmallerUntilTheWholeOfItIsSeen() {
+        framed.transform(centroid = Offset(250f, 500f), zoom = 0.95f, pan = Offset.Zero)
+        assertEquals(1f, framed.scale)
+
+        framed.transform(centroid = Offset(250f, 500f), zoom = 0.01f, pan = Offset.Zero)
+        assertPart(left = 0f, top = -1f, right = 1f, bottom = 2f)
     }
 
     @Test

@@ -74,7 +74,7 @@ class ZoomSteps internal constructor(
 ) {
     fun zoomIn() = scaleTo((state.scale * BUTTON_STEP).coerceAtMost(ZoomState.MAX_SCALE))
 
-    fun zoomOut() = scaleTo((state.scale / BUTTON_STEP).coerceAtLeast(1f))
+    fun zoomOut() = scaleTo((state.scale / BUTTON_STEP).coerceAtLeast(state.minScale))
 
     fun reset() = scaleTo(1f)
 

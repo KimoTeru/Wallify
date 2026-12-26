@@ -1,13 +1,18 @@
 package org.kimoteru.wallify.core.platform.managers.wallpaper
 
+import java.awt.Graphics2D
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.File
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
+import javax.imageio.ImageReader
 import javax.imageio.ImageWriteParam
+import kotlin.math.roundToInt
 import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.files.appDirectory
@@ -128,7 +133,53 @@ if (-not ${'$'}user32::SystemParametersInfo(20, 0, ${'$'}env:$PICTURE_VARIABLE, 
 /** On a screen nobody tells it from the original. */
 private const val PICTURE_QUALITY = 0.95f
 
+/** A picture with a surround is as large as the photo in it, but not larger than the best screens. */
+private const val MAX_SURROUNDED_SIDE = 5_120f
+
 private const val GNOME_BACKGROUND = "org.gnome.desktop.background"
+
+private fun ImageReader.read(area: PixelArea, sample: Int = 1): BufferedImage = read(
+    0,
+    defaultReadParam.apply {
+        sourceRegion = Rectangle(area.left, area.top, area.width, area.height)
+        setSourceSubsampling(sample, sample, 0, 0)
+    }
+)
+
+/** The [part] of the photo on its place in its own pixels, and the same photo, blurred, on the rest of the picture. */
+private fun ImageReader.surround(part: BufferedImage, crop: WallpaperCrop): BufferedImage {
+    val photoWidth = getWidth(0)
+    val photoHeight = getHeight(0)
+    val fullWidth = (crop.right - crop.left) * photoWidth
+    val fullHeight = (crop.bottom - crop.top) * photoHeight
+    val scale = (MAX_SURROUNDED_SIDE / maxOf(fullWidth, fullHeight)).coerceAtMost(1f)
+    val width = (fullWidth * scale).roundToInt().coerceAtLeast(SURROUND_SHRINK)
+    val height = (fullHeight * scale).roundToInt().coerceAtLeast(SURROUND_SHRINK)
+
+    val smallWidth = width / SURROUND_SHRINK
+    val smallHeight = height / SURROUND_SHRINK
+    val covered = coveringPart(photoWidth, photoHeight, smallWidth, smallHeight)
+    val covering = read(covered, sample = covered.sampleFor(smallWidth, smallHeight))
+    val around = picture(smallWidth, smallHeight) { drawImage(covering, 0, 0, smallWidth, smallHeight, null) }
+    val pixels = around.getRGB(0, 0, smallWidth, smallHeight, null, 0, smallWidth)
+    pixels.blurSurround(smallWidth)
+    around.setRGB(0, 0, smallWidth, smallHeight, pixels, 0, smallWidth)
+
+    return picture(width, height) {
+        val place = crop.photoPlace(width, height)
+        drawImage(around, 0, 0, width, height, null)
+        drawImage(part, place.left, place.top, place.width, place.height, null)
+    }
+}
+
+private fun picture(width: Int, height: Int, draw: Graphics2D.() -> Unit): BufferedImage =
+    BufferedImage(width, height, BufferedImage.TYPE_INT_RGB).apply {
+        createGraphics().run {
+            setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            draw()
+            dispose()
+        }
+    }
 
 /** Reads only the [crop] of [source]: the whole original may take hundreds of megabytes in memory. */
 internal fun writePart(source: File, crop: WallpaperCrop, target: File) {
@@ -136,11 +187,8 @@ internal fun writePart(source: File, crop: WallpaperCrop, target: File) {
         val reader = ImageIO.getImageReaders(input).asSequence().firstOrNull() ?: error("The photo cannot be read")
         try {
             reader.input = input
-            val area = crop.toPixels(reader.getWidth(0), reader.getHeight(0))
-            val param = reader.defaultReadParam.apply {
-                sourceRegion = Rectangle(area.left, area.top, area.width, area.height)
-            }
-            reader.read(0, param)
+            val part = reader.read(crop.toPixels(reader.getWidth(0), reader.getHeight(0)))
+            if (crop.isPastEdge) reader.surround(part, crop) else part
         } finally {
             reader.dispose()
         }

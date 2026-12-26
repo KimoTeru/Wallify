@@ -296,7 +296,7 @@
     <!-- Message after the photo was put on the desktop, seen on any screen -->
     <string name="photo_wallpaper_set">Обои поменялись</string>
     <!-- Section title: the numbers of the file of a photo -->
-    <string name="wallpaper_hint">Двигайте и приближайте фото</string>
+    <string name="wallpaper_hint">Двигайте, приближайте и отдаляйте фото</string>
 
     <string name="wallpaper_home">Рабочий стол</string>
 

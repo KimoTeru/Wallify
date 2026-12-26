@@ -60,6 +60,32 @@ class WallpaperCommandsTest {
         assertTrue(Color(written.getRGB(100, 50)).run { blue > 200 && red < 50 })
     }
 
+    /** Only the middle third of the wallpaper is the sharp photo, over and under it there is its blurred copy. */
+    @Test
+    fun photoSmallerThanTheScreenIsSurroundedByItsBlurredCopy() {
+        val folder = createTempDirectory("wallify-wallpaper").toFile()
+        val photo = BufferedImage(600, 200, BufferedImage.TYPE_INT_RGB).apply {
+            createGraphics().run {
+                color = Color.RED
+                fillRect(0, 0, 300, 200)
+                color = Color.BLUE
+                fillRect(300, 0, 300, 200)
+                dispose()
+            }
+        }
+        val source = File(folder, "photo.jpg").also { ImageIO.write(photo, "jpg", it) }
+        val target = File(folder, "wallpaper.jpg")
+
+        writePart(source, WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f), target)
+
+        val written = ImageIO.read(target)
+        folder.deleteRecursively()
+        assertEquals(600 to 600, written.width to written.height)
+        assertTrue(Color(written.getRGB(280, 300)).run { red > 200 && blue < 60 })
+        assertTrue(Color(written.getRGB(300, 60)).run { red in 60..200 && blue in 60..200 })
+        assertTrue(Color(written.getRGB(5, 60)).run { red > 200 })
+    }
+
     @Test
     fun everySystemHasItsOwnLockScreen() {
         assertEquals(LockScreenWallpaper.SameAsHome, lockScreenOf("Mac OS X"))

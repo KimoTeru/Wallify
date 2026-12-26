@@ -7,6 +7,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.Rect
 import android.net.Uri
@@ -64,20 +66,42 @@ class AndroidWallpaperSetter(
         checkNotNull(context.contentResolver.openInputStream(Uri.parse(location))).use { file ->
             val decoder = checkNotNull(regionDecoder(file)) { "The photo cannot be read" }
             try {
-                val area = crop.toPixels(decoder.width, decoder.height)
                 val screen = screenSize()
-                val options = BitmapFactory.Options().apply { inSampleSize = area.sampleFor(screen.x, screen.y) }
-
-                checkNotNull(
-                    decoder.decodeRegion(
-                        Rect(area.left, area.top, area.left + area.width, area.top + area.height),
-                        options
-                    )
-                ) { "The photo cannot be read" }
+                val part = decoder.read(crop.toPixels(decoder.width, decoder.height), screen.x, screen.y)
+                if (crop.isPastEdge) decoder.surround(part, crop, screen) else part
             } finally {
                 decoder.recycle()
             }
         }
+
+    private fun BitmapRegionDecoder.read(area: PixelArea, width: Int, height: Int): Bitmap {
+        val options = BitmapFactory.Options().apply { inSampleSize = area.sampleFor(width, height) }
+
+        return checkNotNull(decodeRegion(area.toRect(), options)) { "The photo cannot be read" }
+    }
+
+    /** The [part] of the photo on its place, and the same photo, blurred, on the rest of the [screen]. */
+    private fun BitmapRegionDecoder.surround(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
+        val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
+        val width = screen.x / SURROUND_SHRINK
+        val height = screen.y / SURROUND_SHRINK
+        val covering = read(coveringPart(this.width, this.height, width, height), width, height)
+
+        val around = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        Canvas(around).drawBitmap(covering, null, Rect(0, 0, width, height), smooth)
+        val pixels = IntArray(width * height).also { around.getPixels(it, 0, width, 0, 0, width, height) }
+        pixels.blurSurround(width)
+        around.setPixels(pixels, 0, width, 0, 0, width, height)
+
+        return Bitmap.createBitmap(screen.x, screen.y, Bitmap.Config.ARGB_8888).also { wallpaper ->
+            Canvas(wallpaper).run {
+                drawBitmap(around, null, Rect(0, 0, screen.x, screen.y), smooth)
+                drawBitmap(part, null, crop.photoPlace(screen.x, screen.y).toRect(), smooth)
+            }
+        }
+    }
+
+    private fun PixelArea.toRect() = Rect(left, top, left + width, top + height)
 
     private fun regionDecoder(file: InputStream): BitmapRegionDecoder? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
