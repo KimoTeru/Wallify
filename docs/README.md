@@ -40,6 +40,7 @@ docs/
 │   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, SOLID / KISS / DRY, проверка
 │   ├── patterns.md               ← какой паттерн какую проблему решает и образец в проекте
 │   ├── testing.md                ← что каким тестом проверять, как писать, TDD, прогон перед сдачей
+│   ├── performance.md            ← замеры скорости экранов: чем, как запустить, как читать числа
 │   ├── code-style.md             ← стиль проекта, утилиты, настройки пользователя, форматирование, имена, корутины, время, expect/actual
 │   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, как подключить фичу
 │   ├── navigation.md             ← Decompose: стек, Config, события навигации
@@ -61,6 +62,8 @@ docs/
 | Что запускать и как, «как собрать», итог сборки | `setup/commands.md` |
 | detekt, ktlint, Android Lint: замечание, правило, baseline | `setup/commands.md` § Статический анализ |
 | Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `code/testing.md` |
+| Скорость: замерить экран или запуск, рывки, бенчмарк, Baseline Profile, профайлер, правка ради скорости, релиз | `code/performance.md` |
+| Код в `androidMain`, Robolectric; вид экрана изменился, снимок, Roborazzi | `code/testing.md` § Android на компьютере, § Снимки экранов |
 | Новый модуль, зависимость, версия, правка `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
 | Карта кода: кто вызывает функцию, что заденет правка, `graphify` | `setup/commands.md` § Карта кода |
 | Адрес бэкенда, ключи, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
@@ -72,7 +75,7 @@ docs/
 | Кэш данных бэкенда, офлайн, очистка данных при выходе, новая таблица Room | `architecture/data.md` § Кэш |
 | Скачивание файла по ссылке, загрузки пользователя (`DownloadRepository`) | `architecture/data.md` § Загрузка файлов |
 | Постраничный список, `LazyColumn` / сетка с подгрузкой | `architecture/data.md` § Пагинация, `design/foundations.md` § Списки |
-| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md` |
+| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
 | Состояние экрана, события, диалог ошибки, снекбар | `code/presentation.md` |
 | Новый `Koin`-модуль, регистрация зависимости | `code/di.md` |
 | Переход между экранами, back, корневой граф | `code/navigation.md` |

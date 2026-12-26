@@ -20,6 +20,8 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 | `Logic` экрана | фейки репозиториев, `commonTest` | `RandomLogicTest` |
 | Экран: нажатие → событие, состояния | Compose UI-тест в памяти, `feature:root` | `ProfileScreenTest` |
 | Вёрстка: окна, языки, темы, шрифт 200 % | `ScreenLayoutTest`: текст не обрезан | `ScreenLayoutTest` |
+| Вид экрана: цвета, отступы, шрифты | снимок против принятого, Roborazzi | `ScreenshotTest` |
+| Код из `androidMain` | Robolectric на компьютере, `androidHostTest` | `AndroidManagersTest`, `AndroidWallpaperSetterTest` |
 | Навигация, «назад», вкладки | всё приложение на фейках | `AppNavigationTest`, `OverlayBackTest` |
 | Блюр, стекло, рамка окна, системный браузер | живое приложение | § Как агент проверяет приложение сам |
 
@@ -28,13 +30,44 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 - **Новая `Logic`** — начальное состояние, успех, ошибка, повтор, навигация, второе нажатие во время работы.
 - **Новый репозиторий** — успех, ошибка сети, чтение сохранённого без сети.
 - **Новый маппер** — полный ответ и ответ без необязательных полей.
-- **Новый экран** — строка в `ScreenLayoutTest` и нажатие каждого элемента управления.
+- **Новый экран** — строка в `ScreenLayoutTest`, снимок в `ScreenshotTest`, нажатие каждого элемента управления и строка в
+  замерах (`code/performance.md` § Правила).
+- **Новый код в `androidMain`** — тест на Robolectric (§ Android на компьютере).
 - **Новый `XxxUi` над доменным enum** — «каждое значение туда и обратно».
 - **Баг** — сначала тест, который его воспроизводит.
 
 Не проверяем: чужую библиотеку, геттеры, сам Compose и приватные функции напрямую. Каждая строка нашего кода выполняется хотя
-бы одним тестом (`koverHtmlReport -Pcoverage`), но тест без проверки результата ради процента не пишем. Код, который
-работает только на настоящем Android, выносим в проверяемую часть, а остаток называем в отчёте.
+бы одним тестом (`koverHtmlReport -Pcoverage`), но тест без проверки результата ради процента не пишем. До чего не
+дотягивается и Robolectric (настоящая галерея, датчики), выносим в проверяемую часть, а остаток называем в отчёте.
+
+## Android на компьютере
+
+[Robolectric](https://robolectric.org) обязателен для кода из `androidMain`: он выполняет его на компьютере, без телефона
+и эмулятора.
+
+- Тесты лежат в `src/androidHostTest` модуля. `wallify.kmp.library` включает их сам, когда папка есть; `allTests` их
+  запускает, отдельно — `./gradlew :<module>:testAndroidHostTest`.
+- Общие тесты там не повторяются: они уже прошли на JVM.
+- Версия Android — в `robolectric.properties`; ветку для старого Android проверяет `@Config(sdk = [28])`.
+- Проверяем, что ушло в систему (`shadowOf(context).nextStartedActivity`, картинка в `WallpaperManager`), а не то, что код
+  не упал.
+- Первый запуск скачивает образ Android, около минуты.
+
+## Снимки экранов
+
+[Roborazzi](https://github.com/takahirom/roborazzi) обязателен для каждого экрана: `ScreenshotTest` сравнивает экран с
+принятым снимком из `feature/root/src/jvmTest/screenshots`. Рисует Desktop, телефон не нужен.
+
+```
+./gradlew :feature:root:verifyRoborazziJvm      # сравнить; отличия — в build/outputs/roborazzi
+./gradlew :feature:root:recordRoborazziJvm --tests "*ScreenshotTest*"      # принять новый вид
+```
+
+- Обычный `jvmTest` снимки не сравнивает: сравнение включает только `verifyRoborazziJvm`.
+- Вид поменяли намеренно — записываем снимки заново, смотрим каждый изменённый глазами и коммитим вместе с правкой.
+  Отличие, причину которого не знаем, — ошибка, а не повод перезаписать.
+- Снимки сделаны на macOS. На другой системе буквы сглаживаются иначе, и сравнение покажет ложные отличия.
+- Стекла и блюра на снимках нет (`GlassMaterial.Plain`), их смотрим вживую.
 
 ## Как писать
 
@@ -49,8 +82,8 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
   конструктор и ведёт себя по контракту интерфейса: сохранил — следующий запрос это вернул.
 - **Данные.** Функция с параметрами по умолчанию (`user(id = "u1")`) из `core:testing`: в тесте видно только важное.
 - **Корутины.** `runTest`; у логики и теста один `StandardTestDispatcher`; после события — `runCurrent()`; фоновые
-  подписки — в `backgroundScope`. `Thread.sleep` и `delay` для ожидания не пишем. Исключение — `press`
-  в `ScreenTest.kt`: защита от двойных нажатий идёт по настоящим часам.
+  подписки — в `backgroundScope`. `Thread.sleep` и `delay` для ожидания не пишем. Защита от двойных нажатий идёт по
+  настоящим часам: перед нажатием её сбрасывает `forgetLastPress()` из `core:testing` (внутри `press`).
 - **`StateFlow`** проверяем через `value`, `PagingData` — через запросы, которые ушли в репозиторий, а в тестах
   самого репозитория — через `shownItems()` (`CacheTestEnvironment.kt`).
 - **Ошибка действия.** Проверяем и повтор: `notifierManager.awaitShown().onAction` нажимает «Повторить»
@@ -148,7 +181,8 @@ Koin-модули, Gradle. Тест на такой код всё равно п�
 1. Во время работы — тест, который меняем, затем тесты модуля.
 2. Перед сдачей — проверка стиля, все тесты и обе платформы:
    ```
-   ./gradlew detekt :androidApp:lintDebug allTests :androidApp:assembleDebug :desktopApp:compileKotlin --continue
+   ./gradlew detekt :androidApp:lintDebug allTests :feature:root:verifyRoborazziJvm :androidApp:assembleDebug \
+     :desktopApp:compileKotlin --continue
    ```
 3. Упавший тест чиним, а не отключаем: `@Ignore`, ослабленная проверка и удалённый тест — только с согласия
    пользователя. Тест падает через раз — это баг в тесте или в коде, причину ищем, а не перезапускаем.
