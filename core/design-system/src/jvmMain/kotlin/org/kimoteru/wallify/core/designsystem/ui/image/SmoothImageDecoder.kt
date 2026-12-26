@@ -76,7 +76,10 @@ internal class SmoothImageDecoder(
     private fun Image.drawn(outWidth: Int, outHeight: Int, sampling: SamplingMode): Bitmap {
         val bitmap = Bitmap()
         // Without the memory the bitmap stays empty, and the photo would be a blank one instead of a failed one.
-        check(bitmap.allocN32Pixels(outWidth, outHeight)) { "No memory for an image of $outWidth × $outHeight" }
+        if (!bitmap.allocN32Pixels(outWidth, outHeight)) {
+            bitmap.close()
+            error("No memory for an image of $outWidth × $outHeight")
+        }
 
         Canvas(bitmap).use { canvas ->
             canvas.drawImageRect(
