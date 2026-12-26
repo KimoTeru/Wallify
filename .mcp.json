@@ -12,6 +12,17 @@
     "studio": {
       "url": "http://127.0.0.1:64342/stream",
       "type": "http"
+    },
+    "graphify-local": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "uvx --from \"graphifyy[mcp]==0.9.133\" graphify extract . --code-only >&2 && exec uvx --from \"graphifyy[mcp]==0.9.133\" graphify-mcp graphify-out/graph.json"
+      ],
+      "env": {
+        "GRAPHIFY_BACKEND": "none",
+        "GRAPHIFY_QUERY_LOG_DISABLE": "1"
+      }
     }
   }
 }
