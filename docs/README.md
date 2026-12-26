@@ -29,7 +29,7 @@
 docs/
 ├── README.md                     ← этот индекс
 ├── setup/
-│   ├── commands.md               ← что проверяет пользователь, что проверяет агент, как запускать
+│   ├── commands.md               ← кто и что запускает, команды, как читать итог сборки
 │   ├── gradle-conventions.md     ← build-logic, каталог версий, api/implementation, новый модуль
 │   └── config-and-secrets.md     ← local.properties, ApiBuildConfig, переменные окружения
 ├── architecture/
@@ -37,6 +37,9 @@ docs/
 │   ├── layers.md                 ← слои и кто кого может вызывать
 │   └── data.md                   ← Response, сеть, сессия, база, DataStore, кэш, загрузка файлов, пагинация
 ├── code/
+│   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, SOLID / KISS / DRY, проверка
+│   ├── patterns.md               ← какой паттерн какую проблему решает и образец в проекте
+│   ├── testing.md                ← что каким тестом проверять, как писать, TDD, прогон перед сдачей
 │   ├── code-style.md             ← стиль проекта, утилиты, форматирование, имена, корутины, время, expect/actual
 │   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, как подключить фичу
 │   ├── navigation.md             ← Decompose: стек, Config, события навигации
@@ -50,8 +53,13 @@ docs/
 
 | Задача / сигнал | Доки |
 |---|---|
-| Что проверять и как, «как собрать» | `setup/commands.md` |
-| Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `setup/commands.md` § Тесты, § TDD |
+| **Любая правка кода** (обязательно, вместе со строками ниже) | `code/quality.md` |
+| Новый класс, интерфейс или базовый тип, рефакторинг, выбор между решениями | `code/patterns.md`, `code/quality.md` § Порядок работы |
+| Ревью своего или чужого кода | `code/quality.md` § Перед сдачей |
+| Проверить приложение вживую: нажать, посмотреть, пройти сценарий на Desktop или Android | `code/testing.md` § Как агент проверяет приложение сам |
+| Что запускать и как, «как собрать», итог сборки | `setup/commands.md` |
+| detekt, ktlint, Android Lint: замечание, правило, baseline | `setup/commands.md` § Статический анализ |
+| Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `code/testing.md` |
 | Новый модуль, зависимость, версия, правка `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
 | Адрес бэкенда, ключи, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
 | Новый эндпоинт, модель ответа / запроса, API-класс, источник данных, маппер, репозиторий над бэкендом | `architecture/data.md` § Сеть, § Бэкенд фото, `architecture/layers.md` |
@@ -60,20 +68,22 @@ docs/
 | Запрос к API, ошибка запроса, `Response`, заголовки, токен пользователя | `architecture/data.md` § Response, § Сеть, § Сессия |
 | Room, DataStore, каталог для скачанных файлов | `architecture/data.md` § Хранилища |
 | Кэш данных бэкенда, офлайн, очистка данных при выходе, новая таблица Room | `architecture/data.md` § Кэш |
-| Скачивание файла по ссылке | `architecture/data.md` § Загрузка файлов |
+| Скачивание файла по ссылке, загрузки пользователя (`DownloadRepository`) | `architecture/data.md` § Загрузка файлов |
 | Постраничный список, `LazyColumn` / сетка с подгрузкой | `architecture/data.md` § Пагинация, `design/foundations.md` § Списки |
-| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `setup/commands.md` § TDD |
+| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md` |
 | Состояние экрана, события, диалог ошибки, снекбар | `code/presentation.md` |
 | Новый `Koin`-модуль, регистрация зависимости | `code/di.md` |
 | Переход между экранами, back, корневой граф | `code/navigation.md` |
 | Строка интерфейса, иконка, картинка | `code/resources.md` |
+| Горячая клавиша, пункт меню macOS или Windows (`AppCommand`) | `code/navigation.md` § Команды |
 | Язык приложения, выбор языка, новый перевод | `code/resources.md` § Строки, § Язык |
 | Цвета, шрифты, отступы, готовая кнопка / диалог / шиммер | `design/foundations.md` |
-| Адаптивность: планшет, окно десктопа, рейл вместо нижней панели | `design/foundations.md` § Адаптивность |
+| Адаптивность: планшет, окно десктопа, изменение размера окна, рейл вместо нижней панели | `design/foundations.md` § Адаптивность, § Заголовок окна Desktop |
 | Блюр: диалог или шторка с размытым фоном вместо затемнения, `Haze` | `design/foundations.md` § Блюр |
 | Стеклянная поверхность, кнопка, чип, док / рейл / drawer, шторка или диалог фильтров, отступы экрана под плавающую навигацию, сетка фото | `design/foundations.md` § Стекло, § Списки |
 | Вкладки основной навигации, фото и профиль поверх них, аргумент экрана | `code/navigation.md` § Вложенный граф вкладок |
 | Выбор темы пользователем (`ThemeMode`) | `design/foundations.md` § Выбор темы |
+| Вибрация (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Вибрация |
 | Стиль проекта, готовые утилиты `core:common`, корутины, диспетчеры, время, имена, `expect`/`actual` | `code/code-style.md` |
 
 ## Жёсткое правило

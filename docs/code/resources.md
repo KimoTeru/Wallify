@@ -22,6 +22,9 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
    (текст сбоя действия по типу ошибки — `ResponseError.errorMessage()` из `core:presentation`, `error_no_internet`
    пока нет сети). Текст своего статуса действия — `StringResource` в enum `XxxApiError` (`code/presentation.md`
    § Ошибка действия), строку из него берёт `handleResponse`.
+   Строка читается из файла при первом показе, в главном потоке, поэтому `RootGraphLogic` заранее читает все строки в
+   фоне (`readStrings`). По той же причине в файлах UI нет `Regex` верхнего уровня: первый в приложении стоит Android
+   десятков миллисекунд.
 6. Строка с подстановкой — `%1$s`, `%2$s` в XML и `stringResource(Res.string.name, arg1, arg2)`; склеивать текст из
    частей в коде нельзя (порядок слов зависит от языка).
 7. Название приложения для Android (манифест, лаунчер) — `androidApp/src/main/res/values/strings.xml` (`app_name`);
@@ -41,13 +44,27 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
   (`IconBack`, `IconClose`).
 - Путь иконки берём из Material Symbols (24 px, Filled) строкой SVG-пути (`icon("Name", "M…")`); сложные
   многоцветные векторы — XML в `composeResources/drawable`.
+- Иконка двигается сама: `AppIcon` проигрывает её движение, когда нажали элемент вокруг (`debouncedClickable`), навели
+  на него курсор или сменили саму иконку. На экране для этого ничего не пишем. Состояние, которое нажатием не
+  выразить, — параметры `isActive` (выбранная вкладка, поле в фокусе) и `isLooping` (работа идёт).
+- Новой иконке — движение по смыслу в `iconMotion` (`ui/icon/IconMotion.kt`): стрелка падает, крышка открывается. Части,
+  которые двигаются отдельно, — отдельные пути в `icon("Name", "M…", "M…")`. Движение начинается и заканчивается
+  нарисованным видом (`IconMotionTest` проверяет каждую иконку), иначе она прыгает. Без своего движения иконка
+  просто поддаётся, как кнопка. Material `Icon` напрямую не берём: он стоит на месте.
 - Шрифт приложения (Plus Jakarta Sans, четыре начертания) лежит в `composeResources/font`; в `FontFamily` его собирает
   `rememberAppFontFamily()` из `core:design-system`, экраны шрифт не выбирают.
 - Иконка, на которую нигде нет ссылки, не лежит в проекте.
-- Иконка приложения — не пункт `AppIcons`. Свой знак: белая W на чёрном скруглённом квадрате, с полями как у знака X. Крайние штрихи разрезаны каналом вдоль середины и не доходят до концов, внутренние целые.
-  На Android это адаптивные векторы `androidApp/.../res/drawable/ic_launcher_*`. На Desktop растр в
-  `desktopApp/src/main/resources/icons`: `icon.png` для окна и Dock, `icon.icns` и `icon.ico`
-  для собранного приложения. В заголовок своего окна её не кладём.
+- Иконка приложения — не пункт `AppIcons`. Знак — W из четырёх цветных лент на почти чёрном фоне. Геометрия и цвета
+  одни и те же в `androidApp/.../res/drawable/ic_launcher_*`, в системном сплэше `drawable-v31/ic_splash.xml` и в
+  `SplashMark` (`feature:splash`, цвета — `AppTheme.gradient.mark`): меняем их вместе. На Desktop растр в
+  `desktopApp/src/main/resources/icons`: `icon.png` для окна и Dock, `icon.icns` и `icon.ico` для собранного приложения.
+  В заголовок своего окна её не кладём.
+- Сплэш один. На Android 12+ его показывает система: анимированный `ic_splash`, а `keepSplashUntilContent` даёт
+  анимации закончиться и ждёт содержимого первого экрана (`ReportContentShown`: в ленте это фото дня), но не дольше
+  0,8 с. Знак виден при любом запуске (`icon_preferred`, Android 13+), а фон — в теме, выбранной в приложении
+  (`keepSplashTheme`): со второго запуска, систему об этом просит само приложение. Экран `feature:splash` там пуст и сразу уступает место (`SystemFeatures.hasSystemSplash`). На
+  Desktop и старых Android знак рисует он сам. Библиотеку `core-splashscreen` не берём: до Android 12 она показывает
+  неподвижную иконку.
 
 ## Изображения
 

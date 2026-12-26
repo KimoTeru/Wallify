@@ -107,10 +107,12 @@ override val logic: XxxLogic = retainedLogic { get<XxxLogic>() }
    метод с говорящим именем: `addListRetry()`, `addPendingCollection(id)`.
 9. Базовые алиасы (`BaseDefaultComponent`, `BaseLogic`, `BaseComponent`) подходят, когда у графа или экрана нет
    `ComponentEvent` и своего состояния; иначе берём `…Core` с явными типами (как `feature:root`).
-10. Для списка с подгрузкой `Logic` держит `Flow<PagingData<T>>.cachedIn(coroutineScope)`
+10. Для списка с подгрузкой `Logic` держит `Flow<PagingData<T>>.cachedForScreen(coroutineScope)`
     (`architecture/data.md` § Пагинация). Поток отдаёт Ui интерфейс компонента (`val photos: Flow<PagingData<Photo>>`),
     а не `UiState`; запрос, от которого зависит список, берём из состояния:
-    `uiState.mapDistinctBy { … }.flatMapLatest { … }.cachedIn(…)`. Если у экрана несколько списков (вкладки),
+    `uiState.mapDistinctBy { … }.flatMapLatest { … }.cachedForScreen(…)`. `cachedForScreen` — последний оператор: после любого
+    другого (`combine`, `map`) поток уже не `SharedFlow`, первый кадр снова открытого экрана пустой, и сетка теряет
+    место прокрутки. Готовые карточки для качества картинок — `cachedCards`. Если у экрана несколько списков (вкладки),
     `collectAsLazyPagingItems()` вызываем внутри composable своей вкладки, чтобы невидимые списки не грузились.
 
 ## Ошибка действия
@@ -237,7 +239,7 @@ fun XxxUi(
 
 | Блок | Как использовать |
 |---|---|
-| `NotifierManager` | `showShort(text)` / `showLong(text)`; с кнопкой — `showWithAction(text, actionLabel, onAction)`, возвращает снекбар для `dismiss(model)`. Снекбар рисует корневой экран, всегда `GlassSnackbar`; кнопка закрывает его и вызывает `onAction`. Текст сбоя по типу ошибки с кодом — `showError(error)` (`extensions/ResponseErrorExt.kt`, `ResponseError.errorMessage()`), с повтором — `showErrorWithRetry` базовой логики; экраны для действий берут `handleResponse` (§ Ошибка действия). Пока нет сети корень снекбары экранов не показывает и сам держит `error_no_internet`. Сеть читает только `RootGraphLogic` |
+| `NotifierManager` | `showShort(text)` / `showLong(text)`; с фото готово — `showDone(text, imageUrl)`; с кнопкой — `showWithAction(text, actionLabel, imageUrl, onAction)`, возвращает снекбар для `dismiss(model)`. Снекбар рисует корневой экран, всегда `GlassSnackbar`; кнопка закрывает его и вызывает `onAction`. Текст сбоя по типу ошибки с кодом — `showError(error)` (`extensions/ResponseErrorExt.kt`, `ResponseError.errorMessage()`), с повтором — `showErrorWithRetry` базовой логики; экраны для действий берут `handleResponse` (§ Ошибка действия). Пока нет сети корень снекбары экранов не показывает и сам держит `error_no_internet`. Сеть читает только `RootGraphLogic` |
 | Шторка (`DefaultBottomSheet…`) | Компонент со своей логикой; открывать через его логику |
 | Разрешения (`take_permission`, Android) | Только `androidMain`; на Desktop аналога нет |
 | Свойства экрана для enum | Доменный enum в `core:model`, экранный `XxxUi` в `core:presentation` (подпись и другие свойства экрана). Связь — `toDomain()` / `toPresentation()` в файле `XxxUi`, одной строкой через `val domain` (`architecture/layers.md`). Образец — `ContentFilter` и `ContentFilterUi`. Фича свою функцию на доменный enum не пишет |

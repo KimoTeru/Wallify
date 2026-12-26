@@ -14,6 +14,8 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `feature:splash`, `feature:auth` | Экраны; `feature:auth` — экран входа, показывается, пока нет сессии |
 | `feature:feed`, `feature:topics`, `feature:random`, `feature:profile`, `feature:settings` | Вкладки основной навигации; `feature:profile` также открывается над навигацией как чужой профиль |
 | `feature:photo` | Детали фото: EXIF, статистика, коллекции пользователя, скачивание |
+| `feature:downloads` | Список загрузок: прогресс, отмена, повтор, открытие файла |
+| `feature:collections` | Вкладка коллекций сервиса с созданием своей; экран одной коллекции, который корень открывает поверх навигации |
 | `core:presentation` | Базовые классы экрана, общие UI-блоки с логикой (шторка, сообщение об ошибке запроса, уведомления, разрешения) |
 | `core:design-system` | Тема, токены, компоненты без бизнес-логики |
 | `core:resources` | Единственное место ресурсов: строки (по областям), шрифты, картинки; публичный `Res` |
@@ -22,7 +24,8 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `core:model` | Чистые `@Serializable` модели |
 | `core:network` | Ktor-клиент, `Response`-обёртка запросов, API-классы, модели запросов и ответов с мапперами в доменные модели, мониторинг сети |
 | `core:database`, `core:datastore`, `core:storage` | Room (кэш данных), DataStore, каталог для скачанных файлов |
-| `core:platform` | `expect`/`actual`: диспетчеры, время, язык, буфер обмена, переходы по системным ссылкам, кэш картинок |
+| `core:testing` | Фейки репозиториев и готовые данные; только для `commonTest` (`code/testing.md` § Общие фейки и данные) |
+| `core:platform` | `expect`/`actual`: диспетчеры, время, язык, буфер обмена, переходы по системным ссылкам, меню «Поделиться» (`ShareManager`), кэш картинок, обои, сохранение скачанных фото, возможности системы для окна (`SystemFeatures`) |
 | `core:common` | Без зависимостей на другие `core`: `Response`, `AppDispatchers`, пагинация, расширения, flow-утилиты |
 
 ## Граф зависимостей
@@ -43,8 +46,9 @@ flowchart TB
         main["feature:main"]
         splash["feature:splash"]
         auth["feature:auth"]
-        photo["feature:photo"]
+        photo["feature:photo, downloads"]
         profile["feature:profile"]
+        collections["feature:collections"]
         tabs["feature:feed, topics,<br/>random, settings"]
     end
 
@@ -79,6 +83,8 @@ flowchart TB
     root --> photo
     root --> profile
     root --> main
+    root --> collections
+    main --> collections
     main --> profile
     main --> tabs
     features --> presentation
