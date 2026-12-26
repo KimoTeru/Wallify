@@ -97,6 +97,41 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   него агент видит экран Desktop (скриншот, дерево семантики, ошибки UI, логи) и проверяет свою правку после reload.
 - Сервер работает только с Desktop: вёрстку Android он не показывает.
 
+## Android без телефона: apksim и Android CLI
+
+На компьютере пользователя стоят обе программы (Homebrew, 27.12.2026). Нет команды — предложи установить:
+`brew install --cask aglose/apksim/apksim`, `brew install --cask android-cli`.
+
+**[apksim](https://github.com/aglose/apksim)** запускает наш APK прямо на Mac, без телефона и эмулятора. Проверено на
+версии 0.107.0: демо-сборка открывается за секунду-полторы, стекло рисуется, нажатия и чтение экрана через `adb`
+работают.
+
+```
+./gradlew :androidApp:assembleBenchmark
+apksim --headless --no-network --adb 5599 androidApp/build/outputs/apk/benchmark/androidApp-benchmark.apk
+adb connect localhost:5599                                 # дальше adb -s localhost:5599 …
+```
+
+- Берём его, чтобы посмотреть экран Android и пройти сценарий, когда телефон занят или заблокирован. Без `--headless`
+  окно видит пользователь. Чистый запуск — `--fresh`; в конце закрываем свой процесс.
+- Запускаем демо-сборку `benchmark`: данные в ней подставные, вход и лимит запросов не тратятся.
+- Телефон он не заменяет: скорость, вибрация, оболочка производителя, настоящая галерея — только на устройстве. Там,
+  где он ведёт себя иначе, прав телефон.
+- `EveryFunctionTest` и `EverySettingTest` на нём пока не проходят: `pm clear` не сбрасывает настройки, а итог прогона
+  обрывается ошибкой `UnsupportedEncodingException: UTF_8`. Их запускаем на телефоне.
+- `apksim serve` и `apksim beam` открывают приложение другим людям: только по просьбе пользователя.
+
+**[Android CLI](https://developer.android.com/tools/agents/android-cli)** (`android`) — инструмент Google для агентов:
+
+- `android docs search "…"`, затем `android docs fetch kb://…` — официальная документация Android. Смотрим её до поиска в
+  сети и вместо догадок по памяти.
+- `android analyze <apk>` — разбор APK; `android preview` — картинки `@Preview` без устройства.
+- `android layout`, `input`, `screen` — экран подключённого устройства. `layout` молча ставит на телефон свою программу
+  `com.android.cli.interact.instrumentation`: спроси пользователя, а после работы удали её через `adb uninstall`.
+- `android auth`, `init`, `update`, `skills add` меняют учётную запись или настройки компьютера: только по просьбе.
+
+Подкоманда `android apksim` — другая программа, симулятор Google droidsim. К `apksim` отсюда она не относится.
+
 ## Карта кода (Graphify)
 
 - `.mcp.json` подключает `graphify-local` — бесплатный открытый Graphify (Apache 2.0). Он работает на своём компьютере,
