@@ -1,23 +1,13 @@
 package org.kimoteru.wallify
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -37,12 +27,15 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.skiko.hostOs
+import org.kimoteru.wallify.core.designsystem.extensions.times3
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.WindowSizes
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshRequests
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.window.WindowGeometry
+import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.app_name
@@ -67,6 +60,7 @@ internal fun ApplicationScope.AppWindow(
 
     // F5 and Cmd/Ctrl+R refresh the list on screen: `AppTheme` hands the requests to the refresh line of the lists.
     val refreshRequests = rememberRefreshRequests()
+    val commands = remember(uiState.hasCommandKey) { appCommands(uiState.hasCommandKey) }
 
     WindowWidthByLayoutEffect(windowState, uiState.isSettingsLoaded, requestedWindowType, windowSizes)
     SaveWindowEffect(windowState, geometrySaver)
@@ -80,13 +74,10 @@ internal fun ApplicationScope.AppWindow(
         onCloseRequest = closeWindow,
         state = windowState,
         title = title,
-        // macOS keeps its system window with a transparent title bar; elsewhere the app draws the frame itself.
-        undecorated = !hostOs.isMacOS,
-        onPreviewKeyEvent = { event ->
-            event.isRefresh().also { isRefresh ->
-                if (isRefresh) refreshRequests.request()
-            }
-        }
+        // The system frame stays with a transparent title bar; without it the app draws the frame itself.
+        undecorated = !uiState.hasSystemFrame,
+        onPreviewKeyEvent = { event -> event.toAppCommand(uiState.hasCommandKey)?.let(commands::run) == true },
+        onKeyEvent = { event -> event.isBack() && commands.run(AppCommand.Back) }
     ) {
         MinimumSizeEffect(minimumWidth, windowSizes.minHeight)
 
@@ -98,38 +89,72 @@ internal fun ApplicationScope.AppWindow(
 
         val isDarkTheme = uiState.themeMode.isDarkTheme()
 
-        if (hostOs.isMacOS) MacTitleBarEffect(isDarkTheme)
+        if (uiState.hasSystemFrame) SystemTitleBarEffect(isDarkTheme)
 
         AppTheme(
             isDarkTheme = isDarkTheme,
             languageTag = uiState.languageTag,
+            animationFactor = uiState.animationSpeed.factor,
+            motion = uiState.motion,
+            haptics = uiState.haptics,
+            glassLook = uiState.glassLook,
             photoGridMode = uiState.photoLayout.gridMode,
             photoGridColumns = uiState.photoColumns,
             windowTypeOverride = requestedWindowType,
-            refreshRequests = refreshRequests
+            refreshRequests = refreshRequests,
+            windowCaption = rememberWindowCaption(windowState, uiState.hasSystemFrame)
         ) {
-            val appColor = AppTheme.color
+            CompositionLocalProvider(LocalAppCommands provides commands) {
+                WindowCommands(windowState = windowState, refreshRequests = refreshRequests, onClose = closeWindow)
 
-            if (hostOs.isMacOS) {
-                // The window content is drawn under the transparent title bar, so it starts below it.
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(appColor.basic.background)
-                        .padding(top = windowSizes.titleBarHeight)
-                ) {
+                if (uiState.hasSystemFrame) {
+                    SystemMenuBar(commands = commands)
+
                     RootGraphUi(component = rootComponent)
-                }
-            } else {
-                WindowFrame(
-                    windowState = windowState,
-                    title = title,
-                    minSize = DpSize(minimumWidth, windowSizes.minHeight),
-                    onClose = closeWindow
-                ) {
-                    RootGraphUi(component = rootComponent)
+                } else {
+                    WindowFrame(
+                        windowState = windowState,
+                        minSize = DpSize(minimumWidth, windowSizes.minHeight),
+                        commands = commands,
+                        onClose = closeWindow
+                    ) {
+                        RootGraphUi(component = rootComponent)
+                    }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The corner the window buttons take: the system ones if [hasSystemFrame], where the transparent title bar also
+ * moves the window, and the app's own otherwise ([WindowFrame]). The system hides its buttons in full screen.
+ */
+@Composable
+private fun FrameWindowScope.rememberWindowCaption(
+    windowState: WindowState,
+    hasSystemFrame: Boolean
+): WindowCaption {
+    val appPadding = AppTheme.padding
+    val windowSizes = AppTheme.size.window
+
+    val isFullscreen = windowState.placement == WindowPlacement.Fullscreen
+
+    return remember(window, windowState, hasSystemFrame, isFullscreen, windowSizes, appPadding) {
+        when {
+            hasSystemFrame && isFullscreen -> WindowCaption()
+
+            hasSystemFrame -> WindowCaption(
+                height = windowSizes.titleBarHeight,
+                startWidth = windowSizes.systemButtonsWidth
+            )
+
+            else -> WindowCaption(
+                height = windowSizes.titleBarHeight,
+                startWidth = windowSizes.titleButtonWidth + appPadding.medium,
+                endWidth = windowSizes.titleButtonWidth.times3 + appPadding.medium,
+                dragModifier = Modifier.windowDrag(window, windowState)
+            )
         }
     }
 }
@@ -199,7 +224,7 @@ private fun FrameWindowScope.MinimumSizeEffect(minimumWidth: Dp, minimumHeight: 
 
 /** The title bar is transparent without a title text and the window buttons are in the tone of the scheme. */
 @Composable
-private fun FrameWindowScope.MacTitleBarEffect(isDarkTheme: Boolean) {
+private fun FrameWindowScope.SystemTitleBarEffect(isDarkTheme: Boolean) {
     val rootPane = window.rootPane
 
     // The same for every theme and set during the first composition, before the window is shown: changed on a shown
@@ -216,10 +241,4 @@ private fun FrameWindowScope.MacTitleBarEffect(isDarkTheme: Boolean) {
             if (isDarkTheme) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua"
         )
     }
-}
-
-private fun KeyEvent.isRefresh(): Boolean {
-    val isReload = key == Key.R && (isCtrlPressed || isMetaPressed)
-
-    return type == KeyEventType.KeyDown && (key == Key.F5 || isReload)
 }

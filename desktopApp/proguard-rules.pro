@@ -14,6 +14,8 @@
 # Ktor: the engine and the JSON provider of content negotiation.
 -keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer
 -keep class * implements io.ktor.serialization.kotlinx.KotlinxSerializationExtensionProvider { *; }
+# SLF4J inside Ktor: the logger it prints its warnings with.
+-keep class org.slf4j.simple.SimpleServiceProvider { *; }
 # Coil: the Ktor network fetcher (coil-core-jvm rules).
 -keep class coil3.util.DecoderServiceLoaderTarget { *; }
 -keep class coil3.util.FetcherServiceLoaderTarget { *; }
@@ -68,6 +70,9 @@
 # Room finds the generated database through its constructor; the bundled SQLite is called through JNI.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keepclasseswithmembers class androidx.sqlite.driver.bundled.** { native <methods>; }
+
+# The share menu of the system (nucleus.share) is called through JNI by the names of its classes.
+-keep class dev.nucleusframework.** { *; }
 
 # DataStore Preferences reads its protobuf messages by field.
 -keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {

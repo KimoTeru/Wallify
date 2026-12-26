@@ -10,20 +10,20 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.window.WindowDraggableArea
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +32,6 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPlacement
@@ -44,35 +43,43 @@ import java.awt.Rectangle
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
+import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
+import org.kimoteru.wallify.core.presentation.commands.AppCommands
+import org.kimoteru.wallify.core.presentation.commands.CommandMenu
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
+import org.kimoteru.wallify.core.resources.generated.resources.nav_menu
 import org.kimoteru.wallify.core.resources.generated.resources.window_maximize
 import org.kimoteru.wallify.core.resources.generated.resources.window_minimize
 import org.kimoteru.wallify.core.resources.generated.resources.window_restore
 
 /**
- * Frame of a window without the system decorations (Windows, Linux): the app draws its own title bar with the
- * window buttons in the colors of the theme, the title bar drags the window and a double click maximizes it. A window
- * without a frame has no edges to grab, so [WindowResizeHandles] bring them back.
+ * Frame of a window without the system decorations: the app takes the whole window, and its own window buttons in the
+ * colors of the theme lie over the top end corner and the button of the menu over the start one ([WindowCaption]). The
+ * strip above the headers drags the window and a double click maximizes it, the bars of the screens do the same
+ * ([windowDrag]). A window without a frame has no edges to grab, so [WindowResizeHandles] bring them back.
  * [minSize] is the smallest the window can be resized to.
  */
 @Composable
 internal fun FrameWindowScope.WindowFrame(
     windowState: WindowState,
-    title: String,
     minSize: DpSize,
+    commands: AppCommands,
     onClose: () -> Unit,
     content: @Composable () -> Unit
 ) {
     val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appSize = AppTheme.size
 
     val isMaximized = windowState.placement == WindowPlacement.Maximized
-    val toggleMaximize = {
-        windowState.placement = if (isMaximized) WindowPlacement.Floating else WindowPlacement.Maximized
-    }
+    var isMenuOpen by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -80,31 +87,44 @@ internal fun FrameWindowScope.WindowFrame(
             .background(appColor.basic.background)
             .border(appBorderWidth.small, appColor.glass.edge)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            WindowDraggableArea(
-                modifier = Modifier.pointerInput(isMaximized) {
-                    detectTapGestures(onDoubleTap = { toggleMaximize() })
-                }
-            ) {
-                WindowTitleBar(
-                    title = title,
-                    isMaximized = isMaximized,
-                    onMinimize = { windowState.isMinimized = true },
-                    onToggleMaximize = toggleMaximize,
-                    onClose = onClose
-                )
-            }
+        content()
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                content()
-            }
+        // The gutter above the headers has no controls, so the strip takes no press from the screens.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(appPadding.medium)
+                .then(LocalWindowCaption.current.dragModifier)
+        )
+
+        // Under the buttons of the window: with the menu open it still can be minimized and closed.
+        if (isMenuOpen) {
+            CommandMenu(
+                commands = commands,
+                contentPadding = PaddingValues(
+                    start = appPadding.small,
+                    top = appSize.window.titleBarHeight + appPadding.small,
+                    bottom = appPadding.small
+                ),
+                onDismiss = { isMenuOpen = false }
+            )
         }
 
-        if (!isMaximized) {
+        MenuButton(
+            modifier = Modifier.align(Alignment.TopStart),
+            onClick = { isMenuOpen = !isMenuOpen }
+        )
+
+        WindowButtons(
+            modifier = Modifier.align(Alignment.TopEnd),
+            isMaximized = isMaximized,
+            onMinimize = { windowState.isMinimized = true },
+            onToggleMaximize = { windowState.toggleMaximized() },
+            onClose = onClose
+        )
+
+        if (windowState.placement == WindowPlacement.Floating) {
             WindowResizeHandles(
                 window = window,
                 minWidth = minSize.width.value.toInt(),
@@ -114,36 +134,88 @@ internal fun FrameWindowScope.WindowFrame(
     }
 }
 
+/**
+ * Moves the window with the pointer, a double click maximizes or restores it. The pointer is read in screen
+ * coordinates, as in [ResizeHandle]: the bar moves together with the window. A maximized window stays in its place.
+ */
+internal fun Modifier.windowDrag(window: java.awt.Window, windowState: WindowState): Modifier =
+    pointerInput(window, windowState) {
+        detectTapGestures(onDoubleTap = { windowState.toggleMaximized() })
+    }.pointerInput(window, windowState) {
+        var startLocation = Point()
+        var startPointer = Point()
+
+        detectDragGestures(
+            onDragStart = {
+                startLocation = window.location
+                startPointer = MouseInfo.getPointerInfo().location
+            },
+            onDrag = { change, _ ->
+                change.consume()
+
+                if (windowState.placement == WindowPlacement.Floating) {
+                    val pointer = MouseInfo.getPointerInfo().location
+                    window.setLocation(
+                        startLocation.x + pointer.x - startPointer.x,
+                        startLocation.y + pointer.y - startPointer.y
+                    )
+                }
+            }
+        )
+    }
+
+private fun WindowState.toggleMaximized() {
+    placement = if (placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
+}
+
+/** Opens the commands of the app ([CommandMenu]). */
 @Composable
-private fun WindowTitleBar(
-    title: String,
+private fun MenuButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val appCorner = AppTheme.corner
+    val appSize = AppTheme.size
+
+    Box(
+        modifier = modifier
+            .height(appSize.window.titleBarHeight)
+            .glassSurface(
+                level = GlassLevel.Floating,
+                shape = RoundedCornerShape(bottomEnd = appCorner.mediumSpecial),
+                edges = emptySet()
+            )
+    ) {
+        WindowButton(
+            icon = AppIcons.Menu,
+            contentDescription = stringResource(Res.string.nav_menu),
+            onClick = onClick
+        )
+    }
+}
+
+/** Photos scroll under the buttons, so they stand on a dense tone of their own. */
+@Composable
+private fun WindowButtons(
+    modifier: Modifier = Modifier,
     isMaximized: Boolean,
     onMinimize: () -> Unit,
     onToggleMaximize: () -> Unit,
     onClose: () -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
+    val appCorner = AppTheme.corner
     val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(appSize.window.titleBarHeight),
+        modifier = modifier
+            .height(appSize.window.titleBarHeight)
+            .glassSurface(
+                level = GlassLevel.Floating,
+                shape = RoundedCornerShape(bottomStart = appCorner.mediumSpecial),
+                edges = emptySet()
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = appPadding.medium),
-            text = title,
-            style = appTypography.h7.medium,
-            color = appColor.text.subtitle,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
         WindowButton(
             icon = AppIcons.Minimize,
             contentDescription = stringResource(Res.string.window_minimize),
@@ -206,7 +278,8 @@ private fun WindowButton(
             icon = icon,
             contentDescription = contentDescription,
             tint = tint,
-            size = appSize.icon.small
+            size = appSize.icon.small,
+            isActive = isHovered
         )
     }
 }
