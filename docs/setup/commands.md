@@ -43,8 +43,8 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ./gradlew buildRelease                  # то же, затем release-APK и установщик Desktop для текущей ОС
 ```
 
-В списке запуска Android Studio своя конфигурация одна, «Check everything» (`.run/`). Запуск приложения (`androidApp`,
-`desktopApp`) создаёт сама IDE, остальное запускаем командой: лишние пункты в списке не заводим.
+Запуск приложения (`androidApp`, `desktopApp`) Android Studio создаёт сама. Свои команды лежат в `.run/`, в списке
+запуска это папка `Gradle` (`folderName`): туда идут только команды, которыми пользуются постоянно.
 
 - `buildRelease` кладёт файлы в `build/release/` только после `checkAll`: упал тест — новой сборки нет, а в папке
   остаётся прежняя. `-PskipTests` собирает без проверок; такую сборку никому не отдаём.

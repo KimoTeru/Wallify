@@ -2,9 +2,6 @@ package org.kimoteru.wallify.benchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 
-/** The name of the user of the sample data: a photo is named by its author. */
-private const val AUTHOR = "Jane Example"
-
 /** The way to a screen from the feed: [before] prepares it, [open] is the press that opens the screen itself. */
 enum class Screen(
     internal val before: MacrobenchmarkScope.() -> Unit = {},
@@ -17,5 +14,6 @@ enum class Screen(
     Random(open = { press("Random") }),
     Profile(open = { press("Studio") }),
     Settings(open = { press("Settings") }),
-    Photo(open = { press(AUTHOR) })
+    // Not a card of the feed: the first one on a phone is under the dock, and the press opened a tab instead.
+    Photo(open = { press("Photo of the day") })
 }

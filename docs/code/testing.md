@@ -23,6 +23,7 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 | Вид экрана: цвета, отступы, шрифты | снимок против принятого, Roborazzi | `ScreenshotTest` |
 | Код из `androidMain` | Robolectric на компьютере, `androidHostTest` | `AndroidManagersTest`, `AndroidWallpaperSetterTest` |
 | Навигация, «назад», вкладки | всё приложение на фейках | `AppNavigationTest`, `OverlayBackTest` |
+| Функции целиком на телефоне: настоящие нажатия, release-сборка | UiAutomator, `:benchmark` | `EveryFunctionTest` |
 | Блюр, стекло, рамка окна, системный браузер | живое приложение | § Как агент проверяет приложение сам |
 
 Обязательно:
@@ -32,6 +33,12 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 - **Новый маппер** — полный ответ и ответ без необязательных полей.
 - **Новый экран** — строка в `ScreenLayoutTest`, снимок в `ScreenshotTest`, нажатие каждого элемента управления и строка в
   замерах (`code/performance.md` § Правила).
+- **Новый экран** — строка в `ScreenBackgroundTest`: он закрывает собой прежний экран при любом стекле. Покрытие этого не
+  видит: строка выполнена, а что получилось на экране, никто не проверил.
+- **Новая функция экрана** — сценарий в `EveryFunctionTest`: цепочка, как у пользователя, с возвратом назад, а не одно
+  нажатие. Он проходит с каждым набором настроек (`Look`). Новая настройка — в `EverySettingTest` и в один из наборов.
+  Данные подставные: ничего не уходит в сеть, в галерею и на обои, поэтому новый репозиторий подменяем и в
+  `BenchmarkApplication`. Запуск — «UI test on a phone» в папке `Gradle`, телефон разблокирован.
 - **Новый код в `androidMain`** — тест на Robolectric (§ Android на компьютере).
 - **Новый `XxxUi` над доменным enum** — «каждое значение туда и обратно».
 - **Баг** — сначала тест, который его воспроизводит.
@@ -39,6 +46,26 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 Не проверяем: чужую библиотеку, геттеры, сам Compose и приватные функции напрямую. Каждая строка нашего кода выполняется хотя
 бы одним тестом (`koverHtmlReport -Pcoverage`), но тест без проверки результата ради процента не пишем. До чего не
 дотягивается и Robolectric (системное окно «Поделиться» на Desktop, вид фото в настоящей галерее), выносим в проверяемую часть, а остаток называем в отчёте.
+
+## Сложные случаи
+
+Обычный путь проверяют все, ломается остальное. Для новой функции проходим список и пишем тест на каждую строку, которая
+к ней относится:
+
+| Случай | Образец |
+|---|---|
+| Пусто, один элемент, очень длинное имя, поля без значений | `ScreenBackgroundTest`, `ScreenLayoutTest` |
+| Нет сети, ошибка сервера, лимит запросов, испорченный ответ | `NetworkClientTest`, `ExecuteRequest` |
+| Нет места на диске, файл удалён, система отказала | `AndroidPhotoFileStoreTest`, `WallpaperCommandsTest` |
+| Второе нажатие сразу, нажатие во время загрузки | `EveryFunctionTest`, тесты `Logic` |
+| Середина перехода: оба экрана видны, переход прерван другим | `ScreenBackgroundTest`, `AppTransitionTest` |
+| Ушли и вернулись: вкладка, свёрнутое приложение, перезапуск | `AppTransitionTest`, `EveryFunctionTest` |
+| Каждое значение настройки и настройка, выбранная только что | `EverySettingTest`, `AppTransitionTest` |
+| Любой порядок нажатий | `anyOrderOfPressesLeadsBackHome` |
+| Другой язык, тема, шрифт 200 %, размер окна, вид стекла | `ScreenLayoutTest`, `ScreenshotTest` |
+| Другой часовой пояс и формат времени | `AndroidManagersTest`, `DesktopManagersTest` |
+
+Нашли ошибку, которой в списке нет, — сначала тест, потом исправление, потом новая строка здесь.
 
 ## Android на компьютере
 
@@ -66,6 +93,8 @@ Related: `setup/commands.md`, `code/quality.md`, `code/di.md` § Тесты.
 - Обычный `jvmTest` снимки не сравнивает: сравнение включает только `verifyRoborazziJvm`.
 - Вид поменяли намеренно — записываем снимки заново, смотрим каждый изменённый глазами и коммитим вместе с правкой.
   Отличие, причину которого не знаем, — ошибка, а не повод перезаписать.
+- Новый снимок git не видит (`.gitignore`), чтобы лишние картинки не попадали в коммит. Снимок нового экрана добавляем
+  нарочно: `git add -f`. Изменённый старый попадает в коммит как обычно.
 - Снимки сделаны на macOS. На другой системе буквы сглаживаются иначе, и сравнение покажет ложные отличия.
 - Стекла и блюра на снимках нет (`GlassMaterial.Plain`), их смотрим вживую.
 
@@ -191,6 +220,12 @@ Koin-модули, Gradle. Тест на такой код всё равно п�
 
 - [Testing strategies](https://developer.android.com/training/testing/fundamentals/strategies) — пирамида и размер
   тестов.
+- [What to test](https://developer.android.com/training/testing/fundamentals/what-to-test) — граничные случаи, ошибки сети,
+  испорченные данные, полный диск, пересоздание посреди работы.
+- [Core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality) — что приложение обязано
+  выдерживать: возврат, поворот, тёмная тема, «назад».
+- [Property-based testing](https://kotest.io/docs/proptest/property-based-testing.html) — проверка правила на случайных
+  данных вместо одного примера.
 - [Use test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles) — фейки и моки.
 - [Testing in Now in Android](https://www.github.com/android/nowinandroid/wiki/Testing-strategy-and-how-to-test) —
   фейки вместо моков, проверка по размерам окна и шрифту 200 %.

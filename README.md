@@ -108,7 +108,8 @@ The full graph and the rules behind it are in
    - Release APK and desktop installer for the current OS, after all the checks: `./gradlew buildRelease` (into
      `build/release/`)
 
-   The checks are in the list of run configurations of Android Studio too, as "Check everything".
+   The checks, the release build and the tests on a phone are in the `Gradle` folder of the run configurations of
+   Android Studio too.
 
 ### Backend configuration
 
