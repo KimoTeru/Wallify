@@ -31,6 +31,13 @@ class WallpaperRepositoryImplTest {
     private val results = mutableListOf<WallpaperResult>()
 
     @Test
+    fun screensAreWhatTheSystemSays() = test { repository ->
+        assertEquals(setter.lockScreen, repository.lockScreen)
+        assertEquals(setter.screenRatio, repository.screenRatio)
+        assertEquals(Response.Success(Unit), repository.openLockScreenSettings())
+    }
+
+    @Test
     fun everyStageIsShownAndTheEndIsTold() = test { repository ->
         val download = CompletableDeferred<Response<String>>()
         downloads.originalAnswer = { download.await() }

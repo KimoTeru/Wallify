@@ -65,6 +65,23 @@ class PhotoRepositoryImplTest {
     }
 
     @Test
+    fun feedIsLoadedAndReadFromTheDatabase() = runTest {
+        remote.photos = Response.Success(listOf(photo("lake"), photo("sea")))
+
+        assertEquals(listOf("lake", "sea"), repository.getPhotosFlow().shownItems().map { it.id })
+    }
+
+    @Test
+    fun downloadIsReportedInTheChosenQuality() = runTest {
+        remote.download = Response.Success("https://images.example.com/lake")
+
+        val url = repository.trackDownload(photoId = "lake", quality = ImageQuality.High)
+
+        assertEquals("https://images.example.com/lake", url.getOrNull())
+        assertEquals(listOf(ImageQuality.High), remote.trackedDownloads)
+    }
+
+    @Test
     fun weightOfTheOriginalIsToldWithoutADownload() = runTest {
         assertEquals(7L, repository.getOriginalSize(photo("lake")).getOrNull())
 
@@ -185,6 +202,7 @@ class PhotoRepositoryImplTest {
 
 internal class FakePhotoRemoteDataSource : PhotoRemoteDataSource {
     var photo: Response<Photo> = notSet()
+    var photos: Response<List<Photo>> = notSet()
     var updated: Response<Photo> = notSet()
     var random: Response<List<Photo>> = notSet()
     var download: Response<String> = notSet()
@@ -192,7 +210,7 @@ internal class FakePhotoRemoteDataSource : PhotoRemoteDataSource {
     var photoRequests = 0
     var randomRequests = 0
 
-    override suspend fun getPhotos(page: Int, size: Int): Response<List<Photo>> = notSet()
+    override suspend fun getPhotos(page: Int, size: Int): Response<List<Photo>> = photos
 
     override suspend fun getPhoto(id: String): Response<Photo> {
         photoRequests++
