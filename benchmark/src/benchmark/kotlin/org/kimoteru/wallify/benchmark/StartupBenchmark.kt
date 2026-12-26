@@ -1,10 +1,13 @@
 package org.kimoteru.wallify.benchmark
 
+import android.os.SystemClock
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import org.junit.Rule
 import org.junit.Test
+
+private const val HOME_MILLIS = 1_000L
 
 /**
  * From the press on the icon to the first frame (`timeToInitialDisplayMs`) and to the first photos of the feed
@@ -38,6 +41,8 @@ class StartupBenchmark {
                 startActivityAndWait()
             }
             pressHome()
+            // Some launchers (vivo) are still on their way, and would come in front of the app that has just started.
+            SystemClock.sleep(HOME_MILLIS)
         }
     ) {
         startActivityAndWait()
