@@ -48,7 +48,9 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
                 if (hasAndroidTests()) {
                     // A tree of its own: the common tests have run on the JVM already, a second time gives nothing.
+                    // Compose looks for the resources of its libraries as soon as it shows anything.
                     withHostTestBuilder { sourceSetTreeName = "androidOnly" }
+                        .configure { isIncludeAndroidResources = true }
                 }
             }
             sourceSets.named("commonTest").configure {

@@ -115,26 +115,86 @@ class WallpaperCommandsTest {
     fun failedCommandTellsWhatItHasSaid() {
         val java = File(System.getProperty("java.home"), "bin/java").path
 
-        runCommand(listOf(java, "-version"), picture)
-        val failure = assertFailsWith<IllegalStateException> { runCommand(listOf(java, "-there-is-no-such-option")) }
+        val commands = ProcessSystemCommands()
+
+        commands.run(listOf(java, "-version"), picture)
+        val failure = assertFailsWith<IllegalStateException> {
+            commands.run(listOf(java, "-there-is-no-such-option"), picture = null)
+        }
 
         assertTrue("there-is-no-such-option" in failure.message.orEmpty())
     }
 
-    /** It ends at the photo that cannot be read, before anything is asked of the system. */
+    /** The name comes from the backend and must not lead out of the folder of the app. */
     @Test
-    fun missingPhotoIsAnErrorAndNotAWallpaper() = runBlocking<Unit> {
-        val home = System.setProperty("user.home", createTempDirectory("wallify-wallpaper").toString())
-        try {
-            val setter = JvmWallpaperSetter(AppDispatchersImpl())
-            val placement = WallpaperPlacement(
-                crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f))
-            )
+    fun systemGetsItsOwnCopyOfThePhoto() = withHome { home ->
+        val source = File(home, "photo.jpg")
+        ImageIO.write(BufferedImage(40, 20, BufferedImage.TYPE_INT_RGB), "jpg", source)
+        val given = mutableListOf<File?>()
+        val setter = setter(osName = "Mac OS X") { _, picture -> given += picture }
 
-            assertIs<Response.Error>(setter.set("there is no such file.jpg", "lake", placement))
-            assertTrue(setter.screenRatio > 0f)
+        assertIs<Response.Success<Unit>>(setter.set(source.path, "../../la ke", WholePhoto))
+
+        val copy = checkNotNull(given.single())
+        assertTrue(copy.name.startsWith("lake-"))
+        assertEquals(40, ImageIO.read(copy).width)
+        assertTrue(copy.canonicalPath.startsWith(home.canonicalPath))
+    }
+
+    @Test
+    fun refusalOfTheSystemIsAnError() = withHome { home ->
+        val source = File(home, "photo.jpg")
+        ImageIO.write(BufferedImage(40, 20, BufferedImage.TYPE_INT_RGB), "jpg", source)
+        val setter = setter(osName = "Mac OS X") { _, _ -> error("The system refused") }
+
+        assertIs<Response.Error>(setter.set(source.path, "lake", WholePhoto))
+    }
+
+    @Test
+    fun missingPhotoIsAnErrorAndNotAWallpaper() = withHome {
+        val setter = setter(osName = "Mac OS X") { _, _ -> error("The system must not be asked") }
+
+        val answer = assertIs<Response.Error>(setter.set("there is no such file.jpg", "lake", WholePhoto))
+
+        assertTrue("must not be asked" !in "$answer")
+        assertTrue(setter.screenRatio > 0f)
+    }
+
+    @Test
+    fun onlyWindowsHasAPageForTheLockScreen() = withHome {
+        val asked = mutableListOf<String>()
+
+        val windows = setter(osName = "Windows 11") { command, _ -> asked += command.last() }
+        assertIs<Response.Success<Unit>>(windows.openLockScreenSettings())
+        val mac = setter(osName = "Mac OS X") { command, _ -> asked += command.last() }
+        assertIs<Response.Error>(mac.openLockScreenSettings())
+
+        assertEquals(listOf("ms-settings:lockscreen"), asked)
+    }
+
+    private fun setter(osName: String, commands: SystemCommands): JvmWallpaperSetter {
+        val system = System.setProperty("os.name", osName)
+        try {
+            return JvmWallpaperSetter(AppDispatchersImpl(), commands)
         } finally {
-            System.setProperty("user.home", home)
+            System.setProperty("os.name", system)
         }
+    }
+
+    private fun withHome(check: suspend (home: File) -> Unit) = runBlocking {
+        val home = createTempDirectory("wallify-wallpaper").toFile()
+        val usual = System.setProperty("user.home", home.path)
+        try {
+            check(home)
+        } finally {
+            System.setProperty("user.home", usual)
+            home.deleteRecursively()
+        }
+    }
+
+    private companion object {
+        val WholePhoto = WallpaperPlacement(
+            crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f))
+        )
     }
 }

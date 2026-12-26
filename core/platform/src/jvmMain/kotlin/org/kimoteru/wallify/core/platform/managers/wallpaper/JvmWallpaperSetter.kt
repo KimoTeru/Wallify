@@ -7,7 +7,6 @@ import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.File
 import java.util.Base64
-import java.util.concurrent.TimeUnit
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
 import javax.imageio.ImageReader
@@ -33,7 +32,8 @@ import org.koin.core.annotation.Singleton
  */
 @Singleton
 class JvmWallpaperSetter(
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val commands: SystemCommands
 ) : WallpaperSetter {
 
     private val osName: String = System.getProperty("os.name")
@@ -64,14 +64,14 @@ class JvmWallpaperSetter(
                 osName = osName,
                 desktop = System.getenv("XDG_CURRENT_DESKTOP").orEmpty(),
                 picture = picture
-            ).forEach { command -> runCommand(command, picture) }
+            ).forEach { command -> commands.run(command, picture) }
         }
     }
 
     override suspend fun openLockScreenSettings(): Response<Unit> = withContext(dispatchers.io) {
         responseOf {
             check(lockScreen == LockScreenWallpaper.InSettings) { "$osName has no page for the lock screen" }
-            runCommand(LockScreenSettings)
+            commands.run(command = LockScreenSettings, picture = null)
         }
     }
 
@@ -112,8 +112,6 @@ public static extern bool SystemParametersInfo(int action, int param, string pat
 ${'$'}user32 = Add-Type -MemberDefinition ${'$'}code -Name Wallpaper -Namespace Wallify -PassThru
 if (-not ${'$'}user32::SystemParametersInfo(20, 0, ${'$'}env:$PICTURE_VARIABLE, 3)) { exit 1 }
 """
-
-private const val TIMEOUT_SECONDS = 20L
 
 /** On a screen nobody tells it from the original. */
 private const val PICTURE_QUALITY = 0.95f
@@ -194,23 +192,6 @@ internal fun writePart(source: File, crop: WallpaperCrop, target: File) {
     } finally {
         writer.dispose()
     }
-}
-
-/** Waits for [command] and throws what it has said when it fails. */
-internal fun runCommand(command: List<String>, picture: File? = null) {
-    val process = ProcessBuilder(command)
-        .redirectErrorStream(true)
-        .apply { picture?.let { environment()[PICTURE_VARIABLE] = it.absolutePath } }
-        .start()
-    process.outputStream.close()
-
-    if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-        process.destroyForcibly()
-        error("${command.first()} did not finish in time")
-    }
-
-    val output = process.inputStream.bufferedReader().readText()
-    check(process.exitValue() == 0) { "${command.first()} failed: $output" }
 }
 
 /** macOS shows the picture of the desktop on its lock screen; Windows has one of its own that the user chooses. */
