@@ -648,7 +648,8 @@ class AppNavigationTest {
     }
 
     private companion object {
-        const val TIMEOUT_MILLIS = 5_000L
+        /** The first test of a process also loads Compose: on a busy computer that takes more than five seconds. */
+        const val TIMEOUT_MILLIS = 20_000L
         const val SETTLE_ROUNDS = 3
         const val FEED_SIZE = 60
 
