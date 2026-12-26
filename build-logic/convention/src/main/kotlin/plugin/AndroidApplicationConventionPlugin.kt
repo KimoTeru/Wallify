@@ -69,6 +69,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 isShrinkResources = false
                 matchingFallbacks += "release"
             }
+            // The accepted profile lies in `release`, not in `main`: the build a new one is written from must not know
+            // it, or everything in it would be taken for code that has run.
+            sourceSets.getByName(ProjectConfig.BENCHMARK_BUILD_TYPE) {
+                baselineProfiles.directories += "src/release/baselineProfiles"
+            }
             sourceSets.getByName(ProjectConfig.PROFILE_BUILD_TYPE) {
                 manifest.srcFile("src/${ProjectConfig.BENCHMARK_BUILD_TYPE}/AndroidManifest.xml")
                 kotlin.directories += "src/${ProjectConfig.BENCHMARK_BUILD_TYPE}/kotlin"

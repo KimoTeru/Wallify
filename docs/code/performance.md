@@ -93,8 +93,9 @@ Related: `code/testing.md`, `design/foundations.md` § Графика по мо�
 
 [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/overview) обязателен: это список кода,
 который Android компилирует при установке, чтобы первый запуск и первая прокрутка не были медленнее следующих. Больше
-всего он помогает слабым телефонам. Файл — `androidApp/src/main/baseline-prof.txt`, пишет его `BaselineProfileGenerator`,
-руками не правим.
+всего он помогает слабым телефонам. Файл — `androidApp/src/release/baselineProfiles/baseline-prof.txt`, пишет его
+`BaselineProfileGenerator`, руками не правим. В `main` не кладём: сборка для записи приняла бы старый профиль за
+выполненный код.
 
 ```
 ./gradlew :benchmark:connectedProfileAndroidTest       # пройти экраны на телефоне и записать профиль
