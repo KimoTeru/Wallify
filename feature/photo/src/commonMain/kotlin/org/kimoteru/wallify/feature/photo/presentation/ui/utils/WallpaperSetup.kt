@@ -306,7 +306,8 @@ private fun WallpaperFrame(
             )
             .zoomGestures(zoomState, hasWheel = true)
     ) {
-        AroundPhoto(modifier = Modifier.fillMaxSize(), image = image)
+        val hasGap by remember(zoomState) { derivedStateOf { zoomState.hasGap } }
+        if (hasGap) AroundPhoto(modifier = Modifier.fillMaxSize(), image = image)
 
         Box(modifier = Modifier.fillMaxSize().zoomViewport(zoomState)) {
             PhotoImage(

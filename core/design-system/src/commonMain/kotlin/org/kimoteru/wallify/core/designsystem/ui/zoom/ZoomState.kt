@@ -123,6 +123,10 @@ class ZoomState(internal val isFraming: Boolean = false) {
         ledOffset = other.ledOffset
     }
 
+    /** The framed image leaves a part of its place empty. */
+    val hasGap: Boolean
+        get() = visiblePart().run { minOf(left, top) < -ROUNDING || maxOf(right, bottom) > 1f + ROUNDING }
+
     /** What is seen of the image, in shares of its width and height. Past its edges they are below 0 and above 1. */
     fun visiblePart(): Rect {
         if (viewport.isEmpty() || content.isEmpty()) return Rect(0f, 0f, 1f, 1f)
@@ -149,6 +153,8 @@ class ZoomState(internal val isFraming: Boolean = false) {
 
     companion object {
         const val MAX_SCALE = 5f
+
+        private const val ROUNDING = 0.001f
 
         /** A framed image shrinks only after the fingers have come this much closer. */
         private const val STICKY_SCALE = 0.9f
