@@ -174,7 +174,10 @@ internal fun PhotoBesidePanelContent(
     val screenPadding = rememberScreenPadding()
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val panelWidth = minOf(appSize.panel.detailsWidth, windowWidth * PANEL_MAX_SHARE)
-    val photoPadding = PaddingValues(end = panelWidth + screenPadding.end + appPadding.medium)
+    val photoPadding = PaddingValues(
+        start = screenPadding.start,
+        end = panelWidth + screenPadding.end + appPadding.medium
+    )
     val zoomState = remember { ZoomState() }
 
     ZoomCommands(state = zoomState)
@@ -260,24 +263,12 @@ private fun WholePhoto(
     zoomState: ZoomState,
     photoPadding: PaddingValues
 ) {
-    val appAlpha = AppTheme.alpha
-
     Box(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
     ) {
-        ProgressiveAsyncImage(
-            modifier = Modifier
-                .fillMaxSize()
-                .screenCover()
-                .alpha(appAlpha.largeSpecial)
-                .softened(),
-            color = image.colorArgb?.let(::Color),
-            lowUrl = null,
-            highUrl = image.lowUrl,
-            photoKey = image.photoId
-        )
+        SoftPhoto(modifier = Modifier.fillMaxSize(), image = image)
 
         Box(
             modifier = Modifier
@@ -299,13 +290,33 @@ private fun WholePhoto(
     }
 }
 
+/** The blurred photo that fills the place around the sharp one. */
+@Composable
+internal fun SoftPhoto(
+    modifier: Modifier = Modifier,
+    image: PhotoImageUi
+) {
+    val appAlpha = AppTheme.alpha
+
+    ProgressiveAsyncImage(
+        modifier = modifier
+            .screenCover()
+            .alpha(appAlpha.largeSpecial)
+            .softened(),
+        color = image.colorArgb?.let(::Color),
+        lowUrl = null,
+        highUrl = image.lowUrl,
+        photoKey = image.photoId
+    )
+}
+
 /**
  * The photo in the quality chosen for this screen: its color, then the small version, then the chosen one. While it
  * loads, the image from the list the photo was opened from (already in memory) stands in. The addresses come ready
  * from the logic ([PhotoImageUi]). The full photo is loaded over it only when the user enlarges it.
  */
 @Composable
-private fun PhotoImage(
+internal fun PhotoImage(
     modifier: Modifier = Modifier,
     image: PhotoImageUi,
     zoomState: ZoomState,
@@ -339,7 +350,7 @@ private fun PhotoImage(
  * Covers the place with the whole photo: what does not fit goes past its edges and is cut by the parent, not by the
  * image. The flight shows these edges, they are on the card too.
  */
-private fun Modifier.covering(aspectRatio: Float): Modifier = layout { measurable, constraints ->
+internal fun Modifier.covering(aspectRatio: Float): Modifier = layout { measurable, constraints ->
     val width = maxOf(constraints.maxWidth, (constraints.maxHeight * aspectRatio).roundToInt())
     val height = maxOf(constraints.maxHeight, (constraints.maxWidth / aspectRatio).roundToInt())
     val placeable = measurable.measure(Constraints.fixed(width, height))

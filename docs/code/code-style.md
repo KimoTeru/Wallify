@@ -114,7 +114,9 @@ Related: `code/presentation.md`, `code/di.md`, `architecture/overview.md` § П�
   `commonMain` нет.
 - Работа с датами и часовыми поясами — отдельная библиотека (сейчас в проекте её нет): подключается по просьбе, через
   каталог версий. Локальный день без неё — смещение пояса из `TimeZoneProvider` (`core:platform`) к «сейчас» из
-  `TimeProvider`; `java.util.TimeZone` только в его реализациях.
+  `TimeProvider`; `java.util.TimeZone` только в его реализациях. Часы и число на экране («сегодня») — `DeviceClock`
+  (`core:platform`): местное время, день недели, 12 или 24 часа по настройке системы, `minutes()` обновляет раз в
+  минуту.
 
 ## expect / actual
 

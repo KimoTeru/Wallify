@@ -13,6 +13,9 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.repository.WallpaperResult
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
@@ -33,7 +36,7 @@ class WallpaperRepositoryImplTest {
         downloads.originalAnswer = { download.await() }
         val applying = CompletableDeferred<Unit>().also { setter.gate = it }
 
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
         assertEquals(WallpaperStage.Preparing, repository.change.value?.stage)
 
         download.complete(Response.Success("/photos/lake"))
@@ -46,13 +49,20 @@ class WallpaperRepositoryImplTest {
     }
 
     @Test
+    fun photoIsPutTheWayTheUserHasFramedIt() = test { repository ->
+        repository.set(photo("lake"), Placement)
+
+        assertEquals(listOf(Placement), setter.placements)
+    }
+
+    @Test
     fun downloadTellsItsProgress() = test { repository ->
         downloads.originalAnswer = { onProgress ->
             onProgress(0.4f)
             CompletableDeferred<Response<String>>().await()
         }
 
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
 
         assertEquals(WallpaperStage.Downloading(0.4f), repository.change.value?.stage)
     }
@@ -60,12 +70,12 @@ class WallpaperRepositoryImplTest {
     @Test
     fun samePhotoIsNotSetTwiceAtOnceButIsSetAgainLater() = test { repository ->
         val applying = CompletableDeferred<Unit>().also { setter.gate = it }
-        repository.set(photo("lake"))
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
+        repository.set(photo("lake"), Placement)
         applying.complete(Unit)
         assertEquals(1, setter.setFiles.size)
 
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
 
         assertEquals(2, setter.setFiles.size)
     }
@@ -74,10 +84,10 @@ class WallpaperRepositoryImplTest {
     fun anotherPhotoTakesThePlaceOfTheRunningOne() = test { repository ->
         val first = CompletableDeferred<Response<String>>()
         downloads.originalAnswer = { first.await() }
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
         downloads.originalAnswer = null
 
-        repository.set(photo("sea"))
+        repository.set(photo("sea"), Placement)
         first.complete(Response.Success("/photos/lake"))
 
         assertEquals(listOf("/photos/sea"), setter.setFiles)
@@ -89,17 +99,17 @@ class WallpaperRepositoryImplTest {
         val error = ResponseError(message = "refused")
         setter.failure = error
 
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
 
         assertNull(repository.change.value)
-        assertEquals(listOf<WallpaperResult>(WallpaperResult.Failed(photo("lake"), error)), results)
+        assertEquals(listOf<WallpaperResult>(WallpaperResult.Failed(photo("lake"), Placement, error)), results)
     }
 
     @Test
     fun downloadStoppedByTheUserEndsInSilence() = test { repository ->
         downloads.originalAnswer = { null }
 
-        repository.set(photo("lake"))
+        repository.set(photo("lake"), Placement)
 
         assertNull(repository.change.value)
         assertTrue(results.isEmpty())
@@ -115,5 +125,11 @@ class WallpaperRepositoryImplTest {
         )
         backgroundScope.launch { repository.results.collect { result -> results += result } }
         block(repository)
+    }
+
+    private companion object {
+        val Placement = WallpaperPlacement(
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.1f, top = 0f, right = 0.6f, bottom = 1f))
+        )
     }
 }

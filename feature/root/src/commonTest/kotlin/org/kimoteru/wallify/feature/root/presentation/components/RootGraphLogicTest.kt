@@ -29,6 +29,9 @@ import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.data.NotifierManagerImpl
@@ -262,11 +265,17 @@ class RootGraphLogicTest {
         val logic = createLogic()
         runCurrent()
 
-        wallpaperRepository.results.emit(WallpaperResult.Failed(photo("lake"), ResponseError(message = "refused")))
+        val placement = WallpaperPlacement(
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0f, top = 0f, right = 0.5f, bottom = 1f))
+        )
+        wallpaperRepository.results.emit(
+            WallpaperResult.Failed(photo("lake"), placement, ResponseError(message = "refused"))
+        )
         assertNotNull(logic.awaitSnackbar().onAction).invoke()
         runCurrent()
 
         assertEquals(listOf("lake"), wallpaperRepository.requested)
+        assertEquals(listOf(placement), wallpaperRepository.placements)
     }
 
     private suspend fun RootGraphLogic.awaitSnackbar(): NotifierModel =

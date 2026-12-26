@@ -38,7 +38,8 @@ fun Modifier.zoomContent(state: ZoomState): Modifier = onSizeChanged { size -> s
 /**
  * Area where the image of [state] is enlarged with two fingers, a trackpad, a double tap or, where nothing scrolls
  * under the mouse ([hasWheel]), its wheel, and dragged while it is enlarged. An image of its own size leaves a drag to
- * the list around. The area starts in the same corner as [zoomViewport].
+ * the list around, unless it is being framed ([ZoomState.isFraming]). The area starts in the same corner as
+ * [zoomViewport].
  */
 @Composable
 fun Modifier.zoomGestures(
@@ -75,7 +76,7 @@ fun Modifier.zoomGestures(
                 }
             }
         }
-        .transformable(state = transformableState, canPan = { state.isZoomed })
+        .transformable(state = transformableState, canPan = { state.isZoomed || state.isFraming })
         .pointerInput(state, appDurationAnim) {
             detectTapGestures(
                 onDoubleTap = { point ->

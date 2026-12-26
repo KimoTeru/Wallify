@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -38,6 +39,7 @@ import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.share.ShareManager
+import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
@@ -52,10 +54,12 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_file_gone
 import org.kimoteru.wallify.core.resources.generated.resources.photo_attribution
 import org.kimoteru.wallify.core.resources.generated.resources.photo_link_copied
+import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_settings_failed
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperUi
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
 
@@ -79,6 +83,7 @@ class PhotoLogic(
     private val collectionRepository: CollectionRepository,
     private val observeUserSettings: ObserveUserSettingsUseCase,
     private val wallpaperRepository: WallpaperRepository,
+    private val deviceClock: DeviceClock,
     private val shareManager: ShareManager,
     private val clipboardManager: ClipboardManager,
     private val notifierManager: NotifierManager
@@ -126,6 +131,14 @@ class PhotoLogic(
                     .collect { stage -> updateWallpaperStage(stage) }
             }
 
+            // The screens drawn over the photo show the real time, but only while they are seen.
+            launch {
+                uiState
+                    .mapDistinctBy { state -> state.wallpaper != null }
+                    .flatMapLatest { isOpen -> if (isOpen) deviceClock.minutes() else emptyFlow() }
+                    .collect { time -> updateWallpaper(uiState.value.wallpaper?.copy(time = time)) }
+            }
+
             // Without the weight the panel has no line for it: a failure is not worth a message.
             launch {
                 uiState
@@ -160,7 +173,14 @@ class PhotoLogic(
         when (event) {
             is UiEvent.Retry -> reloadPhoto()
             is UiEvent.Download -> download()
-            is UiEvent.SetWallpaper -> uiState.value.photo?.let(wallpaperRepository::set)
+            is UiEvent.ShowWallpaper -> showWallpaper()
+            is UiEvent.HideWallpaper -> updateWallpaper(null)
+            is UiEvent.ChooseWallpaperTarget -> updateWallpaper(uiState.value.wallpaper?.copy(target = event.target))
+            is UiEvent.ChangeSameFrame -> updateWallpaper(uiState.value.wallpaper?.copy(hasSameFrame = event.isSame))
+            is UiEvent.SetWallpaper -> uiState.value.photo?.let { photo ->
+                wallpaperRepository.set(photo, event.placement)
+            }
+            is UiEvent.OpenLockScreenSettings -> openLockScreenSettings()
             is UiEvent.Share -> share()
             is UiEvent.OpenSource -> uiState.value.photo?.htmlUrl?.let(intentNavigator::openUrl)
             is UiEvent.OpenAuthor -> uiState.value.photo?.user?.username?.let { username ->
@@ -210,6 +230,27 @@ class PhotoLogic(
             }
 
             answer.onError { notifierManager.showShort(getString(Res.string.downloads_file_gone)) }
+        }
+    }
+
+    /** While this photo is being set there is nothing to choose: the button shows how far it is. */
+    private fun showWallpaper() {
+        val state = uiState.value
+        if (state.photo == null || (state.wallpaperStage != null && state.wallpaperStage != WallpaperStage.Done)) return
+
+        updateWallpaper(
+            WallpaperUi(
+                lockScreen = wallpaperRepository.lockScreen,
+                screenRatio = wallpaperRepository.screenRatio,
+                time = deviceClock.now()
+            )
+        )
+    }
+
+    private fun openLockScreenSettings() {
+        coroutineScope.launch {
+            wallpaperRepository.openLockScreenSettings()
+                .onError { notifierManager.showShort(getString(Res.string.wallpaper_settings_failed)) }
         }
     }
 
@@ -326,6 +367,10 @@ class PhotoLogic(
 
     private fun updateDownload(download: PhotoDownload?) {
         uiState.update { it.copy(download = download) }
+    }
+
+    private fun updateWallpaper(wallpaper: WallpaperUi?) {
+        uiState.update { it.copy(wallpaper = wallpaper) }
     }
 
     private fun updateWallpaperStage(stage: WallpaperStage?) {

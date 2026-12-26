@@ -113,14 +113,30 @@ private class AnimatedIconNode(
     private var moment: Animatable<Float, AnimationVector1D> = Animatable(REST)
     private var job: Job? = null
 
+    private var wasShown = false
+
+    /**
+     * The end of a screen transition moves the screen to another place of the tree, and its icons are attached again.
+     * That shows nothing new: a motion goes on from where it was, and an icon that was drawn in stays.
+     */
     override fun onAttach() {
-        if (isLooping) loop() else if (motion.isDrawnIn) play()
+        when {
+            isLooping -> loop()
+            moment.value < REST -> finish()
+            motion.isDrawnIn && !wasShown -> play()
+        }
+        wasShown = true
     }
 
-    /** The scope of the node is gone with its animation: shown again, the icon must not stand halfway. */
+    /** The scope of the node is gone with its animation. */
     override fun onDetach() {
         job = null
+    }
+
+    /** In a list the node is taken for another item. */
+    override fun onReset() {
         moment = Animatable(REST)
+        wasShown = false
     }
 
     override fun ContentDrawScope.draw() {

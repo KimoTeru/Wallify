@@ -108,7 +108,7 @@ fun GlassButton(
 
 /**
  * Round glass button with an icon, for actions on top of photos and in bars. It has no text, so a screen reader names
- * it by [contentDescription].
+ * it by [contentDescription]. While its action runs, a ring around it shows the [progress] and the icon moves.
  */
 @Composable
 fun GlassIconButton(
@@ -117,6 +117,7 @@ fun GlassIconButton(
     contentDescription: String,
     tint: Color = AppTheme.color.text.title,
     level: GlassLevel = GlassLevel.Elevated,
+    progress: ButtonProgress? = null,
     onClick: () -> Unit
 ) {
     val appSize = AppTheme.size
@@ -132,7 +133,10 @@ fun GlassIconButton(
             icon = icon,
             contentDescription = contentDescription,
             tint = tint,
-            size = appSize.icon.mediumSpecial
+            size = appSize.icon.mediumSpecial,
+            isLooping = progress != null
         )
+
+        progress?.let { ProgressRing(progress = it, color = tint) }
     }
 }

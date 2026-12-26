@@ -32,23 +32,14 @@ import org.kimoteru.wallify.core.common.extensions.toMillionsString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.glass.ButtonProgress
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.model.download.DownloadStatus
-import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.Photo
-import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.downloads_open_file
-import org.kimoteru.wallify.core.resources.generated.resources.downloads_reveal
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_orientation
 import org.kimoteru.wallify.core.resources.generated.resources.photo_about
 import org.kimoteru.wallify.core.resources.generated.resources.photo_attribution
@@ -58,11 +49,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_color
 import org.kimoteru.wallify.core.resources.generated.resources.photo_coordinates
 import org.kimoteru.wallify.core.resources.generated.resources.photo_date
 import org.kimoteru.wallify.core.resources.generated.resources.photo_dimensions
-import org.kimoteru.wallify.core.resources.generated.resources.photo_download
-import org.kimoteru.wallify.core.resources.generated.resources.photo_downloading
-import org.kimoteru.wallify.core.resources.generated.resources.photo_downloading_percent
 import org.kimoteru.wallify.core.resources.generated.resources.photo_downloads_count
-import org.kimoteru.wallify.core.resources.generated.resources.photo_edit
 import org.kimoteru.wallify.core.resources.generated.resources.photo_edit_location
 import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_aperture
 import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_aperture_value
@@ -81,26 +68,18 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_license_ser
 import org.kimoteru.wallify.core.resources.generated.resources.photo_megapixels
 import org.kimoteru.wallify.core.resources.generated.resources.photo_megapixels_value
 import org.kimoteru.wallify.core.resources.generated.resources.photo_months
-import org.kimoteru.wallify.core.resources.generated.resources.photo_open_source
 import org.kimoteru.wallify.core.resources.generated.resources.photo_promoted
 import org.kimoteru.wallify.core.resources.generated.resources.photo_published
 import org.kimoteru.wallify.core.resources.generated.resources.photo_ratio
-import org.kimoteru.wallify.core.resources.generated.resources.photo_set_wallpaper
-import org.kimoteru.wallify.core.resources.generated.resources.photo_share
 import org.kimoteru.wallify.core.resources.generated.resources.photo_size
 import org.kimoteru.wallify.core.resources.generated.resources.photo_tags
 import org.kimoteru.wallify.core.resources.generated.resources.photo_updated
-import org.kimoteru.wallify.core.resources.generated.resources.photo_wallpaper_applying
-import org.kimoteru.wallify.core.resources.generated.resources.photo_wallpaper_done
-import org.kimoteru.wallify.core.resources.generated.resources.photo_wallpaper_preparing
 import org.kimoteru.wallify.core.resources.generated.resources.photo_weight
 import org.kimoteru.wallify.core.resources.generated.resources.photo_weight_value
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-private const val PERCENTS = 100
-
-/** The author, who opens their profile, and everything that is done with the photo, the download first. */
+/** The author, who opens their profile, and everything that is done with the photo. */
 @Composable
 internal fun PhotoSummary(
     modifier: Modifier = Modifier,
@@ -143,126 +122,8 @@ internal fun PhotoSummary(
             }
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            DownloadButton(
-                modifier = Modifier.weight(1f),
-                download = uiState.download,
-                canReveal = uiState.canReveal,
-                onClick = { obtainEvent(UiEvent.Download) }
-            )
-
-            if (photo.htmlUrl != null) {
-                GlassIconButton(
-                    icon = AppIcons.OpenInNew,
-                    contentDescription = stringResource(Res.string.photo_open_source),
-                    onClick = { obtainEvent(UiEvent.OpenSource) }
-                )
-            }
-
-            if (uiState.isOwn) {
-                GlassIconButton(
-                    icon = AppIcons.Edit,
-                    contentDescription = stringResource(Res.string.photo_edit),
-                    onClick = { obtainEvent(UiEvent.ShowEdit) }
-                )
-            }
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            WallpaperButton(
-                modifier = Modifier.weight(1f),
-                stage = uiState.wallpaperStage,
-                onClick = { obtainEvent(UiEvent.SetWallpaper) }
-            )
-
-            GlassIconButton(
-                icon = AppIcons.Share,
-                contentDescription = stringResource(Res.string.photo_share),
-                onClick = { obtainEvent(UiEvent.Share) }
-            )
-        }
+        PhotoActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
     }
-}
-
-/**
- * The button is filled as the photo comes, and after it shows the saved file. From the press on it stands at zero
- * percent: another look for the moment before the first bytes would only blink.
- */
-@Composable
-private fun DownloadButton(
-    modifier: Modifier = Modifier,
-    download: PhotoDownload?,
-    canReveal: Boolean,
-    onClick: () -> Unit
-) {
-    val isActive = download?.isActive == true
-    val isDone = download?.status == DownloadStatus.Done
-    // The server may not tell the size of the file; that is known only when the first bytes are here.
-    val isSizeUnknown = isActive && download.receivedBytes > 0 && download.progress == null
-    val progress = download?.progress ?: 0f
-
-    GlassButton(
-        modifier = modifier,
-        text = when {
-            isDone && canReveal -> stringResource(Res.string.downloads_reveal)
-            isDone -> stringResource(Res.string.downloads_open_file)
-            isSizeUnknown -> stringResource(Res.string.photo_downloading)
-            isActive -> stringResource(Res.string.photo_downloading_percent, (progress * PERCENTS).toInt())
-            else -> stringResource(Res.string.photo_download)
-        },
-        style = GlassButtonStyle.Solid,
-        icon = if (isDone) AppIcons.Check else AppIcons.Download,
-        progress = when {
-            !isActive -> null
-            isSizeUnknown -> ButtonProgress.Endless
-            else -> ButtonProgress.Share(progress)
-        },
-        stage = when {
-            isDone -> DownloadStatus.Done
-            isActive -> DownloadStatus.Running
-            else -> DownloadStatus.Waiting
-        },
-        onClick = onClick
-    )
-}
-
-/** The user sees each step: the file is asked for, comes, is taken by the system, and the photo is on the desktop. */
-@Composable
-private fun WallpaperButton(
-    modifier: Modifier = Modifier,
-    stage: WallpaperStage?,
-    onClick: () -> Unit
-) {
-    GlassButton(
-        modifier = modifier,
-        text = when (stage) {
-            null -> stringResource(Res.string.photo_set_wallpaper)
-            is WallpaperStage.Preparing -> stringResource(Res.string.photo_wallpaper_preparing)
-            is WallpaperStage.Downloading -> {
-                stringResource(Res.string.photo_downloading_percent, (stage.progress * PERCENTS).toInt())
-            }
-            is WallpaperStage.Applying -> stringResource(Res.string.photo_wallpaper_applying)
-            is WallpaperStage.Done -> stringResource(Res.string.photo_wallpaper_done)
-        },
-        icon = when (stage) {
-            is WallpaperStage.Done -> AppIcons.Check
-            is WallpaperStage.Downloading -> AppIcons.Download
-            else -> AppIcons.Wallpaper
-        },
-        progress = when (stage) {
-            is WallpaperStage.Downloading -> ButtonProgress.Share(stage.progress)
-            is WallpaperStage.Preparing, is WallpaperStage.Applying -> ButtonProgress.Endless
-            is WallpaperStage.Done, null -> null
-        },
-        stage = stage?.let { it::class } ?: WallpaperStage::class,
-        onClick = onClick
-    )
 }
 
 /** Everything else about the photo, a card for each subject. */

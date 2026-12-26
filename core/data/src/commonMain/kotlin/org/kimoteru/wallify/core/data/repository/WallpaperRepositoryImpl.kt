@@ -16,7 +16,9 @@ import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.WallpaperRepository
 import org.kimoteru.wallify.core.domain.repository.WallpaperResult
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperChange
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.wallpaper.WallpaperSetter
 import org.koin.core.annotation.Singleton
@@ -34,6 +36,12 @@ class WallpaperRepositoryImpl(
     private val scope: CoroutineScope
 ) : WallpaperRepository {
 
+    override val lockScreen: LockScreenWallpaper
+        get() = wallpaperSetter.lockScreen
+
+    override val screenRatio: Float
+        get() = wallpaperSetter.screenRatio
+
     override val change: StateFlow<WallpaperChange?>
         field = MutableStateFlow(null)
 
@@ -42,21 +50,23 @@ class WallpaperRepositoryImpl(
 
     private var job: Job? = null
 
-    override fun set(photo: Photo) {
+    override fun set(photo: Photo, placement: WallpaperPlacement) {
         val current = change.value
         if (current != null && current.photo.id == photo.id && current.stage != WallpaperStage.Done) return
 
         job?.cancel()
         change.value = WallpaperChange(photo = photo, stage = WallpaperStage.Preparing)
-        job = scope.launch(dispatchers.io) { run(photo) }
+        job = scope.launch(dispatchers.io) { run(photo, placement) }
     }
 
-    private suspend fun run(photo: Photo) {
+    override suspend fun openLockScreenSettings(): Response<Unit> = wallpaperSetter.openLockScreenSettings()
+
+    private suspend fun run(photo: Photo, placement: WallpaperPlacement) {
         val original = downloadRepository
             .getOriginal(photo) { progress -> show(photo, WallpaperStage.Downloading(progress)) }
         val answer = original?.flatMap { location ->
             show(photo, WallpaperStage.Applying)
-            wallpaperSetter.set(location = location, name = photo.id)
+            wallpaperSetter.set(location = location, name = photo.id, placement = placement)
         }
 
         when (answer) {
@@ -66,7 +76,7 @@ class WallpaperRepositoryImpl(
             }
             is Response.Error -> {
                 forget(photo)
-                results.emit(WallpaperResult.Failed(photo, answer.errorData))
+                results.emit(WallpaperResult.Failed(photo, placement, answer.errorData))
             }
             // The user has stopped the download himself: there is nothing to tell.
             null -> forget(photo)

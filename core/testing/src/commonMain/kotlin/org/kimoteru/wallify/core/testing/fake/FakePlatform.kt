@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.update
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.platform.managers.auth.AuthBrowser
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.files.PhotoFileStore
@@ -16,6 +18,7 @@ import org.kimoteru.wallify.core.platform.managers.share.ShareManager
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.platform.managers.wallpaper.WallpaperSetter
+import org.kimoteru.wallify.core.platform.time.ClockFormat
 import org.kimoteru.wallify.core.platform.time.TimeProvider
 import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
 
@@ -31,6 +34,8 @@ class FakeAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
 class FakeTimeProvider(var now: Long = 0L) : TimeProvider {
     override fun nowEpochMillis(): Long = now
 }
+
+class FakeClockFormat(override val is24Hour: Boolean = true) : ClockFormat
 
 /** The same offset all year round; UTC by default. */
 class FakeTimeZoneProvider(var offsetMillis: Long = 0L) : TimeZoneProvider {
@@ -111,7 +116,11 @@ class FakePhotoFileStore(
 
 /** Remembers the files instead of changing the desktop. */
 class FakeWallpaperSetter : WallpaperSetter {
+    override val lockScreen: LockScreenWallpaper = LockScreenWallpaper.Own
+    override val screenRatio: Float = 0.5f
+
     val setFiles = mutableListOf<String>()
+    val placements = mutableListOf<WallpaperPlacement>()
 
     /** Answer instead of a success. */
     var failure: ResponseError? = null
@@ -119,12 +128,15 @@ class FakeWallpaperSetter : WallpaperSetter {
     /** The system is busy with the picture until the test completes it. */
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun set(location: String, name: String): Response<Unit> {
+    override suspend fun set(location: String, name: String, placement: WallpaperPlacement): Response<Unit> {
         gate?.await()
         failure?.let { return Response.Error(it) }
         setFiles += location
+        placements += placement
         return Response.Success(Unit)
     }
+
+    override suspend fun openLockScreenSettings(): Response<Unit> = Response.Success(Unit)
 }
 
 /** Remembers the links instead of opening the menu of the system. */

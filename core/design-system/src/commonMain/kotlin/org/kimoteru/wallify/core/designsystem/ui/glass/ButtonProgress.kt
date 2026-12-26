@@ -19,8 +19,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -43,7 +45,9 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -64,6 +68,10 @@ private const val WAVE_SHARE = 0.5f
 private const val FILL_THRESHOLD = 0.001f
 
 private const val HALF = 0.5f
+
+/** Degrees of an arc: it starts at the top and goes with the clock. */
+private const val RING_TOP = -90f
+private const val FULL_TURN = 360f
 
 private const val WIDEST_PERCENT = "100"
 
@@ -202,6 +210,41 @@ private fun Modifier.waving(contentColor: Color): Modifier {
                 size = Size(width = end - start, height = size.height)
             )
         }
+}
+
+/** [progress] of a round button, along its edge from the top. */
+@Composable
+internal fun BoxScope.ProgressRing(progress: ButtonProgress, color: Color) {
+    val appAlpha = AppTheme.alpha
+    val appBorderWidth = AppTheme.borderWidth
+
+    if (progress !is ButtonProgress.Share) {
+        DefaultCircularProgressIndicator(
+            modifier = Modifier.matchParentSize(),
+            color = color,
+            strokeWidth = appBorderWidth.large
+        )
+        return
+    }
+
+    val shown = animateFloatAsState(
+        targetValue = progress.value,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = FILL_THRESHOLD),
+        label = "buttonRing"
+    )
+
+    Canvas(
+        modifier = Modifier
+            .matchParentSize()
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(current = progress.value, range = 0f..1f) }
+    ) {
+        val stroke = Stroke(width = appBorderWidth.large.toPx(), cap = StrokeCap.Round)
+        val place = Offset(stroke.width / 2, stroke.width / 2)
+        val ring = Size(size.width - stroke.width, size.height - stroke.width)
+
+        drawArc(color.withAlpha(appAlpha.small), RING_TOP, FULL_TURN, false, place, ring, style = stroke)
+        drawArc(color, RING_TOP, FULL_TURN * shown.value, false, place, ring, style = stroke)
+    }
 }
 
 /**

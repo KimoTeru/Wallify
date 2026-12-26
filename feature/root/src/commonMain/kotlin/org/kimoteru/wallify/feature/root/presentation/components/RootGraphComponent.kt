@@ -109,6 +109,7 @@ class RootGraphLogic(
         initialValue = UiState(
             hasSystemFrame = systemFeatures.hasSystemFrame,
             hasCommandKey = systemFeatures.hasCommandKey,
+            hasSystemSplash = systemFeatures.hasSystemSplash,
             glassLook = UserSettings.Default.toGlassLook(systemFeatures.deviceTier),
             motion = UserSettings.Default.toAppMotion(systemFeatures.deviceTier)
         )
@@ -118,6 +119,7 @@ class RootGraphLogic(
         UiState(
             hasSystemFrame = systemFeatures.hasSystemFrame,
             hasCommandKey = systemFeatures.hasCommandKey,
+            hasSystemSplash = systemFeatures.hasSystemSplash,
             notifierManagerState = notifierManagerState,
             themeMode = settings.themeMode.toPresentation(),
             glassLook = settings.toGlassLook(tier),
@@ -237,7 +239,7 @@ class RootGraphLogic(
             )
 
             is WallpaperResult.Failed -> if (!result.error.isUnauthorized) {
-                showErrorWithRetry(result.error) { wallpaperRepository.set(result.photo) }
+                showErrorWithRetry(result.error) { wallpaperRepository.set(result.photo, result.placement) }
             }
         }
     }

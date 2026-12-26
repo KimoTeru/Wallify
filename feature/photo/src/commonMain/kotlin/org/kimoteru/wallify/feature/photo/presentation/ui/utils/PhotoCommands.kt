@@ -20,7 +20,7 @@ internal fun PhotoCommands(
         obtainEvent(UiEvent.Download)
     }
     CommandHandler(AppCommand.SetWallpaper, isEnabled = photo != null) {
-        obtainEvent(UiEvent.SetWallpaper)
+        obtainEvent(UiEvent.ShowWallpaper)
     }
     CommandHandler(AppCommand.Share, isEnabled = photo != null) {
         obtainEvent(UiEvent.Share)

@@ -1,27 +1,45 @@
 package org.kimoteru.wallify.feature.root.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.paging.PagingData
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.model.download.DownloadStatus
+import org.kimoteru.wallify.core.model.download.PhotoDownload
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.topic.Topic
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
@@ -216,6 +234,144 @@ class BrowseScreensTest {
         events.assertNext(BaseContract.UiEvent.NavigateBack)
     }
 
+    @Test
+    fun wallpaperIsPutOnTheChosenScreens() = screenTest(
+        screen = { Photo(wallpaperState(LockScreenWallpaper.Own)) }
+    ) {
+        control("Both").assertIsSelected()
+        press("Lock screen")
+
+        events.assertNext(PhotoContract.UiEvent.ChooseWallpaperTarget(PhotoContract.WallpaperTargetUi.Lock))
+    }
+
+    /** The photo is three times wider than the screen. It is dragged as far past its left edge as it goes. */
+    @Test
+    fun wallpaperIsThePartTheUserHasDraggedIntoTheFrame() = screenTest(
+        screen = { Photo(wallpaperState(LockScreenWallpaper.Own)) }
+    ) {
+        dragPhotoPastItsLeftEdge()
+        press("Set")
+        assertCropOfTheWallpaper(left = PAST_EDGE, right = PAST_EDGE + 1 / 3f)
+    }
+
+    /** A screen that has gone out is not composed, and comes back with the next choice. */
+    @Test
+    fun screensOfTheWallpaperMayBeChangedAgainAndAgain() = screenTest(
+        screen = {
+            var target by remember { mutableStateOf(PhotoContract.WallpaperTargetUi.Both) }
+            val state = wallpaperState(LockScreenWallpaper.Own)
+            Photo(state.copy(wallpaper = state.wallpaper?.copy(target = target))) { event ->
+                if (event is PhotoContract.UiEvent.ChooseWallpaperTarget) target = event.target
+            }
+        }
+    ) {
+        listOf("Home screen", "Lock screen", "Both", "Lock screen", "Home screen", "Both").forEach { target ->
+            press(target)
+            control(target).assertIsSelected()
+        }
+    }
+
+    /** Only the lock screen, the left one, is dragged: the other keeps the middle of the photo. */
+    @Test
+    fun eachScreenHasItsOwnFrameWhenTheUserWantsSo() = screenTest(
+        screen = {
+            var isSame by remember { mutableStateOf(true) }
+            val state = wallpaperState(LockScreenWallpaper.Own)
+            Photo(state.copy(wallpaper = state.wallpaper?.copy(hasSameFrame = isSame))) { event ->
+                if (event is PhotoContract.UiEvent.ChangeSameFrame) isSame = event.isSame
+            }
+        }
+    ) {
+        press("Same framing for both")
+        events.assertNext(PhotoContract.UiEvent.ChangeSameFrame(isSame = false))
+
+        dragPhotoPastItsLeftEdge()
+        press("Set")
+        assertCropOfTheWallpaper(
+            left = PAST_EDGE,
+            right = PAST_EDGE + 1 / 3f,
+            homeLeft = 1 / 3f,
+            homeRight = 2 / 3f
+        )
+    }
+
+    private fun SkikoComposeUiTest.dragPhotoPastItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
+        onRoot().performTouchInput { swipe(start = Offset(40f, 330f), end = Offset(180f, 330f)) }
+        waitForIdle()
+    }
+
+    private fun assertCropOfTheWallpaper(
+        left: Float,
+        right: Float,
+        homeLeft: Float = left,
+        homeRight: Float = right
+    ) {
+        val (set, hide) = events.takeNext()
+        val crops = assertIs<PhotoContract.UiEvent.SetWallpaper>(set).placement.crops
+        val lock = crops.getValue(WallpaperScreen.Lock)
+        val home = crops.getValue(WallpaperScreen.Home)
+
+        assertEquals(PhotoContract.UiEvent.HideWallpaper, hide)
+        listOf(left to lock.left, right to lock.right, homeLeft to home.left, homeRight to home.right)
+            .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
+    }
+
+    /** A wallpaper is downloaded first: only its own button shows that, or one press starts two animations. */
+    @Test
+    fun downloadOfAWallpaperIsShownOnce() = screenTest(
+        window = TestWindow.Desktop,
+        screen = {
+            Photo(
+                PhotoState.copy(
+                    download = PhotoDownload(
+                        id = "d1",
+                        photoId = "p1",
+                        author = "Jane Example",
+                        previewUrl = "",
+                        quality = ImageQuality.Original,
+                        status = DownloadStatus.Running,
+                        receivedBytes = 1,
+                        totalBytes = 2
+                    ),
+                    wallpaperStage = WallpaperStage.Downloading(0.5f)
+                )
+            )
+        }
+    ) {
+        onAllNodes(hasText("Downloading 50%") or hasContentDescription("Downloading 50%")).assertCountEquals(1)
+        control("Download").assertIsDisplayed()
+    }
+
+    /** A wide photo stands apart from the edge of the window the way it stands apart from the panel. */
+    @Test
+    fun photoBesideThePanelDoesNotTouchTheWindow() = screenTest(
+        window = TestWindow.Desktop,
+        screen = { Photo(PhotoState) }
+    ) {
+        val pixels = onRoot().captureToImage().toPixelMap()
+        val middle = pixels.height / 2
+        val photo = pixels[pixels.width / 4, middle]
+
+        assertNotEquals(photo, pixels[8, middle])
+        assertEquals(photo, pixels[24, middle])
+    }
+
+    /** There is nothing to choose on a computer. */
+    @Test
+    fun lockScreenOfAComputerIsLeftToItsSettings() = screenTest(
+        window = TestWindow.Desktop,
+        screen = { Photo(wallpaperState(LockScreenWallpaper.InSettings)) }
+    ) {
+        onAllNodes(hasText("Both")).assertCountEquals(0)
+        press("Lock screen settings")
+
+        events.assertNext(PhotoContract.UiEvent.OpenLockScreenSettings)
+    }
+
+    private fun wallpaperState(lockScreen: LockScreenWallpaper) = PhotoState.copy(
+        wallpaper = PhotoContract.WallpaperUi(lockScreen = lockScreen, screenRatio = 0.5f, time = SampleTime)
+    )
+
     private fun SkikoComposeUiTest.pressEveryControlOfThePhoto() {
         control("Sea").assertIsSelected()
 
@@ -232,7 +388,7 @@ class BrowseScreensTest {
         events.assertNext(
             PhotoContract.UiEvent.OpenAuthor,
             PhotoContract.UiEvent.Download,
-            PhotoContract.UiEvent.SetWallpaper,
+            PhotoContract.UiEvent.ShowWallpaper,
             PhotoContract.UiEvent.OpenSource,
             PhotoContract.UiEvent.Share,
             PhotoContract.UiEvent.OpenTag("lake"),
@@ -273,13 +429,16 @@ class BrowseScreensTest {
     }
 
     @Composable
-    private fun Photo(state: PhotoContract.UiState) {
+    private fun Photo(state: PhotoContract.UiState, onEvent: (PhotoContract.UiEvent) -> Unit = {}) {
         PhotoUi(
             component = object : PhotoComponent {
                 @Composable
                 override fun getUiState() = state
 
-                override fun obtainUiEvent(event: PhotoContract.UiEvent) = events.add(event)
+                override fun obtainUiEvent(event: PhotoContract.UiEvent) {
+                    events.add(event)
+                    onEvent(event)
+                }
 
                 override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = events.add(baseEvent)
             }
@@ -297,6 +456,11 @@ class BrowseScreensTest {
     )
 
     private companion object {
+        const val DRAGS_TO_THE_EDGE = 8
+
+        /** 0.35 of the screen, which is a third of the photo. */
+        const val PAST_EDGE = -0.35f / 3
+
         /** The sheet of a photo starts low in the window: in such a high one all of it is seen without a scroll. */
         const val SHEET_IN_VIEW = 4000f
 

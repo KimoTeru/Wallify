@@ -68,6 +68,7 @@ import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.managers.share.ShareManager
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
+import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.CommandMenu
@@ -81,6 +82,7 @@ import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
 import org.kimoteru.wallify.core.testing.fake.FakeClipboardManager
+import org.kimoteru.wallify.core.testing.fake.FakeClockFormat
 import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.core.testing.fake.FakeConnectivityRepository
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
@@ -90,6 +92,8 @@ import org.kimoteru.wallify.core.testing.fake.FakeRequestStatsRepository
 import org.kimoteru.wallify.core.testing.fake.FakeSearchRepository
 import org.kimoteru.wallify.core.testing.fake.FakeShareManager
 import org.kimoteru.wallify.core.testing.fake.FakeSystemFeatures
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
+import org.kimoteru.wallify.core.testing.fake.FakeTimeZoneProvider
 import org.kimoteru.wallify.core.testing.fake.FakeTopicRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
@@ -186,6 +190,7 @@ class AppNavigationTest {
         control("150%").assertIsDisplayed()
 
         run(AppCommand.SetWallpaper)
+        tap("Set")
         assertEquals(1, wallpaperRepository.requested.size)
 
         run(AppCommand.Back)
@@ -231,6 +236,7 @@ class AppNavigationTest {
         waitForControl("Set as wallpaper")
 
         tap("Set as wallpaper")
+        tap("Set")
         waitForControl("Getting the photo…")
         val change = assertNotNull(wallpaperRepository.change.value)
 
@@ -610,6 +616,7 @@ class AppNavigationTest {
         single<AppDispatchers> { FakeAppDispatchers(queue) }
         single<IntentNavigator> { FakeIntentNavigator() }
         single<WallpaperRepository> { wallpaperRepository }
+        single { DeviceClock(FakeTimeProvider(), FakeTimeZoneProvider(), FakeClockFormat()) }
         single<ShareManager> { FakeShareManager() }
         single<SystemFeatures> { FakeSystemFeatures() }
         single<ClipboardManager> { FakeClipboardManager() }
@@ -643,7 +650,7 @@ class AppNavigationTest {
         factory { (target: ProfileTarget) -> ProfileLogic(target, get(), get()) }
         factory { (collectionId: String) -> CollectionLogic(collectionId, get(), get(), get()) }
         factory { (photoId: String) ->
-            PhotoLogic(photoId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+            PhotoLogic(photoId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
     }
 

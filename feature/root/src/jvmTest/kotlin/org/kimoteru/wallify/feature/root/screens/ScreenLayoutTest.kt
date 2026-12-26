@@ -24,6 +24,7 @@ import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.model.stats.StatSeries
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.topic.Topic
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.UserCardUi
@@ -78,6 +79,19 @@ class ScreenLayoutTest {
 
     @Test
     fun photoFits() = everywhere { Photo() }
+
+    @Test
+    fun wallpaperChoiceFits() = LockScreenWallpaper.entries.forEach { lockScreen ->
+        everywhere {
+            Photo(
+                wallpaper = PhotoContract.WallpaperUi(
+                    lockScreen = lockScreen,
+                    screenRatio = 0.5f,
+                    time = SampleTime
+                )
+            )
+        }
+    }
 
     @Test
     fun profileFits() = everywhere { Profile(editForm = null) }
@@ -244,7 +258,7 @@ class ScreenLayoutTest {
     )
 
     @Composable
-    private fun Photo() = PhotoUi(
+    private fun Photo(wallpaper: PhotoContract.WallpaperUi? = null) = PhotoUi(
         component = object : PhotoComponent {
             @Composable
             override fun getUiState() = PhotoContract.UiState(
@@ -252,6 +266,7 @@ class ScreenLayoutTest {
                 image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
                 author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
                 collections = listOf(collection("1", LONG_NAME), collection("2", "Sky")),
+                wallpaper = wallpaper,
                 isLoading = false
             )
         }

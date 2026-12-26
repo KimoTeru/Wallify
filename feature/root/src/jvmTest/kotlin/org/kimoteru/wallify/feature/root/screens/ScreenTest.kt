@@ -86,7 +86,9 @@ internal class RecordedEvents {
 
     /** [expected] is exactly what came since the last check. */
     fun assertNext(vararg expected: Any) {
-        assertEquals(expected.toList(), events.toList())
-        events.clear()
+        assertEquals(expected.toList(), takeNext())
     }
+
+    /** For the events whose values are not known to the last digit. */
+    fun takeNext(): List<Any> = events.toList().also { events.clear() }
 }

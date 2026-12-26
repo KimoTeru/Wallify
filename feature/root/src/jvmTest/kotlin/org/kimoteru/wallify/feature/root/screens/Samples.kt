@@ -10,6 +10,7 @@ import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
@@ -60,3 +61,6 @@ internal fun topicCard(slug: String, title: String): TopicCardUi =
 
 internal fun collectionCard(id: String, title: String): CollectionCardUi =
     CollectionCardUi(id = id, title = title, totalPhotos = 5, coverUrl = null)
+
+/** Saturday, the 26th of December. */
+internal val SampleTime = DeviceTime(hour = 20, minute = 41, weekday = 5, day = 26, month = 12, is24Hour = true)
