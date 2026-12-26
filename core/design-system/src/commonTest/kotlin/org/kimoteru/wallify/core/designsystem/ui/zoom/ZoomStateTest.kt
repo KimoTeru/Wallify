@@ -88,6 +88,7 @@ class ZoomStateTest {
         framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(530f, 60f))
 
         assertPart(left = 0f, top = 0f, right = 1 / 3f, bottom = 1f)
+        assertFalse(framed.hasGap)
     }
 
     /** The left edge of the photo is in 500 pixels, it sticks for 40 more and stops at 175 past the edge. */
@@ -95,6 +96,7 @@ class ZoomStateTest {
     fun framedPhotoIsLedPastItsEdgeButNotAway() {
         framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(640f, 0f))
         assertPart(left = -1 / 15f, top = 0f, right = 4 / 15f, bottom = 1f)
+        assertTrue(framed.hasGap)
 
         framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(9_000f, 0f))
         assertPart(left = -175 / 1500f, top = 0f, right = 325 / 1500f, bottom = 1f)
