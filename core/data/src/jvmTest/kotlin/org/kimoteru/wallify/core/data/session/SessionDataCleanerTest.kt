@@ -11,6 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -44,21 +45,21 @@ class SessionDataCleanerTest {
     private val requestStatsRepository = FakeRequestStatsRepository(SampleData.requestStats)
     private val imageCacheManager = FakeImageCacheManager()
     private val downloadRepository = FakeDownloadRepository()
+    private val httpClient = HttpClient(MockEngine) {
+        engine {
+            dispatcher = this@SessionDataCleanerTest.dispatcher
+            addHandler { respond("picture") }
+        }
+    }
     private val fileDownloader = FileDownloader(
-        client = DownloadHttpClient(
-            HttpClient(MockEngine) {
-                engine {
-                    dispatcher = this@SessionDataCleanerTest.dispatcher
-                    addHandler { respond("picture") }
-                }
-            }
-        ),
+        client = DownloadHttpClient(httpClient),
         directoryProvider = CacheDirectoryProvider(),
         dispatchers = FakeAppDispatchers(dispatcher)
     )
 
     @AfterTest
     fun closeEverything() {
+        httpClient.close()
         cache.database.close()
         home.close()
     }
@@ -88,7 +89,26 @@ class SessionDataCleanerTest {
         assertEquals(0, imageCacheManager.clearCalls)
     }
 
-    /** A wipe that an earlier run was stopped in is finished by the next start. */
+    /** The app was closed in the middle of a wipe. */
+    @Test
+    fun wipeStoppedHalfwayIsFinishedByTheNextStart() = runTest(dispatcher) {
+        saveData()
+        session.clear()
+        val stuck = object : ImageCacheManager {
+            override suspend fun clear() = awaitCancellation()
+        }
+        val stopped = cleaner(backgroundScope, images = stuck)
+        stopped.start()
+        runCurrent()
+        stopped.stop()
+        assertEquals(SampleData.requestStats, requestStatsRepository.stats.value)
+
+        cleaner(backgroundScope).start()
+
+        assertWiped()
+        assertEquals(1, imageCacheManager.clearCalls)
+    }
+
     @Test
     fun startWithoutASessionWipesWhatIsLeft() = runTest(dispatcher) {
         saveData()
