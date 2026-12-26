@@ -90,11 +90,12 @@ inline fun <A, B, R> combineResponses(
     a: Response<A>,
     b: Response<B>,
     onSuccess: (A, B) -> R
-): Response<R> = when {
-    a is Response.Success && b is Response.Success -> Response.Success(onSuccess(a.data, b.data))
-    a is Response.Error -> a
-    b is Response.Error -> b
-    else -> Response.Error(ResponseError("Unknown error"))
+): Response<R> = when (a) {
+    is Response.Error -> a
+    is Response.Success -> when (b) {
+        is Response.Error -> b
+        is Response.Success -> Response.Success(onSuccess(a.data, b.data))
+    }
 }
 
 suspend fun <T1, T2, R> combineResponse(
