@@ -126,8 +126,6 @@ object SettingsContract {
         data class SelectHapticStrength(val strength: HapticStrengthUi) : UiEvent
         data class ToggleHaptic(val kind: HapticKindUi, val isOn: Boolean) : UiEvent
         data class SelectPhotoLayout(val photoLayout: PhotoLayoutUi) : UiEvent
-
-        /** `null` is the automatic number of columns. */
         data class SelectPhotoColumns(val columns: PhotoColumnsUi) : UiEvent
 
         data class SelectScreenLayout(val screenLayout: ScreenLayoutUi) : UiEvent
