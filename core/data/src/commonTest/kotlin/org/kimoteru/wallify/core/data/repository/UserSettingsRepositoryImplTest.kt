@@ -7,6 +7,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -44,6 +45,14 @@ class UserSettingsRepositoryImplTest {
         joinAll(theme, columns)
 
         assertEquals(UserSettings(themeMode = ThemeMode.Night, photoColumns = 3), local.settings.value)
+    }
+
+    @Test
+    fun savedSettingsAreReadOnceAndObserved() = runTest {
+        local.settings.value = UserSettings(photoColumns = 3)
+
+        assertEquals(Response.Success(UserSettings(photoColumns = 3)), repository.get())
+        assertEquals(UserSettings(photoColumns = 3), repository.observe().first())
     }
 
     @Test

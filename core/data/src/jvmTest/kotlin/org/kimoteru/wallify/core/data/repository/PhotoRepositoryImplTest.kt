@@ -10,8 +10,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
@@ -106,6 +106,14 @@ class PhotoRepositoryImplTest {
         assertEquals(whole.location, shown.location)
         assertEquals(whole.coordinates, shown.coordinates)
         assertEquals(whole.isPublicDomain, shown.isPublicDomain)
+    }
+
+    @Test
+    fun randomPhotoIsSavedForItsScreen() = runTest {
+        remote.photo = Response.Success(photo("random"))
+
+        assertEquals("random", assertIs<Response.Success<Photo>>(repository.getRandomPhoto(RandomPhotoQuery())).data.id)
+        assertEquals("random", shownPhoto("random").id)
     }
 
     @Test
