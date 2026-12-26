@@ -111,4 +111,6 @@ download tracking and attribution (`docs/architecture/data.md` § Бэкенд �
 
 ## License
 
-[MIT](LICENSE).
+[MIT + No Capture License (MITNC-1.1)](LICENSE): free to use, copy, change, distribute and sell for everyone except the
+parties its Section 2 excludes. It is a source-available license, not an open source one. Versions published before it
+stay under the MIT License.
