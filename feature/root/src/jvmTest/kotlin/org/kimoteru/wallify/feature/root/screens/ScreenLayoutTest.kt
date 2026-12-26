@@ -7,20 +7,37 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppPaddings
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppSizes
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.model.stats.StatSeries
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.topic.Topic
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
+import org.kimoteru.wallify.core.presentation.photo.UserCardUi
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
 import org.kimoteru.wallify.feature.auth.presentation.components.AuthComponent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
+import org.kimoteru.wallify.feature.collections.presentation.components.CollectionComponent
+import org.kimoteru.wallify.feature.collections.presentation.components.CollectionsComponent
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsUi
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
@@ -71,13 +88,66 @@ class ScreenLayoutTest {
     @Test
     fun settingsFit() = everywhere { Settings() }
 
-    private fun everywhere(screen: @Composable () -> Unit) {
+    /** Only the sections on screen are composed, so a very tall window shows the rest of them. */
+    @Test
+    fun everySectionOfTheSettingsFits() = everywhere(height = 7_000f) { Settings() }
+
+    @Test
+    fun collectionsFit() = everywhere { Collections(form = null) }
+
+    @Test
+    fun collectionFormFits() = everywhere { Collections(form = CollectionForm(title = LONG_NAME)) }
+
+    @Test
+    fun collectionFits() = everywhere { Collection(isDeleteVisible = false) }
+
+    @Test
+    fun removalOfACollectionFits() = everywhere { Collection(isDeleteVisible = true) }
+
+    /** The window buttons of macOS push a title down, not aside: it starts where the content under it does. */
+    @Test
+    fun titleStandsUnderTheWindowButtonsAtTheEdgeOfTheContent() {
+        val screens = mapOf<String, @Composable () -> Unit>(
+            "Curated" to { Topics() },
+            "Collections" to { Collections(form = null) },
+            "Random" to { Random() },
+            "Settings" to { Settings() }
+        )
+
+        val gutter = AppPaddings().medium
+        val caption = WindowCaption(height = AppPaddings().large, startWidth = AppSizes().avatar.profile)
+
+        val tops = screens.map { (title, screen) ->
+            var top = caption.height
+            screenTest(window = TestWindow.Desktop, windowCaption = caption, screen = screen) {
+                val bounds = onAllNodesWithText(title).onFirst().getUnclippedBoundsInRoot()
+
+                assertEquals(gutter, bounds.left, title)
+                assertTrue(bounds.top >= caption.height, title)
+                top = bounds.top
+            }
+            top
+        }
+
+        assertEquals(1, tops.distinct().size, "the title jumps between the tabs: $tops")
+    }
+
+    /** The cards are narrower than the window and centered; the title starts over them, not at the window edge. */
+    @Test
+    fun titleOfTheSettingsStartsWhereTheCardsDo() = screenTest(window = TestWindow.Tablet, screen = { Settings() }) {
+        val title = onAllNodesWithText("Settings").onFirst().getUnclippedBoundsInRoot()
+
+        assertEquals((Dp(TestWindow.Tablet.width) - AppSizes().panel.contentMaxWidth) / 2, title.left)
+    }
+
+    private fun everywhere(height: Float? = null, screen: @Composable () -> Unit) {
         val problems = buildList {
             TestWindow.entries.forEach { window ->
                 listOf("en", "ru").forEach { language ->
                     listOf(1f, 2f).forEach { fontScale ->
                         screenTest(
                             window = window,
+                            height = height ?: window.height,
                             languageTag = language,
                             isDarkTheme = language == "en",
                             fontScale = fontScale,
@@ -138,7 +208,12 @@ class ScreenLayoutTest {
     @Composable
     private fun Feed(isFiltersVisible: Boolean) = FeedUi(
         component = object : FeedComponent {
+            override val canNavigateBack = false
             override val photos = loaded(card("p1", LONG_NAME), card("p2", "Lee"))
+            override val collections = loaded<CollectionCardUi>()
+            override val users = loaded<UserCardUi>()
+            override val topics = loaded(topicCard("nature", LONG_NAME), topicCard("travel", "Travel"))
+            override val showcase = loaded(collectionCard("7", LONG_NAME), collectionCard("8", "Sky"))
 
             @Composable
             override fun getUiState() = FeedContract.UiState(isFiltersVisible = isFiltersVisible)
@@ -172,10 +247,36 @@ class ScreenLayoutTest {
             @Composable
             override fun getUiState() = PhotoContract.UiState(
                 photo = photo(),
-                image = PhotoContract.PhotoImageUi("", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
+                image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
                 author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
-                collections = listOf(collection(1, LONG_NAME), collection(2, "Sky")),
+                collections = listOf(collection("1", LONG_NAME), collection("2", "Sky")),
                 isLoading = false
+            )
+        }
+    )
+
+    @Composable
+    private fun Collections(form: CollectionForm?) = CollectionsUi(
+        component = object : CollectionsComponent {
+            override val collections = loaded(collectionCard("1", LONG_NAME), collectionCard("2", "Sky"))
+
+            @Composable
+            override fun getUiState() = CollectionsContract.UiState(form = form)
+        }
+    )
+
+    @Composable
+    private fun Collection(isDeleteVisible: Boolean) = CollectionUi(
+        component = object : CollectionComponent {
+            override val photos = loaded(card("p1", LONG_NAME))
+
+            @Composable
+            override fun getUiState() = CollectionContract.UiState(
+                collection = collection("1", LONG_NAME).copy(description = LONG_NAME, isPrivate = true, user = user()),
+                author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
+                currentUserId = user().id,
+                isLoading = false,
+                isDeleteVisible = isDeleteVisible
             )
         }
     )
@@ -185,8 +286,7 @@ class ScreenLayoutTest {
         component = object : ProfileComponent {
             override val canNavigateBack = false
             override val photos = loaded(card("p1", "Kim"))
-            override val collectionPhotos = photos
-            override val collections = loaded<ProfileContract.CollectionCardUi>()
+            override val collections = loaded<CollectionCardUi>()
 
             @Composable
             override fun getUiState() = ProfileContract.UiState(
@@ -223,7 +323,7 @@ class ScreenLayoutTest {
 
     private companion object {
         const val ROUNDING_PX = 2
-        const val LONG_NAME ="Jane Example of the Very Long Family Name"
+        const val LONG_NAME = "Jane Example of the Very Long Family Name"
         val HasTextLayout = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
     }
 }

@@ -5,19 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import kotlin.test.Test
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.CollectionCardUi
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
@@ -49,24 +45,12 @@ class ProfileScreenTest {
     fun collectionOfAnotherUserOpensAndTheScreenIsLeft() = screenTest(
         screen = { Profile(OwnState.copy(isOwn = false, selectedTab = Tab.Collections), canNavigateBack = true) }
     ) {
-        onNodeWithText("Edit profile").assertDoesNotExist()
+        control("Edit profile").assertDoesNotExist()
 
         press("Sea")
         press("Back")
 
-        events.assertNext(UiEvent.OpenCollection(collection(7, "Sea")), BaseContract.UiEvent.NavigateBack)
-    }
-
-    @Test
-    fun openedCollectionIsClosed() = screenTest(
-        screen = { Profile(OwnState.copy(selectedTab = Tab.Collections, openedCollection = collection(7, "Sea"))) }
-    ) {
-        control("Collections").assertIsSelected()
-        onNodeWithText("Sea").assertIsDisplayed()
-
-        press("All collections")
-
-        events.assertNext(UiEvent.CloseCollection)
+        events.assertNext(UiEvent.OpenCollection("7"), BaseContract.UiEvent.NavigateBack)
     }
 
     @Test
@@ -93,16 +77,16 @@ class ProfileScreenTest {
             }
         ) {
             mapOf(
-                "USERNAME" to EditField.Username,
-                "FIRST NAME" to EditField.FirstName,
-                "LAST NAME" to EditField.LastName,
-                "EMAIL" to EditField.Email,
-                "WEBSITE" to EditField.Portfolio,
-                "LOCATION" to EditField.Location,
-                "INSTAGRAM USERNAME" to EditField.Instagram,
-                "ABOUT YOU" to EditField.Bio
+                "Username" to EditField.Username,
+                "First name" to EditField.FirstName,
+                "Last name" to EditField.LastName,
+                "Email" to EditField.Email,
+                "Website" to EditField.Portfolio,
+                "Location" to EditField.Location,
+                "Instagram username" to EditField.Instagram,
+                "About you" to EditField.Bio
             ).forEach { (label, field) ->
-                // Exactly this label: "USERNAME" is a part of the name of another field.
+                // Exactly this label: "username" is a part of the name of another field.
                 onNode(hasSetTextAction() and hasTextExactly(label, includeEditableText = false))
                     .performTextInput("x")
                 waitForIdle()
@@ -153,9 +137,7 @@ class ProfileScreenTest {
             component = object : ProfileComponent {
                 override val canNavigateBack = canNavigateBack
                 override val photos = loaded(card("p1", "Kim"))
-                override val collectionPhotos = photos
-                override val collections =
-                    loaded(CollectionCardUi(collection = collection(7, "Sea"), coverUrl = null))
+                override val collections = loaded(collectionCard("7", "Sea"))
 
                 @Composable
                 override fun getUiState(): UiState = state

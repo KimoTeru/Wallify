@@ -7,7 +7,10 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.splash)
             implementation(projects.feature.auth)
+            implementation(projects.feature.feed)
             implementation(projects.feature.photo)
+            implementation(projects.feature.downloads)
+            implementation(projects.feature.collections)
             implementation(projects.feature.profile)
             implementation(projects.feature.main)
         }
@@ -15,6 +18,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.compose.uiTest)
             implementation(libs.androidx.navigationEvent.compose)
+            implementation(libs.coil.compose)
         }
     }
 }

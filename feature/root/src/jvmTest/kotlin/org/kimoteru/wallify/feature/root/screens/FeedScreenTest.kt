@@ -7,22 +7,36 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Dp
 import androidx.paging.PagingData
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppPaddings
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppSizes
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchOrder
+import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
@@ -37,6 +51,23 @@ class FeedScreenTest {
         press("Kim")
 
         events.assertNext(UiEvent.OpenPhoto("p1"))
+    }
+
+    @Test
+    fun everyTileOverTheFeedOpensWhatItShows() = screenTest(
+        window = TestWindow.Tablet,
+        screen = { Feed(UiState()) }
+    ) {
+        mapOf(
+            "Kim" to UiEvent.OpenPhoto("p1"),
+            "Nature" to UiEvent.OpenTopic("nature"),
+            "Teal" to UiEvent.OpenColor(PhotoColor.Teal),
+            "City" to UiEvent.OpenCollection("9")
+        ).forEach { (name, event) ->
+            press(name)
+
+            events.assertNext(event)
+        }
     }
 
     @Test
@@ -68,7 +99,10 @@ class FeedScreenTest {
     }
 
     @Test
-    fun failedListNamesTheErrorAndOffersARepeat() = screenTest(screen = { Feed(photos = failed()) }) {
+    fun failedListNamesTheErrorAndOffersARepeat() = screenTest(
+        height = 1400f,
+        screen = { Feed(photos = failed()) }
+    ) {
         onNodeWithText("Server error").assertIsDisplayed()
         control("Try again").assertIsDisplayed()
     }
@@ -77,7 +111,8 @@ class FeedScreenTest {
     fun everyFilterSendsItsChoice() = screenTest(
         window = TestWindow.Tablet,
         height = 1200f,
-        screen = { Feed(UiState(isFiltersVisible = true)) }
+        // Over the results of a search: the tiles of the home screen are named by the same colors.
+        screen = { Feed(Searching.copy(isFiltersVisible = true)) }
     ) {
         mapOf(
             "Landscape" to UiEvent.ToggleOrientation(PhotoOrientation.Landscape),
@@ -111,7 +146,7 @@ class FeedScreenTest {
         height = 1200f,
         screen = {
             Feed(
-                UiState(
+                Searching.copy(
                     isFiltersVisible = true,
                     draftFilters = SearchFilters(color = PhotoColor.Green, order = SearchOrder.Latest)
                 )
@@ -154,6 +189,39 @@ class FeedScreenTest {
     }
 
     @Test
+    fun swipeDownClosesTheFilters() = screenTest(screen = { Feed(UiState(isFiltersVisible = true)) }) {
+        onNodeWithText("Search filters").performTouchInput { swipeDown(startY = centerY, endY = centerY + 300f) }
+        waitForIdle()
+
+        events.assertNext(UiEvent.HideFilters)
+    }
+
+    @Test
+    fun shortDragLeavesTheFiltersOpen() = screenTest(screen = { Feed(UiState(isFiltersVisible = true)) }) {
+        onNodeWithText("Search filters").performTouchInput {
+            swipeDown(startY = centerY, endY = centerY + 40f, durationMillis = 1_000)
+        }
+        waitForIdle()
+
+        events.assertNext()
+        control("Apply").assertIsDisplayed()
+    }
+
+    /** The gap between the panel and the controls in its corners is the same on both sides, so the corners match. */
+    @Test
+    fun cornerControlsKeepTheSameDistanceToBothEdges() = screenTest(
+        window = TestWindow.Tablet,
+        screen = { Feed(UiState(isFiltersVisible = true)) }
+    ) {
+        val panel = onNode(isDialog()).getUnclippedBoundsInRoot()
+        val close = control("Close").getUnclippedBoundsInRoot()
+        val apply = control("Apply").getUnclippedBoundsInRoot()
+
+        assertEquals(panel.right - close.right, close.top - panel.top)
+        assertEquals(panel.right - apply.right, panel.bottom - apply.bottom)
+    }
+
+    @Test
     fun applyIsReachedInAShortWindowWithALargeFont() = screenTest(
         window = TestWindow.Short,
         fontScale = 2f,
@@ -167,14 +235,103 @@ class FeedScreenTest {
         events.assertNext(UiEvent.ApplyFilters, UiEvent.HideFilters)
     }
 
+    @Test
+    fun feedHasNoTabsAndNoBackButton() = screenTest(screen = { Feed() }) {
+        onNodeWithText("Authors").assertDoesNotExist()
+        onNodeWithContentDescription("Back").assertDoesNotExist()
+    }
+
+    @Test
+    fun tabsOfTheResultsAreSwitched() = screenTest(screen = { Feed(Searching) }) {
+        control("Photos").assertIsSelected()
+
+        press("Collections")
+        press("Authors")
+
+        events.assertNext(UiEvent.SelectTab(Tab.Collections), UiEvent.SelectTab(Tab.Users))
+    }
+
+    /** The window buttons take one corner: the search must not move aside from the tabs under it. */
+    @Test
+    fun searchAndTabsStandInTheMiddleOfTheWindow() {
+        val gap = AppPaddings().smallExtra
+        val corner = AppSizes().avatar.profile
+        val captions = listOf(WindowCaption(startWidth = corner), WindowCaption(endWidth = corner))
+
+        listOf(TestWindow.Tablet, TestWindow.Desktop).forEach { window ->
+            captions.forEach { caption ->
+                screenTest(window = window, windowCaption = caption, screen = { Feed(Searching) }) {
+                    val firstTab = control("Photos").getUnclippedBoundsInRoot()
+                    val lastTab = control("Authors").getUnclippedBoundsInRoot()
+                    val filters = control("Search filters").getUnclippedBoundsInRoot()
+
+                    assertEquals(Dp(window.width), firstTab.left + lastTab.right, "$window $caption")
+                    assertEquals(lastTab.right + gap, filters.right, "$window $caption")
+                }
+            }
+        }
+    }
+
+    /** Windows: three buttons at the end and the menu at the start leave no room between them in a narrow window. */
+    @Test
+    fun searchOfANarrowWindowStandsUnderItsButtons() {
+        val sizes = AppSizes().window
+        val caption = WindowCaption(
+            height = sizes.titleBarHeight,
+            startWidth = sizes.titleButtonWidth,
+            endWidth = sizes.titleButtonWidth * 3
+        )
+
+        screenTest(windowCaption = caption, screen = { Feed(UiState()) }) {
+            val search = onNode(hasSetTextAction()).getUnclippedBoundsInRoot()
+            val filters = control("Search filters").getUnclippedBoundsInRoot()
+
+            assertTrue(filters.top >= caption.height)
+            assertTrue(search.right - search.left > Dp(TestWindow.Phone.width / 2))
+        }
+    }
+
+    @Test
+    fun foundCollectionOpens() = screenTest(screen = { Feed(Searching.copy(selectedTab = Tab.Collections)) }) {
+        press("Sea")
+
+        events.assertNext(UiEvent.OpenCollection("7"))
+    }
+
+    @Test
+    fun foundAuthorOpensAndThePhotoFiltersAreHidden() = screenTest(
+        screen = { Feed(Searching.copy(selectedTab = Tab.Users)) }
+    ) {
+        onNodeWithContentDescription("Search filters").assertDoesNotExist()
+
+        press("Jane Example")
+
+        events.assertNext(UiEvent.OpenUser("jane"))
+    }
+
+    @Test
+    fun searchOfATagIsLeftWithItsBackButton() = screenTest(
+        screen = { Feed(Searching, canNavigateBack = true) }
+    ) {
+        press("Back")
+
+        events.assertNext(BaseContract.UiEvent.NavigateBack)
+    }
+
     @Composable
     private fun Feed(
         state: UiState = UiState(),
-        photos: Flow<PagingData<PhotoCardUi>> = loaded(card("p1", "Kim"), card("p2", "Lee"))
+        photos: Flow<PagingData<PhotoCardUi>> = loaded(card("p1", "Kim"), card("p2", "Lee")),
+        canNavigateBack: Boolean = false
     ) {
         FeedUi(
             component = object : FeedComponent {
+                override val canNavigateBack = canNavigateBack
                 override val photos = photos
+                override val collections = loaded(collectionCard("7", "Sea"))
+                override val users = loaded(user().toCardUi())
+                override val topics = loaded(topicCard("nature", "Nature"))
+                override val showcase = loaded(collectionCard("9", "City"))
 
                 @Composable
                 override fun getUiState(): UiState = state
@@ -183,7 +340,13 @@ class FeedScreenTest {
                     // The list reports its state by itself, nobody pressed that.
                     if (event !is UiEvent.ListRefreshError) events.add(event)
                 }
+
+                override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = events.add(baseEvent)
             }
         )
+    }
+
+    private companion object {
+        val Searching = UiState(queryInput = "sea", query = "sea")
     }
 }

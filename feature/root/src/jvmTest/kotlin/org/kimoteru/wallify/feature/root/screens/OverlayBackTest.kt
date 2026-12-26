@@ -8,6 +8,9 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.NavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlin.test.Test
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
+import org.kimoteru.wallify.core.presentation.photo.UserCardUi
+import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
@@ -54,7 +57,12 @@ class OverlayBackTest {
     @Composable
     private fun Filters() = FeedUi(
         component = object : FeedComponent {
+            override val canNavigateBack = false
             override val photos = loaded(card("p1", "Kim"))
+            override val collections = loaded<CollectionCardUi>()
+            override val users = loaded<UserCardUi>()
+            override val topics = loaded<TopicCardUi>()
+            override val showcase = loaded<CollectionCardUi>()
 
             @Composable
             override fun getUiState() = FeedContract.UiState(isFiltersVisible = true)
@@ -70,8 +78,7 @@ class OverlayBackTest {
         component = object : ProfileComponent {
             override val canNavigateBack = false
             override val photos = loaded(card("p1", "Kim"))
-            override val collectionPhotos = photos
-            override val collections = loaded<ProfileContract.CollectionCardUi>()
+            override val collections = loaded<CollectionCardUi>()
 
             @Composable
             override fun getUiState() = ProfileContract.UiState(editForm = ProfileContract.EditForm.of(user()))

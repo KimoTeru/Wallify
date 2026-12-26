@@ -9,18 +9,21 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
-import org.kimoteru.wallify.core.model.photo.PhotoUrls
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
+import org.kimoteru.wallify.core.testing.data.SampleData
+import org.kimoteru.wallify.core.testing.data.collection as buildCollection
+import org.kimoteru.wallify.core.testing.data.pagingOf
 
 internal val ServerError = ResponseError(message = "down", code = 500)
 
 private val Ended = LoadState.NotLoading(endOfPaginationReached = true)
 
 /** A list loaded to its end. */
-internal fun <T : Any> loaded(vararg items: T): Flow<PagingData<T>> =
-    flowOf(PagingData.from(items.toList(), LoadStates(refresh = Ended, prepend = Ended, append = Ended)))
+internal fun <T : Any> loaded(vararg items: T): Flow<PagingData<T>> = flowOf(pagingOf(items.toList()))
 
 /** A list whose first page is still loading. */
 internal fun <T : Any> loading(): Flow<PagingData<T>> =
@@ -44,47 +47,16 @@ internal fun card(id: String, author: String): PhotoCardUi = PhotoCardUi(
     author = AvatarUi(name = author, initials = "A", imageUrl = null)
 )
 
-internal fun user(): User = User(
-    id = "u1",
-    username = "jane",
-    name = "Jane Example",
-    firstName = "Jane",
-    lastName = null,
-    bio = "Mountains and rain",
-    location = "Oslo",
-    portfolioUrl = null,
-    instagramUsername = null,
-    email = null,
-    totalPhotos = 12,
-    totalCollections = 3,
-    profileImage = null,
-    profileUrl = null
-)
+internal fun user(): User = SampleData.currentUser
 
-internal fun collection(id: Int, title: String): PhotoCollection = PhotoCollection(
-    id = id,
-    title = title,
-    description = null,
-    totalPhotos = 5,
-    isPrivate = false,
-    coverPhoto = null,
-    user = null
-)
+/** The whole photo of [user]: with a description, tags, camera data and a place. */
+internal fun photo(): Photo = SampleData.photos.first()
 
-internal fun photo(): Photo = Photo(
-    id = "photo",
-    width = 300,
-    height = 200,
-    color = "#102030",
-    blurHash = null,
-    description = "A lake",
-    urls = PhotoUrls(raw = "raw", full = "full", regular = "regular", small = "small", thumb = "thumb"),
-    htmlUrl = "https://example.com/photo",
-    downloadLocation = null,
-    location = "Oslo",
-    tags = listOf("lake"),
-    downloads = 5,
-    exif = null,
-    currentUserCollectionIds = listOf(1),
-    user = user()
-)
+internal fun collection(id: String, title: String): PhotoCollection =
+    buildCollection(id = id, title = title, totalPhotos = 5)
+
+internal fun topicCard(slug: String, title: String): TopicCardUi =
+    TopicCardUi(slug = slug, title = title, coverUrl = null)
+
+internal fun collectionCard(id: String, title: String): CollectionCardUi =
+    CollectionCardUi(id = id, title = title, totalPhotos = 5, coverUrl = null)

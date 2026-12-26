@@ -13,17 +13,19 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import kotlin.test.assertEquals
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 
 /** Window sizes the screens are tested in, in dp: a phone, a tablet, a computer and a phone on its side. */
 internal enum class TestWindow(val width: Float, val height: Float) {
     Phone(400f, 900f),
     Tablet(700f, 1000f),
     Desktop(1300f, 900f),
-    Short(780f, 360f),
+    Short(780f, 360f)
 }
 
 /** Longer than the debounce of the app's clicks: a quicker second press is dropped on purpose. */
@@ -40,11 +42,12 @@ internal fun screenTest(
     languageTag: String = "en",
     isDarkTheme: Boolean = true,
     fontScale: Float = 1f,
+    windowCaption: WindowCaption = WindowCaption(),
     screen: @Composable () -> Unit,
     block: SkikoComposeUiTest.() -> Unit
 ) = runSkikoComposeUiTest(size = Size(window.width, height), density = Density(1f, fontScale)) {
     setContent {
-        AppTheme(isDarkTheme = isDarkTheme, languageTag = languageTag) {
+        AppTheme(isDarkTheme = isDarkTheme, languageTag = languageTag, windowCaption = windowCaption) {
             Box(modifier = Modifier.fillMaxSize().background(AppTheme.color.basic.background)) {
                 screen()
             }
@@ -64,6 +67,13 @@ internal fun SkikoComposeUiTest.press(name: String, index: Int = 0) {
     Thread.sleep(PRESS_PAUSE_MILLIS)
     control(name, index).performClick()
     waitForIdle()
+}
+
+/** [press] of a control below the edge of a scrolled column: a press outside the window reaches nobody. */
+@OptIn(ExperimentalTestApi::class)
+internal fun SkikoComposeUiTest.scrollAndPress(name: String) {
+    control(name).performScrollTo()
+    press(name)
 }
 
 /** Remembers what a screen asked its logic for. */

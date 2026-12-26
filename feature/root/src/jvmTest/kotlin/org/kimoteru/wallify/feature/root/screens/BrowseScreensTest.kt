@@ -1,19 +1,31 @@
 package org.kimoteru.wallify.feature.root.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.paging.PagingData
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
@@ -69,6 +81,19 @@ class BrowseScreensTest {
     }
 
     @Test
+    fun setPulledDownFarEnoughIsShuffled() = screenTest(
+        screen = { Random(RandomContract.UiState(photos = listOf(card("p1", "Kim")))) }
+    ) {
+        onRoot().performTouchInput { swipeDown(startY = centerY, endY = centerY + 40f) }
+        waitForIdle()
+        events.assertNext()
+
+        onRoot().performTouchInput { swipeDown(startY = centerY, endY = centerY + 400f) }
+        waitForIdle()
+        events.assertNext(RandomContract.UiEvent.Shuffle)
+    }
+
+    @Test
     fun shuffleWaitsForTheRunningOne() = screenTest(
         screen = { Random(RandomContract.UiState(photos = listOf(card("p1", "Kim")), isLoading = true)) }
     ) {
@@ -89,26 +114,93 @@ class BrowseScreensTest {
     }
 
     @Test
-    fun everyControlOfAPhotoWorksOnAPhone() = screenTest(height = 1600f, screen = { Photo(PhotoState) }) {
+    fun everyControlOfAPhotoWorksOnAPhone() = screenTest(height = SHEET_IN_VIEW, screen = { Photo(PhotoState) }) {
         pressEveryControlOfThePhoto()
     }
 
     @Test
     fun everyControlOfAPhotoWorksOnAWideWindow() = screenTest(
         window = TestWindow.Desktop,
-        height = 1400f,
+        height = 1250f,
         screen = { Photo(PhotoState) }
     ) {
         pressEveryControlOfThePhoto()
     }
 
     @Test
-    fun runningActionsOfAPhotoIgnorePresses() = screenTest(
-        height = 1600f,
-        screen = { Photo(PhotoState.copy(isDownloading = true, pendingCollectionIds = setOf(2))) }
+    fun everythingKnownAboutAPhotoIsShown() = screenTest(
+        window = TestWindow.Desktop,
+        screen = {
+            Photo(PhotoState.copy(photo = SampleData.photos.first(), originalSizeBytes = 4_644_244L))
+        }
     ) {
-        press("Download")
-        press("Sky")
+        listOf(
+            "A lake before the rain",
+            "gray clouds over calm water",
+            "Oslo, Norway",
+            "59.9139, 10.7522",
+            "May 3, 2024",
+            "May 4, 2024",
+            "July 10, 2024",
+            "Unsplash License",
+            "6000 × 4000 px",
+            "24.0 MP",
+            "3:2",
+            "Landscape",
+            "4.6 MB",
+            "#26404D",
+            "12.3k",
+            "Sample One"
+        ).forEach { fact -> onNodeWithText(fact).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun photoIsEnlargedWithTheButtonsAndTheWheel() = screenTest(
+        window = TestWindow.Desktop,
+        screen = { Photo(PhotoState) }
+    ) {
+        press("Zoom in")
+        control("150%").assertIsDisplayed()
+
+        press("Zoom out")
+        control("100%").assertIsDisplayed()
+
+        onRoot().performMouseInput {
+            moveTo(Offset(300f, 450f))
+            scroll(-3f)
+        }
+        waitForIdle()
+        onNodeWithText("100%").assertDoesNotExist()
+    }
+
+    @Test
+    fun photoIsEnlargedWithTwoFingersAndTheSheetStillScrolls() = screenTest(screen = { Photo(PhotoState) }) {
+        val before = onNodeWithText("About the photo").getUnclippedBoundsInRoot().top
+
+        onRoot().performTouchInput {
+            pinch(
+                start0 = Offset(180f, 300f),
+                end0 = Offset(60f, 300f),
+                start1 = Offset(220f, 300f),
+                end1 = Offset(340f, 300f)
+            )
+        }
+        // The enlarged photo takes the drag; the sheet moves only by its own part.
+        onRoot().performTouchInput { swipeUp(startY = 500f, endY = 200f) }
+        waitForIdle()
+        assertEquals(before, onNodeWithText("About the photo").getUnclippedBoundsInRoot().top)
+
+        onRoot().performTouchInput { swipeUp(startY = 850f, endY = 500f) }
+        waitForIdle()
+        assertTrue(onNodeWithText("About the photo").getUnclippedBoundsInRoot().top < before)
+    }
+
+    @Test
+    fun runningActionsOfAPhotoIgnorePresses() = screenTest(
+        height = SHEET_IN_VIEW,
+        screen = { Photo(PhotoState.copy(pendingCollectionIds = setOf("2"))) }
+    ) {
+        scrollAndPress("Sky")
 
         events.assertNext()
     }
@@ -129,17 +221,23 @@ class BrowseScreensTest {
 
         press("Photo by Jane Example on Unsplash")
         press("Download")
+        press("Set as wallpaper")
         press("Open on Unsplash")
-        press("Sea")
-        press("Sky")
+        press("Share the photo")
+        scrollAndPress("lake")
+        scrollAndPress("Sea")
+        scrollAndPress("Sky")
         press("Back")
 
         events.assertNext(
             PhotoContract.UiEvent.OpenAuthor,
             PhotoContract.UiEvent.Download,
+            PhotoContract.UiEvent.SetWallpaper,
             PhotoContract.UiEvent.OpenSource,
-            PhotoContract.UiEvent.ToggleCollection(1),
-            PhotoContract.UiEvent.ToggleCollection(2),
+            PhotoContract.UiEvent.Share,
+            PhotoContract.UiEvent.OpenTag("lake"),
+            PhotoContract.UiEvent.ToggleCollection("1"),
+            PhotoContract.UiEvent.ToggleCollection("2"),
             BaseContract.UiEvent.NavigateBack
         )
     }
@@ -199,18 +297,23 @@ class BrowseScreensTest {
     )
 
     private companion object {
+        /** The sheet of a photo starts low in the window: in such a high one all of it is seen without a scroll. */
+        const val SHEET_IN_VIEW = 4000f
+
         val PhotoState = PhotoContract.UiState(
             photo = photo(),
             image = PhotoContract.PhotoImageUi(
+                photoId = "p1",
                 lowUrl = "",
                 highUrl = "",
+                fullUrl = "",
                 placeholderKey = "",
                 colorArgb = 0xFF336699L,
                 aspectRatio = 1.5f
             ),
             author = AvatarUi(name = "Jane Example", initials = "J", imageUrl = null),
-            collections = listOf(collection(1, "Sea"), collection(2, "Sky")),
-            memberCollectionIds = setOf(1),
+            collections = listOf(collection("1", "Sea"), collection("2", "Sky")),
+            memberCollectionIds = setOf("1"),
             isLoading = false
         )
     }
