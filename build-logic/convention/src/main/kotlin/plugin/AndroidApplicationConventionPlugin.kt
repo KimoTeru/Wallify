@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
+import org.kimoteru.wallify.buildlogic.extension.afterChecks
 import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
@@ -91,6 +92,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 // The APK artifact carries its producing task, so the copy needs no `dependsOn` and no output path.
                 val apkDir = variant.artifacts.get(SingleArtifact.APK)
                 tasks.register("copyReleaseApk", Copy::class.java) {
+                    afterChecks()
                     from(apkDir) { include("*.apk") }
                     into(rootProject.layout.buildDirectory.dir("release"))
                     rename { "${ProjectConfig.APP_NAME}-${ProjectConfig.VERSION_NAME}.apk" }

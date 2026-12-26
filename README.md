@@ -104,7 +104,11 @@ The full graph and the rules behind it are in
    - Android: `./gradlew :androidApp:assembleDebug`
    - Desktop: `./gradlew :desktopApp:run` (hot reload: `./gradlew :desktopApp:hotRun --auto`)
    - Tests: `./gradlew allTests`
-   - Release APK and desktop installer for the current OS: `./gradlew buildRelease` (into `build/release/`)
+   - Everything at once (style, Android Lint, tests, pictures of the screens): `./gradlew checkAll`
+   - Release APK and desktop installer for the current OS, after all the checks: `./gradlew buildRelease` (into
+     `build/release/`)
+
+   The checks are in the list of run configurations of Android Studio too, as "Check everything".
 
 ### Backend configuration
 

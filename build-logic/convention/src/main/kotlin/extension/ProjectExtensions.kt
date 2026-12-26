@@ -3,6 +3,7 @@ package org.kimoteru.wallify.buildlogic.extension
 import java.io.StringReader
 import java.util.Properties
 import org.gradle.api.Project
+import org.gradle.api.Task
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -23,6 +24,11 @@ internal fun Project.androidNamespace(): String =
     path.split(':')
         .filter { it.isNotEmpty() }
         .joinToString(separator = ".", prefix = "${ProjectConfig.APPLICATION_ID}.") { it.replace("-", "") }
+
+/** A finished build is handed over only when every check has passed; `-PskipTests` hands it over at once. */
+internal fun Task.afterChecks() {
+    if (!project.providers.gradleProperty("skipTests").isPresent) dependsOn(":checkAll")
+}
 
 /**
  * Reads a local value [name] from `local.properties` or, if it is not there, from the environment variable of the same

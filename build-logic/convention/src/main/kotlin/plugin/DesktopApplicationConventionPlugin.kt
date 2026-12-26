@@ -14,6 +14,7 @@ import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.kimoteru.wallify.buildlogic.config.PluginIds
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
+import org.kimoteru.wallify.buildlogic.extension.afterChecks
 import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
@@ -78,6 +79,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         // `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`.
         // Only the current version is taken: installers of older versions may still lie in the same folder.
         tasks.register("copyReleaseInstaller", Copy::class.java) {
+            afterChecks()
             dependsOn("packageReleaseDistributionForCurrentOS")
             val version = ProjectConfig.VERSION_NAME
             from(layout.buildDirectory.dir("compose/binaries/main-release")) {

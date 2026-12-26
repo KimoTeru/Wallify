@@ -39,8 +39,15 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
 ./gradlew :desktopApp:run               # запуск Desktop
 ./gradlew :desktopApp:hotRun --auto     # Desktop с hot reload
-./gradlew buildRelease                  # release-APK и установщик Desktop для текущей ОС
+./gradlew checkAll                      # стиль, Lint, все тесты и снимки экранов
+./gradlew buildRelease                  # то же, затем release-APK и установщик Desktop для текущей ОС
 ```
+
+В списке запуска Android Studio своя конфигурация одна, «Check everything» (`.run/`). Запуск приложения (`androidApp`,
+`desktopApp`) создаёт сама IDE, остальное запускаем командой: лишние пункты в списке не заводим.
+
+- `buildRelease` кладёт файлы в `build/release/` только после `checkAll`: упал тест — новой сборки нет, а в папке
+  остаётся прежняя. `-PskipTests` собирает без проверок; такую сборку никому не отдаём.
 
 - Во время работы — тесты затронутого модуля, перед сдачей — полный прогон (`code/testing.md` § Прогон перед сдачей).
 - Итог берём из строки `BUILD SUCCESSFUL` / `BUILD FAILED` и кода выхода самого Gradle. После `| tail` или `; tail` код

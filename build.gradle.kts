@@ -53,6 +53,8 @@ if (providers.gradleProperty("coverage").isPresent) {
                 excludes {
                     // Written by the compiler and the plugins, not by us.
                     classes("*.generated.resources.*", "*.ApiBuildConfig", "*_Impl", "*_Impl$*", "*ComposableSingletons$*")
+                    // Not in the app: the sample data of the tests and the measurements.
+                    classes("org.kimoteru.wallify.core.testing.*", "org.kimoteru.wallify.feature.root.benchmark.*")
                     annotatedBy("androidx.compose.ui.tooling.preview.Preview")
                 }
             }
@@ -65,9 +67,18 @@ tasks.register("allTests") {
     description = "Runs Kotlin tests in every module that defines them."
 }
 
+tasks.register("checkAll") {
+    group = "wallify"
+    description = "Style, Android Lint, every test and the pictures of the screens."
+    dependsOn("detekt", ":androidApp:lintDebug", "allTests", ":feature:root:verifyRoborazziJvm")
+}
+
+// The files get into build/release only after `checkAll` has passed (the `copy…` tasks wait for it). `-PskipTests` builds
+// without the checks.
 tasks.register("buildRelease") {
-    group = "build"
-    description = "Builds the release APK and the desktop installer for the current OS into build/release."
+    group = "wallify"
+    description = "Checks everything and builds the release APK and the desktop installer for the current OS into " +
+        "build/release."
     dependsOn(":androidApp:copyReleaseApk", ":desktopApp:copyReleaseInstaller")
 }
 
