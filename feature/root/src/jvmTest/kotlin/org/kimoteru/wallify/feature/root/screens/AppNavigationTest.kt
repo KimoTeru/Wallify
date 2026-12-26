@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -63,7 +65,10 @@ import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseC
 import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.GraphicsMode
 import org.kimoteru.wallify.core.model.settings.ThemeMode
+import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
@@ -176,6 +181,44 @@ class AppNavigationTest {
 
             assertTrue(goBack())
             control("All photos").assertIsSelected()
+        }
+    }
+
+    /** Nothing of the settings is left on the next tab, whatever was chosen in them a moment ago. */
+    @Test
+    fun tabAfterTheLightSettingsLooksAsAlways() = tabsAfterTheSettingsLookAsAlways(GraphicsMode.Light)
+
+    @Test
+    fun tabAfterTheBalancedSettingsLooksAsAlways() = tabsAfterTheSettingsLookAsAlways(GraphicsMode.Balanced)
+
+    private fun tabsAfterTheSettingsLookAsAlways(graphics: GraphicsMode) {
+        settingsRepository.settings.value = UserSettings(graphicsMode = graphics)
+
+        appTest {
+            waitForControl(FEED_PHOTO)
+            val tabs = listOf("Collections", "Random", "Studio", "Curated")
+            // The first visit loads the photos, and the picture is taken on the second one.
+            tabs.forEach { tab -> tap(tab) }
+            val usual = tabs.associateWith { tab ->
+                tap(tab)
+                picture()
+            }
+
+            AnimationSpeed.entries.forEach { speed ->
+                tabs.forEach { tab ->
+                    tap("Settings")
+                    settingsRepository.settings.value = UserSettings(graphicsMode = graphics, animationSpeed = speed)
+                    settle()
+
+                    tap(tab)
+
+                    // The photos come in a moment later; what is left of another screen would stay.
+                    waitUntil("$tab looks as usual after $speed", TIMEOUT_MILLIS) {
+                        queue.scheduler.runCurrent()
+                        usual.getValue(tab).contentEquals(picture())
+                    }
+                }
+            }
         }
     }
 
@@ -679,6 +722,8 @@ class AppNavigationTest {
             waitForIdle()
         }
     }
+
+    private fun SkikoComposeUiTest.picture(): IntArray = onRoot().captureToImage().toPixelMap().buffer
 
     private fun SkikoComposeUiTest.tap(name: String) {
         press(name)

@@ -78,6 +78,23 @@ class GlassTest {
         }
     }
 
+    /** While a tab replaces another one, both are drawn: a screen without a background shows the old one through. */
+    @Test
+    fun screenHidesTheOneUnderItWithAnyGlass() = GlassMaterial.entries.forEach { material ->
+        componentTest(
+            content = {
+                Glass(material) {
+                    Box(modifier = Modifier.testTag("screens").size(SIDE).background(Color.Red)) {
+                        BlurHost { Box(modifier = Modifier.size(SIDE).blurSource()) }
+                    }
+                }
+            }
+        ) {
+            waitForIdle()
+            assertTrue(picture("screens").middle().none { it == Color.Red }, "$material")
+        }
+    }
+
     @Test
     fun barWithoutRoundCornersIsBlurredToo() = componentTest(
         content = {
