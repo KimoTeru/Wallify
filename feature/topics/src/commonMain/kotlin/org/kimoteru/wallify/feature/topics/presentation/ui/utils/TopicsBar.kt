@@ -37,7 +37,7 @@ internal fun TopicsBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(screenPadding.header),
+                .padding(screenPadding.startHeader),
             horizontalArrangement = Arrangement.spacedBy(appPadding.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -60,11 +60,11 @@ internal fun TopicsBar(
             DefaultTopBar(
                 title = stringResource(Res.string.nav_topics),
                 titleStyle = appTypography.h2.bold,
-                paddingValues = screenPadding.header
+                paddingValues = screenPadding.startHeader
             )
 
             TopicChips(
-                modifier = Modifier.padding(top = appPadding.medium),
+                modifier = Modifier.padding(top = appPadding.small),
                 topics = topics,
                 selectedSlug = selectedSlug,
                 contentPadding = PaddingValues(start = screenPadding.start, end = screenPadding.end),

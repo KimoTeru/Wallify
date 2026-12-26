@@ -7,13 +7,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.flow.mapDistinctBy
+import org.kimoteru.wallify.core.common.functional.runIfOrNull
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.handleResponse
 import org.kimoteru.wallify.core.domain.repository.PhotoRepository
 import org.kimoteru.wallify.core.domain.usecase.invoke
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
+import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
@@ -23,13 +27,14 @@ import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 import org.koin.core.annotation.Factory
+
 private const val RANDOM_PHOTOS_COUNT = 30
 
 interface RandomComponent : BaseComponent<UiState, UiEvent>
 
 /**
  * One set of random photos. Opening the screen shows the set saved a few minutes ago; the shuffle button (and the
- * retry after a failure) always asks for a new one.
+ * retry after a failure) always asks for a new one. Each choice of the filters has its own saved set.
  */
 @Factory
 class RandomLogic(
@@ -68,8 +73,27 @@ class RandomLogic(
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.Shuffle -> load(forceRefresh = true)
+            is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
+            is UiEvent.ToggleStrictContent -> toggleStrictContent()
             is UiEvent.OpenPhoto -> navigate(RandomNavigationEvent.OpenPhoto(event.photoId))
         }
+    }
+
+    /** The chosen orientation chip, tapped again, shows the photos of every orientation. */
+    private fun toggleOrientation(orientation: PhotoOrientation) {
+        uiState.update { it.copy(orientation = orientation.takeIf { chosen -> chosen != it.orientation }) }
+        loadFiltered()
+    }
+
+    private fun toggleStrictContent() {
+        uiState.update { it.copy(isStrictContent = !it.isStrictContent) }
+        loadFiltered()
+    }
+
+    /** A set for the old filters, if it is still loading, is not needed any more; a saved set for the new ones is. */
+    private fun loadFiltered() {
+        loadJob?.cancel()
+        load(forceRefresh = false)
     }
 
     private fun load(forceRefresh: Boolean) {
@@ -78,7 +102,11 @@ class RandomLogic(
         loadJob = coroutineScope.launch {
             updateIsLoading(true)
 
-            photoRepository.getRandomPhotos(count = RANDOM_PHOTOS_COUNT, forceRefresh = forceRefresh).handleResponse(
+            photoRepository.getRandomPhotos(
+                count = RANDOM_PHOTOS_COUNT,
+                query = uiState.value.toQuery(),
+                forceRefresh = forceRefresh
+            ).handleResponse(
                 onSuccess = { photos -> showLoadedPhotos(photos) },
                 onError = { error ->
                     updateError(error)
@@ -111,6 +139,11 @@ class RandomLogic(
     private fun updateError(error: ResponseError?) {
         uiState.update { it.copy(error = error) }
     }
+
+    private fun UiState.toQuery() = RandomPhotoQuery(
+        orientation = orientation,
+        contentFilter = runIfOrNull(isStrictContent) { ContentFilter.High }
+    )
 }
 
 sealed interface RandomNavigationEvent : BaseNavigationEvent {

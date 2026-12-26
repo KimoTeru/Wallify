@@ -11,7 +11,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
-import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -22,27 +21,34 @@ import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
-import org.kimoteru.wallify.core.designsystem.ui.photo.PagingPhotoGrid
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridShimmer
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.presentation.base.BaseContract
-import org.kimoteru.wallify.core.presentation.photo.PhotoCard
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
+import org.kimoteru.wallify.core.presentation.photo.PhotosOrderUi
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
+import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicGrid
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsBar
-import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.common_photos_empty
 
 object TopicsContract {
     @Immutable
     data class UiState(
         val selectedSlug: String? = null,
+        val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
+        /** Orientation of the shown photos; `null` shows all of them. */
+        val orientation: PhotoOrientation? = null,
+        val orders: List<PhotosOrderUi> = PhotosOrderUi.entries,
+        /** The backend sorts by the date too when it is not told the order. */
+        val order: PhotosOrder = PhotosOrder.Latest,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
@@ -53,6 +59,11 @@ object TopicsContract {
 
         /** The list of topics shows its first topic; the logic picks it while no topic is chosen. */
         data class FirstTopicShown(val slug: String) : UiEvent
+
+        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
+        data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
+
+        data class SelectOrder(val order: PhotosOrder) : UiEvent
 
         data class OpenPhoto(val photoId: String) : UiEvent
 
@@ -108,12 +119,18 @@ fun TopicsUi(
         firstSlug?.let { slug -> obtainEvent(UiEvent.FirstTopicShown(slug)) }
     }
 
-    // Another topic is another list: it opens at the top, not at the place where the previous one was left.
-    val gridState = rememberPhotoGridState(uiState.selectedSlug)
+    // The description comes with the list of topics, so it costs no request of its own.
+    val selectedDescription = (0 until topics.itemCount)
+        .firstNotNullOfOrNull { index -> topics.peek(index)?.takeIf { topic -> topic.slug == uiState.selectedSlug } }
+        ?.description
+
+    // Another topic or filter is another list: it opens at the top, not at the place where the previous one was left.
+    val gridState = rememberPhotoGridState(uiState.selectedSlug, uiState.orientation, uiState.order)
 
     FloatingBarScreen(
         modifier = modifier,
         scrolledPx = { gridState.scrolledPx() },
+        isBarPinned = false,
         bar = {
             TopicsBar(
                 topics = topics,
@@ -130,7 +147,6 @@ fun TopicsUi(
             bottom = screenPadding.bottom
         )
 
-        // The photos of a topic are a grid of equal cards whatever layout the feed uses.
         when {
             topics.itemCount == 0 && topics.refreshError != null -> ErrorContentLayout(
                 error = topics.refreshError?.responseError,
@@ -142,26 +158,15 @@ fun TopicsUi(
                 contentPadding = contentPadding
             )
 
-            else -> PagingPhotoGrid(
+            else -> TopicGrid(
                 modifier = Modifier.fillMaxSize(),
-                paging = photos,
-                itemKey = { photo -> photo.id },
-                emptyText = stringResource(Res.string.common_photos_empty),
-                refreshRetries = uiState.listRetries,
-                onRefreshError = { list, error, hasItems ->
-                    obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
-                },
-                onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
-                mode = PhotoGridMode.Grid,
+                uiState = uiState,
+                description = selectedDescription,
+                photos = photos,
                 state = gridState,
-                contentPadding = contentPadding
-            ) { card ->
-                PhotoCard(
-                    card = card,
-                    mode = PhotoGridMode.Grid,
-                    onClick = { obtainEvent(UiEvent.OpenPhoto(card.id)) }
-                )
-            }
+                contentPadding = contentPadding,
+                obtainEvent = obtainEvent
+            )
         }
     }
 }
