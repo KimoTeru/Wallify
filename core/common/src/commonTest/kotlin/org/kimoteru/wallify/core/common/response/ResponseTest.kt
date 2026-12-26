@@ -39,6 +39,7 @@ class ResponseTest {
 
     @Test
     fun errorTypeFollowsHttpStatus() {
+        assertEquals(ResponseErrorType.Server, ResponseErrorType.of(503))
         val expected = mapOf(
             ResponseError.DEBUG_ERROR_CODE to ResponseErrorType.Network,
             400 to ResponseErrorType.BadRequest,
