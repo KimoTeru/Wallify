@@ -40,7 +40,7 @@ docs/
 │   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, SOLID / KISS / DRY, проверка
 │   ├── patterns.md               ← какой паттерн какую проблему решает и образец в проекте
 │   ├── testing.md                ← что каким тестом проверять, как писать, TDD, прогон перед сдачей
-│   ├── code-style.md             ← стиль проекта, утилиты, форматирование, имена, корутины, время, expect/actual
+│   ├── code-style.md             ← стиль проекта, утилиты, настройки пользователя, форматирование, имена, корутины, время, expect/actual
 │   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, как подключить фичу
 │   ├── navigation.md             ← Decompose: стек, Config, события навигации
 │   ├── presentation.md           ← Component / Logic / Contract / Ui, состояние, события
@@ -86,6 +86,7 @@ docs/
 | Вкладки основной навигации, фото и профиль поверх них, аргумент экрана | `code/navigation.md` § Вложенный граф вкладок |
 | Выбор темы пользователем (`ThemeMode`) | `design/foundations.md` § Выбор темы |
 | Вибрация (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Вибрация |
+| Настройки пользователя (`UserSettings`): что обязан учесть любой новый код, новая настройка | `code/code-style.md` § Настройки пользователя |
 | Стиль проекта, готовые утилиты `core:common`, корутины, диспетчеры, время, имена, `expect`/`actual` | `code/code-style.md` |
 
 ## Жёсткое правило
