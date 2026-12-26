@@ -22,8 +22,17 @@ import org.kimoteru.wallify.core.testing.data.asResource
 import org.kimoteru.wallify.core.testing.data.pagingOf
 import org.kimoteru.wallify.core.testing.data.with
 
-/** Users in memory. Nobody is signed in unless [currentUser] says so, like before the first load. */
-class FakeUserRepository(currentUser: User? = null) : UserRepository {
+/**
+ * Users in memory. Nobody is signed in unless [currentUser] says so, like before the first load. The profiles show what
+ * is theirs among [savedPhotos] and [savedCollections].
+ */
+class FakeUserRepository(
+    currentUser: User? = null,
+    private val users: List<User> = SampleData.users,
+    private val savedPhotos: List<Photo> = SampleData.photos,
+    private val savedCollections: List<PhotoCollection> = SampleData.collections,
+    private val statistics: Statistics = SampleData.statistics
+) : UserRepository {
     override val currentUser = MutableStateFlow(currentUser)
     override val currentUserLoadError = MutableStateFlow<ResponseError?>(null)
     override val uploadPageUrl: String = "https://example.com/upload"
@@ -78,7 +87,7 @@ class FakeUserRepository(currentUser: User? = null) : UserRepository {
 
     override fun getUserFlow(username: String): Flow<Resource<User>> {
         userRequests += username
-        return user.map { answer -> answer ?: SampleData.users.find { it.username == username }.asResource() }
+        return user.map { answer -> answer ?: users.find { it.username == username }.asResource() }
     }
 
     override fun getUserPhotosFlow(
@@ -88,7 +97,7 @@ class FakeUserRepository(currentUser: User? = null) : UserRepository {
     ): Flow<PagingData<Photo>> {
         photoRequests += username
         photoFilters += orientation to order
-        return flowOf(pagingOf(SampleData.photos.filter { it.user?.username == username }.with(orientation)))
+        return flowOf(pagingOf(savedPhotos.filter { it.user?.username == username }.with(orientation)))
     }
 
     override suspend fun invalidateUserPhotos(username: String) {
@@ -105,9 +114,9 @@ class FakeUserRepository(currentUser: User? = null) : UserRepository {
 
     override fun getUserStatisticsFlow(username: String, quantity: Int?): Flow<Resource<Statistics>> {
         statisticsRequests += username
-        return flowOf(Resource.Success(SampleData.statistics))
+        return flowOf(Resource.Success(statistics))
     }
 
     private fun collectionsOf(username: String): List<PhotoCollection> =
-        SampleData.collections.filter { it.user?.username == username }
+        savedCollections.filter { it.user?.username == username }
 }

@@ -49,7 +49,11 @@ class FakeTopicRepository(
 }
 
 /** Finds by the text of the sample data, whatever its case. */
-class FakeSearchRepository : SearchRepository {
+class FakeSearchRepository(
+    private val photos: List<Photo> = SampleData.photos,
+    private val collections: List<PhotoCollection> = SampleData.collections,
+    private val users: List<User> = SampleData.users
+) : SearchRepository {
     /** What was searched, in order. */
     val queries = mutableListOf<SearchPhotosQuery>()
     val collectionQueries = mutableListOf<String>()
@@ -57,7 +61,7 @@ class FakeSearchRepository : SearchRepository {
 
     override fun searchPhotosFlow(query: SearchPhotosQuery): Flow<PagingData<Photo>> {
         queries += query
-        val found = SampleData.photos.filter { photo ->
+        val found = photos.filter { photo ->
             (photo.tags + photo.description).any { text -> text.orEmpty().contains(query.query, ignoreCase = true) }
         }
         return flowOf(pagingOf(found.with(query.orientation)))
@@ -65,11 +69,11 @@ class FakeSearchRepository : SearchRepository {
 
     override fun searchCollectionsFlow(query: String): Flow<PagingData<PhotoCollection>> {
         collectionQueries += query
-        return flowOf(pagingOf(SampleData.collections.filter { it.title.contains(query, ignoreCase = true) }))
+        return flowOf(pagingOf(collections.filter { it.title.contains(query, ignoreCase = true) }))
     }
 
     override fun searchUsersFlow(query: String): Flow<PagingData<User>> {
         userQueries += query
-        return flowOf(pagingOf(SampleData.users.filter { it.name.contains(query, ignoreCase = true) }))
+        return flowOf(pagingOf(users.filter { it.name.contains(query, ignoreCase = true) }))
     }
 }

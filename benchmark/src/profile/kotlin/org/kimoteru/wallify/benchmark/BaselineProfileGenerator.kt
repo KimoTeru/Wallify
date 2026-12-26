@@ -7,7 +7,7 @@ import org.junit.Test
 private val SampleCode = listOf(
     "org/kimoteru/wallify/core/testing/",
     "org/kimoteru/wallify/BenchmarkApplication",
-    "org/kimoteru/wallify/SamplePhotos"
+    "org/kimoteru/wallify/Demo"
 )
 
 /**

@@ -3,47 +3,61 @@ package org.kimoteru.wallify
 import org.kimoteru.wallify.core.domain.repository.AuthRepository
 import org.kimoteru.wallify.core.domain.repository.CollectionRepository
 import org.kimoteru.wallify.core.domain.repository.ConnectivityRepository
+import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.PhotoRepository
 import org.kimoteru.wallify.core.domain.repository.RequestStatsRepository
+import org.kimoteru.wallify.core.domain.repository.SearchRepository
 import org.kimoteru.wallify.core.domain.repository.TopicRepository
 import org.kimoteru.wallify.core.domain.repository.UserRepository
-import org.kimoteru.wallify.core.testing.data.SampleData
-import org.kimoteru.wallify.core.testing.data.collection
+import org.kimoteru.wallify.core.domain.repository.WallpaperRepository
 import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
 import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.core.testing.fake.FakeConnectivityRepository
+import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
 import org.kimoteru.wallify.core.testing.fake.FakePhotoRepository
 import org.kimoteru.wallify.core.testing.fake.FakeRequestStatsRepository
+import org.kimoteru.wallify.core.testing.fake.FakeSearchRepository
 import org.kimoteru.wallify.core.testing.fake.FakeTopicRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
+import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
 import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
 
-private const val MORE_COLLECTIONS = 40
-
 /**
- * The app as it is, only with a signed-in user and the photos of [SamplePhotos] in place of the backend: the numbers
- * do not depend on the network, and a measurement spends nothing of the request limit.
+ * The app as it is, only with a signed-in user and [DemoData] in place of the backend: the numbers do not depend on the
+ * network, and a measurement spends nothing of the request limit.
  */
 class BenchmarkApplication : MainApplication() {
     override fun onCreate() {
         super.onCreate()
 
-        val photos = SamplePhotos(directory = cacheDir).photos
-        // The few collections of the tests fit into one screen, and nothing would scroll there.
-        val collections = SampleData.collections + List(MORE_COLLECTIONS) { index ->
-            collection(id = "sample-$index", totalPhotos = index, coverPhoto = photos[index])
-        }
+        val data = DemoData(DemoPictures(directory = cacheDir))
 
         loadKoinModules(
             module {
                 single<AuthRepository> { FakeAuthRepository().apply { session.tryEmit(true) } }
                 single<ConnectivityRepository> { FakeConnectivityRepository() }
-                single<PhotoRepository> { FakePhotoRepository(photos) }
-                single<TopicRepository> { FakeTopicRepository(photos = photos) }
-                single<CollectionRepository> { FakeCollectionRepository(collections = collections, photos = photos) }
-                single<UserRepository> { FakeUserRepository(currentUser = SampleData.currentUser) }
-                single<RequestStatsRepository> { FakeRequestStatsRepository(SampleData.requestStats) }
+                single<PhotoRepository> { FakePhotoRepository(data.photos) }
+                single<TopicRepository> { FakeTopicRepository(topics = data.topics, photos = data.photos) }
+                single<CollectionRepository> {
+                    FakeCollectionRepository(collections = data.collections, photos = data.photos)
+                }
+                single<UserRepository> {
+                    FakeUserRepository(
+                        currentUser = data.currentUser,
+                        users = data.users,
+                        savedPhotos = data.photos,
+                        savedCollections = data.collections,
+                        statistics = data.statistics
+                    )
+                }
+                single<SearchRepository> { FakeSearchRepository(data.photos, data.collections, data.users) }
+                // Tests press these buttons too: nothing gets into the gallery, and the wallpaper stays.
+                single<DownloadRepository> { FakeDownloadRepository(data.downloads, canReveal = false) }
+                single<WallpaperRepository> { FakeWallpaperRepository() }
+                single<RequestStatsRepository> {
+                    FakeRequestStatsRepository(data.requestStats).apply { days = data.days }
+                }
             }
         )
     }

@@ -89,7 +89,8 @@ class FakeCollectionRepository(
             isPrivate = isPrivate == true,
             user = SampleData.currentUser
         )
-        stored.update { it + created }
+        // The newest is the first, like at the backend.
+        stored.update { collections -> listOf(created) + collections }
 
         return Response.Success(created)
     }
