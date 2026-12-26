@@ -141,6 +141,16 @@ class FeedScreenTest {
         }
     }
 
+    /** The filters are behind a button, and the list alone does not tell that it is a filtered one. */
+    @Test
+    fun buttonOfTheFiltersCountsTheChosenOnes() = screenTest(
+        screen = {
+            Feed(Searching.copy(filters = SearchFilters(color = PhotoColor.Green, order = SearchOrder.Latest)))
+        }
+    ) {
+        onNodeWithText("2").assertIsDisplayed()
+    }
+
     @Test
     fun chosenFiltersAreMarked() = screenTest(
         window = TestWindow.Tablet,

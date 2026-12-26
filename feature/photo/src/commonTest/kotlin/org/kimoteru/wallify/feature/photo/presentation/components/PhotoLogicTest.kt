@@ -207,6 +207,22 @@ class PhotoLogicTest {
         assertTrue(intentNavigator.openedUrls.isEmpty())
     }
 
+    /** A phone has no way to the folder of a photo. */
+    @Test
+    fun savedPhotoIsOpenedWhereItsFolderCannotBeShown() = runTest(dispatcher) {
+        downloadRepository.canReveal = false
+        settingsRepository.settings.value = UserSettings(downloadImageQuality = ImageQuality.High)
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+        logic.obtainUiEvent(UiEvent.Download)
+        downloadRepository.change("photo-High") { copy(status = DownloadStatus.Done) }
+
+        logic.obtainUiEvent(UiEvent.Download)
+
+        assertEquals(listOf("photo-High"), downloadRepository.opened)
+        assertTrue(downloadRepository.revealed.isEmpty())
+    }
+
     @Test
     fun downloadButtonFollowsTheChosenQuality() = runTest(dispatcher) {
         settingsRepository.settings.value = UserSettings(downloadImageQuality = ImageQuality.High)
