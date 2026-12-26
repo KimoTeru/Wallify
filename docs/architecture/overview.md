@@ -104,6 +104,7 @@ flowchart TB
     data --> datastore
     data --> storage
     data --> platform
+    platform --> model
     infra -.-> common
     business -.-> common
     ui -.-> common

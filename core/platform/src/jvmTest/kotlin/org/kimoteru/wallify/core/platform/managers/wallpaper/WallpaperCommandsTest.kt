@@ -1,10 +1,16 @@
 package org.kimoteru.wallify.core.platform.managers.wallpaper
 
+import java.awt.Color
+import java.awt.image.BufferedImage
 import java.io.File
 import java.util.Base64
+import javax.imageio.ImageIO
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
 
 /** Nothing is run here: a test must not change the desktop of the one who runs it. */
 class WallpaperCommandsTest {
@@ -28,6 +34,37 @@ class WallpaperCommandsTest {
         assertEquals("powershell", command.first())
         assertTrue("\$env:$PICTURE_VARIABLE" in script)
         assertTrue("lake" !in script)
+    }
+
+    /** The left half of the photo is red, the right one is blue. */
+    @Test
+    fun onlyTheFramedPartIsWritten() {
+        val folder = createTempDirectory("wallify-wallpaper").toFile()
+        val photo = BufferedImage(400, 200, BufferedImage.TYPE_INT_RGB).apply {
+            createGraphics().run {
+                color = Color.RED
+                fillRect(0, 0, 200, 200)
+                color = Color.BLUE
+                fillRect(200, 0, 200, 200)
+                dispose()
+            }
+        }
+        val source = File(folder, "photo.jpg").also { ImageIO.write(photo, "jpg", it) }
+        val target = File(folder, "wallpaper.jpg")
+
+        writePart(source, WallpaperCrop(left = 0.5f, top = 0f, right = 1f, bottom = 0.5f), target)
+
+        val written = ImageIO.read(target)
+        folder.deleteRecursively()
+        assertEquals(200 to 100, written.width to written.height)
+        assertTrue(Color(written.getRGB(100, 50)).run { blue > 200 && red < 50 })
+    }
+
+    @Test
+    fun everySystemHasItsOwnLockScreen() {
+        assertEquals(LockScreenWallpaper.SameAsHome, lockScreenOf("Mac OS X"))
+        assertEquals(LockScreenWallpaper.InSettings, lockScreenOf("Windows 11"))
+        assertEquals(LockScreenWallpaper.Unknown, lockScreenOf("Linux"))
     }
 
     @Test

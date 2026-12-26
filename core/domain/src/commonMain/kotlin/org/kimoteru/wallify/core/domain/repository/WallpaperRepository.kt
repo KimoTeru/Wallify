@@ -2,12 +2,20 @@ package org.kimoteru.wallify.core.domain.repository
 
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperChange
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 
-/** Puts photos on the desktop. The work goes on when the screen of the photo is closed. */
+/** Puts photos on the desktop and on the lock screen. The work goes on when the screen of the photo is closed. */
 interface WallpaperRepository {
+
+    val lockScreen: LockScreenWallpaper
+
+    /** Width / height of the screen the photo will fill. */
+    val screenRatio: Float
 
     /** The running change or the last successful one; `null` before the first and after a failed one. */
     val change: StateFlow<WallpaperChange?>
@@ -16,12 +24,21 @@ interface WallpaperRepository {
     val results: SharedFlow<WallpaperResult>
 
     /** Another photo takes the place of the one being set; the same photo is not set twice at once. */
-    fun set(photo: Photo)
+    fun set(photo: Photo, placement: WallpaperPlacement)
+
+    /** The page of the system for [LockScreenWallpaper.InSettings]. */
+    suspend fun openLockScreenSettings(): Response<Unit>
 }
 
 sealed interface WallpaperResult {
     val photo: Photo
 
     data class Changed(override val photo: Photo) : WallpaperResult
-    data class Failed(override val photo: Photo, val error: ResponseError) : WallpaperResult
+
+    /** [placement] is what was asked for, so the change can be repeated. */
+    data class Failed(
+        override val photo: Photo,
+        val placement: WallpaperPlacement,
+        val error: ResponseError
+    ) : WallpaperResult
 }

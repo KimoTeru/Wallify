@@ -239,7 +239,7 @@ class RootGraphLogic(
             )
 
             is WallpaperResult.Failed -> if (!result.error.isUnauthorized) {
-                showErrorWithRetry(result.error) { wallpaperRepository.set(result.photo) }
+                showErrorWithRetry(result.error) { wallpaperRepository.set(result.photo, result.placement) }
             }
         }
     }

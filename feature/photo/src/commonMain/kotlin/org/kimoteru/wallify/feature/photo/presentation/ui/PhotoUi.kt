@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -33,13 +34,20 @@ import org.kimoteru.wallify.core.model.photo.UpdatePhotoExif
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoLocation
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
+import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.base.BaseContract.UiEvent
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_both
+import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_home
+import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
@@ -47,6 +55,7 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBesidePanel
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoEditOverlay
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoSheetContent
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.WallpaperSetup
 
 object PhotoContract {
     /**
@@ -63,6 +72,30 @@ object PhotoContract {
         val placeholderKey: String,
         val colorArgb: Long?,
         val aspectRatio: Float
+    )
+
+    /** The screens the photo goes to, in the order of the choice. */
+    enum class WallpaperTargetUi(val screens: Set<WallpaperScreen>, val label: StringResource) {
+        Home(setOf(WallpaperScreen.Home), Res.string.wallpaper_home),
+        Lock(setOf(WallpaperScreen.Lock), Res.string.wallpaper_lock),
+        Both(WallpaperScreen.entries.toSet(), Res.string.wallpaper_both)
+    }
+
+    /**
+     * The photo while it is being framed for the screens of [target], whose width / height is [screenRatio]. Only a
+     * lock screen of its own can be chosen apart. The clock on them shows [time]. With [hasSameFrame] both screens get
+     * the same part of the photo, without it each has its own.
+     */
+    @Immutable
+    data class WallpaperUi(
+        val lockScreen: LockScreenWallpaper,
+        val screenRatio: Float,
+        val time: DeviceTime,
+        val hasSameFrame: Boolean = true,
+        val target: WallpaperTargetUi = when (lockScreen) {
+            LockScreenWallpaper.Own, LockScreenWallpaper.SameAsHome -> WallpaperTargetUi.Both
+            LockScreenWallpaper.InSettings, LockScreenWallpaper.Unknown -> WallpaperTargetUi.Home
+        }
     )
 
     /** Fields of the form of an own photo. */
@@ -139,6 +172,8 @@ object PhotoContract {
         val canReveal: Boolean = false,
         /** The step of putting this photo on the desktop; `null` if it is neither being set nor the last one set. */
         val wallpaperStage: WallpaperStage? = null,
+        /** The photo being framed for the screens, `null` while the setup is closed. */
+        val wallpaper: WallpaperUi? = null,
         /** Weight of the original file; `null` until the image server tells it. */
         val originalSizeBytes: Long? = null,
         val currentUserId: String? = null,
@@ -162,7 +197,14 @@ object PhotoContract {
 
         /** The download button: starts the download, opens the list while it runs, shows the saved file after it. */
         data object Download : UiEvent
-        data object SetWallpaper : UiEvent
+
+        /** The wallpaper button: the user frames the photo and chooses the screens. */
+        data object ShowWallpaper : UiEvent
+        data object HideWallpaper : UiEvent
+        data class ChooseWallpaperTarget(val target: WallpaperTargetUi) : UiEvent
+        data class ChangeSameFrame(val isSame: Boolean) : UiEvent
+        data class SetWallpaper(val placement: WallpaperPlacement) : UiEvent
+        data object OpenLockScreenSettings : UiEvent
         data object OpenSource : UiEvent
         data object Share : UiEvent
         data object OpenAuthor : UiEvent
@@ -256,6 +298,18 @@ fun PhotoUi(
                 image = image,
                 uiState = uiState,
                 scroll = sheetScroll,
+                obtainEvent = obtainEvent
+            )
+        }
+    }
+
+    val wallpaper = uiState.wallpaper
+    val wallpaperImage = uiState.image
+    if (wallpaper != null && wallpaperImage != null) {
+        ScreenOverlay {
+            WallpaperSetup(
+                image = wallpaperImage,
+                wallpaper = wallpaper,
                 obtainEvent = obtainEvent
             )
         }

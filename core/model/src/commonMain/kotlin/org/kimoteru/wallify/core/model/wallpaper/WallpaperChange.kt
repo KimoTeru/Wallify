@@ -8,6 +8,36 @@ data class WallpaperChange(
     val stage: WallpaperStage
 )
 
+/** Where a wallpaper is seen. */
+enum class WallpaperScreen { Home, Lock }
+
+/** The part of a photo that fills the screen: its edges as shares of the sides, 0…1 from the top left. */
+data class WallpaperCrop(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+)
+
+/** The screens the photo goes to and how the user has framed it for each of them. */
+data class WallpaperPlacement(val crops: Map<WallpaperScreen, WallpaperCrop>)
+
+/** What a system lets an app do with the picture of the lock screen. */
+enum class LockScreenWallpaper {
+
+    /** The app sets it apart from the home screen. */
+    Own,
+
+    /** It is always the picture of the desktop. */
+    SameAsHome,
+
+    /** Only the user sets it, in the settings of the system. */
+    InSettings,
+
+    /** There is no common way to it. */
+    Unknown
+}
+
 /** The steps the user sees: only the download has a length that can be told. */
 sealed interface WallpaperStage {
 

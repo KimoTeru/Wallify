@@ -232,6 +232,14 @@
     <!-- Message where the system has no share menu: the link is in the clipboard instead -->
     <string name="photo_link_copied">The link is copied</string>
     <!-- Button that downloads the photo -->
+    <string name="photo_action_share">Share</string>
+
+    <string name="photo_action_source">Unsplash</string>
+
+    <string name="photo_action_edit">Edit</string>
+
+    <string name="photo_action_open">Open</string>
+
     <string name="photo_download">Download</string>
     <!-- The same button while the photo is downloaded and the weight is not known yet; opens the downloads -->
     <string name="photo_downloading">Downloading…</string>
@@ -288,6 +296,38 @@
     <!-- Message after the photo was put on the desktop, seen on any screen -->
     <string name="photo_wallpaper_set">The wallpaper has changed</string>
     <!-- Section title: the numbers of the file of a photo -->
+    <string name="wallpaper_hint">Drag and enlarge the photo</string>
+
+    <string name="wallpaper_home">Home screen</string>
+
+    <string name="wallpaper_lock">Lock screen</string>
+
+    <string name="wallpaper_both">Both</string>
+
+    <string name="wallpaper_same_frame">Same framing for both</string>
+
+    <string name="wallpaper_apply">Set</string>
+
+    <string name="wallpaper_lock_same">The lock screen shows the picture of the desktop.</string>
+
+    <string name="wallpaper_lock_in_settings">The system lets only you change the lock screen. First set the photo on the desktop: it is saved to the downloads, and you can choose it in the settings.</string>
+
+    <!-- Today on the picture of a screen; %1$s is the day of the week, %2$d is the day of the month, %3$s is the month -->
+    <string name="wallpaper_date">%1$s, %3$s %2$d</string>
+    <!-- Days of the week inside a date, from Monday -->
+    <string-array name="wallpaper_weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string name="wallpaper_open_settings">Lock screen settings</string>
+
+    <string name="wallpaper_settings_failed">The settings did not open</string>
+
     <string name="photo_file">File</string>
     <!-- Caption of the number of megapixels of a photo -->
     <string name="photo_megapixels">Resolution</string>

@@ -1,19 +1,28 @@
 package org.kimoteru.wallify.core.platform.managers.wallpaper
 
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
 import java.io.File
 import java.util.Base64
 import java.util.concurrent.TimeUnit
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriteParam
 import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.files.appDirectory
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.responseOf
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.koin.core.annotation.Singleton
 
 /**
  * The system reads the picture from its file again (after a restart, on another desktop), so the wallpaper has its own
- * copy: the user may delete the one in the downloads. A picture has its own file name: with the same one macOS keeps
- * showing the old picture.
+ * copy, and only the framed part of the photo: the user may delete the one in the downloads. A picture has its own
+ * file name, another part of the same photo too: with the same one macOS keeps showing the old picture.
  *
  * shortcut: the pictures set before stay in the folder, another desktop may still show them; clean it when it grows.
  */
@@ -22,25 +31,49 @@ class JvmWallpaperSetter(
     private val dispatchers: AppDispatchers
 ) : WallpaperSetter {
 
-    override suspend fun set(location: String, name: String): Response<Unit> = withContext(dispatchers.io) {
+    private val osName: String = System.getProperty("os.name")
+
+    override val lockScreen: LockScreenWallpaper = lockScreenOf(osName)
+
+    override val screenRatio: Float
+        get() = runCatching {
+            GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.displayMode
+                .run { width.toFloat() / height }
+        }.getOrDefault(USUAL_SCREEN_RATIO)
+
+    /** The lock screen is never asked for apart here ([lockScreen]). */
+    override suspend fun set(
+        location: String,
+        name: String,
+        placement: WallpaperPlacement
+    ): Response<Unit> = withContext(dispatchers.io) {
         responseOf {
             // The name comes from the backend: nothing in it may lead out of the folder.
             val fileName = name.filter { char -> char.isLetterOrDigit() || char == '-' || char == '_' }
-            val picture = File(File(appDirectory(), DIRECTORY).apply { mkdirs() }, "$fileName.jpg")
-            File(location).copyTo(picture, overwrite = true)
+            val crop = placement.crops.getValue(WallpaperScreen.Home)
+            val folder = File(appDirectory(), DIRECTORY).apply { mkdirs() }
+            val picture = File(folder, "$fileName-${crop.hashCode()}.jpg")
+            writePart(source = File(location), crop = crop, target = picture)
 
             wallpaperCommands(
-                osName = System.getProperty("os.name"),
+                osName = osName,
                 desktop = System.getenv("XDG_CURRENT_DESKTOP").orEmpty(),
                 picture = picture
             ).forEach { command -> run(command, picture) }
         }
     }
 
-    private fun run(command: List<String>, picture: File) {
+    override suspend fun openLockScreenSettings(): Response<Unit> = withContext(dispatchers.io) {
+        responseOf {
+            check(lockScreen == LockScreenWallpaper.InSettings) { "$osName has no page for the lock screen" }
+            run(LockScreenSettings)
+        }
+    }
+
+    private fun run(command: List<String>, picture: File? = null) {
         val process = ProcessBuilder(command)
             .redirectErrorStream(true)
-            .apply { environment()[PICTURE_VARIABLE] = picture.absolutePath }
+            .apply { picture?.let { environment()[PICTURE_VARIABLE] = it.absolutePath } }
             .start()
         process.outputStream.close()
 
@@ -56,6 +89,10 @@ class JvmWallpaperSetter(
     private companion object {
         const val DIRECTORY = "wallpapers"
         const val TIMEOUT_SECONDS = 20L
+        const val USUAL_SCREEN_RATIO = 1.6f
+
+        /** The empty name is the title of the window `start` would open. */
+        val LockScreenSettings = listOf("cmd", "/c", "start", "", "ms-settings:lockscreen")
     }
 }
 
@@ -88,7 +125,50 @@ ${'$'}user32 = Add-Type -MemberDefinition ${'$'}code -Name Wallpaper -Namespace 
 if (-not ${'$'}user32::SystemParametersInfo(20, 0, ${'$'}env:$PICTURE_VARIABLE, 3)) { exit 1 }
 """
 
+/** On a screen nobody tells it from the original. */
+private const val PICTURE_QUALITY = 0.95f
+
 private const val GNOME_BACKGROUND = "org.gnome.desktop.background"
+
+/** Reads only the [crop] of [source]: the whole original may take hundreds of megabytes in memory. */
+internal fun writePart(source: File, crop: WallpaperCrop, target: File) {
+    val part = checkNotNull(ImageIO.createImageInputStream(source)) { "The photo cannot be read" }.use { input ->
+        val reader = ImageIO.getImageReaders(input).asSequence().firstOrNull() ?: error("The photo cannot be read")
+        try {
+            reader.input = input
+            val area = crop.toPixels(reader.getWidth(0), reader.getHeight(0))
+            val param = reader.defaultReadParam.apply {
+                sourceRegion = Rectangle(area.left, area.top, area.width, area.height)
+            }
+            reader.read(0, param)
+        } finally {
+            reader.dispose()
+        }
+    }
+
+    val writer = ImageIO.getImageWritersByFormatName("jpg").next()
+    try {
+        // An older and longer file would keep its tail.
+        target.delete()
+        ImageIO.createImageOutputStream(target).use { output ->
+            writer.output = output
+            val param = writer.defaultWriteParam.apply {
+                compressionMode = ImageWriteParam.MODE_EXPLICIT
+                compressionQuality = PICTURE_QUALITY
+            }
+            writer.write(null, IIOImage(part, null, null), param)
+        }
+    } finally {
+        writer.dispose()
+    }
+}
+
+/** macOS shows the picture of the desktop on its lock screen; Windows has one of its own that the user chooses. */
+internal fun lockScreenOf(osName: String): LockScreenWallpaper = when {
+    osName.startsWith("Mac") -> LockScreenWallpaper.SameAsHome
+    osName.startsWith("Windows") -> LockScreenWallpaper.InSettings
+    else -> LockScreenWallpaper.Unknown
+}
 
 /** What to run to put [picture] on the desktop. Its path is never a part of a script. */
 internal fun wallpaperCommands(osName: String, desktop: String, picture: File): List<List<String>> = when {

@@ -232,6 +232,14 @@
     <!-- Message where the system has no share menu: the link is in the clipboard instead -->
     <string name="photo_link_copied">Ссылка скопирована</string>
     <!-- Button that downloads the photo -->
+    <string name="photo_action_share">Поделиться</string>
+
+    <string name="photo_action_source">Unsplash</string>
+
+    <string name="photo_action_edit">Изменить</string>
+
+    <string name="photo_action_open">Открыть</string>
+
     <string name="photo_download">Скачать</string>
     <!-- The same button while the photo is downloaded and the weight is not known yet; opens the downloads -->
     <string name="photo_downloading">Скачивается…</string>
@@ -278,7 +286,7 @@
     <!-- Section title: the description, the place, the size and the downloads of a photo -->
     <string name="photo_about">О фото</string>
     <!-- Button that puts the photo on the desktop or on the home screen of a phone -->
-    <string name="photo_set_wallpaper">На рабочий стол</string>
+    <string name="photo_set_wallpaper">Установить обои</string>
     <!-- The same button while the photo is asked for -->
     <string name="photo_wallpaper_preparing">Готовим фото…</string>
     <!-- The same button while the system takes the picture -->
@@ -288,6 +296,38 @@
     <!-- Message after the photo was put on the desktop, seen on any screen -->
     <string name="photo_wallpaper_set">Обои поменялись</string>
     <!-- Section title: the numbers of the file of a photo -->
+    <string name="wallpaper_hint">Двигайте и приближайте фото</string>
+
+    <string name="wallpaper_home">Рабочий стол</string>
+
+    <string name="wallpaper_lock">Блокировка</string>
+
+    <string name="wallpaper_both">Оба</string>
+
+    <string name="wallpaper_same_frame">Одинаковый кадр</string>
+
+    <string name="wallpaper_apply">Установить</string>
+
+    <string name="wallpaper_lock_same">Экран блокировки показывает ту же картинку, что и рабочий стол.</string>
+
+    <string name="wallpaper_lock_in_settings">Экран блокировки можно поменять только в настройках системы. Сначала установите фото на рабочий стол: оно сохранится в загрузки, и вы выберете его там.</string>
+
+    <!-- Today on the picture of a screen; %1$s is the day of the week, %2$d is the day of the month, %3$s is the month -->
+    <string name="wallpaper_date">%1$s, %2$d %3$s</string>
+    <!-- Days of the week inside a date, from Monday -->
+    <string-array name="wallpaper_weekdays">
+        <item>понедельник</item>
+        <item>вторник</item>
+        <item>среда</item>
+        <item>четверг</item>
+        <item>пятница</item>
+        <item>суббота</item>
+        <item>воскресенье</item>
+    </string-array>
+    <string name="wallpaper_open_settings">Настройки экрана блокировки</string>
+
+    <string name="wallpaper_settings_failed">Не удалось открыть настройки</string>
+
     <string name="photo_file">Файл</string>
     <!-- Caption of the number of megapixels of a photo -->
     <string name="photo_megapixels">Разрешение</string>

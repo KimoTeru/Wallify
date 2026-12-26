@@ -26,26 +26,35 @@ import org.kimoteru.wallify.core.model.photo.UpdatePhotoExif
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoLocation
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperChange
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.testing.data.collection
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeClipboardManager
+import org.kimoteru.wallify.core.testing.fake.FakeClockFormat
 import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakePhotoRepository
 import org.kimoteru.wallify.core.testing.fake.FakeShareManager
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
+import org.kimoteru.wallify.core.testing.fake.FakeTimeZoneProvider
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditField
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperTargetUi
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -64,7 +73,7 @@ class PhotoLogicTest {
         photos = listOf(photo())
     )
     private val settingsRepository = FakeUserSettingsRepository()
-    private val wallpaperRepository = FakeWallpaperRepository()
+    private var wallpaperRepository = FakeWallpaperRepository()
     private val shareManager = FakeShareManager()
     private val clipboardManager = FakeClipboardManager()
     private val downloadRepository = FakeDownloadRepository()
@@ -235,7 +244,9 @@ class PhotoLogicTest {
         val logic = createLogic()
         assertNull(logic.uiState.value.wallpaperStage)
 
-        logic.obtainUiEvent(UiEvent.SetWallpaper)
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        logic.obtainUiEvent(UiEvent.SetWallpaper(OnLock))
+        logic.obtainUiEvent(UiEvent.HideWallpaper)
         assertEquals(listOf("photo"), wallpaperRepository.requested)
 
         listOf(WallpaperStage.Downloading(0.5f), WallpaperStage.Applying, WallpaperStage.Done).forEach { stage ->
@@ -243,8 +254,77 @@ class PhotoLogicTest {
             assertEquals(stage, logic.uiState.value.wallpaperStage)
         }
 
-        wallpaperRepository.set(photo(id = "other"))
+        wallpaperRepository.set(photo(id = "other"), OnLock)
         assertNull(logic.uiState.value.wallpaperStage)
+    }
+
+    @Test
+    fun framedPartGoesToTheChosenScreens() = runTest(dispatcher) {
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        assertEquals(WallpaperTargetUi.Both, logic.uiState.value.wallpaper?.target)
+
+        logic.obtainUiEvent(UiEvent.ChangeSameFrame(isSame = false))
+        assertEquals(false, logic.uiState.value.wallpaper?.hasSameFrame)
+
+        logic.obtainUiEvent(UiEvent.ChooseWallpaperTarget(WallpaperTargetUi.Lock))
+        logic.obtainUiEvent(UiEvent.SetWallpaper(OnLock))
+        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        assertEquals(
+            listOf(OnLock),
+            wallpaperRepository.placements
+        )
+        assertNull(logic.uiState.value.wallpaper)
+    }
+
+    @Test
+    fun clockOnTheScreensGoesWhileTheyAreSeen() = runTest(dispatcher) {
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        assertEquals(0, logic.uiState.value.wallpaper?.time?.minute)
+
+        time.now += MINUTE_MILLIS
+        dispatcher.scheduler.advanceTimeBy(MINUTE_MILLIS + 1)
+        assertEquals(1, logic.uiState.value.wallpaper?.time?.minute)
+        logic.obtainUiEvent(UiEvent.HideWallpaper)
+    }
+
+    @Test
+    fun wallpaperBeingSetIsNotChosenAgain() = runTest(dispatcher) {
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        wallpaperRepository.change.value = WallpaperChange(photo = photo(), stage = WallpaperStage.Applying)
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        assertNull(logic.uiState.value.wallpaper)
+
+        wallpaperRepository.change.value = WallpaperChange(photo = photo(), stage = WallpaperStage.Done)
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        assertNotNull(logic.uiState.value.wallpaper)
+        logic.obtainUiEvent(UiEvent.HideWallpaper)
+    }
+
+    @Test
+    fun lockScreenOfTheSystemIsLeftToItsSettings() = runTest(dispatcher) {
+        wallpaperRepository = FakeWallpaperRepository(lockScreen = LockScreenWallpaper.InSettings)
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        logic.obtainUiEvent(UiEvent.ShowWallpaper)
+        assertEquals(WallpaperTargetUi.Home, logic.uiState.value.wallpaper?.target)
+
+        logic.obtainUiEvent(UiEvent.OpenLockScreenSettings)
+        assertEquals(1, wallpaperRepository.settingsOpened)
+        // The clock of the open setup would keep the virtual time running for ever.
+        logic.obtainUiEvent(UiEvent.HideWallpaper)
+
+        wallpaperRepository.settingsFailure = ResponseError(message = "no such page")
+        logic.obtainUiEvent(UiEvent.OpenLockScreenSettings)
+        notifierManager.awaitShown()
     }
 
     @Test
@@ -400,6 +480,8 @@ class PhotoLogicTest {
         assertEquals(listOf<PhotoNavigationEvent>(PhotoNavigationEvent.OpenSearch("lake")), events)
     }
 
+    private val time = FakeTimeProvider()
+
     private fun createLogic(): PhotoLogic = PhotoLogic(
         photoId = "photo",
         photoRepository = photoRepository,
@@ -408,12 +490,18 @@ class PhotoLogicTest {
         collectionRepository = collectionRepository,
         observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers),
         wallpaperRepository = wallpaperRepository,
+        deviceClock = DeviceClock(time, FakeTimeZoneProvider(), FakeClockFormat()),
         shareManager = shareManager,
         clipboardManager = clipboardManager,
         notifierManager = notifierManager
     ).apply { onCreate() }
 
     private companion object {
+        const val MINUTE_MILLIS = 60_000L
+        val OnLock = WallpaperPlacement(
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.25f, top = 0f, right = 0.5f, bottom = 1f))
+        )
+
         val FAILURE = ResponseError(message = "down", code = 500)
     }
 }
