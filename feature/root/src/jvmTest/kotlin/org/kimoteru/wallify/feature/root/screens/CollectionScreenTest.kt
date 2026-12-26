@@ -69,6 +69,49 @@ class CollectionScreenTest {
         events.assertNext(UiEvent.SaveEdit)
     }
 
+    @Test
+    fun similarCollectionOpens() = screenTest(
+        screen = { Collection(Related.copy(related = listOf(collectionCard("8", "Ocean")))) }
+    ) {
+        press("Ocean")
+        events.assertNext(UiEvent.OpenCollection("8"))
+
+        press("Jane Example")
+        events.assertNext(UiEvent.OpenAuthor)
+    }
+
+    @Test
+    fun similarCollectionsTellThatThereAreNoneOrThatTheyFailed() {
+        screenTest(screen = { Collection(Related) }) {
+            onNodeWithText("No similar collections").assertIsDisplayed()
+        }
+        screenTest(screen = { Collection(Related.copy(isRelatedLoading = true)) }) {
+            onNodeWithText("No similar collections").assertDoesNotExist()
+        }
+        screenTest(screen = { Collection(Related.copy(relatedError = ServerError)) }) {
+            press("Try again")
+            events.assertNext(UiEvent.RetryRelated)
+        }
+    }
+
+    @Test
+    fun failedCollectionIsRepeated() = screenTest(
+        screen = { Collection(UiState(isLoading = false, error = ServerError)) }
+    ) {
+        press("Try again")
+
+        events.assertNext(UiEvent.Retry)
+    }
+
+    @Test
+    fun privateCollectionSaysSoWithItsDescription() = screenTest(
+        screen = {
+            Collection(Own.copy(collection = Own.collection?.copy(isPrivate = true, description = "Only the sea")))
+        }
+    ) {
+        listOf("Private", "Only the sea").forEach { onNodeWithText(it).assertIsDisplayed() }
+    }
+
     @Composable
     private fun Collection(state: UiState) = CollectionUi(
         component = object : CollectionComponent {
@@ -92,5 +135,6 @@ class CollectionScreenTest {
             currentUserId = user().id,
             isLoading = false
         )
+        val Related = Own.copy(selectedTab = Tab.Related, isRelatedLoading = false)
     }
 }

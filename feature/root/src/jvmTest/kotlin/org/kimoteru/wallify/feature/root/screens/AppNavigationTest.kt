@@ -62,6 +62,7 @@ import org.kimoteru.wallify.core.domain.repository.WallpaperResult
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.model.download.DownloadStatus
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
@@ -129,6 +130,8 @@ class AppNavigationTest {
     private val settingsRepository = FakeUserSettingsRepository()
     private val wallpaperRepository = FakeWallpaperRepository()
     private val downloadRepository = FakeDownloadRepository()
+    private val shareManager = FakeShareManager()
+    private val intentNavigator = FakeIntentNavigator()
     private val commands = AppCommands(modifierName = "⌘", shiftName = "⇧")
     private val back = BackDispatcher()
     private var feedPhotos = SampleData.photos
@@ -174,6 +177,19 @@ class AppNavigationTest {
             assertTrue(goBack())
             control("All photos").assertIsSelected()
         }
+    }
+
+    @Test
+    fun photoIsActedOnWithTheKeys() = appTest(TestWindow.Desktop) {
+        waitForControl(FEED_PHOTO)
+        tap(FEED_PHOTO)
+        waitForControl("Set as wallpaper")
+
+        listOf(AppCommand.Download, AppCommand.Share, AppCommand.OpenSource).forEach { run(it) }
+
+        assertEquals(1, downloadRepository.downloads.value.size)
+        assertEquals(1, shareManager.sharedUrls.value.size)
+        assertEquals(1, intentNavigator.openedUrls.size)
     }
 
     @Test
@@ -420,6 +436,65 @@ class AppNavigationTest {
     }
 
     @Test
+    fun authorPhotoAndSimilarOnesOpenFromACollection() = appTest(TestWindow.Desktop) {
+        waitForControl("Sea")
+        tap("Sea")
+        waitForControl("Similar")
+
+        // The author stands above the photos.
+        tap("Jane Example")
+        waitForControl("Upload photo")
+        assertTrue(goBack())
+        waitForControl("Similar")
+
+        press("Jane Example", index = 1)
+        waitForControl("Set as wallpaper")
+        assertTrue(goBack())
+        waitForControl("Similar")
+
+        tap("Similar")
+        waitForControl("City")
+        tap("City")
+        waitForControl("Kim Sample")
+    }
+
+    @Test
+    fun photosOpenFromEveryTabAndFromTheDownloads() = appTest {
+        waitForControl(FEED_PHOTO)
+
+        listOf("Curated", "Random").forEach { tab ->
+            tap(tab)
+            waitForControl(FEED_PHOTO)
+            tap(FEED_PHOTO)
+            waitForControl("Set as wallpaper")
+            assertTrue(goBack())
+        }
+
+        downloadRepository.start(SampleData.photos.first(), ImageQuality.High)
+        run(AppCommand.Downloads)
+        waitForControl("Open the photo")
+        tap("Open the photo")
+        waitForControl("Set as wallpaper")
+    }
+
+    @Test
+    fun photoAndCollectionOpenFromAProfile() = appTest(height = 2000f) {
+        waitForControl(FEED_PHOTO)
+        tap("Studio")
+        waitForControl("Photo")
+
+        tap("Photo")
+        waitForControl("Set as wallpaper")
+        assertTrue(goBack())
+        waitForControl("Upload photo")
+
+        press("Collections", index = 1)
+        waitForControl("Drafts")
+        tap("Drafts")
+        waitForControl("Similar")
+    }
+
+    @Test
     fun topicOverTheFeedOpensChosenOnItsTab() = appTest(TestWindow.Desktop) {
         waitForControl("Travel")
 
@@ -615,10 +690,10 @@ class AppNavigationTest {
 
     private val repositories = module {
         single<AppDispatchers> { FakeAppDispatchers(queue) }
-        single<IntentNavigator> { FakeIntentNavigator() }
+        single<IntentNavigator> { intentNavigator }
         single<WallpaperRepository> { wallpaperRepository }
         single { DeviceClock(FakeTimeProvider(), FakeTimeZoneProvider(), FakeClockFormat()) }
-        single<ShareManager> { FakeShareManager() }
+        single<ShareManager> { shareManager }
         // A weak device has no blur: here it would take most of the time (see `screenTest`).
         single<SystemFeatures> { FakeSystemFeatures(deviceTier = DeviceTier.Low) }
         single<ClipboardManager> { FakeClipboardManager() }

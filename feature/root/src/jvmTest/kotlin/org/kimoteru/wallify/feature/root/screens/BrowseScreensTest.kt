@@ -16,11 +16,13 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
@@ -314,6 +316,39 @@ class BrowseScreensTest {
         assertEquals(PhotoContract.UiEvent.HideWallpaper, hide)
         listOf(left to lock.left, right to lock.right, homeLeft to home.left, homeRight to home.right)
             .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
+    }
+
+    /** The form of an own photo: every field is named, and the text goes to its own one. */
+    @Test
+    fun ownPhotoIsEdited() = screenTest(
+        height = 1400f,
+        screen = {
+            var form by remember { mutableStateOf(PhotoContract.EditForm.of(photo())) }
+            Photo(PhotoState.copy(editForm = form)) { event ->
+                if (event is PhotoContract.UiEvent.ChangeEditField) form = form.with(event.field, event.value)
+            }
+        }
+    ) {
+        PhotoContract.EditField.entries.forEachIndexed { index, field ->
+            onAllNodes(hasSetTextAction())[index].performTextReplacement("$index")
+            waitForIdle()
+            events.assertNext(PhotoContract.UiEvent.ChangeEditField(field, "$index"))
+        }
+        listOf("Camera brand", "Camera model").forEach { onNodeWithText(it).assertIsDisplayed() }
+
+        press("Save")
+        events.assertNext(PhotoContract.UiEvent.SaveEdit)
+
+        press("Close")
+        events.assertNext(PhotoContract.UiEvent.HideEdit)
+    }
+
+    @Test
+    fun userWithoutCollectionsIsToldSo() = screenTest(
+        height = SHEET_IN_VIEW,
+        screen = { Photo(PhotoState.copy(collections = emptyList())) }
+    ) {
+        onNodeWithText("You have no collections yet.").performScrollTo().assertIsDisplayed()
     }
 
     /** A wallpaper is downloaded first: only its own button shows that, or one press starts two animations. */
