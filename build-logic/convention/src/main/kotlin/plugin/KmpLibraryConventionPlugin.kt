@@ -4,7 +4,9 @@ import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
 import org.kimoteru.wallify.buildlogic.extension.androidNamespace
@@ -17,6 +19,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply(libsPlugin("androidMultiplatformLibrary"))
         // Without it a multiplatform module gives Android Lint nothing, and `:androidApp:lintDebug` skips it silently.
         pluginManager.apply("com.android.lint")
+
+        // Test classes run in several processes at once. The other half of the processors is for the other modules.
+        tasks.withType<Test>().configureEach {
+            maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+        }
 
         extensions.configure<KotlinMultiplatformExtension> {
             jvm {
