@@ -37,6 +37,19 @@ class RefreshRequestsTest {
         assertEquals(0, received)
     }
 
+    @Test
+    fun requestNobodyHeardDoesNotSilenceTheNextOne() = runTest {
+        var received = 0
+        refreshRequests.request()
+
+        backgroundScope.launch { refreshRequests.requests.collect { received++ } }
+        runCurrent()
+        refreshRequests.request()
+        runCurrent()
+
+        assertEquals(1, received)
+    }
+
     /** The limit of the backend is 50 requests an hour, and a held key repeats itself tens of times in a second. */
     @Test
     fun heldKeyAsksOnce() = runTest {
