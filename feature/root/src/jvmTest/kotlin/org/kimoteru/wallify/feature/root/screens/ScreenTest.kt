@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -18,6 +19,9 @@ import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import kotlin.test.assertEquals
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
+import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 
 /** Window sizes the screens are tested in, in dp: a phone, a tablet, a computer and a phone on its side. */
@@ -33,7 +37,8 @@ private const val PRESS_PAUSE_MILLIS = 320L
 
 /**
  * Draws a screen in memory, without a window, in [languageTag] and lets [block] press its controls. A tall [height]
- * keeps every control of a scrolling screen in view.
+ * keeps every control of a scrolling screen in view. The glass is plain: a blur is drawn here by the processor and
+ * takes most of the time of a test, and nobody looks at the picture.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun screenTest(
@@ -48,8 +53,10 @@ internal fun screenTest(
 ) = runSkikoComposeUiTest(size = Size(window.width, height), density = Density(1f, fontScale)) {
     setContent {
         AppTheme(isDarkTheme = isDarkTheme, languageTag = languageTag, windowCaption = windowCaption) {
-            Box(modifier = Modifier.fillMaxSize().background(AppTheme.color.basic.background)) {
-                screen()
+            CompositionLocalProvider(LocalGlassLook provides GlassLook(material = GlassMaterial.Plain)) {
+                Box(modifier = Modifier.fillMaxSize().background(AppTheme.color.basic.background)) {
+                    screen()
+                }
             }
         }
     }

@@ -67,6 +67,7 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.managers.share.ShareManager
+import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
@@ -618,7 +619,8 @@ class AppNavigationTest {
         single<WallpaperRepository> { wallpaperRepository }
         single { DeviceClock(FakeTimeProvider(), FakeTimeZoneProvider(), FakeClockFormat()) }
         single<ShareManager> { FakeShareManager() }
-        single<SystemFeatures> { FakeSystemFeatures() }
+        // A weak device has no blur: here it would take most of the time (see `screenTest`).
+        single<SystemFeatures> { FakeSystemFeatures(deviceTier = DeviceTier.Low) }
         single<ClipboardManager> { FakeClipboardManager() }
         single<DownloadRepository> { downloadRepository }
         single<NotifierManager> { NotifierManagerImpl() }
