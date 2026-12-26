@@ -17,6 +17,12 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.GlassMode
+import org.kimoteru.wallify.core.model.settings.GlassSettings
+import org.kimoteru.wallify.core.model.settings.HapticSettings
+import org.kimoteru.wallify.core.model.settings.HapticStrength
+import org.kimoteru.wallify.core.model.settings.MotionSettings
 import org.kimoteru.wallify.core.model.settings.PhotoLayout
 import org.kimoteru.wallify.core.model.settings.ScreenLayout
 import org.kimoteru.wallify.core.model.settings.ThemeMode
@@ -24,11 +30,25 @@ import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.stats.DailyRequests
 import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RequestStats
-import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
+import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
+import org.kimoteru.wallify.core.presentation.settings.GraphicsModeUi
+import org.kimoteru.wallify.core.presentation.settings.HapticKindUi
+import org.kimoteru.wallify.core.presentation.settings.MotionUi
 import org.kimoteru.wallify.core.presentation.settings.toPhotoColumns
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
+import org.kimoteru.wallify.core.testing.data.user
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
+import org.kimoteru.wallify.core.testing.fake.FakeRequestStatsRepository
+import org.kimoteru.wallify.core.testing.fake.FakeSystemFeatures
+import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
+import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -66,6 +86,12 @@ class SettingsLogicTest {
         val logic = createLogic()
 
         logic.obtainUiEvent(UiEvent.SelectTheme(ThemeMode.Night.toPresentation()))
+        logic.obtainUiEvent(UiEvent.SelectGlass(GlassMode.Frosted.toPresentation()))
+        logic.obtainUiEvent(UiEvent.ChangeGlass(GlassParameterUi.Blur, percent = 80))
+        logic.obtainUiEvent(UiEvent.SelectAnimationSpeed(AnimationSpeed.Fast.toPresentation()))
+        logic.obtainUiEvent(UiEvent.ToggleMotion(MotionUi.Parallax, isOn = false))
+        logic.obtainUiEvent(UiEvent.SelectHapticStrength(HapticStrength.Light.toPresentation()))
+        logic.obtainUiEvent(UiEvent.ToggleHaptic(HapticKindUi.Gestures, isOn = false))
         logic.obtainUiEvent(UiEvent.SelectPhotoLayout(PhotoLayout.Grid.toPresentation()))
         logic.obtainUiEvent(UiEvent.SelectPhotoColumns(3.toPhotoColumns()))
         logic.obtainUiEvent(UiEvent.SelectScreenLayout(ScreenLayout.Medium.toPresentation()))
@@ -79,6 +105,11 @@ class SettingsLogicTest {
             UserSettings(
                 languageTag = "en",
                 themeMode = ThemeMode.Night,
+                glassMode = GlassMode.Frosted,
+                glass = GlassSettings(blur = 80),
+                animationSpeed = AnimationSpeed.Fast,
+                motion = MotionSettings(parallax = false),
+                haptics = HapticSettings(strength = HapticStrength.Light, gestures = false),
                 photoLayout = PhotoLayout.Grid,
                 photoColumns = 3,
                 screenLayout = ScreenLayout.Medium,
@@ -89,6 +120,51 @@ class SettingsLogicTest {
             settingsRepository.settings.value
         )
         assertEquals(ThemeMode.Night.toPresentation(), logic.uiState.value.themeMode)
+    }
+
+    @Test
+    fun kindsOfMotionAreNotOfferedWithTheAnimationsOff() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+        assertTrue(logic.uiState.value.isMotionAvailable)
+
+        logic.obtainUiEvent(UiEvent.SelectAnimationSpeed(AnimationSpeed.Off.toPresentation()))
+        runCurrent()
+
+        assertFalse(logic.uiState.value.isMotionAvailable)
+        assertEquals(MotionSettings(), settingsRepository.settings.value.motion)
+    }
+
+    @Test
+    fun onlyLiquidGlassHasRefractionAndHighlights() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+        assertEquals(GlassParameterUi.entries, logic.uiState.value.glassParameters)
+
+        logic.obtainUiEvent(UiEvent.SelectGlass(GlassMode.Frosted.toPresentation()))
+        runCurrent()
+
+        assertEquals(
+            listOf(GlassParameterUi.Transparency, GlassParameterUi.Blur),
+            logic.uiState.value.glassParameters
+        )
+    }
+
+    @Test
+    fun resetReturnsTheStrengthsOfTheGlassOnly() = runTest(dispatcher) {
+        settingsRepository.settings.value = UserSettings(
+            glassMode = GlassMode.Frosted,
+            glass = GlassSettings(transparency = 10, highlight = 90)
+        )
+        val logic = createLogic()
+        runCurrent()
+        assertTrue(logic.uiState.value.canResetGlass)
+
+        logic.obtainUiEvent(UiEvent.ResetGlass)
+        runCurrent()
+
+        assertEquals(UserSettings(glassMode = GlassMode.Frosted), settingsRepository.settings.value)
+        assertFalse(logic.uiState.value.canResetGlass)
     }
 
     @Test
@@ -174,28 +250,28 @@ class SettingsLogicTest {
         assertEquals(1, authRepository.signOutCalls)
     }
 
-    private fun createLogic(): SettingsLogic = SettingsLogic(
+    @Test
+    fun graphicsDecideWhichGlassIsOffered() = runTest(dispatcher) {
+        val logic = createLogic(DeviceTier.Low)
+        runCurrent()
+        assertNull(logic.uiState.value.glassMode)
+        assertEquals(GraphicsModeUi.Light, logic.uiState.value.deviceGraphics)
+
+        logic.obtainUiEvent(UiEvent.SelectGraphics(GraphicsModeUi.Balanced))
+        runCurrent()
+        assertEquals(listOf(GlassModeUi.Frosted), logic.uiState.value.glassModes)
+
+        logic.obtainUiEvent(UiEvent.SelectGraphics(GraphicsModeUi.Full))
+        runCurrent()
+        assertEquals(GlassModeUi.entries, logic.uiState.value.glassModes)
+    }
+
+    private fun createLogic(tier: DeviceTier = DeviceTier.High): SettingsLogic = SettingsLogic(
         authRepository = authRepository,
         updateUserSettings = UpdateUserSettingsUseCase(settingsRepository, dispatchers),
         requestStatsRepository = statsRepository,
+        systemFeatures = FakeSystemFeatures(deviceTier = tier),
         userRepository = userRepository,
         observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
     ).apply { onCreate() }
-
-    private fun user(email: String?): User = User(
-        id = "u1",
-        username = "jane",
-        name = "Jane Example",
-        firstName = "Jane",
-        lastName = null,
-        bio = null,
-        location = null,
-        portfolioUrl = null,
-        instagramUsername = null,
-        email = email,
-        totalPhotos = 0,
-        totalCollections = 0,
-        profileImage = null,
-        profileUrl = null
-    )
 }
