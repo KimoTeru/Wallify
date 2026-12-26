@@ -64,36 +64,19 @@ class JvmWallpaperSetter(
                 osName = osName,
                 desktop = System.getenv("XDG_CURRENT_DESKTOP").orEmpty(),
                 picture = picture
-            ).forEach { command -> run(command, picture) }
+            ).forEach { command -> runCommand(command, picture) }
         }
     }
 
     override suspend fun openLockScreenSettings(): Response<Unit> = withContext(dispatchers.io) {
         responseOf {
             check(lockScreen == LockScreenWallpaper.InSettings) { "$osName has no page for the lock screen" }
-            run(LockScreenSettings)
+            runCommand(LockScreenSettings)
         }
-    }
-
-    private fun run(command: List<String>, picture: File? = null) {
-        val process = ProcessBuilder(command)
-            .redirectErrorStream(true)
-            .apply { picture?.let { environment()[PICTURE_VARIABLE] = it.absolutePath } }
-            .start()
-        process.outputStream.close()
-
-        if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            error("${command.first()} did not finish in time")
-        }
-
-        val output = process.inputStream.bufferedReader().readText()
-        check(process.exitValue() == 0) { "${command.first()} failed: $output" }
     }
 
     private companion object {
         const val DIRECTORY = "wallpapers"
-        const val TIMEOUT_SECONDS = 20L
         const val USUAL_SCREEN_RATIO = 1.6f
 
         /** The empty name is the title of the window `start` would open. */
@@ -129,6 +112,8 @@ public static extern bool SystemParametersInfo(int action, int param, string pat
 ${'$'}user32 = Add-Type -MemberDefinition ${'$'}code -Name Wallpaper -Namespace Wallify -PassThru
 if (-not ${'$'}user32::SystemParametersInfo(20, 0, ${'$'}env:$PICTURE_VARIABLE, 3)) { exit 1 }
 """
+
+private const val TIMEOUT_SECONDS = 20L
 
 /** On a screen nobody tells it from the original. */
 private const val PICTURE_QUALITY = 0.95f
@@ -209,6 +194,23 @@ internal fun writePart(source: File, crop: WallpaperCrop, target: File) {
     } finally {
         writer.dispose()
     }
+}
+
+/** Waits for [command] and throws what it has said when it fails. */
+internal fun runCommand(command: List<String>, picture: File? = null) {
+    val process = ProcessBuilder(command)
+        .redirectErrorStream(true)
+        .apply { picture?.let { environment()[PICTURE_VARIABLE] = it.absolutePath } }
+        .start()
+    process.outputStream.close()
+
+    if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+        process.destroyForcibly()
+        error("${command.first()} did not finish in time")
+    }
+
+    val output = process.inputStream.bufferedReader().readText()
+    check(process.exitValue() == 0) { "${command.first()} failed: $output" }
 }
 
 /** macOS shows the picture of the desktop on its lock screen; Windows has one of its own that the user chooses. */

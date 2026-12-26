@@ -8,11 +8,18 @@ import javax.imageio.ImageIO
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
+import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 
-/** Nothing is run here: a test must not change the desktop of the one who runs it. */
+/** No command of these is run here: a test must not change the desktop of the one who runs it. */
 class WallpaperCommandsTest {
 
     private val picture = File("/tmp/my \"photos\"/lake.jpg")
@@ -101,5 +108,33 @@ class WallpaperCommandsTest {
         assertEquals(listOf(listOf("plasma-apply-wallpaperimage", picture.absolutePath)), kde)
         assertEquals(listOf("picture-uri", "picture-uri-dark"), gnome.map { command -> command[3] })
         assertTrue(gnome.all { command -> command.last().startsWith("file:///tmp/my%20") })
+    }
+
+    /** Java itself stands for a command of the system: it is there wherever the tests run. */
+    @Test
+    fun failedCommandTellsWhatItHasSaid() {
+        val java = File(System.getProperty("java.home"), "bin/java").path
+
+        runCommand(listOf(java, "-version"), picture)
+        val failure = assertFailsWith<IllegalStateException> { runCommand(listOf(java, "-there-is-no-such-option")) }
+
+        assertTrue("there-is-no-such-option" in failure.message.orEmpty())
+    }
+
+    /** It ends at the photo that cannot be read, before anything is asked of the system. */
+    @Test
+    fun missingPhotoIsAnErrorAndNotAWallpaper() = runBlocking<Unit> {
+        val home = System.setProperty("user.home", createTempDirectory("wallify-wallpaper").toString())
+        try {
+            val setter = JvmWallpaperSetter(AppDispatchersImpl())
+            val placement = WallpaperPlacement(
+                crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f))
+            )
+
+            assertIs<Response.Error>(setter.set("there is no such file.jpg", "lake", placement))
+            assertTrue(setter.screenRatio > 0f)
+        } finally {
+            System.setProperty("user.home", home)
+        }
     }
 }

@@ -29,6 +29,11 @@ class JvmAuthBrowser(
         val browser = desktop.value
         check(browser.isSupported(Desktop.Action.BROWSE)) { "The system cannot open a browser" }
 
+        awaitRedirect { browser.browse(URI(authorizationUrl)) }
+    }
+
+    /** The address the browser comes back with after [openBrowser], or `null` when the user does not finish. */
+    internal suspend fun awaitRedirect(openBrowser: () -> Unit): String? {
         val redirect = CompletableDeferred<String>()
         val server = HttpServer.create(InetSocketAddress(InetAddress.getByName(LOOPBACK_HOST), PORT), 0)
         server.createContext(CALLBACK_PATH) { exchange ->
@@ -41,8 +46,8 @@ class JvmAuthBrowser(
         }
         server.start()
 
-        try {
-            browser.browse(URI(authorizationUrl))
+        return try {
+            openBrowser()
             withTimeoutOrNull(WAIT_TIMEOUT) { redirect.await() }
         } finally {
             server.stop(0)
