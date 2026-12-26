@@ -1,0 +1,3 @@
+<resources>
+    <color name="launch_background">@color/launch_background_night</color>
+</resources>

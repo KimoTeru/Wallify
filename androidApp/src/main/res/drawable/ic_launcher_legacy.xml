@@ -1,24 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#000000"
-        android:pathData="M28,4 L80,4 C93.255,4 104,14.745 104,28 L104,80 C104,93.255 93.255,104 80,104 L28,104 C14.745,104 4,93.255 4,80 L4,28 C4,14.745 14.745,4 28,4 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M32.42,37.68 L41.94,71.68 L47.02,71.68 L37.5,37.68 Z M34.49,41.08 L42.11,68.28 L44.95,68.28 L37.33,41.08 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M47.13,71.68 L57.13,48.56 L51.35,48.56 L41.83,71.68 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M50.87,48.56 L60.87,71.68 L66.17,71.68 L56.65,48.56 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M66.06,71.68 L75.58,37.68 L70.5,37.68 L60.98,71.68 Z M65.89,68.28 L73.51,41.08 L70.67,41.08 L63.05,68.28 Z" />
+    <path android:pathData="M28,4 L80,4 C93.255,4 104,14.745 104,28 L104,80 C104,93.255 93.255,104 80,104 L28,104 C14.745,104 4,93.255 4,80 L4,28 C4,14.745 14.745,4 28,4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#0A0B10"
+                android:endX="0"
+                android:endY="108"
+                android:startColor="#1A1D2B"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.35"
+        android:scaleY="1.35">
+        <path
+            android:pathData="M43.92,66.96 L54,48.24"
+            android:strokeWidth="9.36"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#8A4DF5"
+                    android:endX="0"
+                    android:endY="66.96"
+                    android:startColor="#E45BC0"
+                    android:startX="0"
+                    android:startY="41.04"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M64.08,66.96 L75.6,41.04"
+            android:strokeWidth="9.36"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#FF7A6B"
+                    android:endX="0"
+                    android:endY="66.96"
+                    android:startColor="#FFC062"
+                    android:startX="0"
+                    android:startY="41.04"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M32.4,41.04 L43.92,66.96"
+            android:strokeWidth="9.36"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#6A5CFF"
+                    android:endX="0"
+                    android:endY="66.96"
+                    android:startColor="#7FB2FF"
+                    android:startX="0"
+                    android:startY="41.04"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M54,48.24 L64.08,66.96"
+            android:strokeWidth="9.36"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#FF6F7D"
+                    android:endX="0"
+                    android:endY="66.96"
+                    android:startColor="#F05FB5"
+                    android:startX="0"
+                    android:startY="41.04"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+    </group>
 </vector>

@@ -1,0 +1,8 @@
+HSPLorg/kimoteru/wallify/**->**(**)**
+HSPLdev/chrisbanes/haze/**->**(**)**
+HSPLcom/arkivanov/decompose/**->**(**)**
+HSPLcoil3/compose/**->**(**)**
+HSPLorg/jetbrains/compose/resources/**->**(**)**
+Lorg/kimoteru/wallify/**;
+Ldev/chrisbanes/haze/**;
+Lcom/arkivanov/decompose/**;
