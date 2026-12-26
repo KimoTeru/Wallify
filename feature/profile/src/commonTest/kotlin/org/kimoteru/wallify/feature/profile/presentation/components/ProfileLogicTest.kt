@@ -20,11 +20,18 @@ import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
-import org.kimoteru.wallify.core.model.collection.PhotoCollection
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.testing.data.user
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
+import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
+import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
@@ -38,7 +45,6 @@ class ProfileLogicTest {
     private val dispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(dispatcher)
     private val userRepository = FakeUserRepository()
-    private val collectionRepository = FakeCollectionRepository()
     private val intentNavigator = FakeIntentNavigator()
     private val notifierManager = FakeNotifierManager()
 
@@ -95,6 +101,19 @@ class ProfileLogicTest {
     }
 
     @Test
+    fun statisticsAreAskedForOnlyOnTheOwnProfile() = runTest(dispatcher) {
+        userRepository.currentUser.value = user()
+
+        createLogic(ProfileTarget.Username("kim"))
+        runCurrent()
+        assertTrue(userRepository.statisticsRequests.isEmpty())
+
+        createLogic(ProfileTarget.CurrentUser)
+        runCurrent()
+        assertEquals(listOf("jane"), userRepository.statisticsRequests)
+    }
+
+    @Test
     fun ownNameOpenedFromAPhotoIsTheOwnProfile() = runTest(dispatcher) {
         userRepository.currentUser.value = user()
         userRepository.user.value = Resource.Success(user())
@@ -122,22 +141,66 @@ class ProfileLogicTest {
     }
 
     @Test
-    fun openedCollectionStaysBehindThePhotosTab() = runTest(dispatcher) {
+    fun collectionOpensOverTheProfileAndItsTabStays() = runTest(dispatcher) {
         val logic = createLogic(ProfileTarget.Username("kim"))
-        backgroundScope.launch { logic.collectionPhotos.collect {} }
+        val events = mutableListOf<ProfileNavigationEvent>()
+        backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
+
         logic.obtainUiEvent(UiEvent.SelectTab(Tab.Collections))
-        logic.obtainUiEvent(UiEvent.OpenCollection(collection(id = 7)))
+        logic.obtainUiEvent(UiEvent.OpenCollection(collectionId = "7"))
         runCurrent()
-        assertEquals(listOf(7), collectionRepository.photoRequests)
 
-        logic.obtainUiEvent(UiEvent.SelectTab(Tab.Photos))
-        assertNull(logic.uiState.value.shownCollection)
+        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenCollection("7")), events)
+        assertEquals(Tab.Collections, logic.uiState.value.selectedTab)
+    }
 
-        logic.obtainUiEvent(UiEvent.SelectTab(Tab.Collections))
-        assertEquals(7, logic.uiState.value.shownCollection?.id)
+    @Test
+    fun photoOpensItsScreen() = runTest(dispatcher) {
+        val logic = createLogic(ProfileTarget.Username("kim"))
+        val events = mutableListOf<ProfileNavigationEvent>()
+        backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.CloseCollection)
-        assertNull(logic.uiState.value.shownCollection)
+        logic.obtainUiEvent(UiEvent.OpenPhoto("lake"))
+        runCurrent()
+
+        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenPhoto("lake")), events)
+    }
+
+    @Test
+    fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
+        val logic = createLogic(ProfileTarget.Username("kim"))
+
+        logic.obtainUiEvent(UiEvent.ListRefreshError(list = 1, error = FAILURE, hasItems = true))
+        assertNotNull(notifierManager.awaitShown().onAction)()
+        runCurrent()
+        assertEquals(setOf(1L), logic.uiState.value.listRetries)
+
+        logic.obtainUiEvent(UiEvent.ListRefreshRetried(list = 1))
+        assertTrue(logic.uiState.value.listRetries.isEmpty())
+    }
+
+    @Test
+    fun filtersAskForThePhotosAgain() = runTest(dispatcher) {
+        val logic = createLogic(ProfileTarget.Username("kim"))
+        backgroundScope.launch { logic.photos.collect {} }
+        runCurrent()
+
+        logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Landscape))
+        runCurrent()
+        logic.obtainUiEvent(UiEvent.SelectOrder(UserPhotosOrder.Views))
+        runCurrent()
+        logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Landscape))
+        runCurrent()
+
+        assertEquals(
+            listOf<Pair<PhotoOrientation?, UserPhotosOrder?>>(
+                null to UserPhotosOrder.Latest,
+                PhotoOrientation.Landscape to UserPhotosOrder.Latest,
+                PhotoOrientation.Landscape to UserPhotosOrder.Views,
+                null to UserPhotosOrder.Views
+            ),
+            userRepository.photoFilters
+        )
     }
 
     @Test
@@ -231,36 +294,8 @@ class ProfileLogicTest {
     private fun createLogic(target: ProfileTarget): ProfileLogic = ProfileLogic(
         target = target,
         userRepository = userRepository,
-        collectionRepository = collectionRepository,
         observeUserSettings = ObserveUserSettingsUseCase(FakeUserSettingsRepository(), dispatchers)
     ).apply { onCreate() }
-
-    private fun user(id: String = "u1", username: String = "jane"): User = User(
-        id = id,
-        username = username,
-        name = "Jane Example",
-        firstName = "Jane",
-        lastName = null,
-        bio = null,
-        location = null,
-        portfolioUrl = null,
-        instagramUsername = null,
-        email = null,
-        totalPhotos = 0,
-        totalCollections = 0,
-        profileImage = null,
-        profileUrl = null
-    )
-
-    private fun collection(id: Int): PhotoCollection = PhotoCollection(
-        id = id,
-        title = "Collection $id",
-        description = null,
-        totalPhotos = 0,
-        isPrivate = false,
-        coverPhoto = null,
-        user = null
-    )
 
     private companion object {
         val FAILURE = ResponseError(message = "down", code = 500)

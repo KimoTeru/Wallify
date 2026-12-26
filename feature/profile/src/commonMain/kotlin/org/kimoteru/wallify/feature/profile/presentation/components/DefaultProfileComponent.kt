@@ -4,8 +4,8 @@ import androidx.paging.PagingData
 import com.arkivanov.decompose.ComponentContext
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.presentation.base.BaseDefaultComponent
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.CollectionCardUi
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.koin.core.component.get
@@ -15,7 +15,8 @@ class DefaultProfileComponent(
     componentContext: ComponentContext,
     target: ProfileTarget,
     navigateBack: (() -> Unit)?,
-    private val openPhoto: (photoId: String) -> Unit
+    private val openPhoto: (photoId: String) -> Unit,
+    private val openCollection: (collectionId: String) -> Unit
 ) : BaseDefaultComponent<ProfileLogic, UiState, UiEvent, ProfileNavigationEvent>(
     componentContext = componentContext,
     navigateBack = navigateBack
@@ -30,11 +31,10 @@ class DefaultProfileComponent(
 
     override val collections: Flow<PagingData<CollectionCardUi>> = logic.collections
 
-    override val collectionPhotos: Flow<PagingData<PhotoCardUi>> = logic.collectionPhotos
-
     override fun obtainNavigateEvent(event: ProfileNavigationEvent) {
         when (event) {
             is ProfileNavigationEvent.OpenPhoto -> openPhoto(event.photoId)
+            is ProfileNavigationEvent.OpenCollection -> openCollection(event.collectionId)
         }
     }
 }
