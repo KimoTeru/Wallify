@@ -20,6 +20,9 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         // Without it a multiplatform module gives Android Lint nothing, and `:androidApp:lintDebug` skips it silently.
         pluginManager.apply("com.android.lint")
 
+        // The report of all modules is put together by the root project.
+        if (providers.gradleProperty("coverage").isPresent) pluginManager.apply(libsPlugin("kover"))
+
         // Test classes run in several processes at once. The other half of the processors is for the other modules.
         tasks.withType<Test>().configureEach {
             maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
