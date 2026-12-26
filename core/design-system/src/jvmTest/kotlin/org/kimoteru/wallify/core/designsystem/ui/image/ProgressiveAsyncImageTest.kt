@@ -55,6 +55,7 @@ class ProgressiveAsyncImageTest {
 
     private var lowUrl by mutableStateOf(LOW.first)
     private var highUrl by mutableStateOf(HIGH.first)
+    private var isSettled = false
 
     @AfterTest
     fun tearDown() = SingletonImageLoader.reset()
@@ -112,6 +113,18 @@ class ProgressiveAsyncImageTest {
         assertFalse(LOW_AGAIN.first in requests)
     }
 
+    /** The splash waits for the photo of the day, and without a network it never comes. */
+    @Test
+    fun imageThatFailedIsSettledToo() = imageTest {
+        answers.getValue(LOW.first).completeExceptionally(IllegalStateException("no network"))
+        mainClock.advanceTimeBy(LONG)
+        assertFalse(isSettled)
+
+        answers.getValue(HIGH.first).completeExceptionally(IllegalStateException("no network"))
+        mainClock.advanceTimeBy(LONG)
+        assertTrue(isSettled)
+    }
+
     private fun imageTest(block: ComposeUiTest.() -> Unit) = runComposeUiTest {
         SingletonImageLoader.setUnsafe(imageLoader)
         mainClock.autoAdvance = false
@@ -123,7 +136,8 @@ class ProgressiveAsyncImageTest {
                     lowUrl = lowUrl,
                     highUrl = highUrl,
                     placeholderKey = PLACEHOLDER,
-                    photoKey = "photo"
+                    photoKey = "photo",
+                    onSettled = { isSettled = true }
                 )
             }
         }

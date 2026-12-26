@@ -108,9 +108,10 @@ internal fun FeedHome(
     val mode = LocalPhotoGridMode.current
     val emptyText = stringResource(Res.string.common_photos_empty)
 
-    // The first thing the user sees after the splash is the photo of the day, not its color.
-    var isPhotoOfTheDayShown by remember { mutableStateOf(false) }
-    ReportContentShown { isPhotoOfTheDayShown || (photos.itemCount == 0 && !photos.isRefreshing) }
+    // The first thing the user sees after the splash is the photo of the day, not its color. A failed one is not
+    // waited for.
+    var isPhotoOfTheDaySettled by remember { mutableStateOf(false) }
+    ReportContentShown { isPhotoOfTheDaySettled || (photos.itemCount == 0 && !photos.isRefreshing) }
 
     HeaderPhotoGrid(
         modifier = Modifier.fillMaxSize(),
@@ -133,7 +134,7 @@ internal fun FeedHome(
                 topics = topics,
                 collections = showcase,
                 contentPadding = contentPadding,
-                onPhotoOfTheDayShown = { isPhotoOfTheDayShown = true },
+                onPhotoOfTheDaySettled = { isPhotoOfTheDaySettled = true },
                 obtainEvent = obtainEvent
             )
         }
@@ -162,7 +163,7 @@ private fun Showcase(
     topics: LazyPagingItems<TopicCardUi>,
     collections: LazyPagingItems<CollectionCardUi>,
     contentPadding: PaddingValues,
-    onPhotoOfTheDayShown: () -> Unit,
+    onPhotoOfTheDaySettled: () -> Unit,
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appSize = AppTheme.size
@@ -186,7 +187,7 @@ private fun Showcase(
                     card = photoOfTheDay,
                     scrolledPx = scrolledPx,
                     contentPadding = contentPadding,
-                    onImage = onPhotoOfTheDayShown,
+                    onSettled = onPhotoOfTheDaySettled,
                     onClick = { id -> obtainEvent(UiEvent.OpenPhoto(id)) }
                 )
 
@@ -231,7 +232,7 @@ private fun PhotoOfTheDay(
     card: PhotoCardUi?,
     scrolledPx: () -> Int,
     contentPadding: PaddingValues,
-    onImage: () -> Unit,
+    onSettled: () -> Unit,
     onClick: (photoId: String) -> Unit
 ) {
     val appColor = AppTheme.color
@@ -272,7 +273,7 @@ private fun PhotoOfTheDay(
             color = card.colorArgb?.let(::Color),
             lowUrl = card.lowImageUrl,
             highUrl = card.largeImageUrl ?: card.imageUrl,
-            onImage = onImage
+            onSettled = onSettled
         )
 
         Column(

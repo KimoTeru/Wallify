@@ -47,7 +47,7 @@ private const val UNSEEN_ALPHA = 0.01f
  *   same photo other addresses in another answer: a screen that takes a photo from a list first passes its id.
  * - [highUrl] from the memory cache shows at once. The small one is not requested either when it is the same address.
  * - The lower image is let go after the fade, so a card never holds two images.
- * - [onImage] is called when there is a picture, not the color alone: it is loaded or was in memory.
+ * - [onSettled] is called when there is a picture, not the color alone, or when [highUrl] has failed.
  *
  * The images are sized by the view, so a large address never decodes at its full size.
  */
@@ -60,7 +60,7 @@ fun ProgressiveAsyncImage(
     placeholderKey: String? = null,
     photoKey: Any? = lowUrl ?: highUrl,
     contentScale: ContentScale = ContentScale.Crop,
-    onImage: () -> Unit = {}
+    onSettled: () -> Unit = {}
 ) {
     val appColor = AppTheme.color
     val appDuration = AppTheme.durationAnim
@@ -87,7 +87,7 @@ fun ProgressiveAsyncImage(
                 url = lowUrl,
                 duration = appDuration.smallExtra,
                 contentScale = contentScale,
-                onLoaded = { onImage() }
+                onLoaded = { onSettled() }
             )
         }
 
@@ -98,8 +98,9 @@ fun ProgressiveAsyncImage(
                 contentScale = contentScale,
                 onLoaded = { image ->
                     lastShown.image = image
-                    onImage()
+                    onSettled()
                 },
+                onFailed = onSettled,
                 onShown = {
                     standIn = null
                     isLowShown = false
@@ -119,6 +120,7 @@ private fun FadingAsyncImage(
     duration: Int,
     contentScale: ContentScale,
     onLoaded: (Image) -> Unit = {},
+    onFailed: () -> Unit = {},
     onShown: () -> Unit = {}
 ) {
     val currentOnShown by rememberUpdatedState(onShown)
@@ -150,7 +152,8 @@ private fun FadingAsyncImage(
         onSuccess = { state ->
             onLoaded(state.result.image)
             source = state.result.dataSource
-        }
+        },
+        onError = { onFailed() }
     )
 }
 
