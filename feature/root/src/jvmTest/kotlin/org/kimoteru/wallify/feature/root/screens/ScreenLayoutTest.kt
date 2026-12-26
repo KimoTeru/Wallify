@@ -75,16 +75,18 @@ class ScreenLayoutTest {
         val problems = buildList {
             TestWindow.entries.forEach { window ->
                 listOf("en", "ru").forEach { language ->
-                    listOf(1f, 2f).forEach { fontScale ->
+                    Looks.forEach { (isDarkTheme, fontScale) ->
                         screenTest(
                             window = window,
                             languageTag = language,
-                            isDarkTheme = language == "en",
+                            isDarkTheme = isDarkTheme,
                             fontScale = fontScale,
                             screen = screen
                         ) {
                             waitForIdle()
-                            cutTexts().forEach { text -> add("$window $language x$fontScale: $text") }
+                            cutTexts().forEach { text ->
+                                add("$window $language dark=$isDarkTheme x$fontScale: $text")
+                            }
                         }
                     }
                 }
@@ -222,6 +224,9 @@ class ScreenLayoutTest {
     )
 
     private companion object {
+        /** Night or day and the scale of the font: the colors change no sizes, so the largest font needs only one. */
+        val Looks = listOf(true to 1f, false to 1f, true to 2f)
+
         const val ROUNDING_PX = 2
         const val LONG_NAME ="Jane Example of the Very Long Family Name"
         val HasTextLayout = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
