@@ -125,6 +125,27 @@ class BrowseScreensTest {
     }
 
     @Test
+    fun firstSetIsWaitedForWithoutAMessage() = screenTest(
+        screen = { Random(RandomContract.UiState(isLoading = true)) }
+    ) {
+        onNodeWithText("Try again").assertDoesNotExist()
+        control("Refresh").assertIsNotEnabled()
+    }
+
+    @Test
+    fun wallpaperOfAComputerIsTriedOnItsWideScreen() = screenTest(
+        window = TestWindow.Desktop,
+        screen = {
+            val state = wallpaperState(LockScreenWallpaper.SameAsHome)
+            Photo(state.copy(wallpaper = state.wallpaper?.copy(screenRatio = 1.6f)))
+        }
+    ) {
+        press("Set")
+
+        assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
+    }
+
+    @Test
     fun failedRandomPhotosOfferARepeat() = screenTest(
         screen = { Random(RandomContract.UiState(error = ServerError)) }
     ) {
