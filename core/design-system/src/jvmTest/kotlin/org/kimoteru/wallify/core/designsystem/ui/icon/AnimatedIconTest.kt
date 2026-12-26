@@ -1,10 +1,13 @@
 package org.kimoteru.wallify.core.designsystem.ui.icon
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -77,6 +81,37 @@ class AnimatedIconTest {
 
             assertFalse(isArrowInPlace(OUTER_ICON))
         }
+    }
+
+    /** A transition of screens ends with the screen moved to another place of the tree: nothing new is shown then. */
+    @Test
+    fun movedIconIsNotDrawnAnew() {
+        var isMoved by mutableStateOf(false)
+
+        iconTest(
+            content = {
+                val icon = remember {
+                    movableContentOf { AppIcon(modifier = Modifier.testTag(OUTER_ICON), icon = AppIcons.Check) }
+                }
+                if (isMoved) Row { icon() } else Column { icon() }
+            }
+        ) {
+            mainClock.advanceTimeBy(LONG)
+            val drawn = inkOfTheIcon()
+            assertTrue(drawn > 0)
+
+            isMoved = true
+            repeat(3) { mainClock.advanceTimeByFrame() }
+
+            assertEquals(drawn, inkOfTheIcon())
+        }
+    }
+
+    private fun ComposeUiTest.inkOfTheIcon(): Int {
+        val pixels = onNodeWithTag(OUTER_ICON).captureToImage().toPixelMap()
+        val background = pixels[0, 0]
+
+        return (0 until pixels.width).sumOf { x -> (0 until pixels.height).count { y -> pixels[x, y] != background } }
     }
 
     @Test
