@@ -4,13 +4,16 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeSystemFeatures
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -39,7 +42,7 @@ class SplashLogicTest {
 
     @Test
     fun endOfTheAnimationGoesOnOnce() = runTest(dispatcher) {
-        val logic = SplashLogic()
+        val logic = SplashLogic(FakeSystemFeatures())
         val events = mutableListOf<SplashNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
@@ -47,19 +50,11 @@ class SplashLogicTest {
 
         assertEquals(listOf<SplashNavigationEvent>(SplashNavigationEvent.Next), events)
     }
-}
 
-private class FakeAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
-    override val io: CoroutineDispatcher = dispatcher
-    override val main: CoroutineDispatcher = dispatcher
-    override val default: CoroutineDispatcher = dispatcher
-    override val unconfined: CoroutineDispatcher = dispatcher
-}
+    @Test
+    fun screenKnowsAboutTheSplashOfTheSystemFromTheStart() {
+        val logic = SplashLogic(FakeSystemFeatures(hasSystemSplash = true))
 
-private class FakeIntentNavigator : IntentNavigator {
-    override fun openAppSettings() = Unit
-
-    override fun openNotificationSettings() = Unit
-
-    override fun openUrl(url: String) = Unit
+        assertTrue(logic.uiState.value.hasSystemSplash)
+    }
 }

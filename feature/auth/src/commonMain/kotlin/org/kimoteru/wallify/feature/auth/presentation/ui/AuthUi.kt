@@ -1,5 +1,7 @@
 package org.kimoteru.wallify.feature.auth.presentation.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
@@ -69,6 +72,7 @@ fun AuthUi(
 ) {
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
+    val appDurationAnim = AppTheme.durationAnim
     val appPadding = AppTheme.padding
     val appSize = AppTheme.size
     val appTypography = AppTheme.typography
@@ -88,9 +92,12 @@ fun AuthUi(
         contentAlignment = Alignment.Center
     ) {
         GlassCard(
-            modifier = Modifier.widthIn(max = appSize.panel.dialogWidth),
+            modifier = Modifier
+                .enteringBlock()
+                .widthIn(max = appSize.panel.dialogWidth)
+                .animateContentSize(tween(appDurationAnim.small)),
             level = GlassLevel.Standard,
-            corners = appCorner.large + appCorner.medium
+            corners = appCorner.panel
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
