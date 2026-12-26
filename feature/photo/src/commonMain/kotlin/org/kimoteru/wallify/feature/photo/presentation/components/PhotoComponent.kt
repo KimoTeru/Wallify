@@ -3,32 +3,56 @@ package org.kimoteru.wallify.feature.photo.presentation.components
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
 import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.common.response.getOrNull
+import org.kimoteru.wallify.core.common.response.onError
 import org.kimoteru.wallify.core.common.response.successData
 import org.kimoteru.wallify.core.domain.repository.CollectionRepository
+import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.PhotoRepository
 import org.kimoteru.wallify.core.domain.repository.UserRepository
+import org.kimoteru.wallify.core.domain.repository.WallpaperRepository
 import org.kimoteru.wallify.core.domain.usecase.invoke
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.collection.CollectionPhotoChange
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
+import org.kimoteru.wallify.core.model.download.DownloadStatus
+import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
+import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
+import org.kimoteru.wallify.core.platform.managers.share.ShareManager
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
+import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.errors.CollectionApiError
+import org.kimoteru.wallify.core.presentation.errors.PhotoApiError
 import org.kimoteru.wallify.core.presentation.photo.aspectRatioOrNull
 import org.kimoteru.wallify.core.presentation.photo.forQuality
+import org.kimoteru.wallify.core.presentation.photo.forScreen
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.downloads_file_gone
+import org.kimoteru.wallify.core.resources.generated.resources.photo_attribution
+import org.kimoteru.wallify.core.resources.generated.resources.photo_link_copied
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
@@ -42,21 +66,26 @@ interface PhotoComponent : BaseComponent<UiState, UiEvent>
 
 /**
  * Loads the whole photo and the signed-in user's collections independently, so a failing extra never hides the photo.
- * The download goes through the browser: the logic reports the download to the backend and opens the address of the
- * file.
+ * The download and the wallpaper belong to the app ([DownloadRepository], [WallpaperRepository]): they go on when the
+ * screen is closed, and the root tells how they ended.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class PhotoLogic(
     @InjectedParam private val photoId: String,
     private val photoRepository: PhotoRepository,
+    private val downloadRepository: DownloadRepository,
     private val userRepository: UserRepository,
     private val collectionRepository: CollectionRepository,
     private val observeUserSettings: ObserveUserSettingsUseCase,
+    private val wallpaperRepository: WallpaperRepository,
+    private val shareManager: ShareManager,
+    private val clipboardManager: ClipboardManager,
+    private val notifierManager: NotifierManager
 ) : BaseLogic<UiState, UiEvent, PhotoNavigationEvent>() {
 
     override val uiState: StateFlow<UiState>
-        field = MutableStateFlow(UiState())
+        field = MutableStateFlow(UiState(canReveal = downloadRepository.canReveal))
 
     /** Every change follows the photo in the database again, and the backend is asked again (a retry). */
     private val photoReloadKey = MutableStateFlow(0)
@@ -81,6 +110,30 @@ class PhotoLogic(
                     }
             }
 
+            // The same photo in another quality is another file, so the button follows the chosen one.
+            launch {
+                combine(
+                    downloadRepository.downloads,
+                    observeUserSettings().mapDistinctBy { settings -> settings.downloadImageQuality }
+                ) { downloads, quality -> downloads.find { it.id == PhotoDownload.idOf(photoId, quality) } }
+                    .distinctUntilChanged()
+                    .collect { download -> updateDownload(download) }
+            }
+
+            launch {
+                wallpaperRepository.change
+                    .mapDistinctBy { change -> change?.takeIf { it.photo.id == photoId }?.stage }
+                    .collect { stage -> updateWallpaperStage(stage) }
+            }
+
+            // Without the weight the panel has no line for it: a failure is not worth a message.
+            launch {
+                uiState
+                    .mapNotNull { state -> state.photo }
+                    .distinctUntilChangedBy { photo -> photo.urls.raw }
+                    .collectLatest { photo -> updateOriginalSize(photoRepository.getOriginalSize(photo).getOrNull()) }
+            }
+
             // The user may still be read from the database when the screen opens (the app restored on a photo).
             launch {
                 userRepository.currentUser
@@ -94,6 +147,12 @@ class PhotoLogic(
                     }
                     .collect { collections -> updateCollections(collections) }
             }
+
+            launch {
+                userRepository.currentUser
+                    .mapDistinctBy { user -> user?.id }
+                    .collect { userId -> updateCurrentUserId(userId) }
+            }
         }
     }
 
@@ -101,12 +160,19 @@ class PhotoLogic(
         when (event) {
             is UiEvent.Retry -> reloadPhoto()
             is UiEvent.Download -> download()
+            is UiEvent.SetWallpaper -> uiState.value.photo?.let(wallpaperRepository::set)
+            is UiEvent.Share -> share()
             is UiEvent.OpenSource -> uiState.value.photo?.htmlUrl?.let(intentNavigator::openUrl)
             is UiEvent.OpenAuthor -> uiState.value.photo?.user?.username?.let { username ->
                 navigate(PhotoNavigationEvent.OpenProfile(username))
             }
 
+            is UiEvent.OpenTag -> navigate(PhotoNavigationEvent.OpenSearch(event.tag))
             is UiEvent.ToggleCollection -> toggleCollection(event.collectionId)
+            is UiEvent.ShowEdit -> updateEditForm(uiState.value.photo?.let(EditForm::of))
+            is UiEvent.HideEdit -> updateEditForm(null)
+            is UiEvent.ChangeEditField -> updateEditForm(uiState.value.editForm?.with(event.field, event.value))
+            is UiEvent.SaveEdit -> saveEdit()
         }
     }
 
@@ -115,26 +181,53 @@ class PhotoLogic(
         photoReloadKey.update { it.inc() }
     }
 
+    /** The button follows the download: it starts it, then leads to the list, then shows the file. */
     private fun download() {
-        if (uiState.value.isDownloading) return
+        val download = uiState.value.download
 
-        coroutineScope.launch {
-            updateIsDownloading(true)
-
-            val quality = observeUserSettings().first().downloadImageQuality
-
-            // The repeat goes through the button again, so it shows the progress too.
-            handleResponseDefault(
-                request = { photoRepository.trackDownload(photoId, quality) },
-                onSuccess = { url -> intentNavigator.openUrl(url) },
-                onRetry = { download() }
-            )
-
-            updateIsDownloading(false)
+        when {
+            download == null || download.status == DownloadStatus.Failed -> startDownload()
+            download.isActive -> navigate(PhotoNavigationEvent.OpenDownloads)
+            else -> showFile(download)
         }
     }
 
-    private fun toggleCollection(collectionId: Int) {
+    private fun startDownload() {
+        val photo = uiState.value.photo ?: return
+
+        coroutineScope.launch {
+            downloadRepository.start(photo, observeUserSettings().first().downloadImageQuality)
+        }
+    }
+
+    /** The file may have been deleted; the button then offers the download again by itself. */
+    private fun showFile(download: PhotoDownload) {
+        coroutineScope.launch {
+            val answer = if (downloadRepository.canReveal) {
+                downloadRepository.reveal(download.id)
+            } else {
+                downloadRepository.open(download.id)
+            }
+
+            answer.onError { notifierManager.showShort(getString(Res.string.downloads_file_gone)) }
+        }
+    }
+
+    /** The link to the original picture itself. Without a share menu in the system it goes to the clipboard. */
+    private fun share() {
+        val photo = uiState.value.photo ?: return
+
+        coroutineScope.launch {
+            val title = getString(Res.string.photo_attribution, photo.user?.name.orEmpty())
+
+            shareManager.shareLink(url = photo.urls.raw, title = title).onError {
+                val copied = getString(Res.string.photo_link_copied)
+                clipboardManager.copyText(photo.urls.raw) { notifierManager.showShort(copied) }
+            }
+        }
+    }
+
+    private fun toggleCollection(collectionId: String) {
         val state = uiState.value
         if (collectionId in state.pendingCollectionIds) return
 
@@ -157,6 +250,34 @@ class PhotoLogic(
             )
 
             removePendingCollection(collectionId)
+        }
+    }
+
+    /** A form without changes closes and costs no request. */
+    private fun saveEdit() {
+        val state = uiState.value
+        val form = state.editForm ?: return
+        val photo = state.photo ?: return
+        if (state.isSaving || !form.isValid) return
+
+        val changes = form.changesTo(photo)
+        if (changes == UpdatePhotoParams()) {
+            updateEditForm(null)
+            return
+        }
+
+        coroutineScope.launch {
+            updateIsSaving(true)
+
+            // The repository writes the answer into the database, and the photo flow brings it here. A failure keeps
+            // the form open with what was typed.
+            handleResponse<Photo, PhotoApiError>(
+                request = { photoRepository.updatePhoto(photoId, changes) },
+                onSuccess = { updateEditForm(null) },
+                onRetry = { saveEdit() }
+            )
+
+            updateIsSaving(false)
         }
     }
 
@@ -191,15 +312,35 @@ class PhotoLogic(
         uiState.update { it.copy(collections = collections) }
     }
 
-    private fun updateIsDownloading(isDownloading: Boolean) {
-        uiState.update { it.copy(isDownloading = isDownloading) }
+    private fun updateCurrentUserId(userId: String?) {
+        uiState.update { it.copy(currentUserId = userId) }
     }
 
-    private fun addPendingCollection(collectionId: Int) {
+    private fun updateEditForm(form: EditForm?) {
+        uiState.update { it.copy(editForm = form) }
+    }
+
+    private fun updateIsSaving(isSaving: Boolean) {
+        uiState.update { it.copy(isSaving = isSaving) }
+    }
+
+    private fun updateDownload(download: PhotoDownload?) {
+        uiState.update { it.copy(download = download) }
+    }
+
+    private fun updateWallpaperStage(stage: WallpaperStage?) {
+        uiState.update { it.copy(wallpaperStage = stage) }
+    }
+
+    private fun updateOriginalSize(bytes: Long?) {
+        uiState.update { it.copy(originalSizeBytes = bytes) }
+    }
+
+    private fun addPendingCollection(collectionId: String) {
         uiState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds + collectionId) }
     }
 
-    private fun removePendingCollection(collectionId: Int) {
+    private fun removePendingCollection(collectionId: String) {
         uiState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds - collectionId) }
     }
 
@@ -219,8 +360,10 @@ class PhotoLogic(
 
     /** The image of the screen: its color, the small version, the chosen one and the one from the list. */
     private fun Photo.toImageUi(detailQuality: ImageQuality, listQuality: ImageQuality): PhotoImageUi = PhotoImageUi(
+        photoId = id,
         lowUrl = urls.forQuality(ImageQuality.Low),
-        highUrl = urls.forQuality(detailQuality),
+        highUrl = urls.forScreen(detailQuality),
+        fullUrl = urls.full,
         placeholderKey = urls.forQuality(listQuality),
         colorArgb = color.toArgbOrNull(),
         aspectRatio = aspectRatioOrNull() ?: SQUARE_RATIO
@@ -229,4 +372,6 @@ class PhotoLogic(
 
 sealed interface PhotoNavigationEvent : BaseNavigationEvent {
     data class OpenProfile(val username: String) : PhotoNavigationEvent
+    data class OpenSearch(val query: String) : PhotoNavigationEvent
+    data object OpenDownloads : PhotoNavigationEvent
 }
