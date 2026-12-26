@@ -1,6 +1,7 @@
 # Wallify
 
-Kotlin Multiplatform application built with Compose Multiplatform, targeting Android and Desktop (JVM).
+Kotlin Multiplatform application built with Compose Multiplatform for three platforms: **Android**, **macOS** and
+**Windows**. The two desktop platforms share one JVM target.
 The project is a photo browser on a modular architecture: networking, session handling, storage, a crystalline glass
 design system (night and day schemes, adaptive phone / tablet / desktop navigation) and the screens: feed with search,
 curated topics, random photos, photo details, photographer profile and settings.
@@ -35,7 +36,7 @@ Library versions live in `gradle/libs.versions.toml`.
 ```
 Wallify/
 ├── androidApp/          # Android entry point
-├── desktopApp/          # Desktop entry point
+├── desktopApp/          # Desktop entry point (macOS and Windows)
 ├── core/
 │   ├── common/          # Response, AppDispatchers, pagination, utilities
 │   ├── model/           # Pure @Serializable models

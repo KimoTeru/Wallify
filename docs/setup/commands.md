@@ -35,7 +35,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ./gradlew detekt                        # ошибки Kotlin и Compose, форматирование; несколько секунд
 ./gradlew :androidApp:lintDebug         # Android Lint приложения и всех модулей
 ./gradlew :androidApp:assembleDebug     # Android
-./gradlew :desktopApp:compileKotlin     # Desktop без запуска
+./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
 ./gradlew :desktopApp:run               # запуск Desktop
 ./gradlew :desktopApp:hotRun --auto     # Desktop с hot reload
 ./gradlew buildRelease                  # release-APK и установщик Desktop для текущей ОС

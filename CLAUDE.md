@@ -1,6 +1,6 @@
 # CLAUDE.md — Wallify
 
-Kotlin Multiplatform (Android + Desktop) приложение на Compose Multiplatform. Архитектура, модули, паттерны и
+Kotlin Multiplatform приложение на Compose Multiplatform для трёх платформ: Android, macOS и Windows. Архитектура, модули, паттерны и
 дизайн-система описаны в `docs/`. Индекс доков подключён в конце этого файла: по таблице «Что когда читать» найди
 строки под задачу и прочитай эти доки до того, как трогать код.
 
@@ -27,7 +27,8 @@ Kotlin Multiplatform (Android + Desktop) приложение на Compose Multi
 ## Правила, которые действуют всегда
 
 1. Общение с пользователем — на русском.
-2. Платформы: Android и Desktop (JVM). В `commonMain` только мультиплатформенные API: без `android.*`, `java.*`,
+2. Платформы: Android, macOS и Windows; две последние — один таргет Desktop (JVM). Изменение должно работать на всех
+   трёх, непроверенную платформу называем в отчёте. В `commonMain` только мультиплатформенные API: без `android.*`, `java.*`,
    `javax.*`; платформенное — `expect`/`actual` в `core:platform` или в `androidMain`/`jvmMain` модуля
    (`architecture/overview.md` § Платформы).
 3. Слои: feature → `presentation`, `domain`, `design-system`; в сеть, базу и хранилища feature не ходит. Данные —
