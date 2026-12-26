@@ -56,6 +56,24 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 signingConfig = signingConfigs.getByName("debug")
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             }
+            // The release build for the `:benchmark` module. It stands on a phone beside the app of the user.
+            buildTypes.create(ProjectConfig.BENCHMARK_BUILD_TYPE) {
+                initWith(buildTypes.getByName("release"))
+                applicationIdSuffix = ProjectConfig.BENCHMARK_ID_SUFFIX
+                isProfileable = true
+                matchingFallbacks += "release"
+            }
+            buildTypes.create(ProjectConfig.PROFILE_BUILD_TYPE) {
+                initWith(buildTypes.getByName(ProjectConfig.BENCHMARK_BUILD_TYPE))
+                isMinifyEnabled = false
+                isShrinkResources = false
+                matchingFallbacks += "release"
+            }
+            sourceSets.getByName(ProjectConfig.PROFILE_BUILD_TYPE) {
+                manifest.srcFile("src/${ProjectConfig.BENCHMARK_BUILD_TYPE}/AndroidManifest.xml")
+                kotlin.directories += "src/${ProjectConfig.BENCHMARK_BUILD_TYPE}/kotlin"
+                res.directories += "src/${ProjectConfig.BENCHMARK_BUILD_TYPE}/res"
+            }
         }
 
         extensions.configure<KotlinAndroidProjectExtension> {

@@ -35,6 +35,7 @@ plugins {
 
 include(":androidApp")
 include(":desktopApp")
+include(":benchmark")
 
 include(":core:common")
 include(":core:platform")

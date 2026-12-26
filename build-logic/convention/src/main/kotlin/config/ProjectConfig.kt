@@ -15,6 +15,16 @@ internal object ProjectConfig {
     const val TARGET_SDK = 37
     const val DESKTOP_MAIN_CLASS = "org.kimoteru.wallify.MainKt"
 
+    /** The release build that the `:benchmark` module measures. */
+    const val BENCHMARK_BUILD_TYPE = "benchmark"
+
+    /** The same with the names of the classes left as they are: a baseline profile is written from it. */
+    const val PROFILE_BUILD_TYPE = "profile"
+    const val BENCHMARK_ID_SUFFIX = ".measured"
+
+    /** Frames of an app are told from outside only since Android 10. */
+    const val BENCHMARK_MIN_SDK = 29
+
     val javaVersion: JavaVersion = JavaVersion.VERSION_11
     val jvmTarget: JvmTarget = JvmTarget.JVM_11
 }

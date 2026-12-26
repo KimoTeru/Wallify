@@ -13,6 +13,8 @@ import org.kimoteru.wallify.buildlogic.extension.androidNamespace
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 
+private const val ANDROID_TEST_TASK = "testAndroidHostTest"
+
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("kotlinMultiplatform"))
@@ -43,12 +45,31 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 }
                 minSdk = ProjectConfig.MIN_SDK
                 compilerOptions.jvmTarget.set(ProjectConfig.jvmTarget)
+
+                if (hasAndroidTests()) {
+                    // A tree of its own: the common tests have run on the JVM already, a second time gives nothing.
+                    withHostTestBuilder { sourceSetTreeName = "androidOnly" }
+                }
             }
             sourceSets.named("commonTest").configure {
                 dependencies {
                     implementation(library("kotlin-test"))
                 }
             }
+            if (hasAndroidTests()) {
+                sourceSets.named("androidHostTest").configure {
+                    dependencies {
+                        implementation(library("kotlin-testJunit"))
+                        implementation(library("robolectric"))
+                    }
+                }
+                tasks.named("allTests").configure { dependsOn(ANDROID_TEST_TASK) }
+                // Every process loads the whole Android anew: one of them is quicker than four, and takes less memory.
+                tasks.withType<Test>().configureEach { if (name == ANDROID_TEST_TASK) maxParallelForks = 1 }
+            }
         }
     }
 }
+
+/** Android code is tested on the computer by Robolectric, in the modules that have such tests. */
+private fun Project.hasAndroidTests(): Boolean = file("src/androidHostTest").isDirectory

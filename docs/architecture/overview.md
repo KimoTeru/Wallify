@@ -9,6 +9,7 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | Модуль | Роль |
 |---|---|
 | `androidApp`, `desktopApp` | Точки входа платформ: окно или `Application`, старт Koin (`@KoinApplication`), создание корневого компонента. Список модулей графа им даёт `applyAppGraph()` в `build-logic` |
+| `benchmark` | Замеры скорости Android-приложения на телефоне снаружи (`code/performance.md`); в приложения не попадает |
 | `feature:root` | Корневой граф: сплэш, вход, фото и чужой профиль поверх вкладок, снекбары; `RootGraphUi(component)` — корневой экран, тему вокруг него задают приложения |
 | `feature:main` | Граф вкладок вошедшего пользователя: лента, подборки, случайные, студия, настройки |
 | `feature:splash`, `feature:auth` | Экраны; `feature:auth` — экран входа, показывается, пока нет сессии |

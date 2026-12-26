@@ -1,8 +1,18 @@
 plugins {
     alias(libs.plugins.wallify.feature)
+    alias(libs.plugins.kotlinxBenchmark)
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
+    jvm {
+        // The screens are measured with the samples of the tests, but apart from them: a benchmark runs for minutes.
+        compilations.create("benchmark") {
+            associateWith(this@jvm.compilations.getByName("main"))
+            associateWith(this@jvm.compilations.getByName("test"))
+        }
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.splash)
@@ -19,6 +29,33 @@ kotlin {
             implementation(libs.compose.uiTest)
             implementation(libs.androidx.navigationEvent.compose)
             implementation(libs.coil.compose)
+            implementation(libs.roborazzi.desktop)
+        }
+        named("jvmBenchmark") {
+            dependencies {
+                implementation(libs.kotlinx.benchmark.runtime)
+            }
+        }
+    }
+}
+
+// The accepted look of the screens lies in git beside the tests: docs/code/testing.md § Снимки экранов.
+roborazzi {
+    outputDir.set(file("src/jvmTest/screenshots"))
+}
+
+// How fast the screens are on a desktop: docs/code/performance.md.
+benchmark {
+    targets {
+        register("jvmBenchmark")
+    }
+    configurations {
+        named("main") {
+            warmups = 5
+            iterations = 5
+            iterationTime = 1
+            iterationTimeUnit = "s"
+            advanced("jvmForks", 1)
         }
     }
 }

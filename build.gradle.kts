@@ -11,6 +11,8 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.kover) apply false
+    alias(libs.plugins.kotlinxBenchmark) apply false
+    alias(libs.plugins.roborazzi) apply false
 }
 
 // Static analysis of the whole repository as one task: it reads the sources without compiling them, so it takes

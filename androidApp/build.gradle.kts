@@ -10,4 +10,7 @@ dependencies {
     // Coil finds its network fetcher at runtime; it loads images through Ktor, which needs an engine.
     implementation(libs.coil.network.ktor)
     implementation(libs.ktor.client.okhttp)
+    // The measured builds show the sample data of the tests.
+    "benchmarkImplementation"(projects.core.testing)
+    "profileImplementation"(projects.core.testing)
 }
