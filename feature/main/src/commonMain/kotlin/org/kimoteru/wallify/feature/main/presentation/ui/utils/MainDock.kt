@@ -1,23 +1,22 @@
 package org.kimoteru.wallify.feature.main.presentation.ui.utils
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.glass.DockScroll
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassDock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
 
-/** The dock of a phone, hidden while the screens scroll down. */
+/** The dock of a phone: it gets smaller and grows back with the scroll of the screens. */
 @Composable
 internal fun MainDock(
     modifier: Modifier = Modifier,
-    visible: Boolean,
+    scroll: DockScroll,
     items: List<GlassNavItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit
@@ -25,23 +24,18 @@ internal fun MainDock(
     val appPadding = AppTheme.padding
     val appSize = AppTheme.size
 
-    AnimatedVisibility(
-        modifier = modifier,
-        visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut()
-    ) {
-        GlassDock(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(
-                    start = appPadding.medium,
-                    end = appPadding.medium,
-                    bottom = appSize.navigation.dockInset
-                ),
-            items = items,
-            selectedIndex = selectedIndex,
-            onSelect = onSelect
-        )
-    }
+    GlassDock(
+        modifier = modifier
+            // A window without the bar of the system still needs a gap at its edge.
+            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = appPadding.small)))
+            .padding(
+                start = appPadding.medium,
+                end = appPadding.medium,
+                bottom = appSize.navigation.dockInset
+            ),
+        items = items,
+        selectedIndex = selectedIndex,
+        squeeze = scroll::squeeze,
+        onSelect = onSelect
+    )
 }
