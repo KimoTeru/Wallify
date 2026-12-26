@@ -24,6 +24,9 @@ secrets.properties
 google-services.json
 GoogleService-Info.plist
 
+# Map of the code, built anew on every start of its MCP server
+graphify-out/
+
 # IDE
 .idea/
 *.iml

@@ -61,6 +61,7 @@ docs/
 | detekt, ktlint, Android Lint: замечание, правило, baseline | `setup/commands.md` § Статический анализ |
 | Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `code/testing.md` |
 | Новый модуль, зависимость, версия, правка `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
+| Карта кода: кто вызывает функцию, что заденет правка, `graphify` | `setup/commands.md` § Карта кода |
 | Адрес бэкенда, ключи, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
 | Новый эндпоинт, модель ответа / запроса, API-класс, источник данных, маппер, репозиторий над бэкендом | `architecture/data.md` § Сеть, § Бэкенд фото, `architecture/layers.md` |
 | Где что лежит, какой модуль от какого зависит, платформенный код | `architecture/overview.md` |
