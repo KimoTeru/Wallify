@@ -40,6 +40,9 @@ case "$relative" in
       check 'Dispatchers\.(IO|Main|Default|Unconfined)' 'AppDispatchers вместо Dispatchers.* (code/code-style.md § Корутины)'
     fi
     check 'System\.currentTimeMillis' 'TimeProvider или kotlin.time.Clock (code/code-style.md § Время)'
+    if [[ "$relative" == */src/*ain/* ]]; then
+      check '^((private|internal|public|lateinit) )*var ' 'глобальных var нет: состояние живёт в экземпляре класса (code/quality.md § Читаемый и проверяемый код)'
+    fi
     check '^import .*\.\*$' 'звёздочные импорты не пишем (code/code-style.md § Форматирование)'
     check 'override fun onCreate\(\) = ' 'onCreate() пишем раскрыто: coroutineScope.launch { launch { … } } (code/presentation.md, п. 8)'
     if [[ "$relative" == feature/* ]]; then
