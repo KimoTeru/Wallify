@@ -17,7 +17,7 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
@@ -106,14 +106,14 @@ fun CollectionsUi(
                 title = stringResource(Res.string.nav_collections),
                 titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
                 titleMaxLines = 1,
-                paddingValues = screenPadding.startHeader,
-                actions = {
-                    GlassIconButton(
-                        icon = AppIcons.Add,
-                        contentDescription = stringResource(Res.string.collection_new),
-                        onClick = { obtainEvent(UiEvent.ShowForm) }
-                    )
-                }
+                paddingValues = screenPadding.startHeader
+            )
+        },
+        action = {
+            GlassActionButton(
+                icon = AppIcons.Add,
+                contentDescription = stringResource(Res.string.collection_new),
+                onClick = { obtainEvent(UiEvent.ShowForm) }
             )
         }
     ) { topPadding ->
@@ -133,7 +133,7 @@ fun CollectionsUi(
                 start = screenPadding.start,
                 top = topPadding,
                 end = screenPadding.end,
-                bottom = screenPadding.bottom
+                bottom = screenPadding.bottomUnderAction
             )
         ) { card ->
             CollectionCard(

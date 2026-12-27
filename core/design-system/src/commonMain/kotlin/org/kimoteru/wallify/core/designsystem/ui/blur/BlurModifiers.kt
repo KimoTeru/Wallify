@@ -86,10 +86,11 @@ fun Modifier.blurSource(): Modifier {
 
     val cover = LocalScreenCover.current
     val hazeState = LocalHazeState.current
+    val key = LocalBlurKey.current
 
     val background = appColor.basic.background
 
-    return applyIfNotNull { hazeState?.let { hazeSource(state = it, inputSharing = HazeInputSharing.Auto) } }
+    return applyIfNotNull { hazeState?.let { hazeSource(it, key = key, inputSharing = HazeInputSharing.Auto) } }
         .drawBehind { drawRect(color = background, alpha = cover?.value ?: 1f) }
 }
 
@@ -121,7 +122,7 @@ internal fun Modifier.frostedBackdrop(level: BlurLevel = BlurLevel.Large): Modif
     // A bar redraws on every frame of the scroll; at its radius the lowest input quality looks the same and costs
     // much less (Haze performance guide).
     return this.hazeBlur(
-        input = HazeInput.Backdrop(hazeState),
+        input = rememberGlassInput(hazeState),
         style = style,
         performanceMode = HazePerformanceMode.Performance
     )
@@ -175,7 +176,7 @@ internal fun Modifier.liquidBackdrop(shape: RoundedCornerShape): Modifier {
     }
 
     return this.hazeGlass(
-        input = HazeInput.Backdrop(hazeState),
+        input = rememberGlassInput(hazeState),
         style = style,
         performanceMode = HazePerformanceMode.Performance
     )

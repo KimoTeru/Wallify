@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
@@ -98,6 +99,40 @@ class BrowseScreensTest {
 
         press("Kim")
         events.assertNext(RandomContract.UiEvent.OpenPhoto("p1"))
+    }
+
+    /** The filters are in the bar, so they are there while the set loads and when it has failed. */
+    @Test
+    fun filtersOfRandomPhotosDoNotWaitForThem() = listOf(
+        RandomContract.UiState(isLoading = true),
+        RandomContract.UiState(error = ServerError)
+    ).forEach { state ->
+        screenTest(screen = { Random(state) }) {
+            press("Portrait")
+            events.assertNext(RandomContract.UiEvent.ToggleOrientation(PhotoOrientation.Portrait))
+        }
+    }
+
+    /** The main action of a list is under the thumb and stays there, however far the list has gone. */
+    @Test
+    fun mainActionStaysAtTheBottom() = mapOf<String, @Composable () -> Unit>(
+        "Refresh" to { SampleScreens.Random(List(40) { index -> card("p$index", "Kim") }) },
+        "New collection" to {
+            SampleScreens.Collections(cards = List(40) { index -> collectionCard("c$index", "Sky") })
+        }
+    ).forEach { (name, screen) ->
+        screenTest(screen = screen) {
+            fun isAtTheBottom() = control(name).fetchSemanticsNode().boundsInRoot.run {
+                top > TestWindow.Phone.height / 2 && left > TestWindow.Phone.width / 2
+            }
+            assertTrue(isAtTheBottom(), name)
+
+            repeat(3) { onRoot().performTouchInput { swipeUp() } }
+            waitForIdle()
+
+            control(name).assertIsDisplayed()
+            assertTrue(isAtTheBottom(), name)
+        }
     }
 
     @Test

@@ -7,6 +7,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeSourceSelection
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
@@ -20,6 +22,29 @@ import org.kimoteru.wallify.core.designsystem.ui.system_bars.SystemBarsGradient
  * Without a state every blur modifier falls back to a plain translucent scrim, so previews and tests keep working.
  */
 internal val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
+
+/**
+ * Tells the content of one screen from another inside the same [BlurHost]: while one tab replaces another, both are
+ * sources. The glass of a screen takes only the content marked with its own key, and glass without a key, the dock
+ * over all of the tabs, takes everything.
+ */
+internal val LocalBlurKey = staticCompositionLocalOf<Any?> { null }
+
+/** What the glass here lies on. */
+@Composable
+internal fun rememberGlassInput(state: HazeState): HazeInput {
+    val key = LocalBlurKey.current
+
+    return remember(state, key) {
+        if (key == null) {
+            HazeInput.Backdrop(state)
+        } else {
+            HazeInput.Backdrop(
+                HazeInput.Sources(state, HazeSourceSelection.Behind.where { source -> source.key == key })
+            )
+        }
+    }
+}
 
 /**
  * The blur scope of one root screen. Inside it the content of the screen is marked with [blurSource]
@@ -66,7 +91,7 @@ fun GlassBackdrop(
     val hazeState = rememberHazeState()
     val hasBlur = LocalGlassLook.current.material != GlassMaterial.Plain
 
-    CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { hasBlur }) {
+    CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { hasBlur }, LocalBlurKey provides null) {
         Box(modifier = modifier) {
             Box(
                 modifier = Modifier

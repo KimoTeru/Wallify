@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.domain.repository.AuthRepository
 import org.kimoteru.wallify.core.domain.repository.CollectionRepository
 import org.kimoteru.wallify.core.domain.repository.ConnectivityRepository
@@ -103,6 +104,7 @@ abstract class AppTest {
     internal val intentNavigator = FakeIntentNavigator()
     internal val commands = AppCommands(modifierName = "⌘", shiftName = "⇧")
     internal var feedPhotos = SampleData.photos
+    internal var allCollections = SampleData.collections
     private val back = BackDispatcher()
 
     @BeforeTest
@@ -116,6 +118,7 @@ abstract class AppTest {
     internal fun appTest(
         window: TestWindow = TestWindow.Phone,
         height: Float = window.height,
+        glass: GlassMaterial = GlassMaterial.Plain,
         overlay: @Composable () -> Unit = {},
         block: SkikoComposeUiTest.() -> Unit
     ) {
@@ -129,6 +132,7 @@ abstract class AppTest {
         screenTest(
             window = window,
             height = height,
+            glass = glass,
             screen = {
                 CompositionLocalProvider(LocalAppCommands provides commands) {
                     RootGraphUi(component = root)
@@ -180,7 +184,7 @@ abstract class AppTest {
         single<PhotoRepository> { FakePhotoRepository(feedPhotos) }
         single<SearchRepository> { FakeSearchRepository() }
         single<TopicRepository> { FakeTopicRepository() }
-        single<CollectionRepository> { FakeCollectionRepository() }
+        single<CollectionRepository> { FakeCollectionRepository(allCollections) }
         single<UserRepository> { FakeUserRepository(currentUser = SampleData.currentUser) }
         single<RequestStatsRepository> { FakeRequestStatsRepository(SampleData.requestStats) }
         single<UserSettingsRepository> { settingsRepository }

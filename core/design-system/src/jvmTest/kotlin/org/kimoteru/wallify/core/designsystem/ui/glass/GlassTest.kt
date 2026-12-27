@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.LayoutDirection
@@ -292,6 +294,28 @@ class GlassTest {
             press("Blue")
 
             assertEquals(listOf("red", "blue"), pressed)
+        }
+    }
+
+    /** The dock gets smaller with the scroll, and the button beside it does the same. Its corner stays in place. */
+    @Test
+    fun actionButtonGetsSmallerWithTheDock() {
+        var squeeze by mutableFloatStateOf(0f)
+        componentTest(
+            content = {
+                CompositionLocalProvider(LocalDockSqueeze provides { squeeze }) {
+                    GlassActionButton(icon = AppIcons.Add, contentDescription = "New", onClick = {})
+                }
+            }
+        ) {
+            val button = { onNode(hasClickAction()).fetchSemanticsNode().boundsInRoot }
+            val whole = button()
+
+            squeeze = 1f
+            waitForIdle()
+
+            assertTrue(button().width < whole.width && button().height < whole.height)
+            assertEquals(whole.bottomRight, button().bottomRight)
         }
     }
 

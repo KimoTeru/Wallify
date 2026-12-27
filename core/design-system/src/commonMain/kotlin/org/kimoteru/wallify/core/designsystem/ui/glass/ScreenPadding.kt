@@ -46,7 +46,9 @@ data class ScreenPadding(
     /** Top of a centered header: beside the window buttons, or under them in a window too narrow for both. */
     val centeredTop: Dp = top,
     /** Top of a panel in the end corner, where Windows and Linux have their window buttons. */
-    val endPanelTop: Dp = top
+    val endPanelTop: Dp = top,
+    /** Bottom of a list with a [GlassActionButton] over it: its last card can be scrolled clear of the button. */
+    val bottomUnderAction: Dp = bottom
 ) {
     /**
      * Margins of a header with a title or a back button: it starts at the same edge as the content under it, below the
@@ -77,6 +79,7 @@ data class ScreenPadding(
 @Composable
 fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
     val appPadding = AppTheme.padding
+    val appSize = AppTheme.size
 
     val layoutDirection = LocalLayoutDirection.current
     val systemBars = WindowInsets.systemBars.asPaddingValues()
@@ -96,11 +99,14 @@ fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
     // The three buttons of Windows on one side and the same room on the other leave a narrow window no search at all.
     val hasRoomBesideButtons = caption.endWidth == 0.dp || rememberWindowType() != WindowType.Compact
 
+    val bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
+
     return ScreenPadding(
         start = start,
         top = top,
         end = end,
-        bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding(),
+        bottom = bottom,
+        bottomUnderAction = bottom + appSize.control.actionButton + appPadding.small,
         headerStart = if (hasRoomBesideButtons) max(start, caption.startWidth) else start,
         headerEnd = if (hasRoomBesideButtons) max(end, caption.endWidth) else end,
         underButtonsTop = if (caption.startWidth > 0.dp || !hasRoomBesideButtons) underButtonsTop else top,

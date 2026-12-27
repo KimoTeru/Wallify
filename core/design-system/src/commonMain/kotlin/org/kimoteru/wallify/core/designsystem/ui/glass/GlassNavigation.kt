@@ -148,7 +148,7 @@ fun GlassDock(
 }
 
 /** The size that may change on every frame: it is read only in the layout. `null` leaves a side as it is. */
-private fun Modifier.sized(
+internal fun Modifier.sized(
     width: (() -> Dp)? = null,
     height: (() -> Dp)? = null
 ): Modifier = layout { measurable, constraints ->

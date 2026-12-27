@@ -35,8 +35,8 @@ internal enum class TestWindow(val width: Float, val height: Float) {
 
 /**
  * Draws a screen in memory, without a window, in [languageTag] and lets [block] press its controls. A tall [height]
- * keeps every control of a scrolling screen in view. The glass is plain: a blur is drawn here by the processor and
- * takes most of the time of a test, and nobody looks at the picture.
+ * keeps every control of a scrolling screen in view. The [glass] is plain unless the test is about it: a blur is drawn
+ * here by the processor and takes most of the time of a test, and nobody looks at the picture.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun screenTest(
@@ -45,13 +45,14 @@ internal fun screenTest(
     languageTag: String = "en",
     isDarkTheme: Boolean = true,
     fontScale: Float = 1f,
+    glass: GlassMaterial = GlassMaterial.Plain,
     windowCaption: WindowCaption = WindowCaption(),
     screen: @Composable () -> Unit,
     block: SkikoComposeUiTest.() -> Unit
 ) = runSkikoComposeUiTest(size = Size(window.width, height), density = Density(1f, fontScale)) {
     setContent {
         AppTheme(isDarkTheme = isDarkTheme, languageTag = languageTag, windowCaption = windowCaption) {
-            CompositionLocalProvider(LocalGlassLook provides GlassLook(material = GlassMaterial.Plain)) {
+            CompositionLocalProvider(LocalGlassLook provides GlassLook(material = glass)) {
                 Box(modifier = Modifier.fillMaxSize().background(AppTheme.color.basic.background)) {
                     screen()
                 }

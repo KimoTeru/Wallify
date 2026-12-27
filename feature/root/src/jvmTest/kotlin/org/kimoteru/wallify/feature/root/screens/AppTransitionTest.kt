@@ -125,7 +125,8 @@ class AppTransitionTest : AppTest() {
             val control = controls.random(random).config
             steps += control.nameOfControl()
             forgetLastPress()
-            runOnIdle { control[SemanticsActions.OnClick].action?.invoke() }
+            // At once: `runOnIdle` would wait again, and the control may leave the screen meanwhile.
+            runOnUiThread { control[SemanticsActions.OnClick].action?.invoke() }
             settle()
         }
     }

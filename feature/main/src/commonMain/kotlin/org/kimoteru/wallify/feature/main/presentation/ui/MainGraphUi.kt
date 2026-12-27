@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.navigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.click.onPressOrScroll
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
+import org.kimoteru.wallify.core.designsystem.ui.glass.LocalDockSqueeze
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalNavigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberDockScroll
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
@@ -99,7 +100,10 @@ fun MainGraphUi(
     // The screens mark their content as the blur source; the dock and the rail are its siblings here, so they frost
     // what is under them. Sheets of the screens (`ScreenOverlay`) are drawn by the root screen above all of it.
     // The screens are one `Children` at a fixed place of the tree, so a change of the window type keeps their state.
-    CompositionLocalProvider(LocalNavigationPadding provides windowType.navigationPadding) {
+    CompositionLocalProvider(
+        LocalNavigationPadding provides windowType.navigationPadding,
+        LocalDockSqueeze provides { dockScroll.squeeze }
+    ) {
         Box(modifier = modifier.fillMaxSize().remembersPress(lastPress)) {
             // The scroll of any list of the screens reaches the dock through nested scroll (the screens know
             // nothing about it); with the rail nobody reads it, so it is harmless there.

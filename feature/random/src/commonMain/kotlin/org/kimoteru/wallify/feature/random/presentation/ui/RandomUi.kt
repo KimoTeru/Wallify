@@ -10,14 +10,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridShimmer
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
@@ -26,11 +24,11 @@ import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.nav_random
 import org.kimoteru.wallify.core.resources.generated.resources.random_shuffle
 import org.kimoteru.wallify.feature.random.presentation.components.RandomComponent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
+import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomBar
 import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomGrid
 
 object RandomContract {
@@ -78,9 +76,6 @@ fun RandomUi(
     modifier: Modifier = Modifier,
     component: RandomComponent
 ) {
-    val appTypography = AppTheme.typography
-    val isShortWindow = rememberIsShortWindow()
-
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val screenPadding = rememberScreenPadding()
@@ -92,18 +87,14 @@ fun RandomUi(
         scrolledPx = { gridState.scrolledPx() },
         isBarPinned = false,
         bar = {
-            DefaultTopBar(
-                title = stringResource(Res.string.nav_random),
-                titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
-                paddingValues = screenPadding.startHeader,
-                actions = {
-                    GlassButton(
-                        text = stringResource(Res.string.random_shuffle),
-                        icon = AppIcons.Refresh,
-                        enabled = !uiState.isLoading,
-                        onClick = { obtainEvent(UiEvent.Shuffle) }
-                    )
-                }
+            RandomBar(uiState = uiState, screenPadding = screenPadding, obtainEvent = obtainEvent)
+        },
+        action = {
+            GlassActionButton(
+                icon = AppIcons.Refresh,
+                contentDescription = stringResource(Res.string.random_shuffle),
+                isBusy = uiState.isLoading,
+                onClick = { obtainEvent(UiEvent.Shuffle) }
             )
         }
     ) { topPadding ->
@@ -111,7 +102,7 @@ fun RandomUi(
             start = screenPadding.start,
             top = topPadding,
             end = screenPadding.end,
-            bottom = screenPadding.bottom
+            bottom = screenPadding.bottomUnderAction
         )
 
         // A set of random photos is shown as a grid of equal cards whatever layout the feed uses.
