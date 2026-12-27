@@ -19,7 +19,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("kotlinMultiplatform"))
         pluginManager.apply(libsPlugin("androidMultiplatformLibrary"))
-        // Without it a multiplatform module gives Android Lint nothing, and `:androidApp:lintDebug` skips it silently.
+        // Without it a multiplatform module gives Android Lint nothing, and `lintRelease` skips it silently.
         pluginManager.apply("com.android.lint")
 
         // The report of all modules is put together by the root project.

@@ -18,6 +18,7 @@ import org.kimoteru.wallify.buildlogic.extension.afterChecks
 import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
+import org.kimoteru.wallify.buildlogic.extension.releaseDirectory
 import org.kimoteru.wallify.buildlogic.graph.applyAppGraph
 
 class DesktopApplicationConventionPlugin : Plugin<Project> {
@@ -76,13 +77,13 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
             doFirst { jvmArgs("-Dwallify.debug=true") }
         }
 
-        // `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`.
         // A started app writes its class archive (56 MB) into its own folder, and Gradle does not notice it: an
         // installer built after `runReleaseDistributable` would carry the archive along. So the folder is made anew.
         tasks.matching { it.name.startsWith("createReleaseDistributable") }.configureEach {
             outputs.upToDateWhen { false }
         }
 
+        // `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`.
         // Only the current version is taken: installers of older versions may still lie in the same folder.
         tasks.register("copyReleaseInstaller", Copy::class.java) {
             afterChecks()
@@ -91,7 +92,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
             from(layout.buildDirectory.dir("compose/binaries/main-release")) {
                 include("**/*$version*.dmg", "**/*$version*.msi", "**/*$version*.deb")
             }
-            into(rootProject.layout.buildDirectory.dir("release"))
+            into(releaseDirectory)
             includeEmptyDirs = false
             eachFile {
                 relativePath = RelativePath(true, "${ProjectConfig.APP_NAME}-$version.${file.extension}")

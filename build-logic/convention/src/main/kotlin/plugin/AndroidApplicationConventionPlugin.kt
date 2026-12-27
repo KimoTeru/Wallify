@@ -14,6 +14,7 @@ import org.kimoteru.wallify.buildlogic.extension.afterChecks
 import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
+import org.kimoteru.wallify.buildlogic.extension.releaseDirectory
 import org.kimoteru.wallify.buildlogic.graph.applyAppGraph
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
@@ -94,7 +95,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 tasks.register("copyReleaseApk", Copy::class.java) {
                     afterChecks()
                     from(apkDir) { include("*.apk") }
-                    into(rootProject.layout.buildDirectory.dir("release"))
+                    into(releaseDirectory)
                     rename { "${ProjectConfig.APP_NAME}-${ProjectConfig.VERSION_NAME}.apk" }
                 }
             }

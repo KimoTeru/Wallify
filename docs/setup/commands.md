@@ -34,7 +34,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ./gradlew allTests                      # тесты всех модулей
 ./gradlew koverHtmlReport -Pcoverage    # покрытие тестами, отчёт в build/reports/kover/html
 ./gradlew detekt                        # ошибки Kotlin и Compose, форматирование; несколько секунд
-./gradlew :androidApp:lintDebug         # Android Lint приложения и всех модулей
+./gradlew :androidApp:lintRelease       # Android Lint приложения и всех модулей
 ./gradlew :androidApp:assembleDebug     # Android
 ./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
 ./gradlew :desktopApp:run               # запуск Desktop
@@ -80,7 +80,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 - Границы слоёв отдельно не проверяем: фича не зависит от `core:data`, и лишний импорт не скомпилируется.
 
 **Android Lint** ищет ошибки платформы: вызов API новее `minSdk`, лишние ресурсы, чтение анимируемого значения вне
-лямбды. Настройка — `AndroidApplicationConventionPlugin`; отчёт — `androidApp/build/reports/lint-results-debug.html`.
+лямбды. Настройка — `AndroidApplicationConventionPlugin`; отчёт — `androidApp/build/reports/lint-results-release.html`.
 
 - Любое предупреждение роняет задачу. Ложное закрываем `@SuppressLint` на месте, с причиной в комментарии.
 - Модули проверяются через приложение и только с плагином `com.android.lint`: его подключает

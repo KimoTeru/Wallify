@@ -7,6 +7,7 @@ import org.gradle.api.Task
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.file.Directory
 import org.gradle.kotlin.dsl.getByType
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
 
@@ -25,6 +26,14 @@ internal fun Project.androidNamespace(): String =
         .filter { it.isNotEmpty() }
         .joinToString(separator = ".", prefix = "${ProjectConfig.APPLICATION_ID}.") { it.replace("-", "") }
 
+/** The folder of the repository. Through `isolated`: a module may not touch the root project itself. */
+private val Project.rootDirectory: Directory
+    get() = isolated.rootProject.projectDirectory
+
+/** Where `buildRelease` puts the finished builds of both applications. */
+internal val Project.releaseDirectory: Directory
+    get() = rootDirectory.dir("build/release")
+
 /** A finished build is handed over only when every check has passed; `-PskipTests` hands it over at once. */
 internal fun Task.afterChecks() {
     if (!project.providers.gradleProperty("skipTests").isPresent) dependsOn(":checkAll")
@@ -37,7 +46,7 @@ internal fun Task.afterChecks() {
  */
 internal fun Project.localSecret(name: String, default: String = ""): String {
     val localProperties = providers
-        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .fileContents(rootDirectory.file("local.properties"))
         .asText
         .orNull
 

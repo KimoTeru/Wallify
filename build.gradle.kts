@@ -37,14 +37,15 @@ dependencies {
     detektPlugins(libs.detekt.ktlint)
 }
 
+// Only the paths: with isolated projects the root may not look into the modules (docs/setup/gradle-conventions.md).
+val libraryModules = subprojects.map { it.path }.filter { it.startsWith(":core:") || it.startsWith(":feature:") }
+
 // Coverage of all modules in one report: ./gradlew koverHtmlReport -Pcoverage. Only on demand, it slows the tests down.
 if (providers.gradleProperty("coverage").isPresent) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 
-    subprojects {
-        pluginManager.withPlugin(rootProject.libs.plugins.kover.get().pluginId) {
-            rootProject.dependencies.add("kover", this@subprojects)
-        }
+    dependencies {
+        libraryModules.forEach { "kover"(project(it)) }
     }
 
     configure<kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension> {
@@ -65,12 +66,15 @@ if (providers.gradleProperty("coverage").isPresent) {
 tasks.register("allTests") {
     group = "verification"
     description = "Runs Kotlin tests in every module that defines them."
+    // The Android app has no tests of its own, and its `check` would only build the debug variant for Lint.
+    dependsOn(libraryModules.map { "$it:allTests" }, ":desktopApp:check")
 }
 
 tasks.register("checkAll") {
     group = "wallify"
     description = "Style, Android Lint, every test and the pictures of the screens."
-    dependsOn("detekt", ":androidApp:lintDebug", "allTests", ":feature:root:verifyRoborazziJvm")
+    // Lint reads the build that is given to the user: the debug one is only for the work in Android Studio.
+    dependsOn("detekt", ":androidApp:lintRelease", "allTests", ":feature:root:verifyRoborazziJvm")
 }
 
 // The files get into build/release only after `checkAll` has passed (the `copy…` tasks wait for it). `-PskipTests` builds
@@ -80,13 +84,4 @@ tasks.register("buildRelease") {
     description = "Checks everything and builds the release APK and the desktop installer for the current OS into " +
         "build/release."
     dependsOn(":androidApp:copyReleaseApk", ":desktopApp:copyReleaseInstaller")
-}
-
-gradle.projectsEvaluated {
-    tasks.named("allTests").configure {
-        val testTasks = subprojects.mapNotNull { project ->
-            project.tasks.findByName("allTests") ?: project.tasks.findByName("check")
-        }
-        setDependsOn(testTasks)
-    }
 }
