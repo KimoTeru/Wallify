@@ -81,8 +81,8 @@ desktop.ini
 !**/src/**/composeResources/**/*.jpg
 !**/src/**/composeResources/**/*.webp
 !desktopApp/src/main/resources/**/*.png
-# The accepted look of the screens (`src/jvmTest/screenshots`) is ignored too: the pictures already in git stay there, and
-# a new one gets in only on purpose, with `git add -f`
+# The accepted look of the screens stays on the computer it was drawn on: another system smooths the letters differently
+**/src/jvmTest/screenshots/
 # Pictures of the docs
 !docs/**/*.png
 !docs/**/*.gif
