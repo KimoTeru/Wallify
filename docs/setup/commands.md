@@ -97,10 +97,10 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   него агент видит экран Desktop (скриншот, дерево семантики, ошибки UI, логи) и проверяет свою правку после reload.
 - Сервер работает только с Desktop: вёрстку Android он не показывает.
 
-## Android без телефона: apksim и Android CLI
+## Android без телефона: apksim
 
-На компьютере пользователя стоят обе программы (Homebrew, 27.12.2026). Нет команды — предложи установить:
-`brew install --cask aglose/apksim/apksim`, `brew install --cask android-cli`.
+На компьютере пользователя стоит `apksim` (Homebrew). Нет команды — предложи установить:
+`brew install --cask aglose/apksim/apksim`. Android CLI от Google (`android`) пользователь удалил: не предлагаем.
 
 **[apksim](https://github.com/aglose/apksim)** запускает наш APK прямо на Mac, без телефона и эмулятора. Проверено на
 версии 0.107.0: демо-сборка открывается за секунду-полторы, стекло рисуется, нажатия и чтение экрана через `adb`
@@ -120,17 +120,6 @@ adb connect localhost:5599                                 # дальше adb -s
 - `EveryFunctionTest` и `EverySettingTest` на нём пока не проходят: `pm clear` не сбрасывает настройки, а итог прогона
   обрывается ошибкой `UnsupportedEncodingException: UTF_8`. Их запускаем на телефоне.
 - `apksim serve` и `apksim beam` открывают приложение другим людям: только по просьбе пользователя.
-
-**[Android CLI](https://developer.android.com/tools/agents/android-cli)** (`android`) — инструмент Google для агентов:
-
-- `android docs search "…"`, затем `android docs fetch kb://…` — официальная документация Android. Смотрим её до поиска в
-  сети и вместо догадок по памяти.
-- `android analyze <apk>` — разбор APK; `android preview` — картинки `@Preview` без устройства.
-- `android layout`, `input`, `screen` — экран подключённого устройства. `layout` молча ставит на телефон свою программу
-  `com.android.cli.interact.instrumentation`: спроси пользователя, а после работы удали её через `adb uninstall`.
-- `android auth`, `init`, `update`, `skills add` меняют учётную запись или настройки компьютера: только по просьбе.
-
-Подкоманда `android apksim` — другая программа, симулятор Google droidsim. К `apksim` отсюда она не относится.
 
 ## Карта кода (Graphify)
 
