@@ -27,6 +27,11 @@ class FakeWallpaperRepository(
     /** Answer of the settings instead of a success. */
     var settingsFailure: ResponseError? = null
 
+    /** Whether every photo has an even top. */
+    var calmTop = true
+
+    override suspend fun hasCalmTop(photo: Photo): Boolean = calmTop
+
     override fun set(photo: Photo, placement: WallpaperPlacement) {
         requested += photo.id
         placements += placement

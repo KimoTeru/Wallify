@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.net.Uri
 import java.io.File
 import kotlin.io.path.createTempFile
+import kotlin.math.abs
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,6 +70,18 @@ class AndroidWallpaperSetterTest {
         assertEquals(setter.screenRatio, wallpaper.width / wallpaper.height.toFloat(), absoluteTolerance = 0.01f)
         assertEquals(Color.RED, middleOf(wallpaper))
         assertTrue(Color.alpha(wallpaper.getPixel(2, 2)) == 255)
+    }
+
+    /** Over the red half the wallpaper goes on red, over the blue one blue, and no line is seen at the edge. */
+    @Test
+    fun photoGoesOnPastItsEdgeWithoutASeam() {
+        set(WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f), WallpaperScreen.Home)
+
+        val wallpaper = checkNotNull(manager.getBitmap(WallpaperManager.FLAG_SYSTEM))
+        val edge = wallpaper.height / 3
+        val reds = (edge - 20..edge + 20).map { y -> Color.red(wallpaper.getPixel(wallpaper.width / 10, y)) }
+        assertTrue(reds.min() > 200, "The colors of the edge do not go on: $reds")
+        assertTrue(reds.zipWithNext { upper, lower -> abs(lower - upper) }.max() < 12, "The edge is seen: $reds")
     }
 
     @Test

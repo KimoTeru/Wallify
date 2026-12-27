@@ -267,14 +267,14 @@ class BrowseScreensTest {
         events.assertNext(PhotoContract.UiEvent.ChooseWallpaperTarget(PhotoContract.WallpaperTargetUi.Lock))
     }
 
-    /** The photo is three times wider than the screen. It is dragged as far past its left edge as it goes. */
+    /** The photo is three times wider than the screen. It is dragged to its left edge and stops there. */
     @Test
     fun wallpaperIsThePartTheUserHasDraggedIntoTheFrame() = screenTest(
         screen = { Photo(wallpaperState(LockScreenWallpaper.Own)) }
     ) {
-        dragPhotoPastItsLeftEdge()
+        dragPhotoToItsLeftEdge()
         press("Set")
-        assertCropOfTheWallpaper(left = PAST_EDGE, right = PAST_EDGE + 1 / 3f)
+        assertCropOfTheWallpaper(left = 0f, right = 1 / 3f)
     }
 
     /** A screen that has gone out is not composed, and comes back with the next choice. */
@@ -308,17 +308,12 @@ class BrowseScreensTest {
         press("Same framing for both")
         events.assertNext(PhotoContract.UiEvent.ChangeSameFrame(isSame = false))
 
-        dragPhotoPastItsLeftEdge()
+        dragPhotoToItsLeftEdge()
         press("Set")
-        assertCropOfTheWallpaper(
-            left = PAST_EDGE,
-            right = PAST_EDGE + 1 / 3f,
-            homeLeft = 1 / 3f,
-            homeRight = 2 / 3f
-        )
+        assertCropOfTheWallpaper(left = 0f, right = 1 / 3f, homeLeft = 1 / 3f, homeRight = 2 / 3f)
     }
 
-    private fun SkikoComposeUiTest.dragPhotoPastItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
+    private fun SkikoComposeUiTest.dragPhotoToItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
         onRoot().performTouchInput { swipe(start = Offset(40f, 330f), end = Offset(180f, 330f)) }
         waitForIdle()
     }
@@ -513,9 +508,6 @@ class BrowseScreensTest {
 
     private companion object {
         const val DRAGS_TO_THE_EDGE = 8
-
-        /** 0.35 of the screen, which is a third of the photo. */
-        const val PAST_EDGE = -0.35f / 3
 
         /** The sheet of a photo starts low in the window: in such a high one all of it is seen without a scroll. */
         const val SHEET_IN_VIEW = 4000f

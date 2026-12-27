@@ -1,9 +1,14 @@
 package org.kimoteru.wallify.core.platform.managers.wallpaper
 
+import java.awt.AlphaComposite
+import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.GraphicsEnvironment
+import java.awt.LinearGradientPaint
 import java.awt.Rectangle
 import java.awt.RenderingHints
+import java.awt.TexturePaint
+import java.awt.geom.Point2D
 import java.awt.image.BufferedImage
 import java.io.File
 import java.util.Base64
@@ -18,9 +23,13 @@ import org.kimoteru.wallify.core.common.files.appDirectory
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.model.wallpaper.WALLPAPER_FADE_CURVE
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperFade
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperLayer
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
+import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.koin.core.annotation.Singleton
 
 /**
@@ -129,34 +138,71 @@ private fun ImageReader.read(area: PixelArea, sample: Int = 1): BufferedImage = 
     }
 )
 
-/** The [part] of the photo on its place in its own pixels, and the same photo, blurred, on the rest of the picture. */
+/** The [part] of the photo on its place in its own pixels, melting into the colors of its edge ([WallpaperLayer]). */
 private fun ImageReader.surround(part: BufferedImage, crop: WallpaperCrop): BufferedImage {
-    val photoWidth = getWidth(0)
-    val photoHeight = getHeight(0)
-    val fullWidth = (crop.right - crop.left) * photoWidth
-    val fullHeight = (crop.bottom - crop.top) * photoHeight
+    val photo = PixelArea(left = 0, top = 0, width = getWidth(0), height = getHeight(0))
+    val fullWidth = (crop.right - crop.left) * photo.width
+    val fullHeight = (crop.bottom - crop.top) * photo.height
     val scale = (MAX_SURROUNDED_SIDE / maxOf(fullWidth, fullHeight)).coerceAtMost(1f)
     val width = (fullWidth * scale).roundToInt().coerceAtLeast(SURROUND_SHRINK)
     val height = (fullHeight * scale).roundToInt().coerceAtLeast(SURROUND_SHRINK)
 
     val smallWidth = width / SURROUND_SHRINK
     val smallHeight = height / SURROUND_SHRINK
-    val covered = coveringPart(photoWidth, photoHeight, smallWidth, smallHeight)
-    val covering = read(covered, sample = covered.sampleFor(smallWidth, smallHeight))
-    val around = picture(smallWidth, smallHeight) { drawImage(covering, 0, 0, smallWidth, smallHeight, null) }
-    val pixels = around.getRGB(0, 0, smallWidth, smallHeight, null, 0, smallWidth)
-    pixels.blurSurround(smallWidth)
-    around.setRGB(0, 0, smallWidth, smallHeight, pixels, 0, smallWidth)
+    val whole = read(photo, sample = crop.sampleOfWhole(photo, smallWidth, smallHeight))
+    val pixels = whole.getRGB(0, 0, whole.width, whole.height, null, 0, whole.width)
+    val place = crop.photoPlace(width, height)
 
-    return picture(width, height) {
-        val place = crop.photoPlace(width, height)
-        drawImage(around, 0, 0, width, height, null)
-        drawImage(part, place.left, place.top, place.width, place.height, null)
+    return picture(width, height, BufferedImage.TYPE_INT_RGB) {
+        listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
+            val blurred = BufferedImage(smallWidth, smallHeight, BufferedImage.TYPE_INT_RGB)
+            val colors = pixels.layer(layer, whole.width, crop, smallWidth, smallHeight)
+            blurred.setRGB(0, 0, smallWidth, smallHeight, colors, 0, smallWidth)
+            val melting = melting(smallWidth, smallHeight, crop, layer) { drawImage(blurred, 0, 0, null) }
+            drawImage(melting, 0, 0, width, height, null)
+        }
+
+        val specks = BufferedImage(GRAIN_SIDE, GRAIN_SIDE, BufferedImage.TYPE_INT_ARGB)
+        specks.setRGB(0, 0, GRAIN_SIDE, GRAIN_SIDE, grain(), 0, GRAIN_SIDE)
+        paint = TexturePaint(specks, Rectangle(GRAIN_SIDE, GRAIN_SIDE))
+        fillRect(0, 0, width, height)
+
+        val melting = melting(width, height, crop, WallpaperLayer.Photo) {
+            drawImage(part, place.left, place.top, place.width, place.height, null)
+        }
+        drawImage(melting, 0, 0, null)
     }
 }
 
-private fun picture(width: Int, height: Int, draw: Graphics2D.() -> Unit): BufferedImage =
-    BufferedImage(width, height, BufferedImage.TYPE_INT_RGB).apply {
+/** A picture of its own for a [layer]: the fades take away only it and not what is under it. */
+private fun melting(
+    width: Int,
+    height: Int,
+    crop: WallpaperCrop,
+    layer: WallpaperLayer,
+    draw: Graphics2D.() -> Unit
+): BufferedImage = picture(width, height, BufferedImage.TYPE_INT_ARGB) {
+    draw()
+    composite = AlphaComposite.DstIn
+    crop.fades(layer, screenRatio = width / height.toFloat()).forEach { fade ->
+        paint = fade.gradient(width, height)
+        fillRect(0, 0, width, height)
+    }
+}
+
+private fun WallpaperFade.gradient(width: Int, height: Int): LinearGradientPaint {
+    val steps = WALLPAPER_FADE_CURVE.lastIndex.toFloat()
+
+    return LinearGradientPaint(
+        if (isVertical) Point2D.Float(0f, from * height) else Point2D.Float(from * width, 0f),
+        if (isVertical) Point2D.Float(0f, to * height) else Point2D.Float(to * width, 0f),
+        FloatArray(WALLPAPER_FADE_CURVE.size) { index -> index / steps },
+        WALLPAPER_FADE_CURVE.map { alpha -> Color(0f, 0f, 0f, alpha) }.toTypedArray()
+    )
+}
+
+private fun picture(width: Int, height: Int, type: Int, draw: Graphics2D.() -> Unit): BufferedImage =
+    BufferedImage(width, height, type).apply {
         createGraphics().run {
             setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             draw()

@@ -13,6 +13,8 @@ import org.kimoteru.wallify.core.platform.managers.auth.AuthBrowser
 import org.kimoteru.wallify.core.platform.managers.clipboard.ClipboardManager
 import org.kimoteru.wallify.core.platform.managers.files.PhotoFileStore
 import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
+import org.kimoteru.wallify.core.platform.managers.image.PhotoTop
+import org.kimoteru.wallify.core.platform.managers.image.PhotoTopReader
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.managers.share.ShareManager
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
@@ -83,6 +85,13 @@ class FakeImageCacheManager : ImageCacheManager {
     override suspend fun clear() {
         clearCalls++
     }
+}
+
+/** The tops of the photos by their addresses; any other photo cannot be loaded. */
+class FakePhotoTopReader : PhotoTopReader {
+    val tops = mutableMapOf<String, PhotoTop>()
+
+    override suspend fun read(url: String): PhotoTop? = tops[url]
 }
 
 /** A folder of the user in memory: the names of the saved files with what [readSaved] finds in them. */

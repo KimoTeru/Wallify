@@ -296,6 +296,20 @@ class PhotoLogicTest {
     }
 
     @Test
+    fun placeOpensOnlyOverAPhotoWithAnEvenTop() = runTest(dispatcher) {
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        listOf(true, false).forEach { isCalm ->
+            wallpaperRepository.calmTop = isCalm
+            logic.obtainUiEvent(UiEvent.ShowWallpaper)
+            dispatcher.scheduler.runCurrent()
+            assertEquals(isCalm, logic.uiState.value.wallpaper?.hasRoomOver)
+            logic.obtainUiEvent(UiEvent.HideWallpaper)
+        }
+    }
+
+    @Test
     fun clockOnTheScreensGoesWhileTheyAreSeen() = runTest(dispatcher) {
         photoRepository.photo.value = Resource.Success(photo())
         val logic = createLogic()

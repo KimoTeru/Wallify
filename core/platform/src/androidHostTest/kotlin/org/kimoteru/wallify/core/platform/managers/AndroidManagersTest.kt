@@ -3,15 +3,19 @@ package org.kimoteru.wallify.core.platform.managers
 import android.app.Application
 import android.content.ClipboardManager as SystemClipboardManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.provider.Settings
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import java.util.TimeZone
+import kotlin.io.path.createTempFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
@@ -24,6 +28,7 @@ import org.kimoteru.wallify.core.platform.managers.auth.AndroidAuthBrowser
 import org.kimoteru.wallify.core.platform.managers.auth.AuthRedirectBus
 import org.kimoteru.wallify.core.platform.managers.clipboard.AndroidClipboardManager
 import org.kimoteru.wallify.core.platform.managers.image.AndroidImageCacheManager
+import org.kimoteru.wallify.core.platform.managers.image.AndroidPhotoTopReader
 import org.kimoteru.wallify.core.platform.managers.intent.AndroidIntentNavigator
 import org.kimoteru.wallify.core.platform.managers.share.AndroidShareManager
 import org.kimoteru.wallify.core.platform.managers.system.AndroidSystemFeatures
@@ -34,6 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** What the app asks of Android, seen by the system it runs on: the newest one unless a test names another. */
 @RunWith(RobolectricTestRunner::class)
@@ -110,6 +116,31 @@ class AndroidManagersTest {
 
         assertEquals("${browser.redirectUri}?code=sample-code", answer.await())
         assertNull(bus.pending)
+    }
+
+    /** The upper tenth of the photo is red, and the rest of it is blue. */
+    @OptIn(DelicateCoilApi::class)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun onlyTheTopOfAPhotoIsRead() = runBlocking {
+        val bitmap = Bitmap.createBitmap(512, 256, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.BLUE)
+            setPixels(IntArray(512 * 26) { Color.RED }, 0, 512, 0, 0, 512, 26)
+        }
+        val file = createTempFile("photo", ".png").toFile()
+        file.outputStream().use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
+        SingletonImageLoader.setUnsafe(ImageLoader.Builder(context).diskCache(null).build())
+        try {
+            val reader = AndroidPhotoTopReader(context, AppDispatchersImpl())
+
+            val top = assertNotNull(reader.read("file://${file.path}"))
+            assertEquals(256, top.width)
+            assertTrue(top.pixels.isNotEmpty() && top.pixels.all { it == Color.RED })
+            assertNull(reader.read("file:///no/such/photo.png"))
+        } finally {
+            SingletonImageLoader.reset()
+            file.delete()
+        }
     }
 
     @OptIn(DelicateCoilApi::class)

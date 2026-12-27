@@ -20,6 +20,8 @@ import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperChange
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
+import org.kimoteru.wallify.core.platform.managers.image.PhotoTopReader
+import org.kimoteru.wallify.core.platform.managers.image.isCalm
 import org.kimoteru.wallify.core.platform.managers.wallpaper.WallpaperSetter
 import org.koin.core.annotation.Singleton
 
@@ -32,6 +34,7 @@ import org.koin.core.annotation.Singleton
 class WallpaperRepositoryImpl(
     private val downloadRepository: DownloadRepository,
     private val wallpaperSetter: WallpaperSetter,
+    private val photoTopReader: PhotoTopReader,
     private val dispatchers: AppDispatchers,
     private val scope: CoroutineScope
 ) : WallpaperRepository {
@@ -49,6 +52,10 @@ class WallpaperRepositoryImpl(
         field = MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private var job: Job? = null
+
+    // The small image is in the cache already: the user has seen it in a list or on the screen of the photo.
+    override suspend fun hasCalmTop(photo: Photo): Boolean =
+        photoTopReader.read(photo.urls.small)?.isCalm() ?: false
 
     override fun set(photo: Photo, placement: WallpaperPlacement) {
         val current = change.value

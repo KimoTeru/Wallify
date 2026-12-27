@@ -6,6 +6,7 @@ import java.io.File
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.io.path.createTempDirectory
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -67,9 +68,9 @@ class WallpaperCommandsTest {
         assertTrue(Color(written.getRGB(100, 50)).run { blue > 200 && red < 50 })
     }
 
-    /** Only the middle third of the wallpaper is the sharp photo, over and under it there is its blurred copy. */
+    /** Only the middle third of the wallpaper is the photo, half red and half blue. */
     @Test
-    fun photoSmallerThanTheScreenIsSurroundedByItsBlurredCopy() {
+    fun photoSmallerThanTheScreenIsSurroundedByTheColorsOfItsEdge() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
         val photo = BufferedImage(600, 200, BufferedImage.TYPE_INT_RGB).apply {
             createGraphics().run {
@@ -89,8 +90,84 @@ class WallpaperCommandsTest {
         folder.deleteRecursively()
         assertEquals(600 to 600, written.width to written.height)
         assertTrue(Color(written.getRGB(280, 300)).run { red > 200 && blue < 60 })
-        assertTrue(Color(written.getRGB(300, 60)).run { red in 60..200 && blue in 60..200 })
-        assertTrue(Color(written.getRGB(5, 60)).run { red > 200 })
+        // At the photo its own colors go on, far from it even such different ones come together.
+        val (near, far) = listOf(190, 5).map { y ->
+            Color(written.getRGB(5, y)).red - Color(written.getRGB(595, y)).red
+        }
+        assertTrue(near > 180 && far < near * 2 / 3, "Between the sides: $near at the photo, $far far from it")
+        assertTrue(Color(written.getRGB(300, 5)).run { red in 60..200 && blue in 60..200 })
+    }
+
+    /** Only the left third of the photo is white: over it the wallpaper is white too, though the photo is black. */
+    @Test
+    fun photoGoesOnPastItsEdgeWithoutASeam() {
+        val folder = createTempDirectory("wallify-wallpaper").toFile()
+        val photo = BufferedImage(600, 200, BufferedImage.TYPE_INT_RGB).apply {
+            createGraphics().run {
+                color = Color.WHITE
+                fillRect(0, 0, 200, 200)
+                dispose()
+            }
+        }
+        val source = File(folder, "photo.jpg").also { ImageIO.write(photo, "jpg", it) }
+        val target = File(folder, "wallpaper.jpg")
+
+        writePart(source, WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f), target)
+
+        val written = ImageIO.read(target)
+        folder.deleteRecursively()
+        val aroundTheEdge = (150..250).map { y -> Color(written.getRGB(60, y)).red }
+        val steps = aroundTheEdge.zipWithNext { upper, lower -> abs(lower - upper) }
+        assertTrue(steps.max() < 12, "The edge is seen: $aroundTheEdge")
+        assertTrue(aroundTheEdge[50] > 200, "The colors of the edge do not go on: $aroundTheEdge")
+    }
+
+    /** A black islet touches the upper edge of the white photo: it must not hang over it as a dark spot. */
+    @Test
+    fun smallThingAtTheEdgeLeavesNoSpotOverThePhoto() {
+        val folder = createTempDirectory("wallify-wallpaper").toFile()
+        val photo = BufferedImage(600, 400, BufferedImage.TYPE_INT_RGB).apply {
+            createGraphics().run {
+                color = Color.WHITE
+                fillRect(0, 0, 600, 400)
+                color = Color.BLACK
+                fillRect(280, 0, 40, 20)
+                dispose()
+            }
+        }
+        val source = File(folder, "photo.jpg").also { ImageIO.write(photo, "jpg", it) }
+        val target = File(folder, "wallpaper.jpg")
+
+        writePart(source, WallpaperCrop(left = 0f, top = -2f, right = 1f, bottom = 1f), target)
+
+        val written = ImageIO.read(target)
+        folder.deleteRecursively()
+        val contrast = Color(written.getRGB(80, 740)).red - Color(written.getRGB(300, 740)).red
+        assertTrue(contrast < 35, "The spot is seen: $contrast")
+    }
+
+    /** A black stripe crosses the white photo not far from its upper edge: over the photo there is only white. */
+    @Test
+    fun nothingOfThePhotoIsRepeatedPastItsEdge() {
+        val folder = createTempDirectory("wallify-wallpaper").toFile()
+        val photo = BufferedImage(600, 200, BufferedImage.TYPE_INT_RGB).apply {
+            createGraphics().run {
+                color = Color.WHITE
+                fillRect(0, 0, 600, 200)
+                color = Color.BLACK
+                fillRect(0, 100, 600, 40)
+                dispose()
+            }
+        }
+        val source = File(folder, "photo.jpg").also { ImageIO.write(photo, "jpg", it) }
+        val target = File(folder, "wallpaper.jpg")
+
+        writePart(source, WallpaperCrop(left = 0f, top = -2f, right = 1f, bottom = 1f), target)
+
+        val written = ImageIO.read(target)
+        folder.deleteRecursively()
+        val over = (0..390 step 10).map { y -> Color(written.getRGB(300, y)).red }
+        assertTrue(over.min() > 230, "The stripe is seen over the photo: $over")
     }
 
     @Test
