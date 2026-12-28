@@ -2,7 +2,7 @@
 
 A route for a person who opens Wallify for the first time. After it you know where things are and can change a screen.
 
-Related: `start/essentials.md`, `start/one-action.md`, `setup/troubleshooting.md`.
+Related: `start/essentials.md`, `setup/troubleshooting.md`.
 
 ## 1. Run it (10 minutes)
 
@@ -20,7 +20,6 @@ Read in this order, the rest only when a task needs it:
 |---|---|
 | `start/essentials.md` | Ten rules that are never broken |
 | `architecture/overview.md` § Modules | What each module is for |
-| `start/one-action.md` | How the layers work together, on one press |
 | `architecture/layers.md` § The chain | Who may call whom |
 
 ## 3. Open the code (10 minutes)

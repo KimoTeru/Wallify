@@ -140,7 +140,7 @@ flowchart TB
 6. A new dependency that adds an arrow against this graph is a reason to stop and ask.
 7. A new module is created when at least one is true: it hides something the others must not see, two modules or more
    use it, it has a heavy technology of its own (code generation, a native library), or it is a screen: a feature is
-   always a module. Otherwise it is a package in an existing one (`architecture/decisions.md` § The project as a whole).
+   always a module. Otherwise it is a package in an existing one.
 
 ## Platforms
 

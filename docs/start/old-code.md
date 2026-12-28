@@ -4,6 +4,12 @@ Some rules are younger than the code. Here is what the old code does differently
 
 Related: `start/essentials.md`, `code/quality.md`.
 
+**This file is temporary. Delete it without asking as soon as the table is empty.** The change that brings the last
+place in line with the rules deletes this file too, together with every mention of it: `CLAUDE.md` (the paragraph "The
+docs are newer than a part of the code" and the line `@docs/start/old-code.md`), `AGENTS.md`, `docs/README.md`,
+`code/code-style.md` § Project style and ready utilities. The user has agreed to this in advance: do not ask, tell of it
+in the report. Before that check by a search that the old way is really gone, do not trust the table alone.
+
 ## How to work with it
 
 1. **New code follows the docs,** even if every file around it is written the old way. A neighboring file is a sample
@@ -12,7 +18,8 @@ Related: `start/essentials.md`, `code/quality.md`.
    own, with its own commit.
 3. **An old function you have to change anyway** and that is past its limit is split first, in a separate commit, then
    changed.
-4. A line of the table disappears together with the last place that breaks the rule.
+4. A line of the table is deleted, also without asking, in the same change that removes the last place that breaks the
+   rule.
 
 ## The table
 

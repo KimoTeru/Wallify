@@ -17,7 +17,7 @@ Do not write:
 - lists of what is in the code (lists of screens, icons, keys, contents of Koin modules, library versions);
 - history ("it used to be…"): it is in git.
 
-The exception is `start/`: it explains the project to a person, so it may walk through one scenario.
+The exception is `start/`: it leads a person into the project.
 How to write is in `writing-docs.md`.
 
 A new rule goes into the doc where the topic lives; if there is no such section, one or two lines into the closest one.
@@ -44,8 +44,7 @@ docs/
 ├── start/
 │   ├── first-half-hour.md        ← route for a newcomer: run, read, open the code
 │   ├── essentials.md             ← ten rules on one page, always loaded
-│   ├── old-code.md               ← what the old code does differently and must not be copied, always loaded
-│   └── one-action.md             ← the path of one press through all layers
+│   └── old-code.md               ← what the old code does differently and must not be copied, always loaded
 ├── setup/
 │   ├── commands.md               ← who runs what, commands, how to read the result of a build
 │   ├── gradle-conventions.md     ← build-logic, version catalog, api/implementation, new module
@@ -55,7 +54,6 @@ docs/
 ├── architecture/
 │   ├── overview.md               ← modules, dependency graph, platforms
 │   ├── layers.md                 ← layers and who may call whom
-│   ├── decisions.md              ← what was chosen, why and what was rejected
 │   ├── data.md                   ← Response, network, session, database, DataStore, downloading files
 │   └── cache.md                  ← cache in Room, ages of data, paged lists
 ├── code/
@@ -81,8 +79,7 @@ docs/
 | **Any code edit** (mandatory, together with the rows below) | `code/quality.md` |
 | New class, interface or base type, refactoring, choosing between solutions | `code/patterns.md`, `code/quality.md` § Order of work, § Classes and objects |
 | Review of your own or someone else's code | `code/quality.md` § Before handing over |
-| The project is new to you: where to start | `start/first-half-hour.md`, `start/essentials.md`, `start/one-action.md` |
-| Replacing a library or an approach, "why is it done this way" | `architecture/decisions.md` |
+| The project is new to you: where to start | `start/first-half-hour.md`, `start/essentials.md` |
 | A build, a run or a test fails for an unclear reason | `setup/troubleshooting.md` |
 | Writing or changing a doc, a module README | `writing-docs.md`, § What goes into the docs |
 | Release, version number, updating or adding a library, license of a library, publishing | `setup/release.md` |

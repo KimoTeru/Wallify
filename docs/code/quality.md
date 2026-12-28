@@ -28,7 +28,6 @@ Do not fix what you notice along the way (someone else's bug, extra code) in the
 
 Record a decision whose reason is not visible from the code in the doc of that topic, in one or two lines: what we
 chose, why and what we rejected (reference: the compromise with `PagingData`, `architecture/cache.md` § Pagination).
-A decision that is expensive to change also gets a line in `architecture/decisions.md`.
 
 ## Clean architecture
 
