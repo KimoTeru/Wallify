@@ -27,7 +27,9 @@ Related: `setup/commands.md`, `architecture/overview.md`.
 7. Desktop собирается через ProGuard задачами `…Release…` (`packageReleaseDmg`, `runRelease`); правила —
    `desktopApp/proguard-rules.pro` (`wallify.desktop.application`), имена не обфусцируем. Правила библиотек здесь
    применяются не гарантированно, поэтому нужные (ServiceLoader, JNI, сериализация, protobuf DataStore) скопированы
-   в файл из jar текущих версий: обновили библиотеку — сверяем её правила. Имя пакета — `ProjectConfig.APP_NAME`
+   в файл из jar текущих версий: обновили библиотеку — сверяем её правила. Библиотеки только сжимаем, без оптимизации:
+   она портит их классы, и приложение закрывается при запуске. Тесты и успешная сборка этого не видят, поэтому после
+   правки правил или обновления библиотеки открываем `./gradlew :desktopApp:runReleaseDistributable`. Имя пакета — `ProjectConfig.APP_NAME`
    (так приложение называется в системе), идентификатор macOS — `bundleID = APPLICATION_ID`. На Windows пункт в «Пуске» даёт `menu = true`, а
    обновление поверх старой версии — `upgradeUuid`, выведенный из `APPLICATION_ID` (`UUID.nameUUIDFromBytes`):
    сменится id — Windows перестанет считать новую версию обновлением. На Linux пункт в

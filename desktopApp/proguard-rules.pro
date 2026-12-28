@@ -11,6 +11,8 @@
 -keep class kotlinx.coroutines.swing.SwingDispatcherFactory { *; }
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+# Decompose: the check that navigation runs on the main thread. Without it the app closes while it starts.
+-keep class * implements com.arkivanov.decompose.mainthread.MainThreadChecker { *; }
 # Ktor: the engine and the JSON provider of content negotiation.
 -keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer
 -keep class * implements io.ktor.serialization.kotlinx.KotlinxSerializationExtensionProvider { *; }
@@ -66,6 +68,17 @@
 -keepclassmembers public class **$$serializer {
     private ** descriptor;
 }
+
+# `valueOf` of an enum calls its `values()` by name; without it the app closes on saving the place of the window.
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Libraries only lose their unused code and are not optimized: the optimization damages some of their classes (glass of
+# Haze, scrolling of Compose, okio), and Java refuses to load them (VerifyError, ClassFormatError). The code of the app
+# is still optimized, this removes the calls of `log` below.
+-keep,allowshrinking,allowobfuscation class !org.kimoteru.wallify.**,** { *; }
 
 # Room finds the generated database through its constructor; the bundled SQLite is called through JNI.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }

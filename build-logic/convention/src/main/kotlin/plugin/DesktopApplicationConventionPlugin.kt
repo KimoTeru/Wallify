@@ -77,6 +77,12 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         }
 
         // `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`.
+        // A started app writes its class archive (56 MB) into its own folder, and Gradle does not notice it: an
+        // installer built after `runReleaseDistributable` would carry the archive along. So the folder is made anew.
+        tasks.matching { it.name.startsWith("createReleaseDistributable") }.configureEach {
+            outputs.upToDateWhen { false }
+        }
+
         // Only the current version is taken: installers of older versions may still lie in the same folder.
         tasks.register("copyReleaseInstaller", Copy::class.java) {
             afterChecks()
