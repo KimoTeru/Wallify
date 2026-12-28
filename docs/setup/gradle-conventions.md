@@ -65,11 +65,13 @@ Related: `setup/commands.md`, `architecture/overview.md`.
 | `wallify.api.config` | Генерирует `ApiBuildConfig` (два обязательных ключа бэкенда `API_ACCESS_KEY`, `API_SECRET_KEY`) из `local.properties` или окружения; без ключей падает уже Gradle Sync; подключён в `core:network` |
 | `wallify.android.application` | Android-приложение: SDK, Compose, граф Koin |
 | `wallify.desktop.application` | Desktop-приложение: JVM, окно, пакеты, граф Koin |
+| `wallify.android.benchmark` | Модуль замеров `benchmark`: `com.android.test`, Macrobenchmark поверх `androidApp` |
 
 Оба приложения получают граф Koin из `applyAppGraph()` (`build-logic/.../AppGraph.kt`): плагин компилятора, `koin-core`,
 `koin-annotations` и зависимости на все модули с привязками.
 
-Код `build-logic/convention/src/main/kotlin` разложен по пакетам `org.kimoteru.wallify.buildlogic.*`:
+Код лежит в папках прямо под `build-logic/convention/src/main/kotlin`, пакет —
+`org.kimoteru.wallify.buildlogic.<папка>`:
 
 | Папка | Что лежит |
 |---|---|
@@ -93,6 +95,8 @@ Related: `setup/commands.md`, `architecture/overview.md`.
 4. Корневой Koin-класс `XxxModule` (`@Module @Configuration @ComponentScan`) и модуль в списке
    `graphProjects` в `build-logic/.../AppGraph.kt`, иначе граф его не увидит (`code/di.md`).
 5. Строка в графе `architecture/overview.md`, если модуль новый по смыслу.
+6. `README.md` модуля с графами связей и устройства (`docs/README.md` § Где лежит документация, образец —
+   `core/data/README.md`).
 
 ## api и implementation
 

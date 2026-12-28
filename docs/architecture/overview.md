@@ -25,7 +25,7 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `core:model` | Чистые `@Serializable` модели |
 | `core:network` | Ktor-клиент, `Response`-обёртка запросов, API-классы, модели запросов и ответов с мапперами в доменные модели, мониторинг сети |
 | `core:database`, `core:datastore`, `core:storage` | Room (кэш данных), DataStore, каталог для скачанных файлов |
-| `core:testing` | Фейки репозиториев и готовые данные; только для `commonTest` (`code/testing.md` § Общие фейки и данные) |
+| `core:testing` | Фейки репозиториев и готовые данные: для тестов и демо-сборок `benchmark` и `profile` в `androidApp`, в релиз не попадает (`code/testing.md` § Общие фейки и данные) |
 | `core:platform` | `expect`/`actual`: диспетчеры, время, язык, буфер обмена, переходы по системным ссылкам, меню «Поделиться» (`ShareManager`), кэш картинок, обои, сохранение скачанных фото, возможности системы для окна (`SystemFeatures`) |
 | `core:common` | Без зависимостей на другие `core`: `Response`, `AppDispatchers`, пагинация, расширения, flow-утилиты |
 
@@ -50,7 +50,8 @@ flowchart TB
         photo["feature:photo, downloads"]
         profile["feature:profile"]
         collections["feature:collections"]
-        tabs["feature:feed, topics,<br/>random, settings"]
+        feed["feature:feed"]
+        tabs["feature:topics,<br/>random, settings"]
     end
 
     subgraph ui["UI"]
@@ -79,6 +80,9 @@ flowchart TB
     apps --> data
     apps --> platform
     apps --> presentation
+    apps --> domain
+    apps --> designSystem
+    root --> feed
     root --> splash
     root --> auth
     root --> photo
@@ -87,6 +91,7 @@ flowchart TB
     root --> collections
     main --> collections
     main --> profile
+    main --> feed
     main --> tabs
     features --> presentation
     features --> domain
@@ -124,7 +129,8 @@ flowchart TB
    `core:model` про сеть не знает. Так же `core:database` зависит от `core:model`: сущность Room мапится в доменную
    модель и обратно рядом с собой (`toEntity()` / `toDomain()`), `core:model` про базу не знает.
 4. Feature-модули не зависят друг от друга, кроме двух графов: `feature:main` собирает вкладки, `feature:root`
-   собирает сплэш, вход, фото, чужой профиль и `feature:main`.
+   собирает сплэш, вход, `feature:main` и всё, что открывается поверх вкладок (фото, загрузки, коллекция, чужой
+   профиль, лента).
    `core:design-system` берёт из `core:resources` шрифт темы и общие тексты своих компонентов (состояния списка
    фото); обратной зависимости нет.
 5. Приложения зависят от всех модулей с Koin-привязками (список в `build-logic`, `applyAppGraph()`), чтобы собрать

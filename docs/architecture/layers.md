@@ -65,7 +65,8 @@ Ui (Compose)
 | Свойства экрана для enum | Доменный enum в `core/model`, экранный `XxxUi` в `core/presentation`, маппер `toDomain()` / `toPresentation()` в файле `XxxUi`. Образец — `ContentFilter` и `ContentFilterUi` |
 | Сущность и DAO Room (мапперы `toEntity()` / `toDomain()` — в файле сущности) | `core/database/.../entity/` и `core/database/.../dao/` (`AppDatabase` и `DatabaseModule` — в корне пакета; конвертеры — `converter/`) |
 | Загрузка с кэшем в Room: `CacheLoader` (постраничные списки), `ListRemoteMediator`, `refreshableFlow`, `CacheStore`, ключи списков, очистка базы | `core/data/.../cache/` |
-| Менеджер платформы (буфер, язык, ссылки) | интерфейс в `core/platform/commonMain`, реализации в `androidMain` / `jvmMain` || Общая логика с состоянием для нескольких экранов (уведомления, сообщение об ошибке запроса) | `core/presentation/.../components/units/<name>/` |
+| Менеджер платформы (буфер, язык, ссылки) | интерфейс в `core/platform/commonMain`, реализации в `androidMain` / `jvmMain` |
+| Общая логика с состоянием для нескольких экранов (уведомления, сообщение об ошибке запроса) | `core/presentation/.../components/units/<name>/` |
 
 ## Пакеты внутри модуля
 
