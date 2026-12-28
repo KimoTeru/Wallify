@@ -19,14 +19,15 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
    Without any of the three annotations the module's bindings do not get into the graph: the error shows up not at
    build time but at launch.
 2. Write bindings with annotations on the classes themselves:
-   - `@Factory` for screen logic (a new instance per screen; `instanceKeeper` manages its life) and use cases;
+   - `@Factory` for screen logic (a new instance per screen; `instanceKeeper` manages its life) and for the repository
+     of a screen;
    - `@Singleton` for repositories, managers, clients, everything not tied to a screen. Not `@Single`: `@Singleton` has
      the same parameters, and its name matches JSR-330.
 3. A class that implements one interface is bound to it automatically:
    `@Singleton class XxxRepositoryImpl : XxxRepository`. Implementations are not exposed.
 4. If a class cannot carry an annotation (a type from `core:common` and `core:domain`, a third-party library, it has to
    be built in code), the binding is a function inside a `@Module` class: `@Singleton fun json(): Json = Json { … }`.
-   The function's parameters are supplied from the graph. The `core:domain` use cases are registered this way, in
+   The function's parameters are supplied from the graph. The `core:domain` classes are registered this way, in
    `DataModule`: `domain` and `common` do not know about Koin.
 5. Mark parameters that the caller passes (`parametersOf`) with `@InjectedParam` in the constructor, and the class
    itself with `@Factory`: `@Singleton` would remember the parameter of the first call (the scope of a closed screen)
@@ -84,8 +85,9 @@ class SplashLogic : BaseLogic<…>()
   `alias(libs.plugins.koinCompiler)` and `implementation(libs.koin.annotations)` in `build.gradle.kts`.
 - Add a new module with bindings to `graphProjects` (`build-logic/.../AppGraph.kt`), otherwise the plugin does not see
   it.
-- A feature gets repositories and use cases from `core:domain` through the logic's constructor, Koin substitutes the
-  implementations.
+- A `Logic` gets the repository of its screen through the constructor. `XxxScreenRepositoryImpl` is `@Factory internal`
+  in the same module and gets the shared repositories of `core:domain`; Koin substitutes the implementations. A feature
+  does not depend on `core:data`.
 
 ## Checks and errors
 

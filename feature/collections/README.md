@@ -61,7 +61,7 @@ flowchart TB
 
 ## Rules
 
-- [architecture/data.md](../../docs/architecture/data.md) § Cache
-- [architecture/data.md](../../docs/architecture/data.md) § Pagination
+- [architecture/cache.md](../../docs/architecture/cache.md) § Cache
+- [architecture/cache.md](../../docs/architecture/cache.md) § Pagination
 - [code/presentation.md](../../docs/code/presentation.md) § Action failure
 - [design/foundations.md](../../docs/design/foundations.md) § Lists

@@ -63,6 +63,6 @@ flowchart TB
 ## Rules
 
 - [code/presentation.md](../../docs/code/presentation.md) § Ui skeleton
-- [architecture/data.md](../../docs/architecture/data.md) § Pagination
+- [architecture/cache.md](../../docs/architecture/cache.md) § Pagination
 - [design/foundations.md](../../docs/design/foundations.md) § Lists
 - [code/performance.md](../../docs/code/performance.md)

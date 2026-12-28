@@ -10,7 +10,8 @@ Related: `code/presentation.md`, `code/di.md`, `architecture/overview.md` § Pla
 New code must look like the code next to it: the same layer, the same shape, the same techniques.
 
 1. Before an edit, read two or three neighboring files of the same layer (screen, repository, API class) and repeat
-   their shape: order of members, names, local aliases, the way a result is handled.
+   their shape: order of members, names, local aliases, the way a result is handled. A neighbor is not a sample for
+   what is listed in `start/old-code.md`: there the doc wins.
 2. Do not write your own version of something the project already has a utility for. First search `core/common`,
    `ui/modifier` and the ready components of `core:design-system` (`design/foundations.md` § Ready components) with `rg`
    by name and by meaning, then write your own code. Typical replacements:
@@ -58,7 +59,7 @@ many places have to be changed? More than one is repetition, even if the places 
 | A question about an object, a condition over its fields | A property or a method of its class |
 | A technique with someone else's type: strings, lists, flows | An extension |
 | A chain of modifiers | An extension of `Modifier`, not `composed { }` |
-| The same steps in several `Logic` | A use case; a function of the base logic only if every screen needs it |
+| The same steps in several `Logic` | A method of the shared repository whose data it is; a function of the base logic only if every screen needs it |
 | The same request, saving or error handling | A function of the data layer (`CacheLoader`, `executeRequest`) |
 | A piece of a screen | A component with parameters |
 | Setup of a test | A fake or a function with default parameters in `core:testing` |
@@ -149,7 +150,7 @@ take the value ready-made: do not hardcode it and do not read the setting a seco
 | Screen layout | `rememberWindowType()` (`design/adaptivity.md`) | window width compared with a number |
 | Picture quality | `forQuality` for a list, `forScreen` for a screen, `downloadImageQuality` for a file | the URL of a specific size |
 
-- Logic that needs a setting subscribes to it (`ObserveUserSettingsUseCase`) and changes at once, without restarting
+- Logic that needs a setting subscribes to it (`UserSettingsRepository.observe()` through the repository of its screen) and changes at once, without restarting
   the screen.
 - A new setting is a field with a default value in `UserSettings`: settings saved earlier must still be readable. It
   takes effect on all screens it applies to, not only on the one where it was needed.
@@ -173,7 +174,8 @@ files.
 - **Order of members.** Class (logic, repository, module): dependencies and `by lazy` → state (`uiState`) → lifecycle
   (`onCreate`, `onResume`, …) → public entry points (`obtainUiEvent`, `load`) → private functions. A type that the
   class refers to (`sealed interface XxxNavigationEvent`, `Destination`) goes after the class, in the same file. Ui
-  file: `@Preview` → screen arguments (`@Serializable`) → Contract → `XxxUi` → private composables of the blocks.
+  file: `@Preview` → screen arguments (`@Serializable`) → Contract → `XxxUi`, and nothing after it: the blocks lie in
+  `utils` (`code/presentation.md` § Shape of a screen).
 - **`when` over types.** If the branches are types from a `sealed` hierarchy (`class`, `data class`, `data object`),
   always write `is`: `is UiEvent.Close -> …`, `is Child.Home -> …`. Without `is` only values: `enum` and constants
   (`BlurLevel.Small -> …`).
@@ -215,8 +217,8 @@ files.
 |---|---|
 | Packages | `org.kimoteru.wallify.core.<module>`, `org.kimoteru.wallify.feature.<name>`; no hyphens or underscores |
 | Screen | `XxxComponent` (interface), `XxxDefaultComponent`, `XxxLogic`, `XxxContract`, `XxxUi`, `XxxNavigationEvent` |
-| Repository | interface `XxxRepository` in `domain`, implementation `XxxRepositoryImpl` in `data` |
-| Use case | verb + `UseCase`: `ObserveUserSettingsUseCase` |
+| Shared repository | interface `XxxRepository` in `core:domain`, implementation `XxxRepositoryImpl` in `core:data` |
+| Repository of a screen | `XxxScreenRepository` in `domain` of the feature, `XxxScreenRepositoryImpl` in its `data` |
 | Koin module | the root class `XxxModule` of the module (`@Module @Configuration @ComponentScan`) |
 | Platform implementations | `AndroidXxx`, `JvmXxx`; files `Xxx.android.kt`, `Xxx.jvm.kt` |
 | Boolean | `isX`, `hasX`, `canX` |

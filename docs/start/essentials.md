@@ -7,8 +7,8 @@ Related: `code/quality.md`, `start/first-half-hour.md`.
 
 | # | Rule | Details |
 |---|---|---|
-| 1 | A screen sees only the interfaces of `core:domain`: no network, no database | `architecture/layers.md` |
-| 2 | The screen reads the database, the network only writes into it | `architecture/data.md` § Cache |
+| 1 | A screen takes data only from its own repository, `XxxScreenRepository`, and that one only from `core:domain`: no network, no database | `architecture/layers.md` |
+| 2 | The screen reads the database, the network only writes into it | `architecture/cache.md` § Cache |
 | 3 | An operation that may fail returns `Response`, an error is shown to the user or explained | `architecture/data.md` § Response |
 | 4 | A screen is Component, Logic, Contract, Ui. The Logic decides, the Ui draws | `code/presentation.md` |
 | 5 | A condition has a name and stands next to its action, no bare `if (…) return` | `code/quality.md` § Explicit conditions |

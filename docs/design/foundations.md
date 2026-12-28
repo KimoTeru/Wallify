@@ -187,7 +187,7 @@ otherwise it is stretched and blurry; screens do not read the fields `urls.regul
 gives grain.
 
 1. Quality is data of the screen, not the environment of the tree: the screen `Logic` takes it from
-   `ObserveUserSettingsUseCase` and chooses the addresses itself (`forQuality`). Do not create a `CompositionLocal` for
+   the settings through its repository and chooses the addresses itself (`forQuality`). Do not create a `CompositionLocal` for
    it: that is for what any descendant may need (theme, grid layout), while quality is needed by a few screens and would
    make their dependencies implicit
    ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)).

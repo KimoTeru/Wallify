@@ -27,7 +27,7 @@ steps 1, 4 and 6 are enough.
 Do not fix what you notice along the way (someone else's bug, extra code) in the same change. Name it in the report.
 
 Record a decision whose reason is not visible from the code in the doc of that topic, in one or two lines: what we
-chose, why and what we rejected (reference: the compromise with `PagingData`, `architecture/data.md` § Pagination).
+chose, why and what we rejected (reference: the compromise with `PagingData`, `architecture/cache.md` § Pagination).
 A decision that is expensive to change also gets a line in `architecture/decisions.md`.
 
 ## Clean architecture
@@ -125,7 +125,7 @@ size to aim at: a usual function here has 3–10 lines.
 | Composable | 40 lines, 25 is better | Extract a block with a name of its own: a header, a card, a row of buttons |
 | `when` over events or screens | one line per branch | The work of a branch goes into a function (`obtainUiEvent`, `child`) |
 | Parameters of a function | 4 | Group what always goes together into a `data class`. A composable is not limited, but a block with more than 8 gets one state |
-| Dependencies in a constructor | 6 | The class does several jobs: split it, or move a chain of calls into a use case |
+| Dependencies in a constructor | 6 | The class does several jobs: split it: a part of a screen with a state of its own is a `BaseComponentLogic` (`code/presentation.md` § Splitting a logic) |
 | Nesting (`if`, `when`, `for`, `try`) | 2 levels | Extract the inner part |
 | Parts in a condition | 3, named (§ Explicit conditions) | Split it into two named values |
 | Paths through a function (cyclomatic complexity) | 10; a flat `when` is one | Split by cases |
@@ -161,7 +161,7 @@ A class has one of these roles. Two roles in one class are two classes.
 | Role | What it does | Example |
 |---|---|---|
 | Data | Holds values and answers questions about them; knows no one | `PhotoDownload` |
-| Decision | Turns an event or data into a new state | `RandomLogic`, `ObserveUserSettingsUseCase` |
+| Decision | Turns an event or data into a new state | `RandomLogic` |
 | Access | Gets and saves, does not know what the screen does with it | `PhotoRepositoryImpl` |
 | Border | Speaks with the platform or a library behind an interface | `AndroidWallpaperSetter` |
 
@@ -183,7 +183,8 @@ A class has one of these roles. Two roles in one class are two classes.
 - **Inheritance** is for "is a kind of", with the shared part really shared: a `sealed` family, the `Base…` of screens.
   To reuse code take a field or a function. A child that turns off a part of its parent must not be a child.
 - **An extension function** adds what can be told from the outside (a mapper, a format). It needs the insides of the
-  class: it is a method. It serves one screen: it is `private` in the file of that screen.
+  class: it is a method. It serves one screen: it lies in `utils` of that
+  screen, not in `XxxUi.kt`.
 
 ### Types and data
 

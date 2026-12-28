@@ -20,7 +20,7 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `core:presentation` | Base classes of a screen, shared UI blocks with logic (sheet, request error message, notifications, permissions) |
 | `core:design-system` | Theme, tokens, components without business logic |
 | `core:resources` | The only place for resources: strings (by area), fonts, pictures; public `Res` |
-| `core:domain` | Repository interfaces, use cases |
+| `core:domain` | Interfaces of the shared repositories; the repositories of the screens are built on them |
 | `core:data` | Repository implementations, session, file downloading |
 | `core:model` | Pure `@Serializable` models |
 | `core:network` | Ktor client, `Response` wrapper of requests, API classes, request and response models with mappers into domain models, network monitoring |
@@ -138,6 +138,9 @@ flowchart TB
    assemble the graph; in code the apps use only `feature:root`, `design-system` (theme), `core:resources` (strings)
    and `core:domain` (`WindowStateRepository` for the Desktop window geometry, `data.md` § Storage).
 6. A new dependency that adds an arrow against this graph is a reason to stop and ask.
+7. A new module is created when at least one is true: it hides something the others must not see, two modules or more
+   use it, it has a heavy technology of its own (code generation, a native library), or it is a screen: a feature is
+   always a module. Otherwise it is a package in an existing one (`architecture/decisions.md` § The project as a whole).
 
 ## Platforms
 

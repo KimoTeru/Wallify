@@ -43,7 +43,8 @@ docs/
 ├── writing-docs.md               ← how to write the docs
 ├── start/
 │   ├── first-half-hour.md        ← route for a newcomer: run, read, open the code
-│   ├── essentials.md             ← ten rules on one page
+│   ├── essentials.md             ← ten rules on one page, always loaded
+│   ├── old-code.md               ← what the old code does differently and must not be copied, always loaded
 │   └── one-action.md             ← the path of one press through all layers
 ├── setup/
 │   ├── commands.md               ← who runs what, commands, how to read the result of a build
@@ -55,7 +56,8 @@ docs/
 │   ├── overview.md               ← modules, dependency graph, platforms
 │   ├── layers.md                 ← layers and who may call whom
 │   ├── decisions.md              ← what was chosen, why and what was rejected
-│   └── data.md                   ← Response, network, session, database, DataStore, cache, downloading files, pagination
+│   ├── data.md                   ← Response, network, session, database, DataStore, downloading files
+│   └── cache.md                  ← cache in Room, ages of data, paged lists
 ├── code/
 │   ├── quality.md                ← mandatory: order of work, clean architecture, principles, readable and testable code, checking
 │   ├── patterns.md               ← which pattern solves which problem and its reference in the project
@@ -88,7 +90,7 @@ docs/
 | Check the app live: tap, look, walk through a scenario on Desktop or Android | `code/testing.md` § How an agent checks the app itself |
 | What to run and how, "how to build", result of a build | `setup/commands.md` |
 | detekt, ktlint, Android Lint: a finding, a rule, the baseline | `setup/commands.md` § Static analysis |
-| New logic without UI (utility, mapper, data source, repository, use case, `Logic`), bug fix, test | `code/testing.md` § How to choose the cases, § How to write, § Quality of a test |
+| New logic without UI (utility, mapper, data source, repository, `Logic`), bug fix, test | `code/testing.md` § How to choose the cases, § How to write, § Quality of a test |
 | Speed: measure a screen or the start, jank, benchmark, Baseline Profile, profiler, a change for speed, release | `code/performance.md` |
 | Code in `androidMain`, Robolectric; the look of a screen changed, picture of a screen, Roborazzi | `code/testing.md` § Android on the computer, § Pictures of the screens |
 | New module, dependency, version, an edit of `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
@@ -98,12 +100,12 @@ docs/
 | New endpoint, response / request model, API class, data source, mapper, repository over the backend | `architecture/data.md` § Network, § Photo backend, `architecture/layers.md` |
 | Opening a module for the first time: what it is for, what it is connected to, which file to start with | the `README.md` of that module |
 | Where things are, which module depends on which, platform code | `architecture/overview.md` |
-| Where to put a class: repository, use case, model; who may call whom | `architecture/layers.md` |
+| Where to put a class: repository, model, shared rule; who may call whom | `architecture/layers.md` |
 | API request, request error, `Response`, headers, user token | `architecture/data.md` § Response, § Network, § Session |
 | Room, DataStore, the directory for downloaded files | `architecture/data.md` § Storage |
-| Cache of backend data, offline, clearing data on sign-out, new Room table | `architecture/data.md` § Cache |
+| Cache of backend data, offline, clearing data on sign-out, new Room table | `architecture/cache.md` § Cache |
 | Downloading a file by a link, downloads of the user (`DownloadRepository`) | `architecture/data.md` § Downloading files |
-| Paged list, `LazyColumn` / grid with loading more | `architecture/data.md` § Pagination, `design/foundations.md` § Lists |
+| Paged list, `LazyColumn` / grid with loading more | `architecture/cache.md` § Pagination, `design/foundations.md` § Lists |
 | New screen or feature | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
 | Screen state, events, error dialog, snackbar | `code/presentation.md` |
 | New `Koin` module, registering a dependency | `code/di.md` |
@@ -134,16 +136,18 @@ described is updated in the same change.
 
 The agent reads the docs not by choice but by force.
 
-1. `CLAUDE.md` is loaded by itself and attaches this index (`@docs/README.md`), so the "What to read when" table is
-   always in context, including for subagents.
+1. `CLAUDE.md` is loaded by itself and attaches this index, the ten main rules (`start/essentials.md`) and the list of
+   what not to copy from the old code (`start/old-code.md`), so they are always in context, including for subagents.
 2. The hook `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) blocks `Write`, `Edit` and other
    edits of project files until `Read` has been called in the session on at least one doc from `docs/` other than this
-   index. Every subagent has its own marker, it reads the docs itself.
+   index, and for a `.kt` file on `code/quality.md` too. Every subagent has its own marker, it reads the docs itself.
 3. The hook `.claude/hooks/check-rules.sh` (`PostToolUse`) after every edit checks the file for what a script can see:
    the final newline, `android.*` / `java.*` in `commonMain`, `Dispatchers.*`, `System.currentTimeMillis`,
    star imports, `onCreate() = …`, lines longer than 120 characters, in features `Color(0x…)`, `TextStyle(`, `N.dp`,
-   `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`, a bare `if (…) return`. It reports only
-   lines that are not in `HEAD`. A new rule that can be checked by a search is added there too.
+   `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`, a bare `if (…) return`, `!!`, the pair
+   `_state` / `state`, `.then(`, a use case, shared repositories in a `Logic`, extra functions in `XxxUi.kt`, long names
+   of events. `check-shape.pl` finds functions and files past their limit, declarations without a comment and theme
+   aliases that are not a ladder. Only what is new against `HEAD` is reported, old code is silent. A new rule that can be checked by a search is added there too.
 4. `AGENTS.md` is a pointer for other agents (Codex, Copilot): it requires reading this index as the first action, they
    have no hooks.
 

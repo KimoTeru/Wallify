@@ -17,7 +17,8 @@ what a small one cannot see.
 | Repository over the database | a fake backend and a real database (`CacheTestEnvironment`), `jvmTest` | `UserRepositoryImplTest`, `SearchRepositoryImplTest` |
 | Files on disk | the app folder is replaced (`TemporaryHome`), `jvmTest` | `FileDownloaderTest` |
 | DAO query, database cleaning | a real database in memory, `jvmTest` | `CacheDatabaseCleanerTest` |
-| `Logic` of a screen | repository fakes, `commonTest` | `RandomLogicTest` |
+| `Logic` of a screen | a fake of its `XxxScreenRepository`, `commonTest` | `RandomLogicTest` |
+| Repository of a screen: joining, choosing, narrowing | fakes of the shared repositories, `commonTest` of the feature | — |
 | Screen: press → event, states | a Compose UI test in memory, `feature:root` | `ProfileScreenTest` |
 | Layout: windows, languages, themes, 200 % font | `ScreenLayoutTest`: text is not cut off | `ScreenLayoutTest` |
 | Look of a screen: colors, spacing, fonts | a picture against the accepted one, Roborazzi | `ScreenshotTest` |
@@ -261,7 +262,7 @@ not connect it in `commonMain`.
 ## TDD
 
 Test first, then code: do not write code that has no failed test for it. The rule applies to everything that has
-behavior: utilities, mappers, API classes, data sources, repositories, use cases, `Logic`, `XxxUi`, navigation and the
+behavior: utilities, mappers, API classes, data sources, repositories, `Logic`, `XxxUi`, navigation and the
 screen (press → event, what is visible in each state). A bug fix starts with a test that reproduces it.
 
 Without a test first: only what is checked by eye or by the build: the look (spacing, colors, the shape of an
