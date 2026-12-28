@@ -13,8 +13,9 @@ class OpenEndPagingSourceTest {
 
     private var isEnded = false
     private var page = pageOf(listOf("a", "b"), nextKey = null)
+    private var saved = listOf("a", "b")
     private val source = FakeSource { page }
-    private val openEnd = OpenEndPagingSource(source) { isEnded }
+    private val openEnd = OpenEndPagingSource(source, savedIds = { saved }, isEnded = { isEnded })
     private val params = PagingSource.LoadParams.Refresh<Int>(key = null, loadSize = 2, placeholdersEnabled = true)
 
     @Test
@@ -55,6 +56,19 @@ class OpenEndPagingSourceTest {
     fun `invalidation of the table source invalidates the wrapper`() {
         source.invalidate()
 
+        assertTrue(openEnd.invalid)
+    }
+
+    /** Room says nothing about a write that comes while the source reads for the first time. */
+    @Test
+    fun `list written during its first read is read again`() = runTest {
+        saved = emptyList()
+        val source = FakeSource {
+            pageOf(emptyList(), nextKey = null).also { saved = listOf("a", "b") }
+        }
+        val openEnd = OpenEndPagingSource(source, savedIds = { saved }, isEnded = { isEnded })
+
+        assertIs<PagingSource.LoadResult.Invalid<Int, String>>(openEnd.load(params))
         assertTrue(openEnd.invalid)
     }
 

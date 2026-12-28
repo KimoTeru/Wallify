@@ -23,6 +23,12 @@ interface WallpaperRepository {
     /** How every change ended, once. */
     val results: SharedFlow<WallpaperResult>
 
+    /**
+     * The top of [photo] is even enough, the sky or a wall, to go on over it as a fill of its color. `false` too when
+     * the photo cannot be looked at.
+     */
+    suspend fun hasCalmTop(photo: Photo): Boolean
+
     /** Another photo takes the place of the one being set; the same photo is not set twice at once. */
     fun set(photo: Photo, placement: WallpaperPlacement)
 

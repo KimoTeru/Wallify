@@ -34,6 +34,7 @@ import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
@@ -140,6 +141,16 @@ class FeedScreenTest {
         }
     }
 
+    /** The filters are behind a button, and the list alone does not tell that it is a filtered one. */
+    @Test
+    fun buttonOfTheFiltersCountsTheChosenOnes() = screenTest(
+        screen = {
+            Feed(Searching.copy(filters = SearchFilters(color = PhotoColor.Green, order = SearchOrder.Latest)))
+        }
+    ) {
+        onNodeWithText("2").assertIsDisplayed()
+    }
+
     @Test
     fun chosenFiltersAreMarked() = screenTest(
         window = TestWindow.Tablet,
@@ -181,7 +192,7 @@ class FeedScreenTest {
         window = TestWindow.Tablet,
         screen = { Feed(UiState(isFiltersVisible = true)) }
     ) {
-        Thread.sleep(400)
+        forgetLastPress()
         onRoot().performTouchInput { click(Offset(5f, 5f)) }
         waitForIdle()
 

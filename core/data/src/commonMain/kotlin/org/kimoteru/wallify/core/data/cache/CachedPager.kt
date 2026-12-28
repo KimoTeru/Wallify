@@ -57,7 +57,13 @@ internal fun <E : Any, T : Any> CacheLoader.pager(
         itemId = itemId,
         saveItems = saveItems
     ),
-    pagingSourceFactory = { OpenEndPagingSource(pagingSource()) { listDao.isEnded(listKey) == true } }
+    pagingSourceFactory = {
+        OpenEndPagingSource(
+            source = pagingSource(),
+            savedIds = { listDao.getItemIds(listKey, fromPosition = 0, toPosition = Int.MAX_VALUE) },
+            isEnded = { listDao.isEnded(listKey) == true }
+        )
+    }
 ).flow.map { data -> data.map(toDomain) }
 
 private const val PREFETCH_DISTANCE = 3

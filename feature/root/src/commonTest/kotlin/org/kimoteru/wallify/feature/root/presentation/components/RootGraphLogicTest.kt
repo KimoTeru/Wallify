@@ -238,6 +238,20 @@ class RootGraphLogicTest {
         assertEquals(listOf(DOWNLOAD.id), downloadRepository.revealed)
     }
 
+    /** A phone has no way to the folder of a photo. */
+    @Test
+    fun savedPhotoIsOpenedFromTheSnackbarOfAPhone() = runTest(dispatcher) {
+        downloadRepository.canReveal = false
+        val logic = createLogic()
+        runCurrent()
+
+        downloadRepository.results.emit(DownloadResult.Saved(DOWNLOAD))
+        assertNotNull(logic.awaitSnackbar().onAction).invoke()
+        runCurrent()
+
+        assertEquals(listOf(DOWNLOAD.id), downloadRepository.opened)
+    }
+
     @Test
     fun failedDownloadIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
         val logic = createLogic()

@@ -35,5 +35,17 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.androidx.navigationEvent.compose)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        named("androidHostTest").dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.compose.uiTest)
+        }
+        jvmTest.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.uiTest)
+        }
     }
 }

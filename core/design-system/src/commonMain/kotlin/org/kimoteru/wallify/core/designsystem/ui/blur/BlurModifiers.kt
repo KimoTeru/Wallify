@@ -31,6 +31,7 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.GlassColors
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
 private const val NIGHT_LUMINANCE = 0.5f
 
@@ -68,7 +69,8 @@ enum class BlurLevel {
 /**
  * Marks the content of a screen that the frosted bars and the overlays blur: the list or the column under the top
  * bar, never the bars themselves. One per screen, and the bars and overlays are its siblings, not its children:
- * an effect cannot sample a source it lies in. Does nothing without a [BlurHost].
+ * an effect cannot sample a source it lies in. Without a blur it only gives the screen its background: while two
+ * screens replace each other, the old one would be seen through the new one.
  *
  * The top bar and the dock sample the same scrolling content on every frame; with
  * [HazeInputSharing.Auto] Android renders it once for both instead of once per bar. Other platforms do not reuse the
@@ -83,11 +85,12 @@ fun Modifier.blurSource(): Modifier {
     val appColor = AppTheme.color
 
     val cover = LocalScreenCover.current
-    val hazeState = LocalHazeState.current ?: return this
+    val hazeState = LocalHazeState.current
+    val key = LocalBlurKey.current
 
     val background = appColor.basic.background
 
-    return hazeSource(state = hazeState, inputSharing = HazeInputSharing.Auto)
+    return applyIfNotNull { hazeState?.let { hazeSource(it, key = key, inputSharing = HazeInputSharing.Auto) } }
         .drawBehind { drawRect(color = background, alpha = cover?.value ?: 1f) }
 }
 
@@ -119,7 +122,7 @@ internal fun Modifier.frostedBackdrop(level: BlurLevel = BlurLevel.Large): Modif
     // A bar redraws on every frame of the scroll; at its radius the lowest input quality looks the same and costs
     // much less (Haze performance guide).
     return this.hazeBlur(
-        input = HazeInput.Backdrop(hazeState),
+        input = rememberGlassInput(hazeState),
         style = style,
         performanceMode = HazePerformanceMode.Performance
     )
@@ -173,7 +176,7 @@ internal fun Modifier.liquidBackdrop(shape: RoundedCornerShape): Modifier {
     }
 
     return this.hazeGlass(
-        input = HazeInput.Backdrop(hazeState),
+        input = rememberGlassInput(hazeState),
         style = style,
         performanceMode = HazePerformanceMode.Performance
     )

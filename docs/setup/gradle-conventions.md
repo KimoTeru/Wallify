@@ -10,9 +10,11 @@ Related: `setup/commands.md`, `architecture/overview.md`.
    `libs.*` и `projects.*`; строк вида `"group:name:1.0"` нет.
 2. Общая настройка модулей — в `build-logic/convention` (плагины `wallify.*`), а не копипастой в модулях. Модуль
    подключает плагин через `alias(libs.plugins.wallify.…)`.
-3. `repositories {}` в модулях запрещены: репозитории объявлены в `settings.gradle.kts`.
+3. `repositories {}` в модулях запрещены: репозитории объявлены в `settings.gradle.kts`, и с чужим репозиторием сборка
+   падает (`FAIL_ON_PROJECT_REPOS`).
 4. Зависимости между модулями — type-safe accessors: `projects.core.common`, `projects.core.designSystem`
-   (дефис в имени модуля → camelCase).
+   (дефис в имени модуля → camelCase), а не `project(":core:common")`. Цена известна и принята: добавленный или
+   переименованный модуль перекомпилирует все скрипты сборки (12–30 секунд вместо 3).
 5. Версию Kotlin, Compose Multiplatform и AGP меняют только вместе и только по просьбе пользователя.
 6. Release-сборка Android идёт через R8 (`isMinifyEnabled`, `isShrinkResources` в `wallify.android.application`):
    без него Compose заметно медленнее. Плавность и рывки меряем только на release. Свои правила R8 — в
@@ -27,7 +29,9 @@ Related: `setup/commands.md`, `architecture/overview.md`.
 7. Desktop собирается через ProGuard задачами `…Release…` (`packageReleaseDmg`, `runRelease`); правила —
    `desktopApp/proguard-rules.pro` (`wallify.desktop.application`), имена не обфусцируем. Правила библиотек здесь
    применяются не гарантированно, поэтому нужные (ServiceLoader, JNI, сериализация, protobuf DataStore) скопированы
-   в файл из jar текущих версий: обновили библиотеку — сверяем её правила. Имя пакета — `ProjectConfig.APP_NAME`
+   в файл из jar текущих версий: обновили библиотеку — сверяем её правила. Библиотеки только сжимаем, без оптимизации:
+   она портит их классы, и приложение закрывается при запуске. Тесты и успешная сборка этого не видят, поэтому после
+   правки правил или обновления библиотеки открываем `./gradlew :desktopApp:runReleaseDistributable`. Имя пакета — `ProjectConfig.APP_NAME`
    (так приложение называется в системе), идентификатор macOS — `bundleID = APPLICATION_ID`. На Windows пункт в «Пуске» даёт `menu = true`, а
    обновление поверх старой версии — `upgradeUuid`, выведенный из `APPLICATION_ID` (`UUID.nameUUIDFromBytes`):
    сменится id — Windows перестанет считать новую версию обновлением. На Linux пункт в
@@ -35,6 +39,21 @@ Related: `setup/commands.md`, `architecture/overview.md`.
    подписываются: подпись macOS и Windows требует платных сертификатов, а приложение не публикуется. DMG, собранный на
    этом же Mac, открывается без предупреждений; скачанный (из CI) macOS блокирует при первом запуске — «Системные
    настройки → Конфиденциальность и безопасность → Всё равно открыть» или `xattr -dr com.apple.quarantine` на `.app`.
+
+8. Debug есть только у приложения Android (запуск из Android Studio, превью) и у задач `run` и `hotRun` Desktop. У
+   модулей KMP и JVM вариант один, он и идёт в релиз: `debugImplementation` и `BuildConfig.DEBUG` в них нет. `checkAll` и
+   `buildRelease` отладочный вариант не собирают: Lint проверяет release. Новую проверку подключаем так же, а после
+   правки смотрим `./gradlew buildRelease --dry-run`: задач `…Debug…` там нет, кроме `stripReleaseDebugSymbols`.
+9. Модуль и плагин не читают и не настраивают другой проект (правила изолированных проектов Gradle).
+   Нет `subprojects { … }`, `allprojects { … }`, `rootProject.layout`, `tasks` чужого модуля. Общее настраивает плагин
+   `wallify.*` внутри самого модуля, папку репозитория даёт `isolated.rootProject.projectDirectory`, на чужую задачу
+   ссылаемся путём (`dependsOn(":androidApp:lintRelease")`). Сам режим выключен: он берёт на 0,2 ГБ памяти больше, а
+   времени на нашем числе модулей не экономит. После правки плагинов проверяем, что сборка к нему готова:
+   `./gradlew checkAll --dry-run -Dorg.gradle.isolated-projects=true`.
+10. Product flavors не заводим: IDE видит только выбранный вариант, и синхронизация дольше. Нужна вторая версия
+    приложения — отдельный модуль приложения поверх общих.
+11. Память сборки важнее её скорости: на компьютере 16 ГБ. Кучу, число потоков и параллельность в `gradle.properties`
+    увеличиваем только с замером пика памяти полной сборки, а не потому, что так советует гайд.
 
 ## Convention-плагины
 

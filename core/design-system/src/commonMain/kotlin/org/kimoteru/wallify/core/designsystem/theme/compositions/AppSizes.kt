@@ -104,14 +104,16 @@ data class AvatarSize(
 
 /**
  * [iconButton] is the smallest touch target Android asks for; a segmented control reaches it with [segmentHeight] and
- * its own frame. [optionHeight] is a choice with a picture over its label (the shape of a photo).
+ * its own frame. [actionButton] floats over a list, so it is larger than the buttons of a row. [optionHeight] is a
+ * choice with a picture over its label (the shape of a photo).
  */
 data class ControlSize(
     val height: Dp = 48.dp,
     val chipHeight: Dp = 32.dp,
     val segmentHeight: Dp = 40.dp,
     val optionHeight: Dp = 84.dp,
-    val iconButton: Dp = 48.dp
+    val iconButton: Dp = 48.dp,
+    val actionButton: Dp = 56.dp
 )
 
 /**

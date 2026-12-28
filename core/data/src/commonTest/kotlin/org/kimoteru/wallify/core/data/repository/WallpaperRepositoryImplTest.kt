@@ -2,6 +2,7 @@ package org.kimoteru.wallify.core.data.repository
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
@@ -17,9 +18,11 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
+import org.kimoteru.wallify.core.platform.managers.image.PhotoTop
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
+import org.kimoteru.wallify.core.testing.fake.FakePhotoTopReader
 import org.kimoteru.wallify.core.testing.fake.FakeWallpaperSetter
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,7 +31,15 @@ class WallpaperRepositoryImplTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val downloads = FakeDownloadRepository()
     private val setter = FakeWallpaperSetter()
+    private val tops = FakePhotoTopReader()
     private val results = mutableListOf<WallpaperResult>()
+
+    @Test
+    fun screensAreWhatTheSystemSays() = test { repository ->
+        assertEquals(setter.lockScreen, repository.lockScreen)
+        assertEquals(setter.screenRatio, repository.screenRatio)
+        assertEquals(Response.Success(Unit), repository.openLockScreenSettings())
+    }
 
     @Test
     fun everyStageIsShownAndTheEndIsTold() = test { repository ->
@@ -116,10 +127,24 @@ class WallpaperRepositoryImplTest {
         assertTrue(setter.setFiles.isEmpty())
     }
 
+    /** Even, striped, and one that cannot be loaded. */
+    @Test
+    fun topOfThePhotoIsLookedAt() = test { repository ->
+        val photo = photo("lake")
+        assertFalse(repository.hasCalmTop(photo))
+
+        tops.tops[photo.urls.small] = PhotoTop(width = 64, pixels = IntArray(640) { 0x808080 })
+        assertTrue(repository.hasCalmTop(photo))
+
+        tops.tops[photo.urls.small] = PhotoTop(width = 64, pixels = IntArray(640) { it % 2 * 0xFFFFFF })
+        assertFalse(repository.hasCalmTop(photo))
+    }
+
     private fun test(block: suspend TestScope.(WallpaperRepositoryImpl) -> Unit) = runTest(dispatcher) {
         val repository = WallpaperRepositoryImpl(
             downloadRepository = downloads,
             wallpaperSetter = setter,
+            photoTopReader = tops,
             dispatchers = FakeAppDispatchers(dispatcher),
             scope = backgroundScope
         )

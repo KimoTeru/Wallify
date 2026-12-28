@@ -236,7 +236,8 @@ class PhotoLogic(
     /** While this photo is being set there is nothing to choose: the button shows how far it is. */
     private fun showWallpaper() {
         val state = uiState.value
-        if (state.photo == null || (state.wallpaperStage != null && state.wallpaperStage != WallpaperStage.Done)) return
+        val photo = state.photo ?: return
+        if (state.wallpaperStage != null && state.wallpaperStage != WallpaperStage.Done) return
 
         updateWallpaper(
             WallpaperUi(
@@ -245,6 +246,11 @@ class PhotoLogic(
                 time = deviceClock.now()
             )
         )
+
+        coroutineScope.launch {
+            val hasCalmTop = wallpaperRepository.hasCalmTop(photo)
+            updateWallpaper(uiState.value.wallpaper?.copy(hasRoomOver = hasCalmTop))
+        }
     }
 
     private fun openLockScreenSettings() {

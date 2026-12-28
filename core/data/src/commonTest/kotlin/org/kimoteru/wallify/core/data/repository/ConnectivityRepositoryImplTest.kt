@@ -49,12 +49,31 @@ class ConnectivityRepositoryImplTest {
 
         assertTrue(repository.isOnline.value)
     }
+
+    @Test
+    fun networkIsWatchedOnlyBetweenTheStartAndTheStop() = runTest(UnconfinedTestDispatcher()) {
+        val monitor = FakeNetworkMonitor(initial = true)
+        val repository = ConnectivityRepositoryImpl(monitor, backgroundScope)
+
+        repository.start()
+        assertTrue(monitor.isStarted)
+
+        repository.stop()
+        assertFalse(monitor.isStarted)
+    }
 }
 
 private class FakeNetworkMonitor(initial: Boolean) : NetworkMonitor {
     override val isOnline: MutableStateFlow<Boolean> = MutableStateFlow(initial)
 
-    override fun start() = Unit
+    var isStarted = false
+        private set
 
-    override fun stop() = Unit
+    override fun start() {
+        isStarted = true
+    }
+
+    override fun stop() {
+        isStarted = false
+    }
 }

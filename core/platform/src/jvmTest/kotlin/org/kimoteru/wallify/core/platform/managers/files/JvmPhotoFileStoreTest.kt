@@ -50,6 +50,22 @@ class JvmPhotoFileStoreTest {
         }
     }
 
+    /** Linux has no command for it, so the folder is opened instead, and here there is nothing to open it with. */
+    @Test
+    fun folderThatCannotBeOpenedIsAnError() = runBlocking<Unit> {
+        val system = System.setProperty("os.name", "Linux")
+        try {
+            val store = JvmPhotoFileStore(
+                desktop = lazy { error("The system has no desktop support") },
+                dispatchers = AppDispatchersImpl()
+            )
+
+            assertIs<Response.Error>(store.reveal(File(folder, "lake.jpg").path))
+        } finally {
+            System.setProperty("os.name", system)
+        }
+    }
+
     @Test
     fun fileIsShownInItsFolderByTheSystem() {
         val file = File("/tmp/my photos/lake.jpg")

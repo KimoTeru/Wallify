@@ -207,6 +207,22 @@ class PhotoLogicTest {
         assertTrue(intentNavigator.openedUrls.isEmpty())
     }
 
+    /** A phone has no way to the folder of a photo. */
+    @Test
+    fun savedPhotoIsOpenedWhereItsFolderCannotBeShown() = runTest(dispatcher) {
+        downloadRepository.canReveal = false
+        settingsRepository.settings.value = UserSettings(downloadImageQuality = ImageQuality.High)
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+        logic.obtainUiEvent(UiEvent.Download)
+        downloadRepository.change("photo-High") { copy(status = DownloadStatus.Done) }
+
+        logic.obtainUiEvent(UiEvent.Download)
+
+        assertEquals(listOf("photo-High"), downloadRepository.opened)
+        assertTrue(downloadRepository.revealed.isEmpty())
+    }
+
     @Test
     fun downloadButtonFollowsTheChosenQuality() = runTest(dispatcher) {
         settingsRepository.settings.value = UserSettings(downloadImageQuality = ImageQuality.High)
@@ -277,6 +293,20 @@ class PhotoLogicTest {
             wallpaperRepository.placements
         )
         assertNull(logic.uiState.value.wallpaper)
+    }
+
+    @Test
+    fun placeOpensOnlyOverAPhotoWithAnEvenTop() = runTest(dispatcher) {
+        photoRepository.photo.value = Resource.Success(photo())
+        val logic = createLogic()
+
+        listOf(true, false).forEach { isCalm ->
+            wallpaperRepository.calmTop = isCalm
+            logic.obtainUiEvent(UiEvent.ShowWallpaper)
+            dispatcher.scheduler.runCurrent()
+            assertEquals(isCalm, logic.uiState.value.wallpaper?.hasRoomOver)
+            logic.obtainUiEvent(UiEvent.HideWallpaper)
+        }
     }
 
     @Test

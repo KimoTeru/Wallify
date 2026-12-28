@@ -11,7 +11,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,10 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -65,15 +62,13 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomContent
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomGestures
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomViewport
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
-import org.kimoteru.wallify.core.model.wallpaper.WALLPAPER_BLUR_SHARE
-import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperLayer
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -111,6 +106,8 @@ internal fun WallpaperSetup(
     val screenPadding = rememberScreenPadding()
     val homeFrame = remember(image.photoId) { ZoomState(isFraming = true) }
     val lockFrame = remember(image.photoId) { ZoomState(isFraming = true) }
+    SideEffect { listOf(homeFrame, lockFrame).forEach { frame -> frame.hasRoomOver = wallpaper.hasRoomOver } }
+
     val frameOf = { screen: WallpaperScreen ->
         if (screen == WallpaperScreen.Lock && !wallpaper.hasSameFrame) lockFrame else homeFrame
     }
@@ -307,9 +304,9 @@ private fun WallpaperFrame(
             .zoomGestures(zoomState, hasWheel = true)
     ) {
         val hasGap by remember(zoomState) { derivedStateOf { zoomState.hasGap } }
-        if (hasGap) AroundPhoto(modifier = Modifier.fillMaxSize(), image = image)
+        if (hasGap) AroundPhoto(modifier = Modifier.fillMaxSize(), image = image, zoomState = zoomState)
 
-        Box(modifier = Modifier.fillMaxSize().zoomViewport(zoomState)) {
+        Box(modifier = Modifier.fillMaxSize().melting(WallpaperLayer.Photo, zoomState).zoomViewport(zoomState)) {
             PhotoImage(
                 modifier = Modifier
                     .fillMaxSize()
@@ -325,25 +322,6 @@ private fun WallpaperFrame(
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
             sketch()
         }
-    }
-}
-
-/** What a photo that does not cover the screen is surrounded by. The file is written with the same blur. */
-@Composable
-private fun AroundPhoto(
-    modifier: Modifier = Modifier,
-    image: PhotoImageUi
-) {
-    BoxWithConstraints(modifier = modifier) {
-        ProgressiveAsyncImage(
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(maxWidth * WALLPAPER_BLUR_SHARE),
-            color = image.colorArgb?.let(::Color),
-            lowUrl = null,
-            highUrl = image.lowUrl,
-            photoKey = image.photoId
-        )
     }
 }
 
@@ -508,5 +486,3 @@ private fun SetupNote(text: String) {
         textAlign = TextAlign.Center
     )
 }
-
-private fun Rect.toCrop() = WallpaperCrop(left = left, top = top, right = right, bottom = bottom)

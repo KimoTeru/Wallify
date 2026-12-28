@@ -16,11 +16,13 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
@@ -98,6 +101,40 @@ class BrowseScreensTest {
         events.assertNext(RandomContract.UiEvent.OpenPhoto("p1"))
     }
 
+    /** The filters are in the bar, so they are there while the set loads and when it has failed. */
+    @Test
+    fun filtersOfRandomPhotosDoNotWaitForThem() = listOf(
+        RandomContract.UiState(isLoading = true),
+        RandomContract.UiState(error = ServerError)
+    ).forEach { state ->
+        screenTest(screen = { Random(state) }) {
+            press("Portrait")
+            events.assertNext(RandomContract.UiEvent.ToggleOrientation(PhotoOrientation.Portrait))
+        }
+    }
+
+    /** The main action of a list is under the thumb and stays there, however far the list has gone. */
+    @Test
+    fun mainActionStaysAtTheBottom() = mapOf<String, @Composable () -> Unit>(
+        "Refresh" to { SampleScreens.Random(List(40) { index -> card("p$index", "Kim") }) },
+        "New collection" to {
+            SampleScreens.Collections(cards = List(40) { index -> collectionCard("c$index", "Sky") })
+        }
+    ).forEach { (name, screen) ->
+        screenTest(screen = screen) {
+            fun isAtTheBottom() = control(name).fetchSemanticsNode().boundsInRoot.run {
+                top > TestWindow.Phone.height / 2 && left > TestWindow.Phone.width / 2
+            }
+            assertTrue(isAtTheBottom(), name)
+
+            repeat(3) { onRoot().performTouchInput { swipeUp() } }
+            waitForIdle()
+
+            control(name).assertIsDisplayed()
+            assertTrue(isAtTheBottom(), name)
+        }
+    }
+
     @Test
     fun setPulledDownFarEnoughIsShuffled() = screenTest(
         screen = { Random(RandomContract.UiState(photos = listOf(card("p1", "Kim")))) }
@@ -120,6 +157,27 @@ class BrowseScreensTest {
         press("Refresh")
 
         events.assertNext()
+    }
+
+    @Test
+    fun firstSetIsWaitedForWithoutAMessage() = screenTest(
+        screen = { Random(RandomContract.UiState(isLoading = true)) }
+    ) {
+        onNodeWithText("Try again").assertDoesNotExist()
+        control("Refresh").assertIsNotEnabled()
+    }
+
+    @Test
+    fun wallpaperOfAComputerIsTriedOnItsWideScreen() = screenTest(
+        window = TestWindow.Desktop,
+        screen = {
+            val state = wallpaperState(LockScreenWallpaper.SameAsHome)
+            Photo(state.copy(wallpaper = state.wallpaper?.copy(screenRatio = 1.6f)))
+        }
+    ) {
+        press("Set")
+
+        assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
     }
 
     @Test
@@ -244,14 +302,14 @@ class BrowseScreensTest {
         events.assertNext(PhotoContract.UiEvent.ChooseWallpaperTarget(PhotoContract.WallpaperTargetUi.Lock))
     }
 
-    /** The photo is three times wider than the screen. It is dragged as far past its left edge as it goes. */
+    /** The photo is three times wider than the screen. It is dragged to its left edge and stops there. */
     @Test
     fun wallpaperIsThePartTheUserHasDraggedIntoTheFrame() = screenTest(
         screen = { Photo(wallpaperState(LockScreenWallpaper.Own)) }
     ) {
-        dragPhotoPastItsLeftEdge()
+        dragPhotoToItsLeftEdge()
         press("Set")
-        assertCropOfTheWallpaper(left = PAST_EDGE, right = PAST_EDGE + 1 / 3f)
+        assertCropOfTheWallpaper(left = 0f, right = 1 / 3f)
     }
 
     /** A screen that has gone out is not composed, and comes back with the next choice. */
@@ -285,17 +343,12 @@ class BrowseScreensTest {
         press("Same framing for both")
         events.assertNext(PhotoContract.UiEvent.ChangeSameFrame(isSame = false))
 
-        dragPhotoPastItsLeftEdge()
+        dragPhotoToItsLeftEdge()
         press("Set")
-        assertCropOfTheWallpaper(
-            left = PAST_EDGE,
-            right = PAST_EDGE + 1 / 3f,
-            homeLeft = 1 / 3f,
-            homeRight = 2 / 3f
-        )
+        assertCropOfTheWallpaper(left = 0f, right = 1 / 3f, homeLeft = 1 / 3f, homeRight = 2 / 3f)
     }
 
-    private fun SkikoComposeUiTest.dragPhotoPastItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
+    private fun SkikoComposeUiTest.dragPhotoToItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
         onRoot().performTouchInput { swipe(start = Offset(40f, 330f), end = Offset(180f, 330f)) }
         waitForIdle()
     }
@@ -314,6 +367,39 @@ class BrowseScreensTest {
         assertEquals(PhotoContract.UiEvent.HideWallpaper, hide)
         listOf(left to lock.left, right to lock.right, homeLeft to home.left, homeRight to home.right)
             .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
+    }
+
+    /** The form of an own photo: every field is named, and the text goes to its own one. */
+    @Test
+    fun ownPhotoIsEdited() = screenTest(
+        height = 1400f,
+        screen = {
+            var form by remember { mutableStateOf(PhotoContract.EditForm.of(photo())) }
+            Photo(PhotoState.copy(editForm = form)) { event ->
+                if (event is PhotoContract.UiEvent.ChangeEditField) form = form.with(event.field, event.value)
+            }
+        }
+    ) {
+        PhotoContract.EditField.entries.forEachIndexed { index, field ->
+            onAllNodes(hasSetTextAction())[index].performTextReplacement("$index")
+            waitForIdle()
+            events.assertNext(PhotoContract.UiEvent.ChangeEditField(field, "$index"))
+        }
+        listOf("Camera brand", "Camera model").forEach { onNodeWithText(it).assertIsDisplayed() }
+
+        press("Save")
+        events.assertNext(PhotoContract.UiEvent.SaveEdit)
+
+        press("Close")
+        events.assertNext(PhotoContract.UiEvent.HideEdit)
+    }
+
+    @Test
+    fun userWithoutCollectionsIsToldSo() = screenTest(
+        height = SHEET_IN_VIEW,
+        screen = { Photo(PhotoState.copy(collections = emptyList())) }
+    ) {
+        onNodeWithText("You have no collections yet.").performScrollTo().assertIsDisplayed()
     }
 
     /** A wallpaper is downloaded first: only its own button shows that, or one press starts two animations. */
@@ -457,9 +543,6 @@ class BrowseScreensTest {
 
     private companion object {
         const val DRAGS_TO_THE_EDGE = 8
-
-        /** 0.35 of the screen, which is a third of the photo. */
-        const val PAST_EDGE = -0.35f / 3
 
         /** The sheet of a photo starts low in the window: in such a high one all of it is seen without a scroll. */
         const val SHEET_IN_VIEW = 4000f

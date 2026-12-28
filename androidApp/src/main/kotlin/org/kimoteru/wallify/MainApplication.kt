@@ -7,10 +7,11 @@ import org.koin.plugin.module.dsl.startKoin
 
 /**
  * Entry point of the dependency graph: the compiler plugin finds every `@Module @Configuration` among the
- * dependencies of this module and checks the whole graph at build time.
+ * dependencies of this module and checks the whole graph at build time. Open for the measured build, which puts sample
+ * data over the backend.
  */
 @KoinApplication
-class MainApplication : Application() {
+open class MainApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 

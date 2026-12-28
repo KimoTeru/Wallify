@@ -4,13 +4,22 @@ import io.ktor.http.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoCoordinates
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.PhotosOrder
+import org.kimoteru.wallify.core.model.photo.SearchOrder
+import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.network.api.toQuery
 import org.kimoteru.wallify.core.network.json.networkJson
 import org.kimoteru.wallify.core.network.model.request.user.UpdateUserRequest
 import org.kimoteru.wallify.core.network.model.request.user.toRequest
+import org.kimoteru.wallify.core.network.model.response.auth.TokenResponse
+import org.kimoteru.wallify.core.network.model.response.collection.CollectionLinksResponse
 import org.kimoteru.wallify.core.network.model.response.collection.CollectionResponse
 import org.kimoteru.wallify.core.network.model.response.collection.toDomain
 import org.kimoteru.wallify.core.network.model.response.photo.ExifResponse
@@ -24,14 +33,18 @@ import org.kimoteru.wallify.core.network.model.response.photo.TagResponse
 import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.photo.toFileUrl
 import org.kimoteru.wallify.core.network.model.response.search.SearchCollectionsResponse
+import org.kimoteru.wallify.core.network.model.response.search.SearchPhotosResponse
 import org.kimoteru.wallify.core.network.model.response.search.SearchUsersResponse
 import org.kimoteru.wallify.core.network.model.response.search.toDomain
 import org.kimoteru.wallify.core.network.model.response.stats.HistoricalStatResponse
 import org.kimoteru.wallify.core.network.model.response.stats.PhotoStatisticsResponse
 import org.kimoteru.wallify.core.network.model.response.stats.StatSeriesResponse
 import org.kimoteru.wallify.core.network.model.response.stats.StatValueResponse
+import org.kimoteru.wallify.core.network.model.response.stats.UserStatisticsResponse
 import org.kimoteru.wallify.core.network.model.response.stats.toDomain
+import org.kimoteru.wallify.core.network.model.response.topic.TopicLinksResponse
 import org.kimoteru.wallify.core.network.model.response.user.ProfileImageResponse
+import org.kimoteru.wallify.core.network.model.response.user.UserBadgeResponse
 import org.kimoteru.wallify.core.network.model.response.user.UserLinksResponse
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.model.response.user.UserSocialResponse
@@ -300,5 +313,51 @@ class ResponseMappersTest {
         assertEquals("2017-02-27", statistics.downloads.values.single().date)
         assertEquals(0L, statistics.views.total)
         assertEquals(emptyList(), statistics.views.values)
+    }
+
+    /** What the app does not show yet is still read by its name in the answer. */
+    @Test
+    fun everyFieldOfAnAnswerIsRead() {
+        val links = """{"self":"s","html":"h","photos":"p","related":"r"}"""
+
+        assertEquals(
+            CollectionLinksResponse(self = "s", html = "h", photos = "p", related = "r"),
+            networkJson.decodeFromString<CollectionLinksResponse>(links)
+        )
+        assertEquals(
+            TopicLinksResponse(self = "s", html = "h", photos = "p"),
+            networkJson.decodeFromString<TopicLinksResponse>(links)
+        )
+        assertEquals(
+            UserBadgeResponse(title = "Book", primary = true, slug = "book", link = "l"),
+            networkJson.decodeFromString<UserBadgeResponse>(
+                """{"title":"Book","primary":true,"slug":"book","link":"l"}"""
+            )
+        )
+        assertEquals(
+            TokenResponse(accessToken = "sample", tokenType = "bearer", scope = "public", createdAt = 1L),
+            networkJson.decodeFromString<TokenResponse>(
+                """{"access_token":"sample","token_type":"bearer","scope":"public","created_at":1}"""
+            )
+        )
+        assertEquals(
+            UserStatisticsResponse(username = "jane", views = StatSeriesResponse(total = 5)),
+            networkJson.decodeFromString<UserStatisticsResponse>("""{"username":"jane","views":{"total":5}}""")
+        )
+        assertEquals(
+            SearchPhotosResponse(total = 2, totalPages = 1),
+            networkJson.decodeFromString<SearchPhotosResponse>("""{"total":2,"total_pages":1,"results":[]}""")
+        )
+    }
+
+    @Test
+    fun choicesGoToTheBackendInItsWords() {
+        assertEquals("latest", PhotosOrder.Latest.toQuery())
+        assertEquals("relevant", SearchOrder.Relevant.toQuery())
+        assertEquals("popular", UserPhotosOrder.Popular.toQuery())
+        assertEquals("landscape", PhotoOrientation.Landscape.toQuery())
+        assertEquals("high", ContentFilter.High.toQuery())
+        assertEquals("black_and_white", PhotoColor.BlackAndWhite.toQuery())
+        assertEquals("blue", PhotoColor.Blue.toQuery())
     }
 }

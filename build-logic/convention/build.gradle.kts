@@ -45,6 +45,10 @@ gradlePlugin {
             id = "wallify.android.application"
             implementationClass = "$pluginPackage.AndroidApplicationConventionPlugin"
         }
+        register("androidBenchmark") {
+            id = "wallify.android.benchmark"
+            implementationClass = "$pluginPackage.AndroidBenchmarkConventionPlugin"
+        }
         register("desktopApplication") {
             id = "wallify.desktop.application"
             implementationClass = "$pluginPackage.DesktopApplicationConventionPlugin"

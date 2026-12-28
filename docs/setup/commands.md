@@ -32,16 +32,35 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ```
 ./gradlew :<module>:jvmTest             # тесты одного модуля
 ./gradlew allTests                      # тесты всех модулей
+./gradlew koverHtmlReport -Pcoverage    # покрытие тестами, отчёт в build/reports/kover/html
 ./gradlew detekt                        # ошибки Kotlin и Compose, форматирование; несколько секунд
-./gradlew :androidApp:lintDebug         # Android Lint приложения и всех модулей
+./gradlew :androidApp:lintRelease       # Android Lint приложения и всех модулей
 ./gradlew :androidApp:assembleDebug     # Android
 ./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
 ./gradlew :desktopApp:run               # запуск Desktop
 ./gradlew :desktopApp:hotRun --auto     # Desktop с hot reload
-./gradlew buildRelease                  # release-APK и установщик Desktop для текущей ОС
+./gradlew checkAll                      # стиль, Lint, все тесты и снимки экранов
+./gradlew buildRelease                  # то же, затем release-APK и установщик Desktop для текущей ОС
 ```
 
-- Во время работы — тесты затронутого модуля, перед сдачей — полный прогон (`code/testing.md` § Прогон перед сдачей).
+Запуск приложения (`androidApp`, `desktopApp`) Android Studio создаёт сама. Свои команды лежат в `.run/`, в списке
+запуска это папки (`folderName`): `Android` и `Desktop` — варианты сборки и установка, `Gradle` — проверки и выпуск.
+Служебные задачи туда не выносим.
+
+- Варианты Android: `debug` — для разработки, `benchmark` — демо с подставными данными, ставится рядом с приложением,
+  `release` — то, что получит пользователь; он заменяет на устройстве `debug`. `profile` нужен только замерам.
+- Задачи `install…` ставят сборку на все подключённые устройства сразу и не открывают её. apksim держит одно
+  приложение, поэтому перед установкой демо закрываем его.
+- На чистую, как после первой установки: `App from scratch` на телефоне, `apksim from scratch` в apksim — открытый
+  apksim стирать данные отказывается, поэтому `scripts/apksim-clean.sh` перезапускает его. Оба стирают вход в аккаунт и
+  настройки приложения: агент запускает их только по просьбе.
+- `Release APK`, `Release bundle` и `Installer` собирают без проверок, для себя. Отдаём только `Build release`.
+
+- `buildRelease` кладёт файлы в `build/release/` только после `checkAll`: упал тест — новой сборки нет, а в папке
+  остаётся прежняя. `-PskipTests` собирает без проверок; такую сборку никому не отдаём.
+
+- При разработке — тесты только того, что изменили или добавили. Полный прогон (`checkAll`) — отдельный запуск, в
+  релизной сборке он обязателен (`code/testing.md` § Прогон перед сдачей).
 - Итог берём из строки `BUILD SUCCESSFUL` / `BUILD FAILED` и кода выхода самого Gradle. После `| tail` или `; tail` код
   выхода принадлежит `tail`: сборка, которая не запустилась, выглядит успешной.
 - `Unable to locate a Java Runtime` — в `JAVA_HOME` нужен JDK; подходит встроенный в Android Studio
@@ -72,7 +91,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 - Границы слоёв отдельно не проверяем: фича не зависит от `core:data`, и лишний импорт не скомпилируется.
 
 **Android Lint** ищет ошибки платформы: вызов API новее `minSdk`, лишние ресурсы, чтение анимируемого значения вне
-лямбды. Настройка — `AndroidApplicationConventionPlugin`; отчёт — `androidApp/build/reports/lint-results-debug.html`.
+лямбды. Настройка — `AndroidApplicationConventionPlugin`; отчёт — `androidApp/build/reports/lint-results-release.html`.
 
 - Любое предупреждение роняет задачу. Ложное закрываем `@SuppressLint` на месте, с причиной в комментарии.
 - Модули проверяются через приложение и только с плагином `com.android.lint`: его подключает
@@ -89,6 +108,38 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   него агент видит экран Desktop (скриншот, дерево семантики, ошибки UI, логи) и проверяет свою правку после reload.
 - Сервер работает только с Desktop: вёрстку Android он не показывает.
 
+## Android без телефона: apksim
+
+На компьютере пользователя стоит `apksim` (Homebrew). Нет команды — предложи установить:
+`brew install --cask aglose/apksim/apksim`. Android CLI от Google (`android`) пользователь удалил: не предлагаем.
+
+**[apksim](https://github.com/aglose/apksim)** запускает наш APK прямо на Mac, без телефона и эмулятора. Проверено на
+версии 0.107.0: демо-сборка открывается за секунду-полторы, стекло рисуется, нажатия и чтение экрана через `adb`
+работают.
+
+```
+./gradlew :androidApp:assembleBenchmark
+apksim --headless --no-network --adb 5599 androidApp/build/outputs/apk/benchmark/androidApp-benchmark.apk
+adb connect localhost:5599                                 # дальше adb -s localhost:5599 …
+```
+
+- Берём его, чтобы посмотреть экран Android и пройти сценарий, когда телефон занят или заблокирован. Показать
+  окно пользователю — `--window front` вместо `--headless`: без обоих параметров apksim ждёт в строке меню, и экрана не
+  видно. Чистый запуск — `--fresh`; в конце закрываем свой процесс.
+- Запускаем демо-сборку `benchmark`: данные в ней подставные, вход и лимит запросов не тратятся.
+- Телефон он не заменяет: скорость, вибрация, оболочка производителя, настоящая галерея — только на устройстве. Там,
+  где он ведёт себя иначе, прав телефон.
+- `EveryFunctionTest` и `EverySettingTest` на нём пока не проходят: `pm clear` не сбрасывает настройки, а итог прогона
+  обрывается ошибкой `UnsupportedEncodingException: UTF_8`. Их запускаем на телефоне.
+- В Android Studio это устройство `apksim phone`: Run открывает его, если оно закрыто, а в открытое ставит новую сборку,
+  данные приложения остаются. Debug и Apply Changes не работают. Устройство пропало или не видно окна — настраиваем
+  заново:
+  ```
+  apksim config set wallify --window front
+  apksim avd install --config wallify androidApp/build/outputs/apk/debug/androidApp-debug.apk
+  ```
+- `apksim serve` и `apksim beam` открывают приложение другим людям: только по просьбе пользователя.
+
 ## Карта кода (Graphify)
 
 - `.mcp.json` подключает `graphify-local` — бесплатный открытый Graphify (Apache 2.0). Он работает на своём компьютере,
@@ -101,5 +152,6 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   ```
 - Спрашиваем у неё, кто вызывает функцию, что заденет правка (`affected`) и как связаны два класса. Новый синтаксис
   Kotlin она разбирает не весь: «не найдено» перепроверяем поиском по коду.
-- Ошибки в пулл-реквестах она не ищет: это делает облачный Graphify, у него лимит проверок в месяц.
+- Ошибки в pull request карта не ищет. Их проверяет `/code-review <номер PR>` в Claude Code; облачным Graphify не
+  пользуемся.
 - Версия закреплена в `.mcp.json` и здесь: меняем их вместе.

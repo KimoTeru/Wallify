@@ -84,7 +84,8 @@ object PhotoContract {
     /**
      * The photo while it is being framed for the screens of [target], whose width / height is [screenRatio]. Only a
      * lock screen of its own can be chosen apart. The clock on them shows [time]. With [hasSameFrame] both screens get
-     * the same part of the photo, without it each has its own.
+     * the same part of the photo, without it each has its own. With [hasRoomOver] a place may be opened over the
+     * photo; it comes a moment later than the rest, when the photo has been looked at.
      */
     @Immutable
     data class WallpaperUi(
@@ -92,6 +93,7 @@ object PhotoContract {
         val screenRatio: Float,
         val time: DeviceTime,
         val hasSameFrame: Boolean = true,
+        val hasRoomOver: Boolean = false,
         val target: WallpaperTargetUi = when (lockScreen) {
             LockScreenWallpaper.Own, LockScreenWallpaper.SameAsHome -> WallpaperTargetUi.Both
             LockScreenWallpaper.InSettings, LockScreenWallpaper.Unknown -> WallpaperTargetUi.Home

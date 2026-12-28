@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.common.response.successData
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.cache.ListKeys
 import org.kimoteru.wallify.core.data.remote.CollectionRemoteDataSource
@@ -40,6 +41,31 @@ class CollectionRepositoryImplTest {
 
     @AfterTest
     fun closeDatabase() = cache.database.close()
+
+    @Test
+    fun listsAreLoadedAndReadFromTheDatabase() = runTest {
+        remote.collections = Response.Success(listOf(collection(id = "1"), collection(id = "2")))
+        remote.photos = Response.Success(listOf(photo("a")))
+
+        assertEquals(listOf("1", "2"), repository.getCollectionsFlow().shownItems().map { it.id })
+        assertEquals(
+            listOf("a"),
+            repository.getCollectionPhotosFlow("1", orientation = null, order = null).shownItems().map { it.id }
+        )
+        assertEquals("Collection 1", savedTitle(id = "1"))
+    }
+
+    @Test
+    fun collectionAndTheRelatedOnesAreLoadedForItsScreen() = runTest {
+        remote.collection = Response.Success(collection(id = "1", title = "Sea"))
+        remote.collections = Response.Success(listOf(collection(id = "2")))
+
+        assertEquals("Sea", repository.getCollectionFlow("1").successData().first().title)
+        assertEquals(
+            listOf("2"),
+            repository.getRelatedCollectionsFlow("1").successData().first { it.isNotEmpty() }.map { it.id }
+        )
+    }
 
     @Test
     fun createdCollectionIsSavedAndTheListsAreLoadedAgain() = runTest {
@@ -99,8 +125,10 @@ class CollectionRepositoryImplTest {
 private class FakeCollectionRemoteDataSource : CollectionRemoteDataSource {
     var collection: Response<PhotoCollection> = notSet()
     var change: Response<CollectionPhotoChange> = notSet()
+    var collections: Response<List<PhotoCollection>> = notSet()
+    var photos: Response<List<Photo>> = notSet()
 
-    override suspend fun getCollections(page: Int, size: Int): Response<List<PhotoCollection>> = notSet()
+    override suspend fun getCollections(page: Int, size: Int): Response<List<PhotoCollection>> = collections
 
     override suspend fun getCollection(id: String): Response<PhotoCollection> = collection
 
@@ -110,9 +138,9 @@ private class FakeCollectionRemoteDataSource : CollectionRemoteDataSource {
         size: Int,
         orientation: PhotoOrientation?,
         order: PhotosOrder?
-    ): Response<List<Photo>> = notSet()
+    ): Response<List<Photo>> = photos
 
-    override suspend fun getRelatedCollections(id: String): Response<List<PhotoCollection>> = notSet()
+    override suspend fun getRelatedCollections(id: String): Response<List<PhotoCollection>> = collections
 
     override suspend fun createCollection(
         title: String,

@@ -1,5 +1,8 @@
 package org.kimoteru.wallify.core.designsystem.ui.zoom
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import kotlin.test.Test
@@ -91,24 +94,86 @@ class ZoomStateTest {
         assertFalse(framed.hasGap)
     }
 
-    /** The left edge of the photo is in 500 pixels, it sticks for 40 more and stops at 175 past the edge. */
+    /** Neither a side nor the lower edge opens, however far the photo is led. */
     @Test
-    fun framedPhotoIsLedPastItsEdgeButNotAway() {
-        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(640f, 0f))
-        assertPart(left = -1 / 15f, top = 0f, right = 4 / 15f, bottom = 1f)
-        assertTrue(framed.hasGap)
-
-        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(9_000f, 0f))
-        assertPart(left = -175 / 1500f, top = 0f, right = 325 / 1500f, bottom = 1f)
+    fun framedPhotoStaysAtTheSidesAndAtTheBottom() {
+        listOf(Offset(9_000f, 0f), Offset(-9_000f, 0f), Offset(0f, -9_000f)).forEach { pan ->
+            framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = pan)
+            assertFalse(framed.hasGap, "$pan")
+        }
     }
 
+    /** Over the photo there is room for the clock: it sticks for 80 pixels and opens by a third of the screen. */
     @Test
-    fun framedPhotoGetsSmallerUntilTheWholeOfItIsSeen() {
+    fun framedPhotoIsLedDownFromTheUpperEdge() {
+        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(0f, 180f))
+        assertPart(left = 1 / 3f, top = -0.1f, right = 2 / 3f, bottom = 0.9f)
+        assertTrue(framed.hasGap)
+
+        framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(0f, 9_000f))
+        assertPart(left = 1 / 3f, top = -0.35f, right = 2 / 3f, bottom = 0.65f)
+    }
+
+    /** The screen asks for the gap in its first composition, when nothing is measured yet. */
+    @Test
+    fun gapAskedForBeforeTheMeasurementIsSeenLater() {
+        val fresh = ZoomState(isFraming = true)
+        val hasGap by derivedStateOf { fresh.hasGap }
+        assertFalse(hasGap)
+
+        fresh.viewport = Size(500f, 1000f)
+        fresh.content = Size(1500f, 1000f)
+        fresh.transform(centroid = Offset(250f, 500f), zoom = 0.01f, pan = Offset.Zero)
+        Snapshot.sendApplyNotifications()
+
+        assertTrue(hasGap)
+    }
+
+    /** All the free place is over it, wherever it is led: it lies on the lower edge from side to side. */
+    @Test
+    fun smallerFramedPhotoLiesAtTheBottom() {
         framed.transform(centroid = Offset(250f, 500f), zoom = 0.95f, pan = Offset.Zero)
         assertEquals(1f, framed.scale)
 
         framed.transform(centroid = Offset(250f, 500f), zoom = 0.01f, pan = Offset.Zero)
-        assertPart(left = 0f, top = -1f, right = 1f, bottom = 2f)
+        assertPart(left = 0f, top = -2f, right = 1f, bottom = 1f)
+
+        listOf(-9_000f, 9_000f).forEach { pan ->
+            framed.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(0f, pan))
+            assertPart(left = 0f, top = -2f, right = 1f, bottom = 1f)
+        }
+    }
+
+    /** Its top is not even, so there is nothing to fill the place over it with. */
+    @Test
+    fun framedPhotoWithoutRoomOverItCoversTheScreen() {
+        framed.hasRoomOver = false
+
+        framed.transform(centroid = Offset(250f, 500f), zoom = 0.01f, pan = Offset(0f, 9_000f))
+
+        assertEquals(1f, framed.scale)
+        assertFalse(framed.hasGap)
+    }
+
+    /** A photo higher than an upright screen is as wide as it from the start: smaller, it would leave the sides. */
+    @Test
+    fun framedPhotoIsNeverNarrowerThanAnUprightScreen() {
+        framed.content = Size(500f, 2000f)
+
+        framed.transform(centroid = Offset(250f, 500f), zoom = 0.01f, pan = Offset.Zero)
+
+        assertEquals(1f, framed.scale)
+    }
+
+    /** On the screen of a computer an upright photo is a narrow strip of itself, so there all of it may be seen. */
+    @Test
+    fun uprightPhotoIsSeenWholeOnAWideScreen() {
+        framed.viewport = Size(1000f, 500f)
+        framed.content = Size(1000f, 2000f)
+
+        framed.transform(centroid = Offset(500f, 250f), zoom = 0.01f, pan = Offset.Zero)
+
+        assertPart(left = -1.5f, top = 0f, right = 2.5f, bottom = 1f)
     }
 
     @Test

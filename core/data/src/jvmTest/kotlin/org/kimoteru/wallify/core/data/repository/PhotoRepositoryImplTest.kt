@@ -10,8 +10,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
@@ -65,6 +65,23 @@ class PhotoRepositoryImplTest {
     }
 
     @Test
+    fun feedIsLoadedAndReadFromTheDatabase() = runTest {
+        remote.photos = Response.Success(listOf(photo("lake"), photo("sea")))
+
+        assertEquals(listOf("lake", "sea"), repository.getPhotosFlow().shownItems().map { it.id })
+    }
+
+    @Test
+    fun downloadIsReportedInTheChosenQuality() = runTest {
+        remote.download = Response.Success("https://images.example.com/lake")
+
+        val url = repository.trackDownload(photoId = "lake", quality = ImageQuality.High)
+
+        assertEquals("https://images.example.com/lake", url.getOrNull())
+        assertEquals(listOf(ImageQuality.High), remote.trackedDownloads)
+    }
+
+    @Test
     fun weightOfTheOriginalIsToldWithoutADownload() = runTest {
         assertEquals(7L, repository.getOriginalSize(photo("lake")).getOrNull())
 
@@ -89,6 +106,14 @@ class PhotoRepositoryImplTest {
         assertEquals(whole.location, shown.location)
         assertEquals(whole.coordinates, shown.coordinates)
         assertEquals(whole.isPublicDomain, shown.isPublicDomain)
+    }
+
+    @Test
+    fun randomPhotoIsSavedForItsScreen() = runTest {
+        remote.photo = Response.Success(photo("random"))
+
+        assertEquals("random", assertIs<Response.Success<Photo>>(repository.getRandomPhoto(RandomPhotoQuery())).data.id)
+        assertEquals("random", shownPhoto("random").id)
     }
 
     @Test
@@ -185,6 +210,7 @@ class PhotoRepositoryImplTest {
 
 internal class FakePhotoRemoteDataSource : PhotoRemoteDataSource {
     var photo: Response<Photo> = notSet()
+    var photos: Response<List<Photo>> = notSet()
     var updated: Response<Photo> = notSet()
     var random: Response<List<Photo>> = notSet()
     var download: Response<String> = notSet()
@@ -192,7 +218,7 @@ internal class FakePhotoRemoteDataSource : PhotoRemoteDataSource {
     var photoRequests = 0
     var randomRequests = 0
 
-    override suspend fun getPhotos(page: Int, size: Int): Response<List<Photo>> = notSet()
+    override suspend fun getPhotos(page: Int, size: Int): Response<List<Photo>> = photos
 
     override suspend fun getPhoto(id: String): Response<Photo> {
         photoRequests++

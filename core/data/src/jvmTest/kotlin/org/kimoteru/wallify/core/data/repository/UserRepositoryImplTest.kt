@@ -49,6 +49,15 @@ class UserRepositoryImplTest {
     fun closeDatabase() = cache.database.close()
 
     @Test
+    fun collectionsOfAUserAreLoadedAndReadFromTheDatabase() = runTest(dispatcher) {
+        remote.collections = Response.Success(listOf(collection(id = "1"), collection(id = "2")))
+
+        val shown = repository().getUserCollectionsFlow("jane").shownItems()
+
+        assertEquals(listOf("1", "2"), shown.map { it.id })
+    }
+
+    @Test
     fun signedInUserIsLoadedAndSaved() = runTest(dispatcher) {
         val repository = repository()
 

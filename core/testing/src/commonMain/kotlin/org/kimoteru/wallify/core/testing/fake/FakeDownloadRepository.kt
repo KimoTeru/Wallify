@@ -15,7 +15,7 @@ import org.kimoteru.wallify.core.model.photo.Photo
 /** A list without a network: a started photo waits until the test [change]s it. */
 class FakeDownloadRepository(
     downloads: List<PhotoDownload> = emptyList(),
-    override val canReveal: Boolean = true
+    override var canReveal: Boolean = true
 ) : DownloadRepository {
     override val downloads = MutableStateFlow(downloads)
     override val results = MutableSharedFlow<DownloadResult>(extraBufferCapacity = 1)

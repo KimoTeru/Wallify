@@ -31,16 +31,18 @@ docs/
 ├── setup/
 │   ├── commands.md               ← кто и что запускает, команды, как читать итог сборки
 │   ├── gradle-conventions.md     ← build-logic, каталог версий, api/implementation, новый модуль
-│   └── config-and-secrets.md     ← local.properties, ApiBuildConfig, переменные окружения
+│   ├── config-and-secrets.md     ← local.properties, ApiBuildConfig, переменные окружения
+│   └── release.md                ← порядок выпуска, обновление библиотек и их лицензии, коммерческий релиз
 ├── architecture/
 │   ├── overview.md               ← модули, граф зависимостей, платформы
 │   ├── layers.md                 ← слои и кто кого может вызывать
 │   └── data.md                   ← Response, сеть, сессия, база, DataStore, кэш, загрузка файлов, пагинация
 ├── code/
-│   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, SOLID / KISS / DRY, проверка
+│   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, принципы, читаемый и проверяемый код, проверка
 │   ├── patterns.md               ← какой паттерн какую проблему решает и образец в проекте
 │   ├── testing.md                ← что каким тестом проверять, как писать, TDD, прогон перед сдачей
-│   ├── code-style.md             ← стиль проекта, утилиты, форматирование, имена, корутины, время, expect/actual
+│   ├── performance.md            ← бюджет скорости, как писать быстрый экран, замеры, Baseline Profile, профайлер
+│   ├── code-style.md             ← стиль проекта, утилиты, настройки пользователя, форматирование, имена, корутины, время, expect/actual
 │   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, как подключить фичу
 │   ├── navigation.md             ← Decompose: стек, Config, события навигации
 │   ├── presentation.md           ← Component / Logic / Contract / Ui, состояние, события
@@ -56,12 +58,16 @@ docs/
 | **Любая правка кода** (обязательно, вместе со строками ниже) | `code/quality.md` |
 | Новый класс, интерфейс или базовый тип, рефакторинг, выбор между решениями | `code/patterns.md`, `code/quality.md` § Порядок работы |
 | Ревью своего или чужого кода | `code/quality.md` § Перед сдачей |
+| Релиз, номер версии, обновление или новая библиотека, лицензия библиотеки, публикация | `setup/release.md` |
 | Коммит, описание pull request, имя ветки | `code/quality.md` § Коммиты и pull request |
 | Проверить приложение вживую: нажать, посмотреть, пройти сценарий на Desktop или Android | `code/testing.md` § Как агент проверяет приложение сам |
 | Что запускать и как, «как собрать», итог сборки | `setup/commands.md` |
 | detekt, ktlint, Android Lint: замечание, правило, baseline | `setup/commands.md` § Статический анализ |
 | Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `code/testing.md` |
+| Скорость: замерить экран или запуск, рывки, бенчмарк, Baseline Profile, профайлер, правка ради скорости, релиз | `code/performance.md` |
+| Код в `androidMain`, Robolectric; вид экрана изменился, снимок, Roborazzi | `code/testing.md` § Android на компьютере, § Снимки экранов |
 | Новый модуль, зависимость, версия, правка `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
+| Запустить Android-приложение без телефона: `apksim` | `setup/commands.md` § Android без телефона |
 | Карта кода: кто вызывает функцию, что заденет правка, `graphify` | `setup/commands.md` § Карта кода |
 | Адрес бэкенда, ключи, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
 | Новый эндпоинт, модель ответа / запроса, API-класс, источник данных, маппер, репозиторий над бэкендом | `architecture/data.md` § Сеть, § Бэкенд фото, `architecture/layers.md` |
@@ -72,7 +78,7 @@ docs/
 | Кэш данных бэкенда, офлайн, очистка данных при выходе, новая таблица Room | `architecture/data.md` § Кэш |
 | Скачивание файла по ссылке, загрузки пользователя (`DownloadRepository`) | `architecture/data.md` § Загрузка файлов |
 | Постраничный список, `LazyColumn` / сетка с подгрузкой | `architecture/data.md` § Пагинация, `design/foundations.md` § Списки |
-| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md` |
+| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
 | Состояние экрана, события, диалог ошибки, снекбар | `code/presentation.md` |
 | Новый `Koin`-модуль, регистрация зависимости | `code/di.md` |
 | Переход между экранами, back, корневой граф | `code/navigation.md` |
@@ -86,6 +92,7 @@ docs/
 | Вкладки основной навигации, фото и профиль поверх них, аргумент экрана | `code/navigation.md` § Вложенный граф вкладок |
 | Выбор темы пользователем (`ThemeMode`) | `design/foundations.md` § Выбор темы |
 | Вибрация (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Вибрация |
+| Настройки пользователя (`UserSettings`): что обязан учесть любой новый код, новая настройка | `code/code-style.md` § Настройки пользователя |
 | Стиль проекта, готовые утилиты `core:common`, корутины, диспетчеры, время, имена, `expect`/`actual` | `code/code-style.md` |
 
 ## Жёсткое правило
@@ -106,7 +113,7 @@ docs/
 3. Хук `.claude/hooks/check-rules.sh` (`PostToolUse`) после каждой правки проверяет файл на то, что видно скрипту:
    финальный перевод строки, `android.*` / `java.*` в `commonMain`, `Dispatchers.*`, `System.currentTimeMillis`,
    звёздочные импорты, `onCreate() = …`, строки длиннее 120 символов, в фичах — `Color(0x…)`, `TextStyle(`, `N.dp`,
-   `instanceKeeper.getOrCreate`, в модулях — `repositories {}`. Сообщает только о строках, которых нет в `HEAD`.
+   `instanceKeeper.getOrCreate`, в модулях — `repositories {}`, глобальные `var`. Сообщает только о строках, которых нет в `HEAD`.
    Новое правило, которое можно проверить поиском, добавляем и туда.
 4. `AGENTS.md` — указатель для других агентов (Codex, Copilot): требует прочитать этот индекс первым действием, хуков
    у них нет.
