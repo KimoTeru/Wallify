@@ -9,6 +9,8 @@
     <string name="common_apply">Применить</string>
     <!-- Button of a filter dialog that clears the chosen values -->
     <string name="common_reset">Сбросить</string>
+    <!-- Button of a form that saves the changes -->
+    <string name="common_save">Сохранить</string>
     <!-- Message of a photo list that has nothing to show -->
     <string name="common_photos_empty">Здесь пока нет фото</string>
     <!-- Screen reader description of the line at the top of a list while the list is refreshing -->
@@ -19,6 +21,10 @@
     <string name="common_close">Закрыть</string>
     <!-- Screen reader description of the icon button that clears the text of a search field -->
     <string name="common_clear">Очистить</string>
+    <!-- Screen reader description of the icon button that enlarges a photo -->
+    <string name="common_zoom_in">Увеличить</string>
+    <!-- Screen reader description of the icon button that makes an enlarged photo smaller -->
+    <string name="common_zoom_out">Уменьшить</string>
     <!-- Screen reader description of a photo card in a list that does not show the author -->
     <string name="common_photo">Фото</string>
     <!-- Screen reader description of the button in the title bar of the desktop window -->
@@ -69,6 +75,8 @@
     <string name="error_profile_invalid">Некоторые поля не приняты. Проверьте их и попробуйте ещё раз.</string>
     <!-- Failure snackbar of saving the profile: the session has no right to change the profile (HTTP 403) -->
     <string name="error_profile_forbidden">У приложения нет права менять профиль. Войдите снова.</string>
+    <!-- Failure snackbar of saving a photo: the session has no right to change photos (HTTP 403) -->
+    <string name="error_photo_forbidden">У приложения нет права менять ваши фото. Войдите снова.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the code from the browser (HTTP 400) -->
     <string name="error_auth_code_rejected">Вход не завершён. Попробуйте ещё раз.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the app itself (HTTP 401) -->
@@ -113,19 +121,52 @@
     <string name="nav_feed">Все фото</string>
     <!-- Main navigation: photos grouped by topic; also the title of that screen -->
     <string name="nav_topics">Подборки</string>
+    <!-- Main navigation: collections of the whole photo service; also the title of that screen -->
+    <string name="nav_collections">Коллекции</string>
     <!-- Main navigation: random photos; also the title of that screen -->
     <string name="nav_random">Случайные</string>
     <!-- Main navigation: the profile of the signed-in user -->
     <string name="nav_studio">Студия</string>
     <!-- Main navigation: the settings screen; also the title of that screen -->
     <string name="nav_settings">Настройки</string>
+    <!-- Name of the round button in the corner that opens the main navigation, for screen readers -->
+    <string name="nav_menu">Меню</string>
 
     <!-- Hint of the search field above the photo feed -->
     <string name="feed_search_hint">Поиск фото</string>
+    <!-- Tab of the search results: people who publish photos -->
+    <string name="feed_tab_users">Авторы</string>
+    <!-- Message of the search results when no author was found -->
+    <string name="feed_users_empty">Авторы не найдены</string>
+    <!-- Title over the large photo at the top of the feed: one random photo, a new one every day -->
+    <string name="feed_photo_of_the_day">Фото дня</string>
     <!-- Title of the search filters sheet and dialog -->
     <string name="feed_filters_title">Фильтры поиска</string>
     <!-- Note under the title of the search filters: they work only together with a search text -->
     <string name="feed_filters_note">Фильтры применяются к результатам поиска.</string>
+    <!-- Menu of the menu bar: what is done with the open photo and the window -->
+    <string name="menu_file">Файл</string>
+    <!-- Menu of the menu bar: how the content is shown -->
+    <string name="menu_view">Вид</string>
+    <!-- Menu of the menu bar: the screens of the app -->
+    <string name="menu_go">Переход</string>
+    <!-- Menu of the menu bar: the window itself -->
+    <string name="menu_window">Окно</string>
+    <!-- Item of the menu bar: loads the list on screen again -->
+    <string name="command_refresh">Обновить</string>
+    <!-- Item of the menu bar: returns an enlarged photo to its own size -->
+    <string name="command_zoom_reset">Исходный размер</string>
+    <!-- Item of the menu bar: opens the search of photos -->
+    <string name="command_search">Поиск фото</string>
+    <!-- Item of the menu bar -->
+    <string name="command_minimize">Свернуть</string>
+    <!-- Item of the menu bar: the window takes the whole screen or leaves it -->
+    <string name="command_full_screen">На весь экран</string>
+    <!-- Item of the menu bar -->
+    <string name="command_close_window">Закрыть окно</string>
+    <!-- Section title of the settings of the desktop app: the list of the keys -->
+    <string name="settings_shortcuts">Горячие клавиши</string>
+
     <!-- Section of the search filters: orientation of the photo -->
     <string name="feed_filter_orientation">Ориентация</string>
     <!-- Section of the search filters: dominant color of the photo -->
@@ -135,9 +176,9 @@
     <!-- Section of the search filters: filter of content unsuitable for younger audiences -->
     <string name="feed_filter_content">Фильтр контента</string>
     <!-- Photo orientation -->
-    <string name="orientation_landscape">Горизонтальная</string>
+    <string name="orientation_landscape">Альбомная</string>
     <!-- Photo orientation -->
-    <string name="orientation_portrait">Вертикальная</string>
+    <string name="orientation_portrait">Портретная</string>
     <!-- Photo orientation: width equals height -->
     <string name="orientation_squarish">Квадратная</string>
     <!-- Photo color filter value -->
@@ -164,8 +205,16 @@
     <string name="color_blue">Синий</string>
     <!-- Order of search results: the best match first -->
     <string name="order_relevant">По релевантности</string>
-    <!-- Order of search results: the newest first -->
+    <!-- Order of photos: the newest first -->
     <string name="order_latest">Новые</string>
+    <!-- Order of photos: the oldest first -->
+    <string name="order_oldest">Старые</string>
+    <!-- Order of photos: the most popular first -->
+    <string name="order_popular">Популярные</string>
+    <!-- Order of photos: the most viewed first -->
+    <string name="order_views">По просмотрам</string>
+    <!-- Order of photos: the most downloaded first -->
+    <string name="order_downloads">По скачиваниям</string>
     <!-- Content filter value: the backend default -->
     <string name="content_filter_low">Стандартный</string>
     <!-- Content filter value: removes content that may be unsuitable for younger audiences -->
@@ -178,10 +227,153 @@
     <string name="photo_attribution">Фото: %1$s, Unsplash</string>
     <!-- Button that opens the photo page of the photo service in the browser -->
     <string name="photo_open_source">Открыть на Unsplash</string>
-    <!-- Button that downloads the photo through the browser -->
+    <!-- Button and command: opens the share menu of the system with the link to the original picture -->
+    <string name="photo_share">Поделиться фото</string>
+    <!-- Message where the system has no share menu: the link is in the clipboard instead -->
+    <string name="photo_link_copied">Ссылка скопирована</string>
+    <!-- Button that downloads the photo -->
+    <string name="photo_action_share">Поделиться</string>
+
+    <string name="photo_action_source">Unsplash</string>
+
+    <string name="photo_action_edit">Изменить</string>
+
+    <string name="photo_action_open">Открыть</string>
+
     <string name="photo_download">Скачать</string>
+    <!-- The same button while the photo is downloaded and the weight is not known yet; opens the downloads -->
+    <string name="photo_downloading">Скачивается…</string>
+    <!-- The same button while the photo is downloaded; %1$d is the number of percents, then a percent sign -->
+    <string name="photo_downloading_percent">Скачивается %1$d%</string>
+    <!-- The same button after the download: shows the file in its folder -->
+    <string name="downloads_reveal">Показать в папке</string>
+    <!-- The same button after the download on a phone: opens the file in the gallery -->
+    <string name="downloads_open_file">Открыть файл</string>
+    <!-- Title of the screen of the downloads and its item in the menu bar -->
+    <string name="downloads_title">Загрузки</string>
+    <!-- The screen of the downloads has nothing to show -->
+    <string name="downloads_empty">Пока ничего не скачано</string>
+    <!-- Hint on the empty screen of the downloads -->
+    <string name="downloads_empty_description">Откройте фото и нажмите «Скачать»: оно появится здесь.</string>
+    <!-- Button that takes the ended downloads off the list; the files stay -->
+    <string name="downloads_clear">Очистить список</string>
+    <!-- Button that opens the photo of a download in the app, for screen readers -->
+    <string name="downloads_open_photo">Открыть фото</string>
+    <!-- Button that stops a download -->
+    <string name="downloads_cancel">Отменить загрузку</string>
+    <!-- Button that takes an ended download off the list; the file stays -->
+    <string name="downloads_remove">Убрать из списка</string>
+    <!-- State of a download that waits for its turn -->
+    <string name="downloads_waiting">В очереди</string>
+    <!-- State of a download that has failed -->
+    <string name="downloads_failed">Не скачано</string>
+    <!-- State of a running download; %1$s of %2$s megabytes -->
+    <string name="downloads_progress">%1$s из %2$s МБ</string>
+    <!-- Message after a photo was saved -->
+    <string name="downloads_saved">Фото сохранено</string>
+    <!-- Button of the message after a photo was saved -->
+    <string name="downloads_show">Показать</string>
+    <!-- Message when a saved file cannot be opened -->
+    <string name="downloads_file_gone">Файла больше нет на месте</string>
+    <!-- Section of the settings and the note in it -->
+    <string name="settings_downloads_description">Фото сохраняются в папку Wallify: на компьютере в «Загрузках», на телефоне в галерее.</string>
+    <!-- Button of the settings that opens the downloads -->
+    <string name="settings_downloads_open">Открыть загрузки</string>
+    <!-- Caption of the size of a photo in pixels -->
+    <string name="photo_size">Размер</string>
     <!-- Size of a photo in pixels; %1$d is the width, %2$d is the height -->
     <string name="photo_dimensions">%1$d × %2$d px</string>
+    <!-- Section title: the description, the place, the size and the downloads of a photo -->
+    <string name="photo_about">О фото</string>
+    <!-- Button that puts the photo on the desktop or on the home screen of a phone -->
+    <string name="photo_set_wallpaper">Установить обои</string>
+    <!-- The same button while the photo is asked for -->
+    <string name="photo_wallpaper_preparing">Готовим фото…</string>
+    <!-- The same button while the system takes the picture -->
+    <string name="photo_wallpaper_applying">Устанавливаем обои…</string>
+    <!-- The same button after the photo was put on the desktop -->
+    <string name="photo_wallpaper_done">Обои установлены</string>
+    <!-- Message after the photo was put on the desktop, seen on any screen -->
+    <string name="photo_wallpaper_set">Обои поменялись</string>
+    <!-- Section title: the numbers of the file of a photo -->
+    <string name="wallpaper_hint">Двигайте, приближайте и отдаляйте фото</string>
+
+    <string name="wallpaper_home">Рабочий стол</string>
+
+    <string name="wallpaper_lock">Блокировка</string>
+
+    <string name="wallpaper_both">Оба</string>
+
+    <string name="wallpaper_same_frame">Одинаковый кадр</string>
+
+    <string name="wallpaper_apply">Установить</string>
+
+    <string name="wallpaper_lock_same">Экран блокировки показывает ту же картинку, что и рабочий стол.</string>
+
+    <string name="wallpaper_lock_in_settings">Экран блокировки можно поменять только в настройках системы. Сначала установите фото на рабочий стол: оно сохранится в загрузки, и вы выберете его там.</string>
+
+    <!-- Today on the picture of a screen; %1$s is the day of the week, %2$d is the day of the month, %3$s is the month -->
+    <string name="wallpaper_date">%1$s, %2$d %3$s</string>
+    <!-- Days of the week inside a date, from Monday -->
+    <string-array name="wallpaper_weekdays">
+        <item>понедельник</item>
+        <item>вторник</item>
+        <item>среда</item>
+        <item>четверг</item>
+        <item>пятница</item>
+        <item>суббота</item>
+        <item>воскресенье</item>
+    </string-array>
+    <string name="wallpaper_open_settings">Настройки экрана блокировки</string>
+
+    <string name="wallpaper_settings_failed">Не удалось открыть настройки</string>
+
+    <string name="photo_file">Файл</string>
+    <!-- Caption of the number of megapixels of a photo -->
+    <string name="photo_megapixels">Разрешение</string>
+    <!-- Number of megapixels; %1$s is a number like 25.6 -->
+    <string name="photo_megapixels_value">%1$s Мп</string>
+    <!-- Caption of the weight of the original file -->
+    <string name="photo_weight">Вес оригинала</string>
+    <!-- Weight of a file; %1$s is a number of megabytes like 4.6 -->
+    <string name="photo_weight_value">%1$s МБ</string>
+    <!-- Caption of the ratio of the sides of a photo -->
+    <string name="photo_ratio">Соотношение сторон</string>
+    <!-- Caption of the main color of a photo -->
+    <string name="photo_color">Основной цвет</string>
+    <!-- Caption of the id of a photo in the photo service -->
+    <string name="photo_id">ID фото</string>
+    <!-- Caption of the coordinates of the place of a photo -->
+    <string name="photo_coordinates">Координаты</string>
+    <!-- Caption of the day a photo was published -->
+    <string name="photo_published">Опубликовано</string>
+    <!-- Caption of the day the data of a photo was changed last -->
+    <string name="photo_updated">Обновлено</string>
+    <!-- Caption of the day the editors of the photo service chose a photo -->
+    <string name="photo_promoted">Выбор редакции</string>
+    <!-- Caption of the license of a photo -->
+    <string name="photo_license">Лицензия</string>
+    <!-- License of a photo without rights reserved -->
+    <string name="photo_license_public">Общественное достояние</string>
+    <!-- The usual license of a photo -->
+    <string name="photo_license_service">Unsplash License</string>
+    <!-- A day; %1$d is the day of the month, %2$s is the name of the month, %3$d is the year -->
+    <string name="photo_date">%1$d %2$s %3$d</string>
+    <!-- Names of the months inside a date -->
+    <string-array name="photo_months">
+        <item>января</item>
+        <item>февраля</item>
+        <item>марта</item>
+        <item>апреля</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>августа</item>
+        <item>сентября</item>
+        <item>октября</item>
+        <item>ноября</item>
+        <item>декабря</item>
+    </string-array>
     <!-- Section title: camera data of a photo -->
     <string name="photo_exif_title">Данные камеры</string>
     <!-- Label of the camera of a photo -->
@@ -210,6 +402,16 @@
     <string name="photo_collections_title">Ваши коллекции</string>
     <!-- Message when the signed-in user has no collections -->
     <string name="photo_collections_empty">У вас пока нет коллекций.</string>
+    <!-- Button under the user's own photo and title of the form it opens -->
+    <string name="photo_edit">Изменить фото</string>
+    <!-- Field of the photo form -->
+    <string name="photo_edit_description">Описание</string>
+    <!-- Field of the photo form and caption on the photo screen: the place where the photo was taken -->
+    <string name="photo_edit_location">Место съёмки</string>
+    <!-- Field of the photo form: the maker of the camera -->
+    <string name="photo_edit_make">Марка камеры</string>
+    <!-- Field of the photo form: the model of the camera -->
+    <string name="photo_edit_model">Модель камеры</string>
 
     <!-- Tab of the profile: photos of the user -->
     <string name="profile_tab_photos">Фото</string>
@@ -225,8 +427,6 @@
     <string name="profile_collections_empty">Коллекций пока нет</string>
     <!-- Number of photos of a collection; %1$d is the number -->
     <string name="profile_collection_photos">Фото: %1$d</string>
-    <!-- Button that leaves the photos of a collection and returns to the list of collections -->
-    <string name="profile_collection_back">Все коллекции</string>
     <!-- Button on the own profile: opens the form to change the profile -->
     <string name="profile_edit">Изменить профиль</string>
     <!-- Button on the own profile: opens the photo service's page for uploading photos in the browser -->
@@ -249,9 +449,6 @@
     <string name="profile_edit_bio">О себе</string>
     <!-- Field of the profile form: Instagram username without the at sign -->
     <string name="profile_edit_instagram">Имя в Instagram</string>
-    <!-- Button of the profile form: saves the changes -->
-    <string name="profile_edit_save">Сохранить</string>
-
     <!-- Section title of the settings: the signed-in account -->
     <string name="settings_account">Аккаунт</string>
     <!-- Section title of the settings: look of the app -->
@@ -262,6 +459,80 @@
     <string name="settings_theme_night">Ночь</string>
     <!-- Choice of the color scheme: light -->
     <string name="settings_theme_day">День</string>
+    <!-- Label of the choice of the glass of the navigation panels -->
+    <string name="settings_glass">Стекло</string>
+    <!-- Choice of the glass: matte, blurs what is under it -->
+    <string name="settings_glass_frosted">Матовое</string>
+    <!-- Choice of the glass: clear, bends what is under it at the edges -->
+    <string name="settings_glass_liquid">Liquid Glass</string>
+    <!-- Note under the glass choice: where the full effect is available -->
+    <string name="settings_glass_description">Liquid Glass преломляет фото под панелями и кнопками. До Android 13 показывается в упрощённом виде.</string>
+    <!-- Slider of the glass: how much of the photo is seen through it -->
+    <string name="settings_glass_transparency">Прозрачность</string>
+    <!-- Slider of the glass: how much the photo under it is blurred -->
+    <string name="settings_glass_blur">Размытие</string>
+    <!-- Slider of the clear glass: how much it bends the photo at its edges -->
+    <string name="settings_glass_refraction">Преломление</string>
+    <!-- Slider of the glass: how bright the light on its rim is -->
+    <string name="settings_glass_highlight">Блики</string>
+    <!-- Value of a slider in percent; %1$d is the number -->
+    <string name="settings_percent">%1$d%</string>
+    <!-- Text on the sample of the glass over the sliders -->
+    <string name="settings_glass_sample">Образец стекла</string>
+    <!-- Button that returns the sliders of the glass to their default values -->
+    <string name="settings_glass_reset">Сбросить стекло</string>
+    <!-- Section title of the settings: how heavy the drawing is -->
+    <string name="settings_graphics">Графика</string>
+    <!-- Choice of the graphics: by the power of the device -->
+    <string name="settings_graphics_auto">Авто</string>
+    <!-- Choice of the graphics: for slow phones -->
+    <string name="settings_graphics_light">Лёгкая</string>
+    <!-- Choice of the graphics: between the light and the full ones -->
+    <string name="settings_graphics_balanced">Средняя</string>
+    <!-- Choice of the graphics: everything the app has -->
+    <string name="settings_graphics_full">Полная</string>
+    <!-- Explanation under the choice of the graphics; the value is the label of the choice the app makes by itself -->
+    <string name="settings_graphics_description">Лёгкая — без размытия и с меньшим движением, для слабых телефонов. Средняя — матовое стекло, полная — всё сразу. «Авто» на этом устройстве: %1$s.</string>
+    <!-- Label of the choice of how long the transitions of the interface are -->
+    <string name="settings_animation">Анимации</string>
+    <!-- Choice of the animations: none -->
+    <string name="settings_animation_off">Выкл.</string>
+    <!-- Choice of the animations: shorter than usual -->
+    <string name="settings_animation_fast">Быстро</string>
+    <!-- Choice of the animations: the usual length -->
+    <string name="settings_animation_normal">Обычно</string>
+    <!-- Choice of the animations: longer than usual -->
+    <string name="settings_animation_slow">Плавно</string>
+    <!-- Switch: changes of the screens, a photo that flies out of its card -->
+    <string name="settings_motion_transitions">Переходы между экранами</string>
+    <!-- Switch: cards that come one after another when a screen opens -->
+    <string name="settings_motion_entrances">Появление карточек</string>
+    <!-- Switch: cards and buttons that shrink while they are pressed, and their icons that move -->
+    <string name="settings_motion_presses">Отклик на нажатие</string>
+    <!-- Switch: the photo of the day that scrolls slower than the feed -->
+    <string name="settings_motion_parallax">Глубина при прокрутке</string>
+    <!-- Explanation under the choice of the animations -->
+    <string name="settings_animation_description">Оставьте только те движения, которые нравятся. «Выкл.» отключает все сразу.</string>
+    <!-- Section title of the settings: vibration -->
+    <string name="settings_haptic">Вибрация</string>
+    <!-- Strength of the vibration: none -->
+    <string name="settings_haptic_off">Выкл.</string>
+    <!-- Strength of the vibration: weaker than usual -->
+    <string name="settings_haptic_light">Лёгкая</string>
+    <!-- Strength of the vibration: the usual one -->
+    <string name="settings_haptic_normal">Обычная</string>
+    <!-- Strength of the vibration: stronger than usual -->
+    <string name="settings_haptic_strong">Сильная</string>
+    <!-- Switch: vibration of buttons and cards -->
+    <string name="settings_haptic_presses">Кнопки и карточки</string>
+    <!-- Switch: vibration of tabs, switches, choices and sliders -->
+    <string name="settings_haptic_choices">Вкладки, переключатели, ползунки</string>
+    <!-- Switch: vibration of a pull that has gone far enough -->
+    <string name="settings_haptic_gestures">Жесты с оттягиванием</string>
+    <!-- Switch: vibration when an action has ended well or has failed -->
+    <string name="settings_haptic_results">Готово и ошибки</string>
+    <!-- Explanation under the choice of the vibration -->
+    <string name="settings_haptic_description">Каждый выбор чувствуется сразу. Если вибрации нет, проверьте отклик на касание в настройках телефона.</string>
     <!-- Section title of the settings: arrangement of the whole screen (navigation, panels, columns) -->
     <string name="settings_screen_layout">Компоновка экрана</string>
     <!-- Choice of the screen layout: follows the window size -->
@@ -270,7 +541,7 @@
     <string name="settings_screen_layout_compact">Компактная</string>
     <!-- Choice of the screen layout: the tablet arrangement with the side rail -->
     <string name="settings_screen_layout_medium">Средняя</string>
-    <!-- Choice of the screen layout: the desktop arrangement with the permanent drawer -->
+    <!-- Choice of the screen layout: the desktop arrangement with the side rail and two panes -->
     <string name="settings_screen_layout_expanded">Расширенная</string>
     <!-- Note under the screen layout choice -->
     <string name="settings_screen_layout_description">Компактная — для телефона, средняя — для планшета, расширенная — для компьютера. Авто подстраивается под размер окна.</string>
@@ -348,4 +619,26 @@
     <string name="settings_about">О приложении</string>
     <!-- Text of the about section: all photos come from the photo service -->
     <string name="settings_about_description">Все фото предоставлены Unsplash и принадлежат их авторам.</string>
+
+    <!-- Screen reader description of the button that opens the form of a new collection; also the title of that form -->
+    <string name="collection_new">Новая коллекция</string>
+    <!-- Screen reader description of the button that opens the form of the own collection; also the title of that form -->
+    <string name="collection_edit">Изменить коллекцию</string>
+    <!-- Field of the collection form: title -->
+    <string name="collection_form_title">Название</string>
+    <!-- Field of the collection form: description -->
+    <string name="collection_form_description">Описание</string>
+    <!-- Switch of the collection form: only the owner sees the collection -->
+    <string name="collection_form_private">Вижу только я</string>    <!-- Screen reader description of the button that deletes the own collection; also the button of its confirmation -->
+    <string name="collection_delete">Удалить коллекцию</string>
+    <!-- Title of the dialog that confirms the removal of a collection -->
+    <string name="collection_delete_title">Удалить коллекцию?</string>
+    <!-- Description of the dialog that confirms the removal of a collection -->
+    <string name="collection_delete_description">Коллекция удалится из вашего аккаунта Unsplash, восстановить её нельзя. Сами фото останутся.</string>
+    <!-- Mark of a collection that only its owner sees -->
+    <string name="collection_private">Приватная</string>
+    <!-- Tab of a collection: collections like this one -->
+    <string name="collection_tab_related">Похожие</string>
+    <!-- Message when there are no collections like this one -->
+    <string name="collection_related_empty">Похожих коллекций нет</string>
 </resources>

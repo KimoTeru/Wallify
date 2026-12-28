@@ -9,7 +9,7 @@ import org.koin.core.annotation.Singleton
 @Singleton
 class AndroidImageCacheManager(
     private val context: Context,
-    private val dispatchers: AppDispatchers,
+    private val dispatchers: AppDispatchers
 ) : ImageCacheManager {
     override suspend fun clear(): Unit = withContext(dispatchers.io) {
         val imageLoader = SingletonImageLoader.get(context)

@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -54,13 +55,12 @@ fun DefaultTabRow(
 ) {
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
     TabRow(
         selectedTabIndex = selectedTabIndex,
-        modifier = modifier.clip(RoundedCornerShape(appCorner.medium)),
+        modifier = modifier.clip(CircleShape),
         containerColor = appColor.basic.primary.copy(alpha = appAlpha.smallSpecial),
         indicator = { tabPositions ->
             if (tabPositions.size > selectedTabIndex) {
@@ -82,10 +82,10 @@ fun DefaultTabRow(
                 ) {
                     Box(
                         modifier = Modifier
-                            .offset(x = offset)
+                            .offset { IntOffset(x = offset.roundToPx(), y = 0) }
                             .width(width)
                             .fillMaxHeight()
-                            .clip(RoundedCornerShape(appCorner.medium))
+                            .clip(CircleShape)
                             .background(appColor.basic.primary)
                     )
                 }
@@ -100,7 +100,7 @@ fun DefaultTabRow(
                 onClick = { onChangeTab(index) },
                 interactionSource = object : MutableInteractionSource {
                     override val interactions: Flow<Interaction> = emptyFlow()
-                    override suspend fun emit(interaction: Interaction) {}
+                    override suspend fun emit(interaction: Interaction) = Unit
                     override fun tryEmit(interaction: Interaction) = true
                 }
             ) {

@@ -21,12 +21,17 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
         }
+        // Ktor itself logs to SLF4J: without a provider it warns at every start and its own warnings are lost. Only
+        // warnings get through (`simplelogger.properties`), the requests go to the log of the app.
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            runtimeOnly(libs.slf4j.simple)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            runtimeOnly(libs.slf4j.simple)
         }
     }
 }

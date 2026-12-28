@@ -30,6 +30,15 @@ fun Long.toCompactString(): String = when {
     else -> toString()
 }
 
+/**
+ * Millions with one digit after the point: megapixels of a number of pixels, megabytes of a number of bytes. Something
+ * small is `0.1` and not nothing.
+ */
+fun Long.toMillionsString(): String {
+    val tenths = (this * 10 + MILLION / 2) / MILLION
+    return if (this == 0L) "0.0" else "${tenths / 10}.${tenths % 10}".takeIf { tenths > 0 } ?: "0.1"
+}
+
 private const val THOUSAND = 1_000L
 private const val MILLION = 1_000_000L
 private const val BILLION = 1_000_000_000L

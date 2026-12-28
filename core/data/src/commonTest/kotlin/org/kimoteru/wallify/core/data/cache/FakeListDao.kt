@@ -7,7 +7,6 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.database.dao.ListDao
 import org.kimoteru.wallify.core.database.entity.ListEntryEntity
 import org.kimoteru.wallify.core.database.entity.ListStateEntity
-import org.kimoteru.wallify.core.platform.time.TimeProvider
 
 internal class FakeListDao : ListDao {
     val entries = mutableListOf<ListEntryEntity>()
@@ -74,10 +73,6 @@ internal class FakeListDao : ListDao {
     override suspend fun deleteAllStates() {
         states.clear()
     }
-}
-
-internal class FakeTimeProvider(var now: Long = 0L) : TimeProvider {
-    override fun nowEpochMillis(): Long = now
 }
 
 /**

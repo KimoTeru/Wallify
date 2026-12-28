@@ -11,12 +11,12 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_image_qu
 /** Label of an image quality. */
 enum class ImageQualityUi(
     internal val domain: ImageQuality,
-    val label: StringResource,
+    val label: StringResource
 ) {
     Low(ImageQuality.Low, Res.string.settings_image_quality_low),
     Medium(ImageQuality.Medium, Res.string.settings_image_quality_medium),
     High(ImageQuality.High, Res.string.settings_image_quality_high),
-    Original(ImageQuality.Original, Res.string.settings_image_quality_original),
+    Original(ImageQuality.Original, Res.string.settings_image_quality_original)
 }
 
 fun ImageQualityUi.toDomain(): ImageQuality = domain

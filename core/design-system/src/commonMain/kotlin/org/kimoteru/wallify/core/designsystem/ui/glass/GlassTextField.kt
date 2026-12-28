@@ -57,9 +57,10 @@ fun GlassTextField(
     ) { innerTextField ->
         Column(verticalArrangement = Arrangement.spacedBy(appPadding.small)) {
             Text(
-                text = label.uppercase(),
-                style = appTypography.caps.semiBold,
-                color = appColor.text.subtitle
+                modifier = Modifier.padding(horizontal = appPadding.small),
+                text = label,
+                style = appTypography.h6.semiBold,
+                color = appColor.text.title
             )
 
             Box(
@@ -67,7 +68,7 @@ fun GlassTextField(
                     .fillMaxWidth()
                     .heightIn(min = appSize.control.height)
                     .glassSurface(GlassLevel.Sub, RoundedCornerShape(appCorner.medium))
-                    .padding(horizontal = appPadding.mediumSpecial, vertical = appPadding.medium),
+                    .padding(horizontal = appPadding.medium, vertical = appPadding.mediumSpecial),
                 contentAlignment = Alignment.CenterStart
             ) {
                 innerTextField()

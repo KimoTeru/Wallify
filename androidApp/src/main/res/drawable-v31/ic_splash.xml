@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of the launcher icon, written stroke after stroke; `SplashMark` of the app draws it the same way -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:name="up"
+                android:trimPathEnd="0"
+                android:pathData="M43.92,66.96 L54,48.24"
+                android:strokeWidth="9.36"
+                android:strokeLineCap="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:endColor="#8A4DF5"
+                        android:endX="0"
+                        android:endY="66.96"
+                        android:startColor="#E45BC0"
+                        android:startX="0"
+                        android:startY="41.04"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+            <path
+                android:name="up_again"
+                android:trimPathEnd="0"
+                android:pathData="M64.08,66.96 L75.6,41.04"
+                android:strokeWidth="9.36"
+                android:strokeLineCap="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:endColor="#FF7A6B"
+                        android:endX="0"
+                        android:endY="66.96"
+                        android:startColor="#FFC062"
+                        android:startX="0"
+                        android:startY="41.04"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+            <path
+                android:name="down"
+                android:trimPathEnd="0"
+                android:pathData="M32.4,41.04 L43.92,66.96"
+                android:strokeWidth="9.36"
+                android:strokeLineCap="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:endColor="#6A5CFF"
+                        android:endX="0"
+                        android:endY="66.96"
+                        android:startColor="#7FB2FF"
+                        android:startX="0"
+                        android:startY="41.04"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+            <path
+                android:name="down_again"
+                android:trimPathEnd="0"
+                android:pathData="M54,48.24 L64.08,66.96"
+                android:strokeWidth="9.36"
+                android:strokeLineCap="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:endColor="#FF6F7D"
+                        android:endX="0"
+                        android:endY="66.96"
+                        android:startColor="#F05FB5"
+                        android:startX="0"
+                        android:startY="41.04"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="down">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="0"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="up">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="200"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="down_again">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="400"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="up_again">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="600"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

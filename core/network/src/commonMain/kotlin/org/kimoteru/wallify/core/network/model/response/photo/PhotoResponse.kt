@@ -8,6 +8,7 @@ import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.extensions.nullIfBlank
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.photo.PhotoCoordinates
 import org.kimoteru.wallify.core.model.photo.PhotoExif
 import org.kimoteru.wallify.core.model.photo.PhotoUrls
 import org.kimoteru.wallify.core.network.model.response.collection.CollectionResponse
@@ -23,6 +24,15 @@ private const val IMAGE_DOWNLOAD = "dl"
 private const val THUMB_WIDTH = 200
 private const val SMALL_WIDTH = 400
 private const val REGULAR_WIDTH = 1080
+
+/** `max` never enlarges a photo that is smaller than asked. */
+private const val IMAGE_FIT = "fit"
+private const val IMAGE_FIT_MAX = "max"
+private const val IMAGE_COMPRESSION = "q"
+
+/** Wide enough for the window of a Retina screen; about 0.7 MB instead of the 4–5 MB of the full photo. */
+private const val LARGE_WIDTH = 2560
+private const val LARGE_COMPRESSION = 85
 
 /**
  * Photo as the backend sends it. List endpoints return a summary, so the detail-only fields are `null` there.
@@ -212,10 +222,16 @@ fun PhotoResponse.toDomain(): Photo = Photo(
     color = color ?: String.Empty,
     blurHash = blurHash,
     description = description?.nullIfBlank() ?: altDescription?.nullIfBlank(),
+    altDescription = altDescription?.nullIfBlank(),
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    promotedAt = promotedAt,
+    isPublicDomain = publicDomain,
     urls = urls.toDomain(),
     htmlUrl = links?.html?.withReferral(),
     downloadLocation = links?.downloadLocation,
     location = location?.toDisplayName(),
+    coordinates = location?.position?.toDomain(),
     tags = tags.map { tag -> tag.title },
     downloads = downloads,
     exif = exif?.toDomain(),
@@ -236,10 +252,28 @@ fun ExifResponse.toDomain(): PhotoExif = PhotoExif(
 fun PhotoUrlsResponse.toDomain(): PhotoUrls = PhotoUrls(
     raw = raw,
     full = full ?: raw,
+    large = raw.toLargeUrl(),
     regular = regular ?: raw,
     small = small ?: raw,
     thumb = thumb ?: raw
 )
+
+/** The backend has no size between 1080 and the original, so it is asked of the image service. */
+private fun String.toLargeUrl(): String =
+    URLBuilder(this).apply {
+        parameters.append(IMAGE_WIDTH, LARGE_WIDTH.toString())
+        parameters.append(IMAGE_FIT, IMAGE_FIT_MAX)
+        parameters.append(IMAGE_COMPRESSION, LARGE_COMPRESSION.toString())
+        parameters.append(IMAGE_FORMAT, IMAGE_FORMAT_JPG)
+    }.buildString()
+
+/** The backend sends zeros for a place it does not know, and nobody takes photos at that point of the ocean. */
+private fun PositionResponse.toDomain(): PhotoCoordinates? {
+    if (latitude == null || longitude == null) return null
+
+    return PhotoCoordinates(latitude = latitude, longitude = longitude)
+        .takeIf { it != PhotoCoordinates(latitude = 0.0, longitude = 0.0) }
+}
 
 private fun PhotoLocationResponse.toDisplayName(): String? =
     name?.nullIfBlank() ?: listOfNotNull(city, country).joinToString(String.CommaSpace).nullIfBlank()

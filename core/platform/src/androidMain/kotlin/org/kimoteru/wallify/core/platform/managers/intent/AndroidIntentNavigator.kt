@@ -1,5 +1,6 @@
 package org.kimoteru.wallify.core.platform.managers.intent
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +20,8 @@ class AndroidIntentNavigator(
         context.startActivity(intent)
     }
 
+    // Before Android 8 there is no such screen: the start fails and the settings of the app open instead.
+    @SuppressLint("InlinedApi")
     override fun openNotificationSettings() {
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
             putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

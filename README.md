@@ -1,6 +1,7 @@
 # Wallify
 
-Kotlin Multiplatform application built with Compose Multiplatform, targeting Android and Desktop (JVM).
+Kotlin Multiplatform application built with Compose Multiplatform for three platforms: **Android**, **macOS** and
+**Windows**. The two desktop platforms share one JVM target.
 The project is a photo browser on a modular architecture: networking, session handling, storage, a crystalline glass
 design system (night and day schemes, adaptive phone / tablet / desktop navigation) and the screens: feed with search,
 curated topics, random photos, photo details, photographer profile and settings.
@@ -35,7 +36,7 @@ Library versions live in `gradle/libs.versions.toml`.
 ```
 Wallify/
 ├── androidApp/          # Android entry point
-├── desktopApp/          # Desktop entry point
+├── desktopApp/          # Desktop entry point (macOS and Windows)
 ├── core/
 │   ├── common/          # Response, AppDispatchers, pagination, utilities
 │   ├── model/           # Pure @Serializable models
@@ -103,7 +104,12 @@ The full graph and the rules behind it are in
    - Android: `./gradlew :androidApp:assembleDebug`
    - Desktop: `./gradlew :desktopApp:run` (hot reload: `./gradlew :desktopApp:hotRun --auto`)
    - Tests: `./gradlew allTests`
-   - Release APK and desktop installer for the current OS: `./gradlew buildRelease` (into `build/release/`)
+   - Everything at once (style, Android Lint, tests, pictures of the screens): `./gradlew checkAll`
+   - Release APK and desktop installer for the current OS, after all the checks: `./gradlew buildRelease` (into
+     `build/release/`)
+
+   The checks, the release build and the tests on a phone are in the `Gradle` folder of the run configurations of
+   Android Studio too.
 
 ### Backend configuration
 
@@ -141,4 +147,6 @@ download tracking and attribution (`docs/architecture/data.md` § Бэкенд �
 
 ## License
 
-[MIT](LICENSE).
+[MIT + No Capture License (MITNC-1.1)](LICENSE): free to use, copy, change, distribute and sell for everyone except the
+parties its Section 2 excludes. It is a source-available license, not an open source one. Versions published before it
+stay under the MIT License.

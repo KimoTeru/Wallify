@@ -11,9 +11,9 @@ import org.kimoteru.wallify.core.resources.generated.resources.error_profile_inv
  */
 enum class ProfileApiError(
     override val code: Int,
-    override val message: StringResource? = null,
+    override val message: StringResource? = null
 ) : ApiError {
     BAD_REQUEST(400, Res.string.error_profile_invalid),
     FORBIDDEN(403, Res.string.error_profile_forbidden),
-    INVALID_FIELDS(422, Res.string.error_profile_invalid),
+    INVALID_FIELDS(422, Res.string.error_profile_invalid)
 }

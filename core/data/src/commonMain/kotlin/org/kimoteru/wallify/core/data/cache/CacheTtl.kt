@@ -10,18 +10,19 @@ import kotlin.time.Duration.Companion.hours
  * overrides it: a pull to refresh, a retry, a changed filter, a shuffle, or an invalidation after a change.
  *
  * The values follow how often the data really changes, not how fresh it could be: the demo key of the backend allows
- * 50 requests an hour, the saved data is shown at once anyway (an old one too), and fresh data is one pull away.
+ * 50 requests an hour, the saved data is shown at once anyway (an old one too), and fresh data is one pull away. How
+ * many old lists the app may refresh by itself is the matter of [RequestBudget].
  */
 object CacheTtl {
 
     /** Lists that get new items: feeds, search results, photos of a user, a topic or a collection. */
-    val Feed: Duration = 1.hours
+    val Feed: Duration = 12.hours
 
-    /** Single photos, users, collections and topics: their details almost never change, the counters may lag. */
-    val Item: Duration = 1.days
+    /** Users, collections and topics: their details almost never change, the counters may lag. */
+    val Item: Duration = 7.days
 
     /** The full photo (`GET /photos/{id}`): its details rarely change, and every open of a photo costs a request. */
-    val Photo: Duration = 7.days
+    val Photo: Duration = 14.days
 
     /**
      * Collections of the signed-in user. The photo screen (add to collection) and the profile share this list, so the
@@ -33,8 +34,8 @@ object CacheTtl {
     val Stats: Duration = 1.days
 
     /** The list of topics: a new topic appears rarely. */
-    val Slow: Duration = 1.days
+    val Slow: Duration = 7.days
 
     /** Lists and statistics not loaded for this long are removed from the database at the start of the app. */
-    val Retention: Duration = 14.days
+    val Retention: Duration = 30.days
 }

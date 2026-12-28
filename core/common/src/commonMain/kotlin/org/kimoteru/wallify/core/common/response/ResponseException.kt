@@ -6,7 +6,7 @@ package org.kimoteru.wallify.core.common.response
  * [Resource.Error].
  */
 class ResponseException(
-    val error: ResponseError,
+    val error: ResponseError
 ) : Exception(error.message) {
     /** HTTP status or [ResponseError.DEBUG_ERROR_CODE]. */
     val code: Int

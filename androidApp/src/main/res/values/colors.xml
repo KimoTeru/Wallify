@@ -1,0 +1,6 @@
+<resources>
+    <!-- The window before the first frame of the app, by the scheme of the device: `basic.background` -->
+    <color name="launch_background">@color/launch_background_day</color>
+    <color name="launch_background_day">#F1F2F5</color>
+    <color name="launch_background_night">#000000</color>
+</resources>

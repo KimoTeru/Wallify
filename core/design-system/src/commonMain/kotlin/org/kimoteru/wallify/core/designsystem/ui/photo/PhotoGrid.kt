@@ -1,46 +1,45 @@
 package org.kimoteru.wallify.core.designsystem.ui.photo
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
-import org.kimoteru.wallify.core.designsystem.ui.indicator.DefaultProgressIndicator
+import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
 import org.kimoteru.wallify.core.designsystem.ui.layout.ContentMessageLayout
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
-import org.kimoteru.wallify.core.designsystem.ui.paging.ScrollToTopOnRefreshEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isAppending
 import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
-import org.kimoteru.wallify.core.designsystem.ui.paging.keyAt
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.RefreshLine
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.refreshLineItem
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshLine
+import org.kimoteru.wallify.core.designsystem.ui.paging.rememberKnownItems
+import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.AppendIndicator
+import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.RefreshIndicator
+import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.refreshIndicatorItem
+import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 
 private const val ITEM_CONTENT_TYPE = "item"
@@ -56,61 +55,63 @@ fun rememberPhotoGridState(vararg keys: Any?): LazyStaggeredGridState =
     rememberSaveable(*keys, saver = LazyStaggeredGridState.Saver) { LazyStaggeredGridState() }
 
 /**
- * Grid of photo cards: columns by window width and by [mode], cards separated by the grid spacing. [mode] is the
+ * Mosaic of photo cards: columns by window width and by [mode], a hairline between the cards. [mode] is the
  * user's choice from the root by default; a screen that always shows equal cards passes [PhotoGridMode.Grid].
- * [refreshLine] makes the grid pull to refresh: its line is the first item while it is shown.
+ * The photos reach the edges of the window, under the floating navigation too, so only the top and the bottom of
+ * [contentPadding] are taken; a header in the grid keeps its text off the edges itself. Cards of text pass
+ * [isEdgeToEdge] `false`. [refreshIndicator] makes the grid pull to refresh: it is the first item of the grid, and
+ * [refreshTopInset] is the height of a bar that lies over a photo at the very top. Cards
+ * wrapped in [EnteringItem] come in a cascade when the list is shown for the first time.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoGridLayout(
     modifier: Modifier = Modifier,
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(),
-    refreshLine: RefreshLine? = null,
+    isEdgeToEdge: Boolean = true,
+    refreshIndicator: RefreshIndicator? = null,
+    refreshTopInset: Dp = 0.dp,
     content: LazyStaggeredGridScope.() -> Unit
 ) {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
 
     val layoutDirection = LocalLayoutDirection.current
-    val windowType = rememberWindowType()
 
-    // The zero-high line item still brings the grid spacing after it, and a lazy item cannot have a negative size, so
-    // the top padding gives that spacing back: the cards stay where they were without the line.
+    // The zero-high indicator item still brings the grid spacing after it, and a lazy item cannot have a negative size,
+    // so the top padding gives that spacing back: the cards stay where they were without the indicator.
+    val indicatorSpacing = if (refreshIndicator != null) appSize.photoGrid.spacing else 0.dp
     val padding = PaddingValues(
-        start = contentPadding.calculateStartPadding(layoutDirection),
-        top = (contentPadding.calculateTopPadding() - if (refreshLine != null) appSize.photoGrid.spacing else 0.dp)
-            .coerceAtLeast(0.dp),
-        end = contentPadding.calculateEndPadding(layoutDirection),
+        start = if (isEdgeToEdge) 0.dp else contentPadding.calculateStartPadding(layoutDirection),
+        top = (contentPadding.calculateTopPadding() - indicatorSpacing).coerceAtLeast(0.dp),
+        end = if (isEdgeToEdge) 0.dp else contentPadding.calculateEndPadding(layoutDirection),
         bottom = contentPadding.calculateBottomPadding()
     )
-    val chosenColumns = LocalPhotoGridColumns.current
-
-    val columns = when (mode) {
-        PhotoGridMode.List -> when (windowType) {
-            WindowType.Compact -> appSize.photoGrid.listColumns
-            WindowType.Medium, WindowType.Expanded -> appSize.photoGrid.listWideColumns
-        }
-
-        PhotoGridMode.Masonry, PhotoGridMode.Grid -> chosenColumns ?: when (windowType) {
-            WindowType.Compact -> appSize.photoGrid.compactColumns
-            WindowType.Medium -> appSize.photoGrid.mediumColumns
-            WindowType.Expanded -> appSize.photoGrid.expandedColumns
-        }
-    }
+    val columns = rememberPhotoColumns(mode)
 
     // The grid is no blur source of its own: the screen marks the content around it (`FloatingBarScreen`), one
     // source per screen.
-    LazyVerticalStaggeredGrid(
-        modifier = modifier.applyIfNotNull { refreshLine?.modifier },
-        state = state,
-        columns = StaggeredGridCells.Fixed(columns),
-        contentPadding = padding,
-        horizontalArrangement = Arrangement.spacedBy(appPadding.medium),
-        verticalItemSpacing = appSize.photoGrid.spacing
+    val bringIntoView = rememberKeyboardBringIntoView()
+
+    CompositionLocalProvider(
+        LocalEntranceTracker provides rememberEntranceTracker(state),
+        LocalBringIntoViewSpec provides bringIntoView
     ) {
-        refreshLine?.let { refreshLineItem(it) }
-        content()
+        LazyVerticalStaggeredGrid(
+            modifier = modifier
+                .then(bringIntoView.modifier)
+                .applyIfNotNull { refreshIndicator?.modifier }
+                .fadeOnChange(columns),
+            state = state,
+            columns = StaggeredGridCells.Fixed(columns),
+            contentPadding = padding,
+            horizontalArrangement = Arrangement.spacedBy(appSize.photoGrid.spacing),
+            verticalItemSpacing = appSize.photoGrid.spacing
+        ) {
+            refreshIndicator?.let { refreshIndicatorItem(indicator = it, topInset = refreshTopInset) }
+            content()
+        }
     }
 }
 
@@ -119,9 +120,9 @@ fun PhotoGridLayout(
 fun PhotoGridShimmer(
     modifier: Modifier = Modifier,
     mode: PhotoGridMode = LocalPhotoGridMode.current,
-    contentPadding: PaddingValues = PaddingValues()
+    contentPadding: PaddingValues = PaddingValues(),
+    isEdgeToEdge: Boolean = true
 ) {
-    val appCorner = AppTheme.corner
     val appRatio = AppTheme.ratio
 
     val ratios = listOf(
@@ -136,14 +137,15 @@ fun PhotoGridShimmer(
     PhotoGridLayout(
         modifier = modifier,
         mode = mode,
-        contentPadding = contentPadding
+        contentPadding = contentPadding,
+        isEdgeToEdge = isEdgeToEdge
     ) {
         items(count = ratios.size * 2) { index ->
             ShimmerBox(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(ratios[index % ratios.size]),
-                shape = RoundedCornerShape(appCorner.large + appCorner.smallSpecial)
+                shape = RectangleShape
             )
         }
     }
@@ -156,6 +158,7 @@ fun PhotoGridShimmer(
  * [onRefreshError] and is repeated when its key gets into [refreshRetries] ([RefreshErrorEffect], answered with
  * [onRefreshRetried]). [itemContent] draws one item,
  * usually a [PhotoCard] with the same [mode]; an item that is not loaded yet is a [PhotoCardPlaceholder].
+ * [isEdgeToEdge] is the one of [PhotoGridLayout].
  */
 @Composable
 fun <T : Any> PagingPhotoGrid(
@@ -169,10 +172,9 @@ fun <T : Any> PagingPhotoGrid(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(),
+    isEdgeToEdge: Boolean = true,
     itemContent: @Composable (T) -> Unit
 ) {
-    val appPadding = AppTheme.padding
-
     RefreshErrorEffect(
         paging = paging,
         retryLists = refreshRetries,
@@ -180,63 +182,58 @@ fun <T : Any> PagingPhotoGrid(
         onRetried = onRefreshRetried
     )
 
-    ScrollToTopOnRefreshEffect(
-        paging = paging,
-        state = state
-    )
+    val knownItems = rememberKnownItems(paging = paging, id = itemKey)
+
+    // The placeholders give way to the cards (or to a message) with a fade, not a jump.
+    val contentModifier = modifier.fadeOnChange(paging.itemCount == 0 && paging.isRefreshing)
 
     when {
         paging.itemCount == 0 && paging.isRefreshing -> PhotoGridShimmer(
-            modifier = modifier,
+            modifier = contentModifier,
             mode = mode,
-            contentPadding = contentPadding
+            contentPadding = contentPadding,
+            isEdgeToEdge = isEdgeToEdge
         )
 
         paging.itemCount == 0 && paging.refreshError != null -> ErrorContentLayout(
-            modifier = modifier,
+            modifier = contentModifier,
             error = paging.refreshError?.responseError,
             onRetry = { paging.retry() }
         )
 
         paging.isEmpty -> ContentMessageLayout(
-            modifier = modifier,
+            modifier = contentModifier,
             title = emptyText
         )
 
         else -> PhotoGridLayout(
-            modifier = modifier,
+            modifier = contentModifier,
             mode = mode,
             state = state,
             contentPadding = contentPadding,
-            refreshLine = rememberRefreshLine(
+            isEdgeToEdge = isEdgeToEdge,
+            refreshIndicator = rememberRefreshIndicator(
                 isRefreshing = paging.isRefreshing,
                 onRefresh = { paging.refresh() }
             )
         ) {
             // A type per kind of item lets the grid reuse the nodes of a card for another card, not a placeholder.
             items(
-                count = paging.itemCount,
-                key = { index -> paging.keyAt(index) { itemKey(it) } },
+                count = knownItems.count,
+                key = knownItems::keyAt,
                 contentType = { index ->
-                    if (paging.peek(index) != null) ITEM_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+                    if (knownItems.peek(index) != null) ITEM_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
                 }
             ) { index ->
-                val item = paging[index]
+                val item = knownItems[index]
 
-                if (item != null) itemContent(item) else PhotoCardPlaceholder(mode = mode)
+                EnteringItem(index = index.takeIf { item != null }) {
+                    if (item != null) itemContent(item) else PhotoCardPlaceholder(mode = mode)
+                }
             }
 
             if (paging.isAppending) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(appPadding.medium),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        DefaultProgressIndicator()
-                    }
-                }
+                item(span = StaggeredGridItemSpan.FullLine) { AppendIndicator() }
             }
         }
     }

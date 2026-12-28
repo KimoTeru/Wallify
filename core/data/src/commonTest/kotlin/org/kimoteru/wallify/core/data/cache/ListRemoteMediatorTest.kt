@@ -10,6 +10,8 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.ResponseException
+import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -20,7 +22,8 @@ class ListRemoteMediatorTest {
 
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000L)
-    private val loader = CacheLoader(listDao = listDao, time = time)
+    private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
+    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time)
     private val savedItems = mutableListOf<String>()
     private val requestedPages = mutableListOf<Int>()
     private var backend: List<String> = emptyList()
@@ -68,6 +71,27 @@ class ListRemoteMediatorTest {
     }
 
     @Test
+    fun `old list stays as it is once the background has spent its hour`() = runTest {
+        backend = listOf("a", "b", "c")
+        mediator.load(LoadType.REFRESH, state)
+        time.now += 6.minutes.inWholeMilliseconds
+        repeat(5) { budget.tryTake() }
+
+        assertEquals(RemoteMediator.InitializeAction.SKIP_INITIAL_REFRESH, mediator.initialize())
+    }
+
+    @Test
+    fun `list invalidated by the user is loaded without a place in the hour`() = runTest {
+        backend = listOf("a", "b", "c")
+        mediator.load(LoadType.REFRESH, state)
+        repeat(5) { budget.tryTake() }
+
+        listDao.deleteStatesByPrefix(LIST_KEY)
+
+        assertEquals(RemoteMediator.InitializeAction.LAUNCH_INITIAL_REFRESH, mediator.initialize())
+    }
+
+    @Test
     fun `refresh saves the first page and the age of the list`() = runTest {
         backend = listOf("a", "b", "c", "d", "e")
 
@@ -77,6 +101,43 @@ class ListRemoteMediatorTest {
         assertEquals(listOf("a", "b"), listDao.itemIds(LIST_KEY))
         assertEquals(listOf("a", "b"), savedItems)
         assertEquals(1_000L, listDao.states[LIST_KEY])
+    }
+
+    @Test
+    fun `refresh that brings nothing new keeps the pages already loaded`() = runTest {
+        backend = listOf("a", "b", "c")
+        mediator.load(LoadType.REFRESH, state)
+        append()
+
+        mediator.load(LoadType.REFRESH, state)
+
+        assertEquals(listOf("a", "b", "c"), listDao.itemIds(LIST_KEY))
+        append()
+        assertEquals(listOf(1, 2, 1), requestedPages)
+    }
+
+    @Test
+    fun `list that got shorter loses its old tail`() = runTest {
+        backend = listOf("a", "b", "c", "d")
+        mediator.load(LoadType.REFRESH, state)
+        append()
+
+        backend = listOf("a")
+        mediator.load(LoadType.REFRESH, state)
+
+        assertEquals(listOf("a"), listDao.itemIds(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh with a new head drops the old tail`() = runTest {
+        backend = listOf("a", "b", "c", "d")
+        mediator.load(LoadType.REFRESH, state)
+        append()
+
+        backend = listOf("new", "a", "b", "c")
+        mediator.load(LoadType.REFRESH, state)
+
+        assertEquals(listOf("new", "a"), listDao.itemIds(LIST_KEY))
     }
 
     @Test
@@ -264,6 +325,7 @@ class ListRemoteMediatorTest {
         backend = listOf("a", "b", "c", "d", "e", "f")
         mediator.load(LoadType.REFRESH, state)
         append()
+        backend = listOf("new") + backend
         mediator.load(LoadType.REFRESH, state)
 
         mediator.load(LoadType.APPEND, stateLoaded(count = 6))

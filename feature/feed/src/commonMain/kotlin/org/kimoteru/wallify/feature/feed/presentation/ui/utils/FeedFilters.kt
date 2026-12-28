@@ -1,14 +1,15 @@
 package org.kimoteru.wallify.feature.feed.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,18 +18,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOption
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
+import org.kimoteru.wallify.core.presentation.photo.PhotoColorSwatch
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
 import org.kimoteru.wallify.core.presentation.photo.toDomain
 import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_apply
-import org.kimoteru.wallify.core.resources.generated.resources.common_close
 import org.kimoteru.wallify.core.resources.generated.resources.common_reset
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_color
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_content
@@ -39,6 +38,9 @@ import org.kimoteru.wallify.core.resources.generated.resources.feed_filters_titl
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 
+/** Samples in a row: all eleven colors take two rows on the narrowest phone. */
+private const val COLORS_IN_ROW = 6
+
 /** Search filters over the feed: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun FeedFiltersOverlay(
@@ -48,41 +50,34 @@ internal fun FeedFiltersOverlay(
 ) {
     GlassOverlay(
         isSheet = isSheet,
-        onDismiss = { obtainEvent(UiEvent.HideFilters) }
+        title = stringResource(Res.string.feed_filters_title),
+        onDismiss = { obtainEvent(UiEvent.HideFilters) },
+        footer = { close -> FeedFiltersButtons(obtainEvent = obtainEvent, close = close) }
     ) { close ->
         PlatformBackHandler(onBack = close)
 
-        FeedFiltersContent(
-            uiState = uiState,
-            obtainEvent = obtainEvent,
-            close = close
-        )
+        FeedFiltersContent(uiState = uiState, obtainEvent = obtainEvent)
     }
 }
 
 @Composable
-private fun ColumnScope.FeedFiltersContent(
+private fun FeedFiltersContent(
     uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit,
-    close: () -> Unit
+    obtainEvent: (UiEvent) -> Unit
 ) {
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
-    Column(
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(appPadding.largeSpecial)
-    ) {
-        FiltersTitle(close = close)
-
-        Text(
-            text = stringResource(Res.string.feed_filters_note),
-            style = appTypography.h6.regular,
-            color = appColor.text.subtitle
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(appPadding.medium)) {
+        if (!uiState.isSearching) {
+            Text(
+                modifier = Modifier.padding(horizontal = appPadding.small),
+                text = stringResource(Res.string.feed_filters_note),
+                style = appTypography.h6.regular,
+                color = appColor.text.subtitle
+            )
+        }
 
         OrientationFilter(uiState = uiState, obtainEvent = obtainEvent)
 
@@ -92,17 +87,22 @@ private fun ColumnScope.FeedFiltersContent(
 
         ContentStrictnessFilter(uiState = uiState, obtainEvent = obtainEvent)
     }
+}
+
+@Composable
+private fun FeedFiltersButtons(
+    obtainEvent: (UiEvent) -> Unit,
+    close: () -> Unit
+) {
+    val appPadding = AppTheme.padding
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = appPadding.large),
-        horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(appPadding.small)
     ) {
         GlassButton(
             modifier = Modifier.weight(1f),
             text = stringResource(Res.string.common_reset),
-            style = GlassButtonStyle.Ghost,
             onClick = { obtainEvent(UiEvent.ResetFilters) }
         )
 
@@ -119,30 +119,6 @@ private fun ColumnScope.FeedFiltersContent(
 }
 
 @Composable
-private fun FiltersTitle(close: () -> Unit) {
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(Res.string.feed_filters_title),
-            style = appTypography.h4.semiBold,
-            color = appColor.text.title
-        )
-
-        GlassIconButton(
-            icon = AppIcons.Close,
-            contentDescription = stringResource(Res.string.common_close),
-            onClick = close
-        )
-    }
-}
-
-@Composable
 private fun OrientationFilter(
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
@@ -150,15 +126,16 @@ private fun OrientationFilter(
     val appPadding = AppTheme.padding
 
     FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
-            verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(appPadding.small)
         ) {
             uiState.orientations.forEach { orientation ->
-                GlassChip(
+                GlassOption(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                     text = stringResource(orientation.label),
-                    selected = uiState.draftFilters.orientation == orientation.toDomain(),
                     icon = orientation.icon,
+                    selected = uiState.draftFilters.orientation == orientation.toDomain(),
                     onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
                 )
             }
@@ -174,16 +151,25 @@ private fun ColorFilter(
     val appPadding = AppTheme.padding
 
     FilterSection(title = stringResource(Res.string.feed_filter_color)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
-            verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-        ) {
-            uiState.colors.forEach { color ->
-                GlassChip(
-                    text = stringResource(color.label),
-                    selected = uiState.draftFilters.color == color.toDomain(),
-                    onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(appPadding.smallExtra)) {
+            uiState.colors.chunked(COLORS_IN_ROW).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { color ->
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PhotoColorSwatch(
+                                color = color,
+                                selected = uiState.draftFilters.color == color.toDomain(),
+                                onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
+                            )
+                        }
+                    }
+
+                    // The last row is shorter: its samples stay under the ones above.
+                    repeat(COLORS_IN_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
@@ -238,9 +224,10 @@ private fun FilterSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(appPadding.small)) {
         Text(
-            text = title.uppercase(),
-            style = appTypography.caps.semiBold,
-            color = appColor.text.subtitle
+            modifier = Modifier.padding(horizontal = appPadding.small),
+            text = title,
+            style = appTypography.h6.semiBold,
+            color = appColor.text.title
         )
 
         content()

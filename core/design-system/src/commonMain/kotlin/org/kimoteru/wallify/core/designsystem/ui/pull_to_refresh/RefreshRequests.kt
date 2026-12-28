@@ -17,7 +17,7 @@ private val KEY_PAUSE = 1.seconds
 /**
  * Requests to refresh the list on screen that do not come from a gesture (the F5 and Cmd/Ctrl+R keys of the desktop
  * window). The window makes them with [rememberRefreshRequests], passes them to `AppTheme` and calls [request]; the
- * lists do not subscribe: `rememberRefreshLine` does.
+ * lists do not subscribe: `rememberRefreshIndicator` does.
  *
  * A held key asks again and again, and the backend answers only so many requests an hour: until the key has been quiet
  * for [KEY_PAUSE], only its first request counts.

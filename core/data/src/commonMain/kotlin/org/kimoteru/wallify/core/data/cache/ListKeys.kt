@@ -34,10 +34,10 @@ internal object ListKeys {
             query.contentFilter?.name.orEmpty()
         ).joinToString("|")
 
-    fun collectionPhotos(id: Int, orientation: PhotoOrientation?, order: PhotosOrder?): String =
+    fun collectionPhotos(id: String, orientation: PhotoOrientation?, order: PhotosOrder?): String =
         "collections:photos:$id:${orientation?.name.orEmpty()}:${order?.name.orEmpty()}"
 
-    fun relatedCollections(id: Int): String = "collections:related:$id"
+    fun relatedCollections(id: String): String = "collections:related:$id"
 
     fun userCollections(username: String): String = "collections:user:${username.lowercase()}"
 
@@ -90,7 +90,7 @@ internal object ItemKeys {
 
     fun photo(id: String): String = "item:photo:$id:details"
 
-    fun collection(id: Int): String = "item:collection:$id"
+    fun collection(id: String): String = "item:collection:$id"
 
     fun topic(idOrSlug: String): String = "item:topic:$idOrSlug"
 }

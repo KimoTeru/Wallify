@@ -1,17 +1,16 @@
 package org.kimoteru.wallify.core.designsystem.ui.glass
 
 import androidx.compose.animation.animateColor
-import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -27,9 +26,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
+import org.kimoteru.wallify.core.designsystem.ui.animation.rememberSlidingDrop
+import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
@@ -85,14 +85,19 @@ fun GlassChip(
     }
 }
 
-/** Capsule with equal segments. The selected fill slides from one segment to the next. */
+/**
+ * Capsule with equal segments. The selected fill flows from one segment to the next like a drop. Over photos pass
+ * [GlassLevel.Floating] as [level].
+ */
 @Composable
 fun GlassSegmentedControl(
     modifier: Modifier = Modifier,
     options: List<String>,
     selectedIndex: Int,
+    level: GlassLevel = GlassLevel.Sub,
     onSelect: (Int) -> Unit
 ) {
+    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
     val appDurationAnim = AppTheme.durationAnim
     val appPadding = AppTheme.padding
@@ -106,25 +111,20 @@ fun GlassSegmentedControl(
 
     BoxWithConstraints(
         modifier = modifier
-            .glassSurface(GlassLevel.Sub, CircleShape)
+            .glassSurface(level, CircleShape)
             .padding(gap)
     ) {
         val transition = updateTransition(safeIndex)
         val segmentWidth = (maxWidth - gap * options.lastIndex) / options.size
-        val indicatorOffset by transition.animateDp(
-            transitionSpec = { tween(appDurationAnim.small) }
-        ) { index ->
-            (segmentWidth + gap) * index
-        }
+        val drop = rememberSlidingDrop(safeIndex)
 
-        // The offset changes on every frame of the slide: read in the layout phase, it composes nothing again.
         Box(
             modifier = Modifier
-                .offset { IntOffset(x = indicatorOffset.roundToPx(), y = 0) }
-                .width(segmentWidth)
-                .height(appSize.control.chipHeight)
+                .slidingDrop(drop = drop, step = segmentWidth + gap, width = segmentWidth)
+                .height(appSize.control.segmentHeight)
                 .clip(CircleShape)
-                .background(appColor.basic.button.primary)
+                .background(appColor.basic.button.segment)
+                .border(appBorderWidth.small, appColor.glass.edge, CircleShape)
         )
 
         Row(
@@ -135,13 +135,17 @@ fun GlassSegmentedControl(
                 val contentColor by transition.animateColor(
                     transitionSpec = { tween(appDurationAnim.small) }
                 ) { selected ->
-                    if (index == selected) appColor.text.reversed else appColor.text.subtitle
+                    when {
+                        index == selected -> appColor.text.onSegment
+                        level == GlassLevel.Floating -> appColor.text.title
+                        else -> appColor.text.subtitle
+                    }
                 }
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(appSize.control.chipHeight)
+                        .height(appSize.control.segmentHeight)
                         .clip(CircleShape)
                         .semantics { selected = index == safeIndex }
                         .debouncedClickable(role = Role.RadioButton, onClick = { onSelect(index) }),

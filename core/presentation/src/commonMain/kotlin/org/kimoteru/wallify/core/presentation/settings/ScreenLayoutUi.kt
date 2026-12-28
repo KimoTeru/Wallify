@@ -13,12 +13,12 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_l
 enum class ScreenLayoutUi(
     internal val domain: ScreenLayout,
     val label: StringResource,
-    val windowType: WindowType?,
+    val windowType: WindowType?
 ) {
     Auto(ScreenLayout.Auto, Res.string.settings_screen_layout_auto, null),
     Compact(ScreenLayout.Compact, Res.string.settings_screen_layout_compact, WindowType.Compact),
     Medium(ScreenLayout.Medium, Res.string.settings_screen_layout_medium, WindowType.Medium),
-    Expanded(ScreenLayout.Expanded, Res.string.settings_screen_layout_expanded, WindowType.Expanded),
+    Expanded(ScreenLayout.Expanded, Res.string.settings_screen_layout_expanded, WindowType.Expanded)
 }
 
 fun ScreenLayoutUi.toDomain(): ScreenLayout = domain

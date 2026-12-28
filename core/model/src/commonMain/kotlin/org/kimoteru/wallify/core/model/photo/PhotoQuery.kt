@@ -20,7 +20,7 @@ enum class SearchOrder { Relevant, Latest }
  * [topics] hold topic ids or slugs.
  */
 data class RandomPhotoQuery(
-    val collectionIds: List<Int> = emptyList(),
+    val collectionIds: List<String> = emptyList(),
     val topics: List<String> = emptyList(),
     val username: String? = null,
     val query: String? = null,
@@ -31,7 +31,7 @@ data class RandomPhotoQuery(
 data class SearchPhotosQuery(
     val query: String,
     val order: SearchOrder? = null,
-    val collectionIds: List<Int> = emptyList(),
+    val collectionIds: List<String> = emptyList(),
     val contentFilter: ContentFilter? = null,
     val color: PhotoColor? = null,
     val orientation: PhotoOrientation? = null

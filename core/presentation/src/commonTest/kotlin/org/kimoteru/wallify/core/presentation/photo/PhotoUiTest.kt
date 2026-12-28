@@ -5,7 +5,9 @@ import kotlin.test.assertEquals
 import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.model.photo.SearchOrder
+import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 
 /**
  * Every domain value has its own screen value and back. The mappers find the value by `domain` instead of a `when`,
@@ -33,6 +35,18 @@ class PhotoUiTest {
         PhotoOrientationUi.entries.forEach { orientation ->
             assertEquals(orientation, orientation.toDomain().toPresentation())
         }
+    }
+
+    @Test
+    fun everyPhotosOrderMapsBothWays() {
+        PhotosOrder.entries.forEach { order -> assertEquals(order, order.toPresentation().toDomain()) }
+        PhotosOrderUi.entries.forEach { order -> assertEquals(order, order.toDomain().toPresentation()) }
+    }
+
+    @Test
+    fun everyUserPhotosOrderMapsBothWays() {
+        UserPhotosOrder.entries.forEach { order -> assertEquals(order, order.toPresentation().toDomain()) }
+        UserPhotosOrderUi.entries.forEach { order -> assertEquals(order, order.toDomain().toPresentation()) }
     }
 
     @Test

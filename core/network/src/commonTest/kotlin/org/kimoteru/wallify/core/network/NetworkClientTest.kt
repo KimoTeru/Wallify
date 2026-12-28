@@ -10,11 +10,14 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.common.response.DetailedResponse
 import org.kimoteru.wallify.core.common.response.Response
@@ -135,6 +138,35 @@ class NetworkClientTest {
     }
 
     @Test
+    fun brokenConnectionIsANetworkError() = runBlocking {
+        val client = factory().create(engine = MockEngine { throw IOException("Connection reset") })
+
+        val error = assertIs<Response.Error>(executeRequest<PhotoDto> { client.get("photos/x") })
+
+        assertEquals(ResponseErrorType.Network, error.errorData.type)
+        assertEquals("Connection reset", error.errorData.message)
+        client.close()
+    }
+
+    @Test
+    fun answerOfAnotherShapeIsAnErrorAndNotACrash() = runBlocking {
+        val client = factory().create(
+            engine = MockEngine { respond(content = """{"name":"p1"}""", headers = jsonHeaders()) }
+        )
+
+        assertIs<Response.Error>(executeRequest<PhotoDto> { client.get("photos/x") })
+        client.close()
+    }
+
+    /** A screen that was closed stops its request: the cancellation must not turn into an error on the next one. */
+    @Test
+    fun cancellationIsNotAnError() {
+        assertFailsWith<CancellationException> {
+            runBlocking { executeRequest<PhotoDto> { throw CancellationException("closed") } }
+        }
+    }
+
+    @Test
     fun errorCodeVariantReturnsStatus() = runBlocking {
         val client = factory().create(
             engine = MockEngine {
@@ -218,7 +250,7 @@ private fun unauthorizedEngine() = MockEngine {
 
 private fun factory(
     collector: HeadersCollectorRepositoryImpl = HeadersCollectorRepositoryImpl(),
-    sessionExpiry: SessionExpiryCollector = SessionExpiryCollectorImpl(),
+    sessionExpiry: SessionExpiryCollector = SessionExpiryCollectorImpl()
 ) = HttpClientFactory(
     networkConfig = StaticNetworkConfig(
         baseUrl = "https://api.example.com/",

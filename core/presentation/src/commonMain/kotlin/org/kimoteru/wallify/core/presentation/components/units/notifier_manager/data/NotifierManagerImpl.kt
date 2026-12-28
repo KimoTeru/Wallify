@@ -24,10 +24,20 @@ class NotifierManagerImpl : NotifierManager {
         emit(NotifierModel(message = message, duration = NotifierDuration.Long))
     }
 
-    override fun showWithAction(message: String, actionLabel: String, onAction: () -> Unit): NotifierModel? {
+    override fun showDone(message: String, imageUrl: String) {
+        emit(NotifierModel(message = message, duration = NotifierDuration.Short, imageUrl = imageUrl))
+    }
+
+    override fun showWithAction(
+        message: String,
+        actionLabel: String,
+        imageUrl: String?,
+        onAction: () -> Unit
+    ): NotifierModel? {
         val model = NotifierModel(
             message = message,
             duration = NotifierDuration.Long,
+            imageUrl = imageUrl,
             actionLabel = actionLabel,
             onAction = onAction
         )

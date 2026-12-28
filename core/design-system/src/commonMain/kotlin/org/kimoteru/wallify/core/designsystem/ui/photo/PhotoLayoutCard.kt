@@ -53,11 +53,11 @@ fun PhotoLayoutCard(
     val appRatio = AppTheme.ratio
     val appTypography = AppTheme.typography
 
-    val shape = RoundedCornerShape(appCorner.medium)
+    val shape = RoundedCornerShape(appCorner.small)
     val background = animateColor(if (selected) appColor.glass.elevated else appColor.glass.sub)
-    val borderColor = animateColor(if (selected) appColor.text.title else appColor.glass.edge)
+    val borderColor = animateColor(if (selected) appColor.basic.primary else appColor.glass.edge)
     val contentColor = animateColor(
-        if (selected) appColor.text.title else appColor.text.subtitle.withAlpha(appAlpha.largeExtra)
+        if (selected) appColor.basic.primary else appColor.text.subtitle.withAlpha(appAlpha.largeExtra)
     )
 
     Column(

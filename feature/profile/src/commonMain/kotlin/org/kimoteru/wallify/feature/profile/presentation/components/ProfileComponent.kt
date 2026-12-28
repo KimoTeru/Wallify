@@ -1,8 +1,6 @@
 package org.kimoteru.wallify.feature.profile.presentation.components
 
 import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,28 +16,30 @@ import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.successData
-import org.kimoteru.wallify.core.domain.repository.CollectionRepository
 import org.kimoteru.wallify.core.domain.repository.UserRepository
 import org.kimoteru.wallify.core.domain.usecase.invoke
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
-import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
+import org.kimoteru.wallify.core.presentation.collection.toCardUi
 import org.kimoteru.wallify.core.presentation.errors.ProfileApiError
+import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.profileSubtitle
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.CollectionCardUi
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.koin.core.annotation.Factory
@@ -57,7 +57,6 @@ interface ProfileComponent : BaseComponent<UiState, UiEvent> {
 
     val photos: Flow<PagingData<PhotoCardUi>>
     val collections: Flow<PagingData<CollectionCardUi>>
-    val collectionPhotos: Flow<PagingData<PhotoCardUi>>
 }
 
 /**
@@ -71,8 +70,7 @@ interface ProfileComponent : BaseComponent<UiState, UiEvent> {
 class ProfileLogic(
     @InjectedParam private val target: ProfileTarget,
     private val userRepository: UserRepository,
-    private val collectionRepository: CollectionRepository,
-    private val observeUserSettings: ObserveUserSettingsUseCase,
+    private val observeUserSettings: ObserveUserSettingsUseCase
 ) : BaseLogic<UiState, UiEvent, ProfileNavigationEvent>() {
 
     override val uiState: StateFlow<UiState>
@@ -93,30 +91,20 @@ class ProfileLogic(
 
     private val listImageQuality: Flow<ImageQuality> = uiState.mapDistinctBy { state -> state.listImageQuality }
 
-    // The lists give ready cards to the Ui. The quality is joined after `cachedIn`, which may be collected again.
-    val photos: Flow<PagingData<PhotoCardUi>> = combine(username, photosReloadKey) { login, _ -> login }
-        .flatMapLatest { login -> userRepository.getUserPhotosFlow(login) }
-        .cachedIn(coroutineScope)
-        .combine(listImageQuality) { photos, quality -> photos.map { photo -> photo.toCard(quality) } }
+    val photos: Flow<PagingData<PhotoCardUi>> = combine(
+        username,
+        uiState.mapDistinctBy { state -> state.orientation to state.order },
+        photosReloadKey
+    ) { login, filters, _ -> login to filters }
+        .flatMapLatest { (login, filters) ->
+            val (orientation, order) = filters
+            userRepository.getUserPhotosFlow(username = login, order = order, orientation = orientation)
+        }
+        .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCard(quality) }
 
     val collections: Flow<PagingData<CollectionCardUi>> = username
         .flatMapLatest { login -> userRepository.getUserCollectionsFlow(login) }
-        .cachedIn(coroutineScope)
-        .combine(listImageQuality) { collections, quality ->
-            collections.map { collection ->
-                CollectionCardUi(collection = collection, coverUrl = collection.coverPhoto?.urls?.forQuality(quality))
-            }
-        }
-
-    val collectionPhotos: Flow<PagingData<PhotoCardUi>> = uiState
-        .mapDistinctBy { state -> state.openedCollection?.id }
-        .flatMapLatest { id ->
-            if (id == null) flowOf(PagingData.empty()) else collectionRepository.getCollectionPhotosFlow(id)
-        }
-        .cachedIn(coroutineScope)
-        .combine(listImageQuality) { photos, quality ->
-            photos.map { photo -> photo.toCard(quality) }
-        }
+        .cachedCards(coroutineScope, listImageQuality) { collection, quality -> collection.toCardUi(quality) }
 
     private var isUploadPending = false
 
@@ -140,7 +128,8 @@ class ProfileLogic(
                     }
             }
 
-            launch {
+            // One number for one more request: worth it for the author of the photos, not for every opened profile.
+            if (target is ProfileTarget.CurrentUser) launch {
                 profileUsername
                     .flatMapLatest { login -> userRepository.getUserStatisticsFlow(login) }
                     .successData()
@@ -162,8 +151,9 @@ class ProfileLogic(
         when (event) {
             is UiEvent.Retry -> reloadProfile()
             is UiEvent.SelectTab -> updateSelectedTab(event.tab)
-            is UiEvent.OpenCollection -> updateOpenedCollection(event.collection)
-            is UiEvent.CloseCollection -> updateOpenedCollection(null)
+            is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
+            is UiEvent.SelectOrder -> updateOrder(event.order)
+            is UiEvent.OpenCollection -> navigate(ProfileNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenPhoto -> navigate(ProfileNavigationEvent.OpenPhoto(event.photoId))
             is UiEvent.Upload -> upload()
             is UiEvent.ShowEdit -> showEdit()
@@ -268,8 +258,13 @@ class ProfileLogic(
         uiState.update { it.copy(selectedTab = tab) }
     }
 
-    private fun updateOpenedCollection(collection: PhotoCollection?) {
-        uiState.update { it.copy(openedCollection = collection) }
+    /** The chosen orientation chip, tapped again, shows the photos of every orientation. */
+    private fun toggleOrientation(orientation: PhotoOrientation) {
+        uiState.update { it.copy(orientation = orientation.takeIf { chosen -> chosen != it.orientation }) }
+    }
+
+    private fun updateOrder(order: UserPhotosOrder) {
+        uiState.update { it.copy(order = order) }
     }
 
     private fun updateEditForm(form: EditForm?) {
@@ -303,4 +298,5 @@ class ProfileLogic(
 
 sealed interface ProfileNavigationEvent : BaseNavigationEvent {
     data class OpenPhoto(val photoId: String) : ProfileNavigationEvent
+    data class OpenCollection(val collectionId: String) : ProfileNavigationEvent
 }

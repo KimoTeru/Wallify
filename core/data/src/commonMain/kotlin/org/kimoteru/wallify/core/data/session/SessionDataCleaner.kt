@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.data.cache.CacheDatabaseCleaner
 import org.kimoteru.wallify.core.data.download.FileDownloader
+import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.RequestStatsRepository
 import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.kimoteru.wallify.core.domain.repository.UserRepository
@@ -14,7 +15,8 @@ import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
 
 /**
  * Wipes everything the app saved about the user when the session ends: the tables of the database (photos, users,
- * collections, topics, statistics, lists), the downloaded files, the signed-in user and the request counters.
+ * collections, topics, statistics, lists), the files in the cache, the list of the downloads (the photos saved to the
+ * folder of the user are the user's and stay), the signed-in user and the request counters.
  *
  * It follows the stored token, so every way out is covered at once: signing out, an expired session (401) and a token
  * removed by anything else. It also runs at the start of an app that has no session, which is cheap and finishes a
@@ -26,6 +28,7 @@ class SessionDataCleaner(
     private val session: SessionRepository,
     private val databaseCleaner: CacheDatabaseCleaner,
     private val fileDownloader: FileDownloader,
+    private val downloadRepository: DownloadRepository,
     private val userRepository: UserRepository,
     private val requestStatsRepository: RequestStatsRepository,
     private val imageCacheManager: ImageCacheManager,
@@ -54,6 +57,7 @@ class SessionDataCleaner(
     suspend fun clearAll() {
         userRepository.clearCurrentUser()
         attempt { databaseCleaner.clearAll() }
+        attempt { downloadRepository.clear() }
         attempt { fileDownloader.clear() }
         attempt { imageCacheManager.clear() }
         requestStatsRepository.reset()

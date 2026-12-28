@@ -144,8 +144,8 @@ fun DefaultBottomSheet(
                     .offset(y = offsetY)
                     .clip(
                         RoundedCornerShape(
-                            topStart = appCorner.medium,
-                            topEnd = appCorner.medium
+                            topStart = appCorner.panel,
+                            topEnd = appCorner.panel
                         )
                     )
                     .background(appColor.basic.background)

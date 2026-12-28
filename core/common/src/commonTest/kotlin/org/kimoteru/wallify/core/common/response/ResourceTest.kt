@@ -35,5 +35,4 @@ class ResourceTest {
         assertEquals(Resource.Error(error), Response.Error(error).asResource())
         assertEquals(Resource.Success("ok"), Response.Success("ok").asResource())
     }
-
 }

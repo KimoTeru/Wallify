@@ -17,6 +17,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         google {
             mavenContent {
@@ -35,6 +36,7 @@ plugins {
 
 include(":androidApp")
 include(":desktopApp")
+include(":benchmark")
 
 include(":core:common")
 include(":core:platform")
@@ -48,6 +50,7 @@ include(":core:resources")
 include(":core:database")
 include(":core:datastore")
 include(":core:storage")
+include(":core:testing")
 
 include(":feature:root")
 include(":feature:main")
@@ -55,7 +58,9 @@ include(":feature:splash")
 include(":feature:auth")
 include(":feature:feed")
 include(":feature:topics")
+include(":feature:collections")
 include(":feature:random")
 include(":feature:photo")
+include(":feature:downloads")
 include(":feature:profile")
 include(":feature:settings")

@@ -1,0 +1,35 @@
+package org.kimoteru.wallify.core.storage
+
+import android.app.Application
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class CacheDirectoryProviderTest {
+
+    private val context: Application = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun cacheHasADirectoryOfItsOwnThatTheSystemMayEmpty() {
+        val directory = CacheDirectoryProvider(context).directory().toFile()
+
+        assertTrue(directory.isDirectory)
+        assertEquals(context.cacheDir.absoluteFile, directory.parentFile)
+    }
+
+    @Test
+    fun directoryTheSystemHasEmptiedIsMadeAnew() {
+        val provider = CacheDirectoryProvider(context)
+        val directory: File = provider.directory().toFile()
+        directory.deleteRecursively()
+
+        provider.directory()
+
+        assertTrue(directory.isDirectory)
+    }
+}

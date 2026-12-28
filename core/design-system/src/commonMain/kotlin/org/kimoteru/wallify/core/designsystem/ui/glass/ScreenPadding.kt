@@ -14,7 +14,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
+import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 
 /**
  * Space that the navigation takes at the start and at the bottom of the screen content, the camera cutout on the
@@ -24,17 +29,44 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
  */
 val LocalNavigationPadding = compositionLocalOf<PaddingValues?> { null }
 
-/** Margins of a screen: its own gutter plus the system bars, the camera cutout and the navigation. */
+/**
+ * Margins of a screen: its own gutter plus the system bars, the camera cutout and the navigation. A header stands in
+ * the corners of the window and steps aside for the window buttons of a desktop: down ([underButtonsTop]) or, when it
+ * is centered, sideways ([headerStart], [headerEnd]).
+ */
 @Immutable
 data class ScreenPadding(
     val start: Dp,
     val top: Dp,
     val end: Dp,
-    val bottom: Dp
+    val bottom: Dp,
+    val headerStart: Dp = start,
+    val headerEnd: Dp = end,
+    val underButtonsTop: Dp = top,
+    /** Top of a centered header: beside the window buttons, or under them in a window too narrow for both. */
+    val centeredTop: Dp = top,
+    /** Top of a panel in the end corner, where Windows and Linux have their window buttons. */
+    val endPanelTop: Dp = top,
+    /** Bottom of a list with a [GlassActionButton] over it: its last card can be scrolled clear of the button. */
+    val bottomUnderAction: Dp = bottom
 ) {
-    /** Margins of a header placed above a list: no bottom margin, the list brings its own. */
-    val header: PaddingValues
-        get() = PaddingValues(start = start, top = top, end = end)
+    /**
+     * Margins of a header with a title or a back button: it starts at the same edge as the content under it, below the
+     * window buttons where those are at the start (macOS). Moved aside instead, a title would hang over the content.
+     */
+    val startHeader: PaddingValues
+        get() = PaddingValues(start = start, top = underButtonsTop, end = headerEnd)
+
+    /**
+     * Side margin of a centered header. The window buttons stand on one side only, but both sides give way to them:
+     * with different margins the center of the header would not be the center of the window.
+     */
+    val centeredSide: Dp
+        get() = max(headerStart, headerEnd)
+
+    /** Margins of a centered header (the search). The list brings its own margin. */
+    val centeredHeader: PaddingValues
+        get() = PaddingValues(start = centeredSide, top = centeredTop, end = centeredSide)
 
     /** Margins of everything inside one scrolling container. */
     val full: PaddingValues
@@ -46,17 +78,39 @@ data class ScreenPadding(
 
 @Composable
 fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
+    val appPadding = AppTheme.padding
+    val appSize = AppTheme.size
+
     val layoutDirection = LocalLayoutDirection.current
     val systemBars = WindowInsets.systemBars.asPaddingValues()
     // On its side the phone has the camera on one side edge and may have the navigation buttons on the other.
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
     val navigation = LocalNavigationPadding.current
         ?: PaddingValues(start = sides.calculateStartPadding(layoutDirection))
+    val caption = LocalWindowCaption.current
+
+    val start = gutter + navigation.calculateStartPadding(layoutDirection)
+    val end = gutter + sides.calculateEndPadding(layoutDirection) + navigation.calculateEndPadding(layoutDirection)
+
+    // Closer to the edge than the sides: the status bar above is a gap already.
+    val top = max(appPadding.mediumSpecial, systemBars.calculateTopPadding() + appPadding.smallExtra) +
+        navigation.calculateTopPadding()
+    val underButtonsTop = max(top, caption.height + appPadding.small)
+    // The three buttons of Windows on one side and the same room on the other leave a narrow window no search at all.
+    val hasRoomBesideButtons = caption.endWidth == 0.dp || rememberWindowType() != WindowType.Compact
+
+    val bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
 
     return ScreenPadding(
-        start = gutter + navigation.calculateStartPadding(layoutDirection),
-        top = gutter + systemBars.calculateTopPadding() + navigation.calculateTopPadding(),
-        end = gutter + sides.calculateEndPadding(layoutDirection) + navigation.calculateEndPadding(layoutDirection),
-        bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
+        start = start,
+        top = top,
+        end = end,
+        bottom = bottom,
+        bottomUnderAction = bottom + appSize.control.actionButton + appPadding.small,
+        headerStart = if (hasRoomBesideButtons) max(start, caption.startWidth) else start,
+        headerEnd = if (hasRoomBesideButtons) max(end, caption.endWidth) else end,
+        underButtonsTop = if (caption.startWidth > 0.dp || !hasRoomBesideButtons) underButtonsTop else top,
+        centeredTop = if (hasRoomBesideButtons) top else underButtonsTop,
+        endPanelTop = if (caption.endWidth > 0.dp) underButtonsTop else top
     )
 }

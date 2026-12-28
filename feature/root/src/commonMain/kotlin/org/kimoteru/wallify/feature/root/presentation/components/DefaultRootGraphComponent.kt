@@ -7,7 +7,12 @@ import com.arkivanov.decompose.value.Value
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationDefaultComponentCore
 import org.kimoteru.wallify.feature.auth.presentation.components.DefaultAuthComponent
+import org.kimoteru.wallify.feature.collections.presentation.components.DefaultCollectionComponent
+import org.kimoteru.wallify.feature.downloads.presentation.components.DefaultDownloadsComponent
+import org.kimoteru.wallify.feature.feed.presentation.components.DefaultFeedComponent
 import org.kimoteru.wallify.feature.main.presentation.components.DefaultMainGraphComponent
+import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract
+import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.photo.presentation.components.DefaultPhotoComponent
 import org.kimoteru.wallify.feature.profile.presentation.components.DefaultProfileComponent
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileTarget
@@ -63,7 +68,18 @@ class DefaultRootGraphComponent(
             is RootGraphNavigationEvent.Auth -> if (active !is Config.Auth) {
                 navigateClearBackStack(Config.Auth)
             }
+
+            is RootGraphNavigationEvent.OpenTab -> openTab(event.tab)
+            is RootGraphNavigationEvent.OpenDownloads -> navigate(Config.Downloads)
         }
+    }
+
+    /** The tabs lie under every other screen; without them (the splash, the sign-in) there is nothing to open. */
+    private fun openTab(tab: Tab) {
+        val main = stack.value.items.first().instance as? RootGraphComponent.Child.Main ?: return
+
+        main.component.obtainUiEvent(MainGraphContract.UiEvent.SelectTab(tab))
+        onBackClicked(toIndex = 0)
     }
 
     override fun child(
@@ -81,16 +97,41 @@ class DefaultRootGraphComponent(
             is Config.Main -> RootGraphComponent.Child.Main(
                 DefaultMainGraphComponent(
                     componentContext = componentContext,
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) }
+                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+                    openProfile = { username -> navigate(Config.Profile(username)) },
+                    openDownloads = { navigate(Config.Downloads) }
+                )
+            )
+
+            is Config.Search -> RootGraphComponent.Child.Search(
+                DefaultFeedComponent(
+                    componentContext = componentContext,
+                    initialQuery = config.query,
+                    navigateBack = { onBackClicked() },
+                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+                    openProfile = { username -> navigate(Config.Profile(username)) }
                 )
             )
 
             is Config.Photo -> RootGraphComponent.Child.Photo(
-                DefaultPhotoComponent(
+                photoId = config.photoId,
+                component = DefaultPhotoComponent(
                     componentContext = componentContext,
                     photoId = config.photoId,
                     navigateBack = { onBackClicked() },
-                    openProfile = { username -> navigate(Config.Profile(username)) }
+                    openProfile = { username -> navigate(Config.Profile(username)) },
+                    openSearch = { query -> navigate(Config.Search(query)) },
+                    openDownloads = { navigate(Config.Downloads) }
+                )
+            )
+
+            is Config.Downloads -> RootGraphComponent.Child.Downloads(
+                DefaultDownloadsComponent(
+                    componentContext = componentContext,
+                    navigateBack = { onBackClicked() },
+                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) }
                 )
             )
 
@@ -99,7 +140,19 @@ class DefaultRootGraphComponent(
                     componentContext = componentContext,
                     target = ProfileTarget.Username(config.username),
                     navigateBack = { onBackClicked() },
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) }
+                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) }
+                )
+            )
+
+            is Config.Collection -> RootGraphComponent.Child.Collection(
+                DefaultCollectionComponent(
+                    componentContext = componentContext,
+                    collectionId = config.collectionId,
+                    navigateBack = { onBackClicked() },
+                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+                    openProfile = { username -> navigate(Config.Profile(username)) }
                 )
             )
 
@@ -118,10 +171,19 @@ class DefaultRootGraphComponent(
         data object Main : Config
 
         @Serializable
+        data class Search(val query: String) : Config
+
+        @Serializable
         data class Photo(val photoId: String) : Config
 
         @Serializable
         data class Profile(val username: String) : Config
+
+        @Serializable
+        data class Collection(val collectionId: String) : Config
+
+        @Serializable
+        data object Downloads : Config
 
         @Serializable
         data object Auth : Config

@@ -13,8 +13,9 @@ class OpenEndPagingSourceTest {
 
     private var isEnded = false
     private var page = pageOf(listOf("a", "b"), nextKey = null)
+    private var saved = listOf("a", "b")
     private val source = FakeSource { page }
-    private val openEnd = OpenEndPagingSource(source) { isEnded }
+    private val openEnd = OpenEndPagingSource(source, savedIds = { saved }, isEnded = { isEnded })
     private val params = PagingSource.LoadParams.Refresh<Int>(key = null, loadSize = 2, placeholdersEnabled = true)
 
     @Test
@@ -58,6 +59,19 @@ class OpenEndPagingSourceTest {
         assertTrue(openEnd.invalid)
     }
 
+    /** Room says nothing about a write that comes while the source reads for the first time. */
+    @Test
+    fun `list written during its first read is read again`() = runTest {
+        saved = emptyList()
+        val source = FakeSource {
+            pageOf(emptyList(), nextKey = null).also { saved = listOf("a", "b") }
+        }
+        val openEnd = OpenEndPagingSource(source, savedIds = { saved }, isEnded = { isEnded })
+
+        assertIs<PagingSource.LoadResult.Invalid<Int, String>>(openEnd.load(params))
+        assertTrue(openEnd.invalid)
+    }
+
     private fun pageOf(data: List<String>, nextKey: Int?, itemsBefore: Int = 0) =
         PagingSource.LoadResult.Page(
             data = data,
@@ -68,7 +82,7 @@ class OpenEndPagingSourceTest {
         )
 
     private class FakeSource(
-        private val result: () -> LoadResult<Int, String>,
+        private val result: () -> LoadResult<Int, String>
     ) : PagingSource<Int, String>() {
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, String> = result()
 

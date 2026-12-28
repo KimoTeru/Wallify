@@ -37,7 +37,7 @@ fun DefaultColumnCard(
 ) {
     val appCorner = AppTheme.corner
 
-    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.mediumSpecial)
+    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.medium)
 
     Column(
         modifier = modifier
@@ -76,7 +76,7 @@ fun DefaultRowCard(
 ) {
     val appCorner = AppTheme.corner
 
-    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.mediumSpecial)
+    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.medium)
 
     Row(
         modifier = modifier

@@ -25,6 +25,8 @@ data class PhotoCardUi(
     val aspectRatio: Float?,
     val colorArgb: Long?,
     val author: AvatarUi?,
+    /** For the one photo a screen shows much larger than a card; `null` where there is none. */
+    val largeImageUrl: String? = null
 )
 
 /** A round avatar ready to draw: [initials] stand in while there is no [imageUrl] or it is loading. */
@@ -32,7 +34,7 @@ data class PhotoCardUi(
 data class AvatarUi(
     val name: String,
     val initials: String,
-    val imageUrl: String?,
+    val imageUrl: String?
 )
 
 /**
@@ -42,7 +44,8 @@ data class AvatarUi(
 fun Photo.toCardUi(
     imageUrl: String,
     lowImageUrl: String,
-    withAuthor: Boolean = true,
+    largeImageUrl: String? = null,
+    withAuthor: Boolean = true
 ): PhotoCardUi = PhotoCardUi(
     id = id,
     imageUrl = imageUrl,
@@ -50,13 +53,14 @@ fun Photo.toCardUi(
     aspectRatio = aspectRatioOrNull(),
     colorArgb = color.toArgbOrNull(),
     author = user?.takeIf { withAuthor }?.let { author -> author.toAvatarUi(imageUrl = author.profileImage?.small) },
+    largeImageUrl = largeImageUrl
 )
 
 /** The avatar of this user with the picture [imageUrl] of the size the screen shows. */
 fun User.toAvatarUi(imageUrl: String?): AvatarUi = AvatarUi(
     name = name,
     initials = name.initials(),
-    imageUrl = imageUrl,
+    imageUrl = imageUrl
 )
 
 /** The username as the user is mentioned: `@jane`. */

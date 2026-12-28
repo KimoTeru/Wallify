@@ -9,7 +9,10 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.LocalPhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCard
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 
-/** [PhotoCard] of a card the logic has built: the screen passes the model and the click, nothing else. */
+/**
+ * [PhotoCard] of a card the logic has built: the screen passes the model and the click, nothing else. A pressed photo
+ * flies from here to its own screen ([PhotoFlight]).
+ */
 @Composable
 fun PhotoCard(
     modifier: Modifier = Modifier,
@@ -17,8 +20,10 @@ fun PhotoCard(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     onClick: () -> Unit
 ) {
+    val flightStart = rememberPhotoFlightStart(card)
+
     PhotoCard(
-        modifier = modifier,
+        modifier = modifier.then(flightStart.modifier),
         imageUrl = card.imageUrl,
         lowImageUrl = card.lowImageUrl,
         aspectRatio = card.aspectRatio,
@@ -27,7 +32,10 @@ fun PhotoCard(
         authorInitials = card.author?.initials,
         authorAvatarUrl = card.author?.imageUrl,
         mode = mode,
-        onClick = onClick
+        onClick = {
+            flightStart.begin()
+            onClick()
+        }
     )
 }
 

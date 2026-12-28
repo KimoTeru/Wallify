@@ -17,9 +17,19 @@ kotlin {
             api(libs.compose.material3.adaptive.navigationSuite)
             api(libs.haze)
             implementation(libs.haze.blur)
+            implementation(libs.haze.glass)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
+        }
+        named("androidHostTest").dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
+        // The motion of an icon is seen only in its pixels, and Compose draws them with its native library.
+        jvmTest.dependencies {
+            implementation(projects.core.testing)
+            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.uiTest)
         }
     }
 }

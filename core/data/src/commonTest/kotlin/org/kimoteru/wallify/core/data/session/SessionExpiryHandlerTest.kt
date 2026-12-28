@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollectorImpl
+import org.kimoteru.wallify.core.testing.fake.FakeSessionRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionExpiryHandlerTest {

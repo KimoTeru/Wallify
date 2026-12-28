@@ -7,13 +7,14 @@ data class AppColors(
     val basic: BasicColors,
     val icons: IconColors,
     val text: TextColors,
-    val glass: GlassColors
+    val glass: GlassColors,
+    val photo: PhotoColors = PhotoColors()
 ) {
     companion object {
         val LightColors = AppColors(
             basic = BasicColors(
-                background = Color(0xFFF4F7FF),
-                primary = Color(0xFF10131C),
+                background = Color(0xFFF1F2F5),
+                primary = Color(0xFF2454E6),
                 white = Color(0xFFFFFFFF),
                 black = Color(0xFF000000),
                 dark = Color(0xFF0B0E17),
@@ -21,86 +22,98 @@ data class AppColors(
                 card = CardColors(
                     basic = Color(0xFFFFFFFF),
                     onSurface = Color(0xFFFFFFFF),
-                    reversed = Color(0xFF1C1F29)
+                    reversed = Color(0xFF22252C)
                 ),
                 error = Color(0xFFBA1A1A),
                 button = ButtonColors(
-                    primary = Color(0xFF10131C),
-                    secondary = Color(0xFFE3E8F5)
+                    primary = Color(0xFF2454E6),
+                    secondary = Color(0xFFE6E8EE),
+                    segment = Color(0xFFFFFFFF)
                 )
             ),
             icons = IconColors(
-                care = Color(0xFF5C6477),
-                nav = Color(0xFFB4BBCB)
+                care = Color(0xFF5A5E69),
+                nav = Color(0xFFC6C9D1)
             ),
             text = TextColors(
-                title = Color(0xFF10131C),
-                subtitle = Color(0xFF5C6477),
-                common = Color(0xFF1C1F29),
-                fieldType = Color(0xFF10131C),
-                fieldHint = Color(0xFF8C93A3),
+                title = Color(0xFF16181D),
+                subtitle = Color(0xFF5A5E69),
+                common = Color(0xFF2A2D34),
+                fieldType = Color(0xFF16181D),
+                fieldHint = Color(0xFF636772),
                 reversed = Color(0xFFFFFFFF),
-                onReversed = Color(0xFFFFFFFF)
+                onReversed = Color(0xFFFFFFFF),
+                onSegment = Color(0xFF16181D)
             ),
-            // On the light background white glass alone would vanish, so recessed panes are tinted with the ink
-            // color, cards are almost opaque white, and the hairline is an ink one on every side.
+            // The day is not the night turned over: white cards stand on a neutral gray by their tone, so the
+            // hairline is barely there, and what lies in or on a card is a step of the ink color.
             glass = GlassColors(
-                sub = Color(0x1210131C),
-                standard = Color(0xD9FFFFFF),
-                elevated = Color(0xF2FFFFFF),
-                hover = Color(0xFFFFFFFF),
-                edge = Color(0x2410131C),
-                edgeTop = Color(0x3310131C),
-                dock = Color(0xD9FFFFFF),
+                sub = Color(0x1016181D),
+                standard = Color(0xFFFFFFFF),
+                elevated = Color(0x1416181D),
+                hover = Color(0x1F16181D),
+                edge = Color(0x1416181D),
+                edgeTop = Color(0x0A16181D),
+                floating = Color(0xEBFFFFFF),
+                dock = Color(0x8CFFFFFF),
+                liquid = Color(0x08FFFFFF),
+                panel = Color(0xD1FFFFFF),
                 solid = Color(0xFFFFFFFF),
-                scrim = Color(0x8010131C),
-                divider = Color(0x1A10131C)
+                scrim = Color(0x6616181D),
+                divider = Color(0x1416181D)
             )
         )
 
+        // For AMOLED screens: the background is pure black, so its pixels are off and the photos have no frame around
+        // them. The surfaces are neutral grays without a tint of their own, just light enough to stand on the black.
         val DarkColors = AppColors(
             basic = BasicColors(
-                background = Color(0xFF0B0E17),
+                background = Color(0xFF000000),
                 primary = Color(0xFFFFFFFF),
                 white = Color(0xFFFFFFFF),
                 black = Color(0xFF000000),
-                dark = Color(0xFF0B0E17),
+                dark = Color(0xFF000000),
                 transparent = Color(0x00000000),
                 card = CardColors(
-                    basic = Color(0xFF181B25),
-                    onSurface = Color(0xFF1C1F29),
+                    basic = Color(0xFF121214),
+                    onSurface = Color(0xFF18181B),
                     reversed = Color(0xFFFFFFFF)
                 ),
                 error = Color(0xFFFFB4AB),
                 button = ButtonColors(
                     primary = Color(0xFFFFFFFF),
-                    secondary = Color(0xFF272A34)
+                    secondary = Color(0xFF232326),
+                    segment = Color(0xFFFFFFFF)
                 )
             ),
             icons = IconColors(
-                care = Color(0xFFA1A8B8),
-                nav = Color(0xFF444B5C)
+                care = Color(0xFFA3A3AB),
+                nav = Color(0xFF45454B)
             ),
             text = TextColors(
                 title = Color(0xFFFFFFFF),
-                subtitle = Color(0xFFA1A8B8),
-                common = Color(0xFFE0E2EF),
+                subtitle = Color(0xFFA3A3AB),
+                common = Color(0xFFE6E6EA),
                 fieldType = Color(0xFFFFFFFF),
-                fieldHint = Color(0xFF646B7C),
-                reversed = Color(0xFF0B0E17),
-                onReversed = Color(0xFF0B0E17)
+                fieldHint = Color(0xFF85858D),
+                reversed = Color(0xFF000000),
+                onReversed = Color(0xFF000000),
+                onSegment = Color(0xFF000000)
             ),
             glass = GlassColors(
-                sub = Color(0x0AFFFFFF),
-                standard = Color(0x14FFFFFF),
-                elevated = Color(0x24FFFFFF),
-                hover = Color(0x2EFFFFFF),
-                edge = Color(0x1FFFFFFF),
-                edgeTop = Color(0x4DFFFFFF),
-                dock = Color(0xB31C1F29),
-                solid = Color(0xFF1C1F29),
-                scrim = Color(0x990B0E17),
-                divider = Color(0x0FFFFFFF)
+                sub = Color(0x0FFFFFFF),
+                standard = Color(0x17FFFFFF),
+                elevated = Color(0x26FFFFFF),
+                hover = Color(0x33FFFFFF),
+                edge = Color(0x14FFFFFF),
+                edgeTop = Color(0x33FFFFFF),
+                floating = Color(0xB3141416),
+                dock = Color(0x99141416),
+                liquid = Color(0x08141416),
+                panel = Color(0xC7141416),
+                solid = Color(0xFF141416),
+                scrim = Color(0x99000000),
+                divider = Color(0x14FFFFFF)
             )
         )
     }
@@ -124,9 +137,11 @@ data class CardColors(
     val reversed: Color
 )
 
+/** [segment] is the sliding fill of a segmented control: a quiet one, a screen of settings has many of them. */
 data class ButtonColors(
     val primary: Color,
-    val secondary: Color
+    val secondary: Color,
+    val segment: Color
 )
 
 data class TextColors(
@@ -136,7 +151,8 @@ data class TextColors(
     val fieldType: Color,
     val fieldHint: Color,
     val reversed: Color,
-    val onReversed: Color
+    val onReversed: Color,
+    val onSegment: Color
 )
 
 data class IconColors(
@@ -146,8 +162,11 @@ data class IconColors(
 
 /**
  * Translucent layers of the crystalline surfaces. [sub], [standard], [elevated] and [hover] are the fills of the
- * glass levels, [edge] and [edgeTop] draw the hairline border with a brighter top, [dock] tints the frosted
- * (blurred) bars that are drawn over content, [solid] fills sheets and dialogs that must not show what is behind them,
+ * glass levels, [edge] and [edgeTop] draw the hairline border, [floating] fills panels and buttons over a sharp photo
+ * (the day one is denser: a dark photo turns thin white glass gray), [dock] tints the frosted (blurred) bars that are
+ * drawn over content, [liquid] is the thinner tone of the same panels made of liquid glass, [panel] is the dense tone
+ * of the panels with much text,
+ * [solid] fills sheets and dialogs that must not show what is behind them,
  * [scrim] dims the blurred screen under them (dark on both schemes, so a light dialog stands out on the day one too),
  * [divider] separates rows inside a glass container.
  */
@@ -158,10 +177,30 @@ data class GlassColors(
     val hover: Color,
     val edge: Color,
     val edgeTop: Color,
+    val floating: Color,
     val dock: Color,
+    val liquid: Color,
+    val panel: Color,
     val solid: Color,
     val scrim: Color,
     val divider: Color
+)
+
+/**
+ * Samples of the dominant colors the search filters photos by, the same on both schemes: they show a color, they do
+ * not paint the interface. Used only by `ColorSwatch`.
+ */
+data class PhotoColors(
+    val black: Color = Color(0xFF15171D),
+    val white: Color = Color(0xFFF5F5F2),
+    val yellow: Color = Color(0xFFF7CF3D),
+    val orange: Color = Color(0xFFF58A33),
+    val red: Color = Color(0xFFE5433D),
+    val purple: Color = Color(0xFF8152E0),
+    val magenta: Color = Color(0xFFD94A9D),
+    val green: Color = Color(0xFF3FA75B),
+    val teal: Color = Color(0xFF24B0AC),
+    val blue: Color = Color(0xFF3569E6)
 )
 
 val LocalColors = staticCompositionLocalOf { AppColors.DarkColors }

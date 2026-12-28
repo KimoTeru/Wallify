@@ -18,12 +18,20 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
+import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
-import org.kimoteru.wallify.core.model.photo.PhotoUrls
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.testing.data.photo
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
+import org.kimoteru.wallify.core.testing.fake.FakePhotoRepository
+import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -106,6 +114,44 @@ class RandomLogicTest {
     }
 
     @Test
+    fun filtersAskForTheirOwnSet() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+
+        logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Portrait))
+        runCurrent()
+        logic.obtainUiEvent(UiEvent.ToggleStrictContent)
+        runCurrent()
+
+        assertEquals(
+            listOf(
+                RandomPhotoQuery(),
+                RandomPhotoQuery(orientation = PhotoOrientation.Portrait),
+                RandomPhotoQuery(orientation = PhotoOrientation.Portrait, contentFilter = ContentFilter.High)
+            ),
+            photoRepository.queries
+        )
+        assertEquals(listOf(false, false, false), photoRepository.requests)
+    }
+
+    @Test
+    fun filterChosenDuringALoadReplacesIt() = runTest(dispatcher) {
+        val oldAnswer = CompletableDeferred<Response<List<Photo>>>()
+        photoRepository.answer = { oldAnswer.await() }
+        val logic = createLogic()
+        runCurrent()
+        photoRepository.answer = { Response.Success(listOf(photo("b"))) }
+
+        logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Portrait))
+        runCurrent()
+        oldAnswer.complete(Response.Success(listOf(photo("a"))))
+        runCurrent()
+
+        assertEquals(listOf("b"), logic.uiState.value.photos.map { it.id })
+        assertFalse(logic.uiState.value.isLoading)
+    }
+
+    @Test
     fun failureWithoutPhotosTakesTheirPlace() = runTest(dispatcher) {
         photoRepository.answer = { Response.Error(FAILURE) }
 
@@ -167,24 +213,6 @@ class RandomLogicTest {
         photoRepository = photoRepository,
         observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
     ).apply { onCreate() }
-
-    private fun photo(id: String): Photo = Photo(
-        id = id,
-        width = 300,
-        height = 200,
-        color = "#102030",
-        blurHash = null,
-        description = null,
-        urls = PhotoUrls(raw = "raw", full = "full", regular = "regular", small = "small", thumb = "thumb"),
-        htmlUrl = null,
-        downloadLocation = null,
-        location = null,
-        tags = emptyList(),
-        downloads = null,
-        exif = null,
-        currentUserCollectionIds = emptyList(),
-        user = null
-    )
 
     private companion object {
         val FAILURE = ResponseError(message = "down", code = 500)

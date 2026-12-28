@@ -71,7 +71,7 @@ class SearchRepositoryImpl(
             ttl = CacheTtl.Feed,
             pagingSource = { collectionDao.pagingSource(listKey) },
             toDomain = { entity -> entity.toDomain() },
-            itemId = { collection -> collection.id.toString() },
+            itemId = { collection -> collection.id },
             fetch = { page, size ->
                 searchRemoteDataSource.searchCollections(query = query, page = page, size = size)
             },

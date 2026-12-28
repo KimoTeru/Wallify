@@ -57,7 +57,7 @@ class PhotosApi(
         }
     }
 
-    /** Needs the user token with the `write_photos` scope, which the sign-in does not ask for yet (`AuthApi`). */
+    /** Needs the user token with the `write_photos` scope. */
     suspend fun updatePhoto(id: String, request: UpdatePhotoRequest): Response<PhotoResponse> {
         return executeRequest {
             client.put("photos/$id") {

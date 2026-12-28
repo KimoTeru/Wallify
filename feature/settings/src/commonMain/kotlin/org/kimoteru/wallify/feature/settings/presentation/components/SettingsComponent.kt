@@ -11,15 +11,25 @@ import org.kimoteru.wallify.core.domain.repository.UserRepository
 import org.kimoteru.wallify.core.domain.usecase.invoke
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
+import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
+import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.photo.handle
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
+import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
+import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
+import org.kimoteru.wallify.core.presentation.settings.drawnTier
+import org.kimoteru.wallify.core.presentation.settings.glassModeOn
+import org.kimoteru.wallify.core.presentation.settings.motionsOn
 import org.kimoteru.wallify.core.presentation.settings.toDomain
+import org.kimoteru.wallify.core.presentation.settings.toGraphicsMode
 import org.kimoteru.wallify.core.presentation.settings.toPhotoColumns
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.Account
@@ -39,6 +49,7 @@ class SettingsLogic(
     private val authRepository: AuthRepository,
     private val updateUserSettings: UpdateUserSettingsUseCase,
     private val requestStatsRepository: RequestStatsRepository,
+    systemFeatures: SystemFeatures,
     userRepository: UserRepository,
     observeUserSettings: ObserveUserSettingsUseCase
 ) : BaseLogic<UiState, UiEvent, SettingsNavigationEvent>() {
@@ -55,10 +66,24 @@ class SettingsLogic(
     ) { user, userSettings, requestStats ->
         val requestDays = requestStatsRepository.lastDays(requestStats, REQUEST_DAYS).map { it.count }
         val photoLayout = userSettings.photoLayout.toPresentation()
+        val tier = userSettings.drawnTier(systemFeatures.deviceTier)
+        val glassMode = userSettings.glassModeOn(tier)
 
         UiState(
             account = user?.toAccount(),
             themeMode = userSettings.themeMode.toPresentation(),
+            graphicsMode = userSettings.graphicsMode.toPresentation(),
+            deviceGraphics = systemFeatures.deviceTier.toGraphicsMode(),
+            glassModes = if (tier == DeviceTier.High) GlassModeUi.entries else listOfNotNull(glassMode),
+            glassMode = glassMode,
+            glass = userSettings.glass,
+            glassParameters = GlassParameterUi.entries.filter { glassMode in it.modes },
+            canResetGlass = userSettings.glass != GlassSettings(),
+            animationSpeed = userSettings.animationSpeed.toPresentation(),
+            motions = motionsOn(tier),
+            motion = userSettings.motion,
+            haptics = userSettings.haptics,
+            isMotionAvailable = userSettings.animationSpeed != AnimationSpeed.Off,
             photoLayout = photoLayout,
             photoColumns = userSettings.photoColumns.toPhotoColumns(),
             isPhotoColumnsAvailable = photoLayout != PhotoLayoutUi.List,
@@ -80,6 +105,16 @@ class SettingsLogic(
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.SelectTheme -> saveSettings { copy(themeMode = event.themeMode.toDomain()) }
+            is UiEvent.SelectGraphics -> saveSettings { copy(graphicsMode = event.graphicsMode.toDomain()) }
+            is UiEvent.SelectGlass -> saveSettings { copy(glassMode = event.glassMode.toDomain()) }
+            is UiEvent.ChangeGlass -> saveSettings { copy(glass = event.parameter.change(glass, event.percent)) }
+            is UiEvent.ResetGlass -> saveSettings { copy(glass = GlassSettings()) }
+            is UiEvent.SelectAnimationSpeed -> saveSettings { copy(animationSpeed = event.animationSpeed.toDomain()) }
+            is UiEvent.ToggleMotion -> saveSettings { copy(motion = event.motion.change(motion, event.isOn)) }
+            is UiEvent.SelectHapticStrength -> saveSettings {
+                copy(haptics = haptics.copy(strength = event.strength.toDomain()))
+            }
+            is UiEvent.ToggleHaptic -> saveSettings { copy(haptics = event.kind.change(haptics, event.isOn)) }
             is UiEvent.SelectPhotoLayout -> saveSettings { copy(photoLayout = event.photoLayout.toDomain()) }
             is UiEvent.SelectPhotoColumns -> saveSettings { copy(photoColumns = event.columns.toDomain()) }
             is UiEvent.SelectScreenLayout -> saveSettings { copy(screenLayout = event.screenLayout.toDomain()) }
@@ -89,6 +124,7 @@ class SettingsLogic(
                 copy(downloadImageQuality = event.quality.toDomain())
             }
             is UiEvent.SelectLanguage -> saveSettings { copy(languageTag = event.languageTag) }
+            is UiEvent.OpenDownloads -> navigate(SettingsNavigationEvent.OpenDownloads)
             is UiEvent.SignOut -> signOut()
             is UiEvent.ResetRequestStats -> resetRequestStats()
         }
@@ -129,4 +165,6 @@ class SettingsLogic(
     }
 }
 
-sealed interface SettingsNavigationEvent : BaseNavigationEvent
+sealed interface SettingsNavigationEvent : BaseNavigationEvent {
+    data object OpenDownloads : SettingsNavigationEvent
+}

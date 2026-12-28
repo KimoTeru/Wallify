@@ -8,6 +8,8 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
@@ -16,7 +18,8 @@ class RefreshableFlowTest {
 
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000_000L)
-    private val loader = CacheLoader(listDao = listDao, time = time)
+    private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
+    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time)
     private val dispatchers = FakeAppDispatchers()
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())
@@ -24,11 +27,12 @@ class RefreshableFlowTest {
     private var listAnswer: Response<List<String>> = Response.Success(listOf("remote"))
     private var requests = 0
 
-    private fun item() = refreshableFlow(
+    private fun item(policy: LoadPolicy = LoadPolicy.Background) = refreshableFlow(
         loader = loader,
         dispatchers = dispatchers,
         key = ITEM_KEY,
         ttl = TTL,
+        policy = policy,
         roomFlow = { database },
         remoteCall = {
             requests++
@@ -72,6 +76,68 @@ class RefreshableFlowTest {
         runCurrent()
 
         assertEquals(listOf<Resource<String>>(Resource.Success("SAVED"), Resource.Success("REMOTE")), emitted)
+    }
+
+    @Test
+    fun `old row is not refreshed once the background has spent its hour`() = runTest {
+        saveOldRow()
+        repeat(5) { budget.tryTake() }
+
+        backgroundScope.launch { item().toList(mutableListOf()) }
+        runCurrent()
+
+        assertEquals(0, requests)
+        assertEquals("saved", database.value)
+    }
+
+    @Test
+    fun `old row opened by the user is refreshed whatever the background has spent`() = runTest {
+        saveOldRow()
+        repeat(5) { budget.tryTake() }
+
+        backgroundScope.launch { item(LoadPolicy.OpenedByUser).toList(mutableListOf()) }
+        runCurrent()
+
+        assertEquals("remote", database.value)
+    }
+
+    @Test
+    fun `opening by the user takes nothing from the background`() = runTest {
+        backgroundScope.launch { item(LoadPolicy.OpenedByUser).toList(mutableListOf()) }
+        runCurrent()
+
+        assertEquals(1, requests)
+        assertEquals(5, List(6) { budget.tryTake() }.count { it })
+    }
+
+    @Test
+    fun `row a list has saved is enough when it is loaded once only`() = runTest {
+        database.value = "saved"
+
+        backgroundScope.launch { item(LoadPolicy.OnceOnly).toList(mutableListOf()) }
+        runCurrent()
+        assertEquals(0, requests)
+
+        database.value = null
+        backgroundScope.launch { item(LoadPolicy.OnceOnly).toList(mutableListOf()) }
+        runCurrent()
+        assertEquals(1, requests)
+    }
+
+    @Test
+    fun `missing row is loaded even without a place in the hour`() = runTest {
+        repeat(5) { budget.tryTake() }
+
+        backgroundScope.launch { item().toList(mutableListOf()) }
+        runCurrent()
+
+        assertEquals("remote", database.value)
+    }
+
+    private suspend fun saveOldRow() {
+        database.value = "saved"
+        loader.markLoaded(ITEM_KEY)
+        time.now += TTL.inWholeMilliseconds
     }
 
     @Test

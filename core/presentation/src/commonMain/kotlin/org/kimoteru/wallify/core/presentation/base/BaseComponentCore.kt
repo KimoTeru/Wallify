@@ -236,7 +236,7 @@ abstract class BaseLogicCore<
         noinline onSuccess: suspend (T) -> Unit = {},
         noinline onTypedError: suspend (Error) -> Unit = {},
         noinline onError: suspend (ResponseError) -> Unit = {},
-        noinline onRetry: (suspend () -> Unit)? = null,
+        noinline onRetry: (suspend () -> Unit)? = null
     ) where Error : Enum<Error>, Error : ApiError = handleApiResponse(
         request = request,
         toTypedError = { code -> code.toApiError<Error>() },
@@ -251,7 +251,7 @@ abstract class BaseLogicCore<
         request: suspend () -> Response<T>,
         onSuccess: suspend (T) -> Unit = {},
         onError: suspend (ResponseError) -> Unit = {},
-        onRetry: (suspend () -> Unit)? = null,
+        onRetry: (suspend () -> Unit)? = null
     ) = handleResponse<T, DefaultApiError>(
         request = request,
         onSuccess = onSuccess,
@@ -285,7 +285,7 @@ abstract class BaseLogicCore<
         onSuccess: suspend (T) -> Unit,
         onTypedError: suspend (Error) -> Unit,
         onError: suspend (ResponseError) -> Unit,
-        onRetry: (suspend () -> Unit)?,
+        onRetry: (suspend () -> Unit)?
     ) {
         val error = when (val response = request()) {
             is Response.Success -> {

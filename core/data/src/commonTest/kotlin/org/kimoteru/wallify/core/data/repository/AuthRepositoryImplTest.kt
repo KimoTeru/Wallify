@@ -5,17 +5,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.remote.AuthRemoteDataSource
-import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.kimoteru.wallify.core.model.auth.AuthorizationRedirect
-import org.kimoteru.wallify.core.platform.managers.auth.AuthBrowser
+import org.kimoteru.wallify.core.testing.fake.FakeAuthBrowser
+import org.kimoteru.wallify.core.testing.fake.FakeSessionRepository
 
 class AuthRepositoryImplTest {
 
@@ -106,36 +104,7 @@ class AuthRepositoryImplTest {
     )
 }
 
-private const val REDIRECT = "wallify://oauth/callback"
-
-private class FakeSessionRepository(token: String? = null) : SessionRepository {
-    private val state = MutableStateFlow(token)
-
-    override val authToken: Flow<String?> = state
-
-    override suspend fun updateAuthToken(token: String?) {
-        state.value = token
-    }
-
-    override suspend fun clear() {
-        state.value = null
-    }
-}
-
-private class FakeAuthBrowser(
-    private val redirectedTo: String?,
-    private val failure: Throwable? = null
-) : AuthBrowser {
-    var openedUrl: String? = null
-
-    override val redirectUri: String = REDIRECT
-
-    override suspend fun open(authorizationUrl: String): String? {
-        openedUrl = authorizationUrl
-        failure?.let { throw it }
-        return redirectedTo
-    }
-}
+private const val REDIRECT = FakeAuthBrowser.REDIRECT_URI
 
 /** Answers like the backend: `code=<x>` grants, `error=…` declines, the token is built from the code. */
 private class FakeAuthRemoteDataSource(private val tokenResponse: Response<String>?) : AuthRemoteDataSource {

@@ -29,14 +29,14 @@ class CollectionsApi(
         }
     }
 
-    suspend fun getCollection(id: Int): Response<CollectionResponse> {
+    suspend fun getCollection(id: String): Response<CollectionResponse> {
         return executeRequest {
             client.get("collections/$id")
         }
     }
 
     suspend fun getCollectionPhotos(
-        id: Int,
+        id: String,
         page: Int,
         perPage: Int,
         orientation: PhotoOrientation?,
@@ -51,7 +51,7 @@ class CollectionsApi(
         }
     }
 
-    suspend fun getRelatedCollections(id: Int): Response<List<CollectionResponse>> {
+    suspend fun getRelatedCollections(id: String): Response<List<CollectionResponse>> {
         return executeRequest {
             client.get("collections/$id/related")
         }
@@ -63,21 +63,21 @@ class CollectionsApi(
         }
     }
 
-    suspend fun updateCollection(id: Int, request: CollectionRequest): Response<CollectionResponse> {
+    suspend fun updateCollection(id: String, request: CollectionRequest): Response<CollectionResponse> {
         return executeRequest {
             client.put("collections/$id") { setBody(request.toForm()) }
         }
     }
 
     /** The backend answers 204 with an empty body. */
-    suspend fun deleteCollection(id: Int): Response<Unit> {
+    suspend fun deleteCollection(id: String): Response<Unit> {
         return executeRequest {
             client.delete("collections/$id")
         }
     }
 
     /** Adding a photo that is already in the collection has no effect. */
-    suspend fun addPhoto(collectionId: Int, photoId: String): Response<CollectionPhotoChangeResponse> {
+    suspend fun addPhoto(collectionId: String, photoId: String): Response<CollectionPhotoChangeResponse> {
         return executeRequest {
             client.post("collections/$collectionId/add") {
                 setBody(formContent(QueryParam.PHOTO_ID to photoId))
@@ -85,7 +85,7 @@ class CollectionsApi(
         }
     }
 
-    suspend fun removePhoto(collectionId: Int, photoId: String): Response<CollectionPhotoChangeResponse> {
+    suspend fun removePhoto(collectionId: String, photoId: String): Response<CollectionPhotoChangeResponse> {
         return executeRequest {
             client.delete("collections/$collectionId/remove") {
                 parameter(QueryParam.PHOTO_ID, photoId)

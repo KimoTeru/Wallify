@@ -42,7 +42,7 @@ class AuthApiTest {
         assertEquals(REDIRECT_URI, url.parameters["redirect_uri"])
         assertEquals("code", url.parameters["response_type"])
         assertEquals(
-            "public read_user write_user read_photos read_collections write_collections",
+            "public read_user write_user read_photos write_photos read_collections write_collections",
             url.parameters["scope"]
         )
     }

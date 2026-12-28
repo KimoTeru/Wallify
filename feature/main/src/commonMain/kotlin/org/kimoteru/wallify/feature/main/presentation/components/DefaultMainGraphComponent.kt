@@ -8,6 +8,7 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.backhandler.BackCallback
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationDefaultComponentCore
+import org.kimoteru.wallify.feature.collections.presentation.components.DefaultCollectionsComponent
 import org.kimoteru.wallify.feature.feed.presentation.components.DefaultFeedComponent
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
@@ -17,16 +18,20 @@ import org.kimoteru.wallify.feature.profile.presentation.components.ProfileTarge
 import org.kimoteru.wallify.feature.random.presentation.components.DefaultRandomComponent
 import org.kimoteru.wallify.feature.settings.presentation.components.DefaultSettingsComponent
 import org.kimoteru.wallify.feature.topics.presentation.components.DefaultTopicsComponent
+import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract
 import org.koin.core.component.get
 
 /**
- * The screens of the signed-in user behind one navigation: feed, curated topics, random photos, the user's own
- * profile and the settings. The tabs keep their state while the user switches between them; opening a photo is
- * left to the root graph, which puts it over the whole navigation.
+ * The screens of the signed-in user behind one navigation: feed, curated topics, collections, random photos, the user's
+ * own profile and the settings. The tabs keep their state while the user switches between them; opening a photo, a
+ * collection or an author is left to the root graph, which puts it over the whole navigation.
  */
 class DefaultMainGraphComponent(
     componentContext: ComponentContext,
-    private val openPhoto: (photoId: String) -> Unit
+    private val openPhoto: (photoId: String) -> Unit,
+    private val openCollection: (collectionId: String) -> Unit,
+    private val openProfile: (username: String) -> Unit,
+    private val openDownloads: () -> Unit
 ) : BaseNavigationDefaultComponentCore<
         MainGraphComponent.Child,
         DefaultMainGraphComponent.Config,
@@ -76,11 +81,21 @@ class DefaultMainGraphComponent(
     ): MainGraphComponent.Child {
         return when (config) {
             is Config.Feed -> MainGraphComponent.Child.Feed(
-                DefaultFeedComponent(componentContext = componentContext, openPhoto = openPhoto)
+                DefaultFeedComponent(
+                    componentContext = componentContext,
+                    openPhoto = openPhoto,
+                    openCollection = openCollection,
+                    openProfile = openProfile,
+                    openTopic = ::openTopic
+                )
             )
 
             is Config.Topics -> MainGraphComponent.Child.Topics(
                 DefaultTopicsComponent(componentContext = componentContext, openPhoto = openPhoto)
+            )
+
+            is Config.Collections -> MainGraphComponent.Child.Collections(
+                DefaultCollectionsComponent(componentContext = componentContext, openCollection = openCollection)
             )
 
             is Config.Random -> MainGraphComponent.Child.Random(
@@ -92,19 +107,29 @@ class DefaultMainGraphComponent(
                     componentContext = componentContext,
                     target = ProfileTarget.CurrentUser,
                     navigateBack = null,
-                    openPhoto = openPhoto
+                    openPhoto = openPhoto,
+                    openCollection = openCollection
                 )
             )
 
             is Config.Settings -> MainGraphComponent.Child.Settings(
-                DefaultSettingsComponent(componentContext = componentContext)
+                DefaultSettingsComponent(componentContext = componentContext, openDownloads = openDownloads)
             )
         }
+    }
+
+    /** The tab of the topics opens with the tapped one chosen; the stack switches at once, so it is already there. */
+    private fun openTopic(slug: String) {
+        navigation.bringToFront(Config.Topics)
+        (stack.value.active.instance as? MainGraphComponent.Child.Topics)
+            ?.component
+            ?.obtainUiEvent(TopicsContract.UiEvent.SelectTopic(slug))
     }
 
     private fun Tab.toConfig(): Config = when (this) {
         Tab.Feed -> Config.Feed
         Tab.Topics -> Config.Topics
+        Tab.Collections -> Config.Collections
         Tab.Random -> Config.Random
         Tab.Studio -> Config.Studio
         Tab.Settings -> Config.Settings
@@ -117,6 +142,9 @@ class DefaultMainGraphComponent(
 
         @Serializable
         data object Topics : Config
+
+        @Serializable
+        data object Collections : Config
 
         @Serializable
         data object Random : Config

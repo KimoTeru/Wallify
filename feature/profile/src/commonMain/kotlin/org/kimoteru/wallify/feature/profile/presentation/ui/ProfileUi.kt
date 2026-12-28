@@ -2,7 +2,6 @@ package org.kimoteru.wallify.feature.profile.presentation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -20,21 +19,25 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.base.BaseContract.UiEvent
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.CollectionCardUi
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
+import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
+import org.kimoteru.wallify.core.presentation.photo.UserPhotosOrderUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
@@ -106,13 +109,6 @@ object ProfileContract {
         }
     }
 
-    /** A collection card ready to draw: the cover address is picked for the quality of the lists. */
-    @Immutable
-    data class CollectionCardUi(
-        val collection: PhotoCollection,
-        val coverUrl: String?,
-    )
-
     @Immutable
     data class UiState(
         val user: User? = null,
@@ -122,7 +118,12 @@ object ProfileContract {
         val userSubtitle: String = String.Empty,
         val statistics: Statistics? = null,
         val selectedTab: Tab = Tab.Photos,
-        val openedCollection: PhotoCollection? = null,
+        val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
+        /** Orientation of the shown photos; `null` shows all of them. */
+        val orientation: PhotoOrientation? = null,
+        val orders: List<UserPhotosOrderUi> = UserPhotosOrderUi.entries,
+        /** The backend sorts by the date too when it is not told the order. */
+        val order: UserPhotosOrder = UserPhotosOrder.Latest,
         val isLoading: Boolean = true,
         /** Failure of the profile load; the screen picks its text by the type and shows the code. */
         val error: ResponseError? = null,
@@ -136,18 +137,17 @@ object ProfileContract {
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
-    ) : BaseContract.UiState {
-
-        /** The collection whose photos the grid shows: it stays open behind the photos tab and returns with its tab. */
-        val shownCollection: PhotoCollection?
-            get() = openedCollection?.takeIf { selectedTab == Tab.Collections }
-    }
+    ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
         data class SelectTab(val tab: Tab) : UiEvent
-        data class OpenCollection(val collection: PhotoCollection) : UiEvent
-        data object CloseCollection : UiEvent
+
+        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
+        data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
+
+        data class SelectOrder(val order: UserPhotosOrder) : UiEvent
+        data class OpenCollection(val collectionId: String) : UiEvent
         data class OpenPhoto(val photoId: String) : UiEvent
         data object Upload : UiEvent
         data object ShowEdit : UiEvent
@@ -173,7 +173,6 @@ fun PreviewProfileUi() {
                 override val canNavigateBack = false
                 override val photos = flowOf(PagingData.empty<PhotoCardUi>())
                 override val collections = flowOf(PagingData.empty<CollectionCardUi>())
-                override val collectionPhotos = flowOf(PagingData.empty<PhotoCardUi>())
 
                 @Composable
                 override fun getUiState(): UiState = UiState()
@@ -187,20 +186,10 @@ fun ProfileUi(
     modifier: Modifier = Modifier,
     component: ProfileComponent
 ) {
-    val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
-
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val screenPadding = rememberScreenPadding()
     val isSheet = rememberWindowType() == WindowType.Compact
-
-    // A back button floats over the top left corner, so the content starts below it.
-    val topPadding = if (component.canNavigateBack) {
-        screenPadding.top + appSize.control.iconButton + appPadding.small
-    } else {
-        screenPadding.top
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         // The grid is what the dock and the profile form blur; the back button is its sibling.
@@ -211,13 +200,7 @@ fun ProfileUi(
             uiState = uiState,
             photos = component.photos,
             collections = component.collections,
-            collectionPhotos = component.collectionPhotos,
-            contentPadding = PaddingValues(
-                start = screenPadding.start,
-                top = topPadding,
-                end = screenPadding.end,
-                bottom = screenPadding.bottom
-            ),
+            contentPadding = screenPadding.full,
             obtainEvent = obtainEvent
         )
 
@@ -225,9 +208,10 @@ fun ProfileUi(
             GlassIconButton(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(screenPadding.header),
+                    .padding(screenPadding.startHeader),
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
+                level = GlassLevel.Floating,
                 onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }
             )
         }

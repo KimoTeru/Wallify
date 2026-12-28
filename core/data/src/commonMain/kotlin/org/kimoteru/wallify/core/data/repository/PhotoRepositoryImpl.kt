@@ -1,20 +1,24 @@
 package org.kimoteru.wallify.core.data.repository
 
 import androidx.paging.PagingData
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
+import org.kimoteru.wallify.core.common.response.map
 import org.kimoteru.wallify.core.common.response.onSuccess
 import org.kimoteru.wallify.core.data.cache.CacheLoader
 import org.kimoteru.wallify.core.data.cache.CacheStore
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.ItemKeys
 import org.kimoteru.wallify.core.data.cache.ListKeys
+import org.kimoteru.wallify.core.data.cache.LoadPolicy
 import org.kimoteru.wallify.core.data.cache.canUseStaleData
 import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
+import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.remote.PhotoRemoteDataSource
 import org.kimoteru.wallify.core.database.dao.PhotoDao
 import org.kimoteru.wallify.core.database.entity.toDomain
@@ -31,6 +35,7 @@ class PhotoRepositoryImpl(
     private val photoDao: PhotoDao,
     private val cacheLoader: CacheLoader,
     private val cacheStore: CacheStore,
+    private val fileDownloader: FileDownloader,
     private val dispatchers: AppDispatchers
 ) : PhotoRepository {
 
@@ -53,6 +58,7 @@ class PhotoRepositoryImpl(
             dispatchers = dispatchers,
             key = ItemKeys.photo(id),
             ttl = CacheTtl.Photo,
+            policy = LoadPolicy.OpenedByUser,
             roomFlow = { photoDao.observe(id) },
             remoteCall = { photoRemoteDataSource.getPhoto(id = id) },
             save = cacheStore::savePhoto,
@@ -76,12 +82,29 @@ class PhotoRepositoryImpl(
         count: Int,
         query: RandomPhotoQuery,
         forceRefresh: Boolean
-    ): Response<List<Photo>> = withContext(dispatchers.io) {
-        val listKey = ListKeys.randomPhotos(count, query)
+    ): Response<List<Photo>> = randomSet(
+        listKey = ListKeys.randomPhotos(count, query),
+        count = count,
+        query = query,
+        ttl = if (forceRefresh) Duration.ZERO else CacheTtl.Feed
+    )
 
-        if (!forceRefresh && cacheLoader.isFresh(listKey, CacheTtl.Feed)) {
+    /**
+     * The set saved under [listKey], while it is younger than [ttl] or the background may not ask for another one, or
+     * a new set, which takes its place. A zero [ttl] always asks: the user wants another set.
+     */
+    private suspend fun randomSet(
+        listKey: String,
+        count: Int,
+        query: RandomPhotoQuery,
+        ttl: Duration
+    ): Response<List<Photo>> = withContext(dispatchers.io) {
+        if (ttl > Duration.ZERO) {
             val saved = photoDao.getList(listKey, count)
-            if (saved.isNotEmpty()) return@withContext Response.Success(saved.map { entity -> entity.toDomain() })
+            val needsLoad = cacheLoader.needsLoad(listKey, ttl, hasSaved = saved.isNotEmpty())
+            if (!needsLoad && saved.isNotEmpty()) {
+                return@withContext Response.Success(saved.map { entity -> entity.toDomain() })
+            }
         }
 
         when (val response = photoRemoteDataSource.getRandomPhotos(count = count, query = query)) {
@@ -101,6 +124,8 @@ class PhotoRepositoryImpl(
         withContext(dispatchers.io) {
             photoRemoteDataSource.trackDownload(id = photoId, quality = quality)
         }
+
+    override suspend fun getOriginalSize(photo: Photo): Response<Long> = fileDownloader.sizeOf(photo.urls.raw)
 
     override suspend fun updatePhoto(id: String, params: UpdatePhotoParams): Response<Photo> =
         withContext(dispatchers.io) {

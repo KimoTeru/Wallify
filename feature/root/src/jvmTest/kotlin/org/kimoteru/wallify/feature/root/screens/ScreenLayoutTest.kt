@@ -7,86 +7,100 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.kimoteru.wallify.core.model.stats.EndpointStat
-import org.kimoteru.wallify.core.model.stats.RateLimit
-import org.kimoteru.wallify.core.model.stats.StatSeries
-import org.kimoteru.wallify.core.model.stats.Statistics
-import org.kimoteru.wallify.core.model.topic.Topic
-import org.kimoteru.wallify.core.presentation.photo.AvatarUi
-import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
-import org.kimoteru.wallify.feature.auth.presentation.components.AuthComponent
-import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract
-import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
-import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
-import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
-import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
-import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
+import kotlin.test.assertTrue
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppPaddings
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppSizes
+import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
+import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
-import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
-import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileUi
-import org.kimoteru.wallify.feature.random.presentation.components.RandomComponent
-import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract
-import org.kimoteru.wallify.feature.random.presentation.ui.RandomUi
-import org.kimoteru.wallify.feature.settings.presentation.components.SettingsComponent
-import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract
-import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsUi
-import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
-import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract
-import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
 /** Every screen in every window, language and color scheme, and with the largest font: no text is cut off. */
 @OptIn(ExperimentalTestApi::class)
-class ScreenLayoutTest {
+abstract class ScreenLayoutTest internal constructor(private val window: TestWindow) {
 
     @Test
-    fun signInFits() = everywhere { Auth() }
+    fun signInFits() = everywhere { SampleScreens.Auth() }
 
     @Test
-    fun feedFits() = everywhere { Feed(isFiltersVisible = false) }
+    fun feedFits() = everywhere { SampleScreens.Feed(isFiltersVisible = false) }
 
     @Test
-    fun filtersFit() = everywhere { Feed(isFiltersVisible = true) }
+    fun filtersFit() = everywhere { SampleScreens.Feed(isFiltersVisible = true) }
 
     @Test
-    fun topicsFit() = everywhere { Topics() }
+    fun topicsFit() = everywhere { SampleScreens.Topics() }
 
     @Test
-    fun randomPhotosFit() = everywhere { Random() }
+    fun randomPhotosFit() = everywhere { SampleScreens.Random() }
 
     @Test
-    fun photoFits() = everywhere { Photo() }
+    fun photoFits() = everywhere { SampleScreens.Photo() }
 
     @Test
-    fun profileFits() = everywhere { Profile(editForm = null) }
+    fun wallpaperChoiceFits() = LockScreenWallpaper.entries.forEach { lockScreen ->
+        everywhere {
+            SampleScreens.Photo(
+                wallpaper = PhotoContract.WallpaperUi(
+                    lockScreen = lockScreen,
+                    screenRatio = 0.5f,
+                    time = SampleTime
+                )
+            )
+        }
+    }
 
     @Test
-    fun profileFormFits() = everywhere { Profile(editForm = ProfileContract.EditForm.of(user())) }
+    fun profileFits() = everywhere { SampleScreens.Profile(editForm = null) }
 
     @Test
-    fun settingsFit() = everywhere { Settings() }
+    fun profileFormFits() = everywhere { SampleScreens.Profile(editForm = ProfileContract.EditForm.of(user())) }
 
-    private fun everywhere(screen: @Composable () -> Unit) {
+    @Test
+    fun settingsFit() = everywhere { SampleScreens.Settings() }
+
+    /** Only the sections on screen are composed, so a very tall window shows the rest of them. */
+    @Test
+    fun everySectionOfTheSettingsFits() = everywhere(height = 7_000f) { SampleScreens.Settings() }
+
+    @Test
+    fun collectionsFit() = everywhere { SampleScreens.Collections(form = null) }
+
+    @Test
+    fun collectionFormFits() = everywhere {
+        SampleScreens.Collections(form = CollectionForm(title = SampleScreens.LONG_NAME))
+    }
+
+    @Test
+    fun collectionFits() = everywhere { SampleScreens.Collection(isDeleteVisible = false) }
+
+    @Test
+    fun removalOfACollectionFits() = everywhere { SampleScreens.Collection(isDeleteVisible = true) }
+
+    private fun everywhere(height: Float? = null, screen: @Composable () -> Unit) {
         val problems = buildList {
-            TestWindow.entries.forEach { window ->
-                listOf("en", "ru").forEach { language ->
-                    Looks.forEach { (isDarkTheme, fontScale) ->
-                        screenTest(
-                            window = window,
-                            languageTag = language,
-                            isDarkTheme = isDarkTheme,
-                            fontScale = fontScale,
-                            screen = screen
-                        ) {
-                            waitForIdle()
-                            cutTexts().forEach { text ->
-                                add("$window $language dark=$isDarkTheme x$fontScale: $text")
-                            }
+            listOf("en", "ru").forEach { language ->
+                Looks.forEach { (isDarkTheme, fontScale) ->
+                    screenTest(
+                        window = window,
+                        height = height ?: window.height,
+                        languageTag = language,
+                        isDarkTheme = isDarkTheme,
+                        fontScale = fontScale,
+                        screen = screen
+                    ) {
+                        waitForIdle()
+                        cutTexts().forEach { text ->
+                            add("$window $language dark=$isDarkTheme x$fontScale: $text")
                         }
                     }
                 }
@@ -129,106 +143,63 @@ class ScreenLayoutTest {
         return results.firstOrNull()
     }
 
-    @Composable
-    private fun Auth() = AuthUi(
-        component = object : AuthComponent {
-            @Composable
-            override fun getUiState() = AuthContract.UiState(isSigningIn = true)
-        }
-    )
-
-    @Composable
-    private fun Feed(isFiltersVisible: Boolean) = FeedUi(
-        component = object : FeedComponent {
-            override val photos = loaded(card("p1", LONG_NAME), card("p2", "Lee"))
-
-            @Composable
-            override fun getUiState() = FeedContract.UiState(isFiltersVisible = isFiltersVisible)
-        }
-    )
-
-    @Composable
-    private fun Topics() = TopicsUi(
-        component = object : TopicsComponent {
-            override val topics = loaded(
-                Topic("t1", "nature", "Nature and its patterns", null, 1, coverPhoto = null, isIllustration = false)
-            )
-            override val photos = loaded(card("p1", LONG_NAME))
-
-            @Composable
-            override fun getUiState() = TopicsContract.UiState(selectedSlug = "nature")
-        }
-    )
-
-    @Composable
-    private fun Random() = RandomUi(
-        component = object : RandomComponent {
-            @Composable
-            override fun getUiState() = RandomContract.UiState(photos = listOf(card("p1", LONG_NAME)))
-        }
-    )
-
-    @Composable
-    private fun Photo() = PhotoUi(
-        component = object : PhotoComponent {
-            @Composable
-            override fun getUiState() = PhotoContract.UiState(
-                photo = photo(),
-                image = PhotoContract.PhotoImageUi("", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
-                author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
-                collections = listOf(collection(1, LONG_NAME), collection(2, "Sky")),
-                isLoading = false
-            )
-        }
-    )
-
-    @Composable
-    private fun Profile(editForm: ProfileContract.EditForm?) = ProfileUi(
-        component = object : ProfileComponent {
-            override val canNavigateBack = false
-            override val photos = loaded(card("p1", "Kim"))
-            override val collectionPhotos = photos
-            override val collections = loaded<ProfileContract.CollectionCardUi>()
-
-            @Composable
-            override fun getUiState() = ProfileContract.UiState(
-                user = user(),
-                avatar = user().toAvatarUi(imageUrl = null),
-                userSubtitle = "@jane • Oslo",
-                statistics = Statistics(
-                    downloads = StatSeries(total = 1_234_567, change = 0, values = emptyList()),
-                    views = StatSeries(total = 1, change = 0, values = emptyList())
-                ),
-                isLoading = false,
-                isOwn = true,
-                editForm = editForm
-            )
-        }
-    )
-
-    @Composable
-    private fun Settings() = SettingsUi(
-        component = object : SettingsComponent {
-            @Composable
-            override fun getUiState() = SettingsContract.UiState(
-                account = SettingsContract.Account(LONG_NAME, "jane@example.com", AvatarUi("Jane", "J", null)),
-                requestTotal = 1_234,
-                canResetRequestStats = true,
-                topEndpoints = listOf(EndpointStat("GET /collections/{id}/photos", count = 1_000)),
-                rateLimit = RateLimit(limit = 50, remaining = 12, isEstimated = true),
-                requestDays = List(30) { 4L },
-                requestDaysTotal = 120,
-                requestDaysMax = 4
-            )
-        }
-    )
-
     private companion object {
         /** Night or day and the scale of the font: the colors change no sizes, so the largest font needs only one. */
         val Looks = listOf(true to 1f, false to 1f, true to 2f)
 
         const val ROUNDING_PX = 2
-        const val LONG_NAME ="Jane Example of the Very Long Family Name"
         val HasTextLayout = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
     }
 }
+
+/** A class per window: they run in processes of their own at the same time. */
+class PhoneLayoutTest : ScreenLayoutTest(TestWindow.Phone)
+
+@OptIn(ExperimentalTestApi::class)
+class TabletLayoutTest : ScreenLayoutTest(TestWindow.Tablet) {
+
+    /** The cards are narrower than the window and centered; the title starts over them, not at the window edge. */
+    @Test
+    fun titleOfTheSettingsStartsWhereTheCardsDo() = screenTest(
+        window = TestWindow.Tablet,
+        screen = { SampleScreens.Settings() }
+    ) {
+        val title = onAllNodesWithText("Settings").onFirst().getUnclippedBoundsInRoot()
+
+        assertEquals((Dp(TestWindow.Tablet.width) - AppSizes().panel.contentMaxWidth) / 2, title.left)
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
+
+    /** The window buttons of macOS push a title down, not aside: it starts where the content under it does. */
+    @Test
+    fun titleStandsUnderTheWindowButtonsAtTheEdgeOfTheContent() {
+        val screens = mapOf<String, @Composable () -> Unit>(
+            "Curated" to { SampleScreens.Topics() },
+            "Collections" to { SampleScreens.Collections(form = null) },
+            "Random" to { SampleScreens.Random() },
+            "Settings" to { SampleScreens.Settings() }
+        )
+
+        val gutter = AppPaddings().medium
+        val caption = WindowCaption(height = AppPaddings().large, startWidth = AppSizes().avatar.profile)
+
+        val tops = screens.map { (title, screen) ->
+            var top = caption.height
+            screenTest(window = TestWindow.Desktop, windowCaption = caption, screen = screen) {
+                val bounds = onAllNodesWithText(title).onFirst().getUnclippedBoundsInRoot()
+
+                assertEquals(gutter, bounds.left, title)
+                assertTrue(bounds.top >= caption.height, title)
+                top = bounds.top
+            }
+            top
+        }
+
+        assertEquals(1, tops.distinct().size, "the title jumps between the tabs: $tops")
+    }
+}
+
+class ShortLayoutTest : ScreenLayoutTest(TestWindow.Short)

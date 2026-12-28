@@ -1,13 +1,12 @@
 package org.kimoteru.wallify.core.designsystem.ui.switch
 
 import androidx.compose.animation.animateColor
-import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import org.kimoteru.wallify.core.common.extensions.half
 import org.kimoteru.wallify.core.designsystem.extensions.half
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.animation.rememberSlidingDrop
+import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
@@ -38,9 +39,8 @@ fun DefaultSwitch(
 
     val transition = updateTransition(checked)
 
-    val thumbOffset by transition.animateDp { isChecked ->
-        if (isChecked) appSize.switch.trackWidth - appSize.switch.thumbSize - appPadding.smallExtra.half else appPadding.smallExtra.half
-    }
+    val gap = appPadding.smallExtra.half
+    val drop = rememberSlidingDrop(if (checked) 1 else 0)
 
     val trackColor by transition.animateColor { isChecked ->
         if (isChecked) appColor.basic.primary else appColor.icons.nav
@@ -69,8 +69,13 @@ fun DefaultSwitch(
     ) {
         Box(
             modifier = Modifier
-                .offset(x = thumbOffset)
-                .size(appSize.switch.thumbSize)
+                .padding(horizontal = gap)
+                .slidingDrop(
+                    drop = drop,
+                    step = appSize.switch.trackWidth - appSize.switch.thumbSize - gap * 2,
+                    width = appSize.switch.thumbSize
+                )
+                .height(appSize.switch.thumbSize)
                 .background(thumbColor, CircleShape)
         )
     }

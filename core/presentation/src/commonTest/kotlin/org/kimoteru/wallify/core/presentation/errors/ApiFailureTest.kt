@@ -10,9 +10,7 @@ class ApiFailureTest {
     @Test
     fun toApiErrorFindsTheEntryByCode() {
         assertEquals(CollectionApiError.NOT_FOUND, 404.toApiError<CollectionApiError>())
-        assertEquals(AuthApiError.CLIENT_REJECTED, 401.
-
-        toApiError<AuthApiError>())
+        assertEquals(AuthApiError.CLIENT_REJECTED, 401.toApiError<AuthApiError>())
     }
 
     @Test

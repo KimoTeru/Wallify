@@ -23,7 +23,7 @@ data class WindowGeometry(
     val y: Float? = null,
 
     @SerialName("placement")
-    val placement: WindowPlacementMode = WindowPlacementMode.Floating,
+    val placement: WindowPlacementMode = WindowPlacementMode.Floating
 )
 
 @Serializable
@@ -35,5 +35,5 @@ enum class WindowPlacementMode {
     Maximized,
 
     @SerialName("fullscreen")
-    Fullscreen,
+    Fullscreen
 }

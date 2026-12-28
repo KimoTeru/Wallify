@@ -1,4 +1,4 @@
 package org.kimoteru.wallify.feature.splash.presentation.ui.utils
 
-/** How long the splash stays on screen before the session decides the next one. */
-internal const val SPLASH_DURATION_MS = 1_500L
+/** How long the letter is written, as on the splash of Android (`windowSplashScreenAnimationDuration`). */
+internal const val WRITING_MILLIS = 900

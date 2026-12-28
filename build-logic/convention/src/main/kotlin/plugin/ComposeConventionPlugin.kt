@@ -23,7 +23,8 @@ private val composeLibraries = listOf(
     "compose-uiToolingPreview"
 )
 
-private fun ComposeExtension.resourcesExtension(): ResourcesExtension = (this as ExtensionAware).extensions.getByType<ResourcesExtension>()
+private fun ComposeExtension.resourcesExtension(): ResourcesExtension =
+    (this as ExtensionAware).extensions.getByType<ResourcesExtension>()
 
 class ComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {

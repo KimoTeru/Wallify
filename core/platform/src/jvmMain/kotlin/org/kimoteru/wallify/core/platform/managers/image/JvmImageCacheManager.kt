@@ -8,7 +8,7 @@ import org.koin.core.annotation.Singleton
 
 @Singleton
 class JvmImageCacheManager(
-    private val dispatchers: AppDispatchers,
+    private val dispatchers: AppDispatchers
 ) : ImageCacheManager {
     override suspend fun clear(): Unit = withContext(dispatchers.io) {
         val imageLoader = SingletonImageLoader.get(PlatformContext.INSTANCE)

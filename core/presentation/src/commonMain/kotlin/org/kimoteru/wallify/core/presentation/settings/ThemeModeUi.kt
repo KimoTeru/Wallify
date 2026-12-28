@@ -12,11 +12,11 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_theme_sy
 /** Label of a theme. */
 enum class ThemeModeUi(
     internal val domain: ThemeMode,
-    val label: StringResource,
+    val label: StringResource
 ) {
     System(ThemeMode.System, Res.string.settings_theme_system),
     Night(ThemeMode.Night, Res.string.settings_theme_night),
-    Day(ThemeMode.Day, Res.string.settings_theme_day),
+    Day(ThemeMode.Day, Res.string.settings_theme_day)
 }
 
 /** Whether the night scheme is drawn: the chosen one, or the device's own for [ThemeModeUi.System]. */

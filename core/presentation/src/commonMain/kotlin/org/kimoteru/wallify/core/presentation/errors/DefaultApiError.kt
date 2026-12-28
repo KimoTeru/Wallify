@@ -9,5 +9,5 @@ import org.jetbrains.compose.resources.StringResource
  */
 enum class DefaultApiError(
     override val code: Int,
-    override val message: StringResource? = null,
+    override val message: StringResource? = null
 ) : ApiError

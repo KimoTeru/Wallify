@@ -47,6 +47,7 @@ class FeatureConventionPlugin : Plugin<Project> {
             }
             sourceSets.named("commonTest").configure {
                 dependencies {
+                    implementation(project(":core:testing"))
                     implementation(library("kotlinx-coroutines-test"))
                 }
             }

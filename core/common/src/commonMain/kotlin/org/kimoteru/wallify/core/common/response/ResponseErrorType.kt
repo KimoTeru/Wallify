@@ -39,7 +39,7 @@ enum class ResponseErrorType {
         /** Type of an error with the HTTP status [code]; [isRateLimited] marks a 403 that means the request limit. */
         fun of(
             code: Int,
-            isRateLimited: Boolean = false,
+            isRateLimited: Boolean = false
         ): ResponseErrorType = when {
             code == ResponseError.DEBUG_ERROR_CODE -> Network
             isRateLimited || code == TOO_MANY_REQUESTS_CODE -> RateLimited

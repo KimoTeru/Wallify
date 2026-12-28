@@ -3,9 +3,9 @@ package org.kimoteru.wallify.core.network.client
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.plugins.logging.DEFAULT
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
@@ -14,6 +14,7 @@ import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.serialization.kotlinx.json.json
 import org.kimoteru.wallify.core.common.extensions.Slash
+import org.kimoteru.wallify.core.common.log.log
 import org.kimoteru.wallify.core.network.config.NetworkConfig
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepository
 import org.kimoteru.wallify.core.network.json.networkJson
@@ -28,7 +29,7 @@ class HttpClientFactory(
     private val networkConfig: NetworkConfig,
     private val headersCollector: HeadersCollectorRepository,
     private val requestStatsCollector: RequestStatsCollector,
-    private val sessionExpiryCollector: SessionExpiryCollector,
+    private val sessionExpiryCollector: SessionExpiryCollector
 ) {
     init {
         require(networkConfig.baseUrl.isNotBlank()) {
@@ -48,7 +49,8 @@ class HttpClientFactory(
 
         install(HttpTimeout) {
             connectTimeoutMillis = networkConfig.connectTimeoutMillis
-            requestTimeoutMillis = DOWNLOAD_REQUEST_TIMEOUT_MILLIS
+            // A large photo over a slow connection takes minutes; a stalled one is caught by the socket timeout.
+            requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
             socketTimeoutMillis = networkConfig.socketTimeoutMillis
         }
     }
@@ -70,7 +72,7 @@ class HttpClientFactory(
 
         if (networkConfig.enableLogging) {
             install(Logging) {
-                logger = Logger.DEFAULT
+                logger = AppLogger
                 level = LogLevel.INFO
                 sanitizeHeader { header ->
                     networkConfig.sensitiveHeaders.any { it.equals(header, ignoreCase = true) }
@@ -95,7 +97,15 @@ class HttpClientFactory(
     }
 }
 
-private const val DOWNLOAD_REQUEST_TIMEOUT_MILLIS = 120_000L
+private const val HTTP_LOG_TAG = "Http"
+
+/**
+ * The requests go to the log of the app: Logcat on Android, the console on Desktop. The default logger of Ktor writes
+ * to SLF4J, which has no provider here, so it drops every line on both.
+ */
+private object AppLogger : Logger {
+    override fun log(message: String) = log(HTTP_LOG_TAG) { message }
+}
 
 private fun NetworkConfig.normalizedBaseUrl(): String {
     val trimmed = baseUrl.trim()

@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,11 +57,12 @@ fun DefaultDialogContainer(
     onDismiss: () -> Unit,
     dismissRequested: Boolean = false,
     windowInsets: WindowInsets? = null,
-    content: @Composable() (BoxScope.() -> Unit) = {}
+    content: @Composable BoxScope.() -> Unit = {}
 ) {
     val appAlpha = AppTheme.alpha
     val appZIndex = AppTheme.zIndex
 
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     var isVisible by remember {
         mutableStateOf(false)
     }
@@ -77,7 +79,7 @@ fun DefaultDialogContainer(
     LaunchedEffect(isVisible) {
         if (!isVisible) {
             delay(durationAnim.toLong())
-            onDismiss()
+            currentOnDismiss()
         }
     }
 
@@ -95,10 +97,9 @@ fun DefaultDialogContainer(
         duration = durationAnim
     ) {
         Box(
-            modifier =
-                Modifier
-                    .debouncedClickable(onClick = { isVisible = false }, animateClick = false)
-                    .fillMaxSize(),
+            modifier = Modifier
+                .debouncedClickable(onClick = { isVisible = false }, animateClick = false)
+                .fillMaxSize(),
             content = content
         )
     }
@@ -142,7 +143,7 @@ fun DefaultDialogLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .debouncedClickable(animateClick = false)
-                    .clip(RoundedCornerShape(appCorner.large))
+                    .clip(RoundedCornerShape(appCorner.panel))
                     .background(appColor.basic.card.basic)
                     .padding(
                         horizontal = appPadding.medium,
@@ -156,7 +157,8 @@ fun DefaultDialogLayout(
             Spacer(Modifier.padding(top = if (isVisibleCloseButton) appPadding.large else appPadding.medium))
 
             if (isVisibleCloseButton) {
-                // Same surface as the dialog and the title color: a white-on-translucent button vanished on the day scheme.
+                // Same surface as the dialog and the title color: a white-on-translucent button vanished on the day
+                // scheme.
                 IconClose(
                     modifier = Modifier
                         .padding(bottom = appPadding.medium)
@@ -181,22 +183,19 @@ fun DefaultDialog(
     primaryButtonText: String? = null,
     primaryButtonColor: Color = AppTheme.color.basic.button.primary,
     primaryButtonEnabled: Boolean = true,
-    primaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.reversed),
+    primaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.reversed),
     primaryButtonIcon: @Composable (() -> Unit)? = null,
     onPrimaryClick: (() -> Unit)? = null,
     secondaryButtonText: String? = null,
     secondaryButtonColor: Color = Color.Transparent,
     secondaryButtonEnabled: Boolean = true,
-    secondaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.subtitle),
+    secondaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.subtitle),
     secondaryButtonIcon: @Composable (() -> Unit)? = null,
     onSecondaryClick: (() -> Unit)? = null,
     tertiaryButtonText: String? = null,
     tertiaryButtonColor: Color = Color.Transparent,
     tertiaryButtonEnabled: Boolean = true,
-    tertiaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.subtitle),
+    tertiaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.subtitle),
     tertiaryButtonIcon: @Composable (() -> Unit)? = null,
     onTertiaryClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
@@ -314,8 +313,7 @@ fun DefaultDescriptionDialog(
     primaryButtonColor: Color = AppTheme.color.basic.primary,
     onPrimaryClick: () -> Unit,
     secondaryButtonText: String? = null,
-    secondaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.subtitle),
+    secondaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.subtitle),
     onSecondaryClick: (() -> Unit)? = null,
     secondaryButtonColor: Color = Color.Transparent,
     isVisibleCloseButton: Boolean = true,

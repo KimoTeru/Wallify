@@ -6,12 +6,30 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 
 @Serializable
 data class UserSettings(
-    /** Language of the app and of photo search, one of [org.kimoteru.wallify.core.model.settings.SupportedLanguages]. */
+    /** Language of the app and of photo search, one of [SupportedLanguages]. */
     @SerialName("language_tag")
     val languageTag: String = SupportedLanguages.first().tag,
 
     @SerialName("theme_mode")
     val themeMode: ThemeMode = ThemeMode.System,
+
+    @SerialName("graphics_mode")
+    val graphicsMode: GraphicsMode = GraphicsMode.Auto,
+
+    @SerialName("glass_mode")
+    val glassMode: GlassMode = GlassMode.Liquid,
+
+    @SerialName("glass")
+    val glass: GlassSettings = GlassSettings(),
+
+    @SerialName("animation_speed")
+    val animationSpeed: AnimationSpeed = AnimationSpeed.Normal,
+
+    @SerialName("motion")
+    val motion: MotionSettings = MotionSettings(),
+
+    @SerialName("haptics")
+    val haptics: HapticSettings = HapticSettings(),
 
     @SerialName("photo_layout")
     val photoLayout: PhotoLayout = PhotoLayout.Masonry,
@@ -43,6 +61,87 @@ data class UserSettings(
 /** Color scheme of the app: [System] follows the device, [Night] and [Day] are chosen by the user. */
 @Serializable
 enum class ThemeMode { System, Night, Day }
+
+/**
+ * How heavy the drawing is: [Auto] follows the power of the device, [Light] has no glass and less motion, [Balanced]
+ * has the matte glass only, [Full] draws everything the user has chosen.
+ */
+@Serializable
+enum class GraphicsMode { Auto, Light, Balanced, Full }
+
+/** Glass of the panels over the content: [Frosted] is matte, [Liquid] is clear and bends the content at its edges. */
+@Serializable
+enum class GlassMode { Frosted, Liquid }
+
+/**
+ * Strengths of the glass in percent; 50 is the glass as it is designed. [refraction] and [highlight] are only for
+ * [GlassMode.Liquid], and the highlight, a line of light along the edge, is off by default.
+ */
+@Serializable
+data class GlassSettings(
+    @SerialName("transparency")
+    val transparency: Int = 50,
+
+    @SerialName("blur")
+    val blur: Int = 50,
+
+    @SerialName("refraction")
+    val refraction: Int = 50,
+
+    @SerialName("highlight")
+    val highlight: Int = 0
+)
+
+/** Length of the transitions of the interface; [Off] switches the screens at once. */
+@Serializable
+enum class AnimationSpeed { Off, Fast, Normal, Slow }
+
+/** Kinds of motion the user leaves on; [AnimationSpeed.Off] turns all of them off. */
+@Serializable
+data class MotionSettings(
+    /** Changes of the screens, the flight of a photo from its card included. */
+    @SerialName("transitions")
+    val transitions: Boolean = true,
+
+    /** Cards that come one after another. */
+    @SerialName("entrances")
+    val entrances: Boolean = true,
+
+    /** Cards and buttons that shrink under the finger. */
+    @SerialName("presses")
+    val presses: Boolean = true,
+
+    /** The photo of the day that lags behind the scroll. */
+    @SerialName("parallax")
+    val parallax: Boolean = true
+)
+
+/** How strongly the device answers with a vibration; [Off] leaves it silent. */
+@Serializable
+enum class HapticStrength { Off, Light, Normal, Strong }
+
+/** Kinds of vibration the user leaves on; [HapticStrength.Off] turns all of them off. */
+@Serializable
+data class HapticSettings(
+    @SerialName("strength")
+    val strength: HapticStrength = HapticStrength.Normal,
+
+    /** Buttons and cards. */
+    @SerialName("presses")
+    val presses: Boolean = true,
+
+    /** Tabs, switches, choices and the steps of a slider. */
+    @SerialName("choices")
+    val choices: Boolean = true,
+
+    /** A pull that has gone far enough: a sheet lets go, a list refreshes. */
+    @SerialName("gestures")
+    val gestures: Boolean = true,
+
+    /** An action has ended well or has failed. */
+    @SerialName("results")
+    val results: Boolean = true
+)
 
 /**
  * Arrangement of the whole screen: [Auto] follows the window width, the others force the phone ([Compact]),

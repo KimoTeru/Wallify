@@ -7,7 +7,8 @@ import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.Ui
 import org.koin.core.component.get
 
 class DefaultSettingsComponent(
-    componentContext: ComponentContext
+    componentContext: ComponentContext,
+    private val openDownloads: () -> Unit
 ) : BaseDefaultComponent<SettingsLogic, UiState, UiEvent, SettingsNavigationEvent>(
     componentContext = componentContext
 ),
@@ -15,5 +16,9 @@ class DefaultSettingsComponent(
 
     override val logic: SettingsLogic = retainedLogic { get<SettingsLogic>() }
 
-    override fun obtainNavigateEvent(event: SettingsNavigationEvent) = Unit
+    override fun obtainNavigateEvent(event: SettingsNavigationEvent) {
+        when (event) {
+            is SettingsNavigationEvent.OpenDownloads -> openDownloads()
+        }
+    }
 }

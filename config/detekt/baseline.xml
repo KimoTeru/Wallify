@@ -1,0 +1,59 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:OpenEndPagingSource.kt:OpenEndPagingSource$result !is LoadResult.Page || result.nextKey != null || result.data.isEmpty() || isEnded()</ID>
+    <ID>ImportOrdering:AndroidClipboardManager.kt:import</ID>
+    <ID>ImportOrdering:AuthUi.kt:import</ID>
+    <ID>ImportOrdering:CacheLoader.kt:import</ID>
+    <ID>ImportOrdering:CacheStoreCollectionListTest.kt:import</ID>
+    <ID>ImportOrdering:CacheTtlTest.kt:import</ID>
+    <ID>ImportOrdering:CachedPager.kt:import</ID>
+    <ID>ImportOrdering:ComposeAnimationsModifierLayout.kt:import</ID>
+    <ID>ImportOrdering:ComposeAnimationsVisibility.kt:import</ID>
+    <ID>ImportOrdering:DailyRequestsHistoryTest.kt:import</ID>
+    <ID>ImportOrdering:Dialogs.kt:import</ID>
+    <ID>ImportOrdering:EditTexts.kt:import</ID>
+    <ID>ImportOrdering:ExecuteRequest.kt:import</ID>
+    <ID>ImportOrdering:FileDownloader.kt:import</ID>
+    <ID>ImportOrdering:ListRemoteMediator.kt:import</ID>
+    <ID>ImportOrdering:ListRemoteMediatorTest.kt:import</ID>
+    <ID>ImportOrdering:OpenEndPagingSourceTest.kt:import</ID>
+    <ID>ImportOrdering:PhotoGrid.kt:import</ID>
+    <ID>ImportOrdering:PhotoRepositoryImplTest.kt:import</ID>
+    <ID>ImportOrdering:PhotoUi.kt:import</ID>
+    <ID>ImportOrdering:ProfileEditFormTest.kt:import</ID>
+    <ID>ImportOrdering:ProfileUi.kt:import</ID>
+    <ID>ImportOrdering:ProgressiveAsyncImage.kt:import</ID>
+    <ID>ImportOrdering:RandomUi.kt:import</ID>
+    <ID>ImportOrdering:RefreshableFlow.kt:import</ID>
+    <ID>ImportOrdering:RefreshableFlowTest.kt:import</ID>
+    <ID>ImportOrdering:SettingsUi.kt:import</ID>
+    <ID>ImportOrdering:SplashUi.kt:import</ID>
+    <ID>ImportOrdering:StaleFallbackTest.kt:import</ID>
+    <ID>ImportOrdering:TopicsUi.kt:import</ID>
+    <ID>Indentation:BaseComponentCore.kt:BaseComponentCore$&gt;</ID>
+    <ID>Indentation:BaseComponentCore.kt:BaseDefaultComponentCore$&gt;</ID>
+    <ID>Indentation:BaseComponentCore.kt:BaseLogicCore$&gt;</ID>
+    <ID>Indentation:BaseComponentLogic.kt:BaseComponentLogic$&gt;</ID>
+    <ID>Indentation:BaseNavigationComponentCore.kt:BaseNavigationComponentCore$&gt;</ID>
+    <ID>Indentation:BaseNavigationComponentCore.kt:BaseNavigationDefaultComponentCore$&gt;</ID>
+    <ID>Indentation:BaseNavigationComponentCore.kt:BaseNavigationLogicCore$&gt;</ID>
+    <ID>Indentation:ComposeAnimationsVisibility.kt: </ID>
+    <ID>Indentation:DefaultMainGraphComponent.kt:DefaultMainGraphComponent$ </ID>
+    <ID>Indentation:DefaultRootGraphComponent.kt:DefaultRootGraphComponent$ </ID>
+    <ID>Indentation:DefaultSelector.kt: </ID>
+    <ID>LambdaParameterInRestartableEffect:TakePermissionUi.kt:obtainUiEvent: (UiEvent) -&gt; Unit</ID>
+    <ID>LongMethod:DefaultBottomSheetUi.kt:@Composable fun DefaultBottomSheet</ID>
+    <ID>ModifierComposed:EqualRowHeight.kt:fun Modifier.equalRowHeight: Modifier</ID>
+    <ID>ModifierComposed:ModifierExt.kt:fun Modifier.columnImePadding</ID>
+    <ID>ModifierMissing:EnteringItem.kt:@Composable fun LazyStaggeredGridItemScope.EnteringItem</ID>
+    <ID>ModifierMissing:FormOverlay.kt:@Composable fun FormOverlay</ID>
+    <ID>ModifierMissing:ScreenOverlay.kt:@Composable fun ScreenOverlay</ID>
+    <ID>ModifierNotUsedAtRoot:DefaultBottomSheetUi.kt:modifier = modifier</ID>
+    <ID>ModifierWithoutDefault:WindowFrame.kt:modifier: Modifier</ID>
+    <ID>MultipleEmitters:CollectionFormOverlay.kt:@Composable private fun CollectionFormFields</ID>
+    <ID>MultipleEmitters:ProfileEdit.kt:@Composable private fun ProfileEditFields</ID>
+    <ID>StringShouldBeRawString:JvmAuthBrowser.kt:JvmAuthBrowser.Companion$"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;&lt;title&gt;Wallify&lt;/title&gt;&lt;/head&gt;" + "&lt;body style=\"font-family:sans-serif;text-align:center;margin-top:20vh\"&gt;" + "&lt;h2&gt;You can close this tab and return to Wallify.&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;"</ID>
+  </CurrentIssues>
+</SmellBaseline>

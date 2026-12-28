@@ -1,7 +1,7 @@
 package org.kimoteru.wallify.core.designsystem.ui.icon
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -10,17 +10,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 /**
  * Icons drawn in code as [ImageVector], so they need no resource files and work on every target.
- * Paths use a 24x24 viewport. The fill color is replaced by the tint of [Icon].
+ * Paths use a 24x24 viewport. The fill color is replaced by the tint of [AppIcon].
  */
 object AppIcons {
 
@@ -68,40 +73,71 @@ object AppIcons {
     val Tune: ImageVector by lazy {
         icon(
             "Tune",
-            "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7" +
-                "h4V5h-4V3h-2v6z"
+            "M3 5v2h10V5H3zM15 9h2V7h4V5h-4V3h-2v6z",
+            "M7 9v2H3v2h4v2h2V9H7zM21 13v-2H11v2h10z",
+            "M3 17v2h6v-2H3zM13 21v-2h8v-2h-8v-2h-2v6h2z"
         )
     }
 
     val GridView: ImageVector by lazy {
         icon(
             "GridView",
-            "M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8z" +
-                "m6 6h-4v-4h4v4z"
+            "M3 3v8h8V3H3zm6 6H5V5h4v4z",
+            "M13 3v8h8V3h-8zm6 6h-4V5h4v4z",
+            "M13 13v8h8v-8h-8zm6 6h-4v-4h4v4z",
+            "M3 13v8h8v-8H3zm6 6H5v-4h4v4z"
         )
     }
 
     val AutoAwesome: ImageVector by lazy {
         icon(
             "AutoAwesome",
-            "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 " +
-                "20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"
+            "M11.5 9.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5z",
+            "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9z",
+            "M19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"
         )
     }
 
     val Shuffle: ImageVector by lazy {
         icon(
             "Shuffle",
-            "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5z" +
-                "m.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"
+            "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41z",
+            "M14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5z",
+            "M14.83 13.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"
         )
     }
 
     val Camera: ImageVector by lazy {
         icon(
             "Camera",
-            "M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 " +
-                "2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"
+            "M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15" +
+                "c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z",
+            "M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"
+        )
+    }
+
+    val Flashlight: ImageVector by lazy {
+        icon(
+            "Flashlight",
+            "M6 2h12v3H6z",
+            "M6 7v1l2 3v11h8V11l2-3V7H6zm6 8.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"
+        )
+    }
+
+    val Lock: ImageVector by lazy {
+        icon(
+            "Lock",
+            "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10" +
+                "c0-1.1-.9-2-2-2zM8.9 8V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H8.9z"
+        )
+    }
+
+    val Phone: ImageVector by lazy {
+        icon(
+            "Phone",
+            "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57" +
+                ".55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2" +
+                " 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
         )
     }
 
@@ -119,7 +155,7 @@ object AppIcons {
     }
 
     val Download: ImageVector by lazy {
-        icon("Download", "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z")
+        icon("Download", "M19 9h-4V3H9v6H5l7 7 7-7z", "M5 18v2h14v-2H5z")
     }
 
     val Check: ImageVector by lazy {
@@ -128,6 +164,10 @@ object AppIcons {
 
     val Add: ImageVector by lazy {
         icon("Add", "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+    }
+
+    val Delete: ImageVector by lazy {
+        icon("Delete", "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z", "M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z")
     }
 
     val Location: ImageVector by lazy {
@@ -141,8 +181,8 @@ object AppIcons {
     val Person: ImageVector by lazy {
         icon(
             "Person",
-            "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33" +
-                "-4-8-4z"
+            "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z",
+            "M12 14c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
         )
     }
 
@@ -184,19 +224,51 @@ object AppIcons {
         )
     }
 
+    val Folder: ImageVector by lazy {
+        icon(
+            "Folder",
+            "M9.17 6l2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8" +
+                "c0-1.1-.9-2-2-2h-8l-2-2z"
+        )
+    }
+
+    val Menu: ImageVector by lazy {
+        icon("Menu", "M3 6v2h18V6H3z", "M3 13h18v-2H3v2z", "M3 18h18v-2H3v2z")
+    }
+
+    /** A picture on the screen of a computer. */
+    val Wallpaper: ImageVector by lazy {
+        icon(
+            "Wallpaper",
+            "M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" +
+                "m0 14H3V4h18v12z",
+            "M14.5 7l-3.5 4.5L8.5 8.5 5 14h14l-4.5-7z"
+        )
+    }
+
     val OpenInNew: ImageVector by lazy {
         icon(
             "OpenInNew",
-            "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 " +
-                "1.41 1.41L19 6.41V10h2V3h-7z"
+            "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z",
+            "M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"
+        )
+    }
+
+    val Share: ImageVector by lazy {
+        icon(
+            "Share",
+            "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 " +
+                "2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9" +
+                "c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 " +
+                "2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"
         )
     }
 
     val Logout: ImageVector by lazy {
         icon(
             "Logout",
-            "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8" +
-                "v-2H4V5z"
+            "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5z",
+            "M4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
         )
     }
 
@@ -221,7 +293,7 @@ object AppIcons {
     }
 
     val Upload: ImageVector by lazy {
-        icon("Upload", "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z")
+        icon("Upload", "M9 16h6v-6h4l-7-7-7 7h4v6z", "M5 18h14v2H5v-2z")
     }
 
     val Language: ImageVector by lazy {
@@ -274,16 +346,18 @@ object AppIcons {
         )
     }
 
-    private fun icon(name: String, pathData: String): ImageVector = ImageVector.Builder(
+    /** The parts that move apart from each other ([iconMotion]) are separate paths. */
+    private fun icon(name: String, vararg parts: String): ImageVector = ImageVector.Builder(
         name = name,
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
         viewportHeight = 24f
-    ).addPath(
-        pathData = PathParser().parsePathString(pathData).toNodes(),
-        fill = SolidColor(Color.Black)
-    ).build()
+    ).apply {
+        parts.forEach { part ->
+            addPath(pathData = PathParser().parsePathString(part).toNodes(), fill = SolidColor(Color.Black))
+        }
+    }.build()
 
     private inline fun icon(
         name: String,
@@ -300,6 +374,10 @@ object AppIcons {
 /**
  * Any icon of [AppIcons]; the size follows the modifier, the default is the medium icon size. [contentDescription] is
  * for an icon that is a button without a text; a decorative icon next to a text keeps `null`.
+ *
+ * The icon plays its [iconMotion] by itself when the control around it is pressed or gets the pointer, and when the
+ * icon is replaced by another one. It also plays when it becomes [isActive] (a chosen tab, a field with the focus), and
+ * again and again while it [isLooping] (the work it stands for goes on).
  */
 @Composable
 fun AppIcon(
@@ -307,13 +385,22 @@ fun AppIcon(
     icon: ImageVector,
     contentDescription: String? = null,
     tint: Color = AppTheme.color.text.title,
-    size: Dp = AppTheme.size.icon.medium
+    size: Dp = AppTheme.size.icon.medium,
+    isActive: Boolean = false,
+    isLooping: Boolean = false
 ) {
-    Icon(
-        modifier = modifier.size(size),
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint
+    Spacer(
+        modifier = modifier
+            .size(size)
+            .applyIfNotNull {
+                contentDescription?.let { description ->
+                    semantics {
+                        this.contentDescription = description
+                        role = Role.Image
+                    }
+                }
+            }
+            .animatedIcon(icon = icon, tint = tint, isActive = isActive, isLooping = isLooping)
     )
 }
 
@@ -322,9 +409,9 @@ fun IconBack(
     modifier: Modifier = Modifier,
     tint: Color = AppTheme.color.basic.primary
 ) {
-    Icon(
+    AppIcon(
         modifier = modifier,
-        imageVector = AppIcons.Back,
+        icon = AppIcons.Back,
         contentDescription = stringResource(Res.string.common_back),
         tint = tint
     )
@@ -335,9 +422,9 @@ fun IconClose(
     modifier: Modifier = Modifier,
     tint: Color = AppTheme.color.basic.white
 ) {
-    Icon(
+    AppIcon(
         modifier = modifier,
-        imageVector = AppIcons.Close,
+        icon = AppIcons.Close,
         contentDescription = stringResource(Res.string.common_close),
         tint = tint
     )

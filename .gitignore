@@ -24,6 +24,9 @@ secrets.properties
 google-services.json
 GoogleService-Info.plist
 
+# Map of the code, built anew on every start of its MCP server
+graphify-out/
+
 # IDE
 .idea/
 *.iml
@@ -63,6 +66,36 @@ DerivedData/
 Thumbs.db
 desktop.ini
 
+# Pictures and recordings: a test, a tool or a screenshot leaves them anywhere, so all are ignored but in their homes
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp4
+*.mov
+# The resources of the apps (only pictures: a whole folder would let the files of the system and secrets in)
+!**/src/**/res/**/*.png
+!**/src/**/res/**/*.webp
+!**/src/**/composeResources/**/*.png
+!**/src/**/composeResources/**/*.jpg
+!**/src/**/composeResources/**/*.webp
+!desktopApp/src/main/resources/**/*.png
+# The accepted look of the screens stays on the computer it was drawn on: another system smooths the letters differently
+**/src/jvmTest/screenshots/
+# Pictures of the docs
+!docs/**/*.png
+!docs/**/*.gif
+
+# Measurements: traces of a phone, dumps of memory, reports of benchmarks
+*.perfetto-trace
+*.trace
+*.hprof
+*.jfr
+*.jsa
+
 # Misc
 node_modules/
-*.hprof
+*.tmp
+*.bak
+*.orig

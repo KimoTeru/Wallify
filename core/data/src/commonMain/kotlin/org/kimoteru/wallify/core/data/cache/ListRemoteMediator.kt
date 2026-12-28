@@ -18,9 +18,11 @@ import kotlin.time.Duration
 /**
  * Fills the database for a paged list that the screen reads from Room (the list [listKey]).
  *
- * - Opening the list: a list younger than [ttl] is shown as it is, an older one (or one never loaded) is refreshed.
+ * - Opening the list: a list younger than [ttl] is shown as it is, one never loaded is loaded, and an older one is
+ *   refreshed while the [RequestBudget] of the hour lasts; without it the saved list stays until the user pulls it.
  *   The screen reads the list from the database only; what [fetch] returns reaches it through [saveItems].
  * - Refresh: the first page replaces the head of the saved list, so the list on screen stays until the new data lands.
+ *   The same page once more means nothing new, and the pages after it stay as well ([putEntries]).
  *   If the backend fails, the saved list stays and Paging reports the failure through `LoadState.refresh`. A refresh
  *   of the user (`LazyPagingItems.refresh()`) always runs, whatever the age of the list.
  * - Append: the next page is derived from how many rows are saved, so it works after a restart too. Paging asks for it
@@ -41,12 +43,12 @@ internal class ListRemoteMediator<E : Any, T : Any>(
     private val listDao: ListDao,
     private val fetch: suspend (page: Int, size: Int) -> Response<List<T>>,
     private val itemId: (T) -> String,
-    private val saveItems: suspend (items: List<T>) -> Unit,
+    private val saveItems: suspend (items: List<T>) -> Unit
 ) : RemoteMediator<Int, E>() {
 
     override suspend fun initialize(): InitializeAction {
-        val isFresh = loader.isFresh(listKey, ttl)
-        return if (isFresh) InitializeAction.SKIP_INITIAL_REFRESH else InitializeAction.LAUNCH_INITIAL_REFRESH
+        val needsLoad = loader.needsLoad(listKey, ttl, hasSaved = listDao.countEntries(listKey) > 0)
+        return if (needsLoad) InitializeAction.LAUNCH_INITIAL_REFRESH else InitializeAction.SKIP_INITIAL_REFRESH
     }
 
     // Paging runs the mediator in the scope that collects the list (`cachedIn` on the main thread of the screen);
@@ -54,7 +56,7 @@ internal class ListRemoteMediator<E : Any, T : Any>(
     // frames.
     override suspend fun load(
         loadType: LoadType,
-        state: PagingState<Int, E>,
+        state: PagingState<Int, E>
     ): MediatorResult = withContext(dispatchers.io) {
         loadPage(loadType, state)
     }
@@ -84,7 +86,8 @@ internal class ListRemoteMediator<E : Any, T : Any>(
                         listKey = listKey,
                         itemIds = items.map(itemId),
                         startPosition = (page - FIRST_PAGE) * pageSize,
-                        isRefresh = isRefresh
+                        isRefresh = isRefresh,
+                        canKeepTail = !isEnded
                     )
                     // After the rows: a failed save must not mark the list fresh. A source reloaded by the rows may
                     // read the old flag for a moment; nextPage() reads the new one, so no request goes out.

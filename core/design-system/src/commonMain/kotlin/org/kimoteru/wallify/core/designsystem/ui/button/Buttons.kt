@@ -79,8 +79,7 @@ fun DefaultTextButton(
     modifier: Modifier = Modifier,
     text: String,
     backgroundColor: Color = AppTheme.color.basic.button.primary,
-    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.reversed),
+    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.reversed),
     paddingValues: PaddingValues = PaddingValues(AppTheme.padding.medium),
     enabled: Boolean = true,
     corners: Dp = AppTheme.corner.large,
@@ -108,8 +107,7 @@ fun DefaultTextIconButton(
     text: String,
     icon: @Composable (() -> Unit)? = null,
     backgroundColor: Color = AppTheme.color.basic.button.primary,
-    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.text.reversed),
+    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.reversed),
     textAlign: TextAlign = TextAlign.Center,
     paddingValues: PaddingValues = PaddingValues(AppTheme.padding.medium),
     enabled: Boolean = true,
@@ -143,8 +141,7 @@ fun DefaultTextIconButton(
 fun DefaultOutlineButton(
     modifier: Modifier = Modifier,
     text: String,
-    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.basic.button.primary),
+    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.basic.button.primary),
     borderColor: Color = AppTheme.color.basic.primary,
     borderWidth: Dp = AppTheme.borderWidth.medium,
     paddingValues: PaddingValues = PaddingValues(AppTheme.padding.medium),
@@ -175,8 +172,7 @@ fun DefaultOutlineButton(
     text: String,
     leftIcon: @Composable (() -> Unit)? = null,
     rightIcon: @Composable (() -> Unit)? = null,
-    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(
-        AppTheme.color.basic.button.primary),
+    textStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.basic.button.primary),
     borderColor: Color = AppTheme.color.basic.primary,
     borderWidth: Dp = AppTheme.borderWidth.medium,
     paddingValues: PaddingValues = PaddingValues(AppTheme.padding.medium),

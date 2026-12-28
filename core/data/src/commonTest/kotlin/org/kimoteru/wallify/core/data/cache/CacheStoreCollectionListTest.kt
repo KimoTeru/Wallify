@@ -15,6 +15,7 @@ import org.kimoteru.wallify.core.database.entity.StatisticsEntity
 import org.kimoteru.wallify.core.database.entity.TopicEntity
 import org.kimoteru.wallify.core.database.entity.UserEntity
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
+import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -57,7 +58,7 @@ class CacheStoreCollectionListTest {
 
     private fun collections(count: Int) = List(count) { id ->
         PhotoCollection(
-            id = id,
+            id = "$id",
             title = "title $id",
             description = null,
             totalPhotos = 0,
@@ -73,7 +74,7 @@ class CacheStoreCollectionListTest {
 }
 
 private class FakeCollectionDao : CollectionDao {
-    private val saved = mutableMapOf<Int, CollectionEntity>()
+    private val saved = mutableMapOf<String, CollectionEntity>()
 
     override suspend fun upsert(collection: CollectionEntity) {
         saved[collection.id] = collection
@@ -83,15 +84,15 @@ private class FakeCollectionDao : CollectionDao {
         collections.forEach { saved[it.id] = it }
     }
 
-    override suspend fun getByIds(ids: List<Int>): List<CollectionEntity> = ids.mapNotNull { saved[it] }
+    override suspend fun getByIds(ids: List<String>): List<CollectionEntity> = ids.mapNotNull { saved[it] }
 
-    override fun observe(id: Int): Flow<CollectionEntity?> = error(UNUSED)
+    override fun observe(id: String): Flow<CollectionEntity?> = error(UNUSED)
 
     override fun observeList(listKey: String, limit: Int): Flow<List<CollectionEntity>> = error(UNUSED)
 
     override fun pagingSource(listKey: String): PagingSource<Int, CollectionEntity> = error(UNUSED)
 
-    override suspend fun delete(id: Int) = error(UNUSED)
+    override suspend fun delete(id: String) = error(UNUSED)
 
     override suspend fun deleteUnlisted() = error(UNUSED)
 
@@ -105,7 +106,7 @@ private class UnusedPhotoDao : PhotoDao {
     override suspend fun getList(listKey: String, limit: Int): List<PhotoEntity> = error(UNUSED)
     override fun observe(id: String): Flow<PhotoEntity?> = error(UNUSED)
     override fun pagingSource(listKey: String): PagingSource<Int, PhotoEntity> = error(UNUSED)
-    override suspend fun updateCollectionIds(id: String, collectionIds: List<Int>) = error(UNUSED)
+    override suspend fun updateCollectionIds(id: String, collectionIds: List<String>) = error(UNUSED)
     override suspend fun deleteUnlisted() = error(UNUSED)
     override suspend fun deleteAll() = error(UNUSED)
 }

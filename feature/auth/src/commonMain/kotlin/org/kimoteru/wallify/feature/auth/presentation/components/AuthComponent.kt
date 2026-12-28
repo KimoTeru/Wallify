@@ -22,7 +22,7 @@ interface AuthComponent : BaseComponent<UiState, UiEvent>
  */
 @Factory
 class AuthLogic(
-    private val authRepository: AuthRepository,
+    private val authRepository: AuthRepository
 ) : BaseLogic<UiState, UiEvent, AuthNavigationEvent>() {
 
     private var signInJob: Job? = null

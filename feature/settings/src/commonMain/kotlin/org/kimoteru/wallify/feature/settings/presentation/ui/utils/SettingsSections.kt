@@ -14,18 +14,26 @@ import org.kimoteru.wallify.core.common.extensions.toCompactString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoLayoutCard
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.auth_sign_out
+import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
 import org.kimoteru.wallify.core.resources.generated.resources.settings_about
 import org.kimoteru.wallify.core.resources.generated.resources.settings_about_description
 import org.kimoteru.wallify.core.resources.generated.resources.settings_account
+import org.kimoteru.wallify.core.resources.generated.resources.settings_animation
+import org.kimoteru.wallify.core.resources.generated.resources.settings_animation_description
 import org.kimoteru.wallify.core.resources.generated.resources.settings_appearance
 import org.kimoteru.wallify.core.resources.generated.resources.settings_columns
 import org.kimoteru.wallify.core.resources.generated.resources.settings_columns_auto
+import org.kimoteru.wallify.core.resources.generated.resources.settings_downloads_description
+import org.kimoteru.wallify.core.resources.generated.resources.settings_downloads_open
+import org.kimoteru.wallify.core.resources.generated.resources.settings_graphics
+import org.kimoteru.wallify.core.resources.generated.resources.settings_graphics_description
 import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality
 import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_description
 import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_detail
@@ -114,6 +122,61 @@ internal fun AppearanceSection(
                 obtainEvent(UiEvent.SelectTheme(uiState.themeModes[index]))
             }
         )
+    }
+}
+
+/** How heavy the drawing is; the note tells what the app has chosen by itself. */
+@Composable
+internal fun GraphicsSection(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    SettingsSection(title = stringResource(Res.string.settings_graphics)) {
+        GlassSegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            options = uiState.graphicsModes.map { mode -> stringResource(mode.label) },
+            selectedIndex = uiState.graphicsModes.indexOf(uiState.graphicsMode),
+            onSelect = { index -> obtainEvent(UiEvent.SelectGraphics(uiState.graphicsModes[index])) }
+        )
+
+        SectionNote(
+            text = stringResource(
+                Res.string.settings_graphics_description,
+                stringResource(uiState.deviceGraphics.label)
+            )
+        )
+    }
+}
+
+/** How long the animations are and which of them are left on. */
+@Composable
+internal fun AnimationSection(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    SettingsSection(title = stringResource(Res.string.settings_animation)) {
+        GlassSegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            options = uiState.animationSpeeds.map { speed -> stringResource(speed.label) },
+            selectedIndex = uiState.animationSpeeds.indexOf(uiState.animationSpeed),
+            onSelect = { index ->
+                obtainEvent(UiEvent.SelectAnimationSpeed(uiState.animationSpeeds[index]))
+            }
+        )
+
+        if (uiState.isMotionAvailable) {
+            Column {
+                uiState.motions.forEach { motion ->
+                    GlassSwitchRow(
+                        text = stringResource(motion.label),
+                        checked = motion.isOn(uiState.motion),
+                        onChange = { isOn -> obtainEvent(UiEvent.ToggleMotion(motion, isOn)) }
+                    )
+                }
+            }
+        }
+
+        SectionNote(text = stringResource(Res.string.settings_animation_description))
     }
 }
 
@@ -231,6 +294,21 @@ internal fun ImageQualitySection(
     }
 }
 
+/** Where the photos are saved and the way to their list. */
+@Composable
+internal fun DownloadsSection(obtainEvent: (UiEvent) -> Unit) {
+    SettingsSection(title = stringResource(Res.string.downloads_title)) {
+        GlassButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.settings_downloads_open),
+            icon = AppIcons.Download,
+            onClick = { obtainEvent(UiEvent.OpenDownloads) }
+        )
+
+        SectionNote(text = stringResource(Res.string.settings_downloads_description))
+    }
+}
+
 /** The numbers of the app's requests to the photo service and what is left of its limit. */
 @Composable
 internal fun RequestsSection(
@@ -325,7 +403,7 @@ private fun remainingLabel(rateLimit: RateLimit?): String = stringResource(
 
 /** The caption of a second choice inside a section. */
 @Composable
-private fun SectionCaption(text: String) {
+internal fun SectionCaption(text: String) {
     val appColor = AppTheme.color
     val appTypography = AppTheme.typography
 
@@ -338,7 +416,7 @@ private fun SectionCaption(text: String) {
 
 /** The explanation at the end of a section. */
 @Composable
-private fun SectionNote(text: String) {
+internal fun SectionNote(text: String) {
     val appColor = AppTheme.color
     val appTypography = AppTheme.typography
 

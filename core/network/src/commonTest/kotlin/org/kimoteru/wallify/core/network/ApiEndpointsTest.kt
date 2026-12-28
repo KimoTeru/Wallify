@@ -11,6 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.fullPath
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,8 +21,12 @@ import kotlinx.coroutines.runBlocking
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
+import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
+import org.kimoteru.wallify.core.model.photo.UpdatePhotoExif
+import org.kimoteru.wallify.core.model.photo.UpdatePhotoLocation
+import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.model.topic.TopicsOrder
 import org.kimoteru.wallify.core.network.api.CollectionsApi
 import org.kimoteru.wallify.core.network.api.PhotosApi
@@ -32,6 +37,7 @@ import org.kimoteru.wallify.core.network.client.HttpClientFactory
 import org.kimoteru.wallify.core.network.config.StaticNetworkConfig
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.model.request.collection.CollectionRequest
+import org.kimoteru.wallify.core.network.model.request.photo.toRequest
 import org.kimoteru.wallify.core.network.model.request.user.UpdateUserRequest
 import org.kimoteru.wallify.core.network.model.response.collection.CollectionPhotoChangeResponse
 import org.kimoteru.wallify.core.network.model.response.photo.PhotoDownloadResponse
@@ -61,7 +67,7 @@ class ApiEndpointsTest {
         assertEquals("#60544D", photo.color)
         assertEquals("poorkane", photo.user?.username)
         assertEquals("https://images.unsplash.com/regular", photo.urls.regular)
-        assertEquals(206, photo.currentUserCollections.single().id)
+        assertEquals("Y2TLaTf4YAs", photo.currentUserCollections.single().id)
         assertNull(photo.currentUserCollections.single().coverPhoto)
         assertEquals("https://api.unsplash.com/photos/LBI7cgq3pbM/download", photo.links?.downloadLocation)
         client.close()
@@ -81,6 +87,90 @@ class ApiEndpointsTest {
             count = 3,
             query = RandomPhotoQuery(orientation = PhotoOrientation.Landscape)
         )
+
+        assertIs<Response.Success<*>>(result)
+        client.close()
+    }
+
+    @Test
+    fun everyReadGoesToItsAddress() = runBlocking {
+        val addresses = mutableListOf<String>()
+        val client = client { request ->
+            assertEquals(HttpMethod.Get, request.method)
+            addresses += request.url.fullPath
+            respond(content = "", status = HttpStatusCode.NotFound)
+        }
+
+        PhotosApi(client).getPhoto("p1")
+        PhotosApi(client).getRandomPhoto(RandomPhotoQuery(topics = listOf("nature", "travel")))
+        CollectionsApi(client).getCollections(page = 1, perPage = 30)
+        CollectionsApi(client).getCollection("7")
+        CollectionsApi(client).getCollectionPhotos(
+            id = "7",
+            page = 2,
+            perPage = 30,
+            orientation = PhotoOrientation.Portrait,
+            order = PhotosOrder.Popular
+        )
+        CollectionsApi(client).getRelatedCollections("7")
+        SearchApi(client).searchCollections(query = "sea", page = 1, perPage = 30)
+        SearchApi(client).searchUsers(query = "jane", page = 1, perPage = 30)
+        UsersApi(client).getCurrentUser()
+        UsersApi(client).getUser("jane")
+        UsersApi(client).getUserCollections(username = "jane", page = 1, perPage = 30)
+        UsersApi(client).getUserStatistics(username = "jane", quantity = 7)
+
+        assertEquals(
+            listOf(
+                "/photos/p1",
+                "/photos/random?topics=nature%2Ctravel",
+                "/collections?page=1&per_page=30",
+                "/collections/7",
+                "/collections/7/photos?page=2&per_page=30&orientation=portrait&order_by=popular",
+                "/collections/7/related",
+                "/search/collections?query=sea&page=1&per_page=30",
+                "/search/users?query=jane&page=1&per_page=30",
+                "/me",
+                "/users/jane",
+                "/users/jane/collections?page=1&per_page=30",
+                "/users/jane/statistics?resolution=days&quantity=7"
+            ),
+            addresses
+        )
+        client.close()
+    }
+
+    @Test
+    fun photoChangeSendsOnlyFilledFields() = runBlocking {
+        val client = client { request ->
+            assertEquals(HttpMethod.Put, request.method)
+            assertEquals("/photos/p1", request.url.encodedPath)
+            val form = assertIs<FormDataContent>(request.body).formData
+            assertEquals(setOf("description", "location[name]", "exif[iso_speed_ratings]"), form.names())
+            assertEquals("Oslo", form["location[name]"])
+            assertEquals("200", form["exif[iso_speed_ratings]"])
+            json(PHOTO)
+        }
+        val changes = UpdatePhotoParams(
+            description = "Rain",
+            location = UpdatePhotoLocation(name = "Oslo"),
+            exif = UpdatePhotoExif(isoSpeedRatings = 200)
+        )
+
+        assertIs<Response.Success<*>>(PhotosApi(client).updatePhoto(id = "p1", request = changes.toRequest()))
+        client.close()
+    }
+
+    @Test
+    fun collectionChangeIsPutAtItsAddress() = runBlocking {
+        val client = client { request ->
+            assertEquals(HttpMethod.Put, request.method)
+            assertEquals("/collections/7", request.url.encodedPath)
+            assertEquals("false", assertIs<FormDataContent>(request.body).formData["private"])
+            json("""{"id":7,"title":"Sea"}""")
+        }
+
+        val result = CollectionsApi(client).updateCollection(id = "7", request = CollectionRequest(isPrivate = false))
 
         assertIs<Response.Success<*>>(result)
         client.close()
@@ -175,14 +265,14 @@ class ApiEndpointsTest {
             assertEquals("/collections/298/add", request.url.encodedPath)
             assertEquals("p1", assertIs<FormDataContent>(request.body).formData["photo_id"])
             respond(
-                content = """{"photo":$PHOTO,"collection":{"id":298,"title":"API test"}}""",
+                content = """{"photo":$PHOTO,"collection":{"id":"298","title":"API test"}}""",
                 status = HttpStatusCode.Created,
                 headers = jsonHeaders()
             )
         }
 
         val change = assertIs<Response.Success<CollectionPhotoChangeResponse>>(
-            CollectionsApi(client).addPhoto(collectionId = 298, photoId = "p1")
+            CollectionsApi(client).addPhoto(collectionId = "298", photoId = "p1")
         ).data
 
         assertEquals("API test", change.collection.title)
@@ -195,10 +285,10 @@ class ApiEndpointsTest {
             assertEquals(HttpMethod.Delete, request.method)
             assertEquals("/collections/298/remove", request.url.encodedPath)
             assertEquals("p1", request.url.parameters["photo_id"])
-            json("""{"photo":$PHOTO,"collection":{"id":298,"title":"API test"}}""")
+            json("""{"photo":$PHOTO,"collection":{"id":"298","title":"API test"}}""")
         }
 
-        assertIs<Response.Success<*>>(CollectionsApi(client).removePhoto(collectionId = 298, photoId = "p1"))
+        assertIs<Response.Success<*>>(CollectionsApi(client).removePhoto(collectionId = "298", photoId = "p1"))
         client.close()
     }
 
@@ -227,7 +317,7 @@ class ApiEndpointsTest {
             respond(content = "", status = HttpStatusCode.NoContent)
         }
 
-        assertEquals(Response.Success(Unit), CollectionsApi(client).deleteCollection(5))
+        assertEquals(Response.Success(Unit), CollectionsApi(client).deleteCollection("5"))
         client.close()
     }
 
@@ -305,7 +395,7 @@ private const val PHOTO = """{
     "blur_hash": "LoC%a7IoIVxZ_NM|M{s:%hRjWAo0",
     "description": "A man drinking a coffee.",
     "user": {"id": "pXhwzz1JtQU", "username": "poorkane", "name": "Gilbert Kane"},
-    "current_user_collections": [{"id": 206, "title": "Makers", "cover_photo": null, "user": null}],
+    "current_user_collections": [{"id": "Y2TLaTf4YAs", "title": "Makers", "cover_photo": null, "user": null}],
     "urls": {"raw": "https://images.unsplash.com/raw", "regular": "https://images.unsplash.com/regular"},
     "links": {"download_location": "https://api.unsplash.com/photos/LBI7cgq3pbM/download"}
 }"""

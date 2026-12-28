@@ -8,7 +8,7 @@ import org.kimoteru.wallify.core.model.user.User
 
 @Entity(tableName = "collection")
 data class CollectionEntity(
-    @PrimaryKey val id: Int,
+    @PrimaryKey val id: String,
     val title: String,
     val description: String?,
     val totalPhotos: Int,

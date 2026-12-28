@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.core.designsystem.ui.photo
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -10,13 +9,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.avatar.UserAvatar
+import org.kimoteru.wallify.core.designsystem.ui.click.PRESSED_CARD_SCALE
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
@@ -36,13 +38,14 @@ private const val MIN_ASPECT_RATIO = 0.6f
 private const val MAX_ASPECT_RATIO = 1.6f
 
 /**
- * Pebble card of the photo masonry: the photo with the author in a pill on the bottom edge. Every value comes ready
+ * Piece of the photo mosaic: nothing but the photo. Every value comes ready
  * from the logic of the screen (`PhotoCardUi` of `core:presentation`): the card computes nothing while a list scrolls.
  * [colorArgb] is the dominant color of the photo (`0xFFRRGGBB`), shown first; then [lowImageUrl] (the smallest
  * version), then [imageUrl] (see [ProgressiveAsyncImage]).
  * The card takes the proportions of the photo ([aspectRatio], width / height; `null` is a square) in the masonry and
- * the list; extreme ones are limited, so one very tall or wide photo does not break the grid. The author pill shows
- * while there is an [authorName].
+ * the list; extreme ones are limited, so one very tall or wide photo does not break the grid. Only the large cards of
+ * the list have room for a pill with the author; elsewhere [authorName] names the card for a screen reader, and the
+ * author is on the screen of the photo.
  */
 @Composable
 fun PhotoCard(
@@ -58,15 +61,14 @@ fun PhotoCard(
     onClick: () -> Unit
 ) {
     val appAlpha = AppTheme.alpha
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
     val appRatio = AppTheme.ratio
     val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
-    val photoDescription = stringResource(Res.string.common_photo)
+    val isAuthorShown = authorName != null && mode == PhotoGridMode.List
+    val photoDescription = authorName ?: stringResource(Res.string.common_photo)
     val cardRatio = when (mode) {
         PhotoGridMode.Grid -> appRatio.image.portrait
         PhotoGridMode.Masonry, PhotoGridMode.List -> aspectRatio ?: appRatio.image.square
@@ -75,10 +77,10 @@ fun PhotoCard(
     Box(
         modifier = modifier
             .aspectRatio(cardRatio.coerceIn(MIN_ASPECT_RATIO, MAX_ASPECT_RATIO))
-            .clip(RoundedCornerShape(appCorner.large + appCorner.smallSpecial))
-            // The author names the card; without one a screen reader would have nothing to say.
-            .applyIf(authorName == null) { semantics { contentDescription = photoDescription } }
-            .debouncedClickable(role = Role.Button, onClick = onClick)
+            .clipToBounds()
+            // Without the pill the card has no text, and a screen reader would have nothing to say.
+            .applyIf(!isAuthorShown) { semantics { contentDescription = photoDescription } }
+            .debouncedClickable(role = Role.Button, pressedScale = PRESSED_CARD_SCALE, onClick = onClick)
     ) {
         ProgressiveAsyncImage(
             modifier = Modifier.fillMaxSize(),
@@ -87,14 +89,13 @@ fun PhotoCard(
             highUrl = imageUrl
         )
 
-        if (authorName != null) {
+        if (authorName != null && isAuthorShown) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(appPadding.mediumSpecial)
                     .clip(CircleShape)
                     .background(appColor.basic.dark.withAlpha(appAlpha.largeExtra))
-                    .border(appBorderWidth.small, appColor.glass.edge, CircleShape)
                     .padding(
                         start = appPadding.smallExtra,
                         top = appPadding.smallExtra,
@@ -135,8 +136,10 @@ fun PhotoCardPlaceholder(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     aspectRatio: Float? = null
 ) {
-    val appCorner = AppTheme.corner
     val appRatio = AppTheme.ratio
+
+    val tracker = LocalEntranceTracker.current
+    SideEffect { tracker?.placeholdersShown() }
 
     val defaultRatio = when (mode) {
         PhotoGridMode.Grid -> appRatio.image.portrait
@@ -147,6 +150,6 @@ fun PhotoCardPlaceholder(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(aspectRatio ?: defaultRatio),
-        shape = RoundedCornerShape(appCorner.large + appCorner.smallSpecial)
+        shape = RectangleShape
     )
 }

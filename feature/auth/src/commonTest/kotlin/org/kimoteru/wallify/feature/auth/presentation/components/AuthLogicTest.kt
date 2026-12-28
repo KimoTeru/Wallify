@@ -19,6 +19,10 @@ import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin

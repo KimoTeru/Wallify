@@ -1,13 +1,14 @@
 package org.kimoteru.wallify.feature.settings.presentation.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -15,35 +16,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberCanUseExpandedLayout
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.settings.AppLanguage
+import org.kimoteru.wallify.core.model.settings.GlassSettings
+import org.kimoteru.wallify.core.model.settings.HapticSettings
+import org.kimoteru.wallify.core.model.settings.MotionSettings
 import org.kimoteru.wallify.core.model.settings.SupportedLanguages
 import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
+import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
+import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
+import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
+import org.kimoteru.wallify.core.presentation.settings.GraphicsModeUi
+import org.kimoteru.wallify.core.presentation.settings.HapticKindUi
+import org.kimoteru.wallify.core.presentation.settings.HapticStrengthUi
 import org.kimoteru.wallify.core.presentation.settings.ImageQualityUi
+import org.kimoteru.wallify.core.presentation.settings.MotionUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoColumnsUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 import org.kimoteru.wallify.feature.settings.presentation.components.SettingsComponent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AboutSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AccountSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.AppearanceSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.ImageQualitySection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.LanguageSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.PhotoLayoutSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.RequestsSection
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.ScreenLayoutSection
-import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.SettingsList
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.rememberSettingsMaxWidth
 
 object SettingsContract {
     /** The account block: the name, the line under it (the email, or the handle without one) and the avatar. */
@@ -51,7 +56,7 @@ object SettingsContract {
     data class Account(
         val name: String,
         val subtitle: String,
-        val avatar: AvatarUi,
+        val avatar: AvatarUi
     )
 
     @Immutable
@@ -60,6 +65,27 @@ object SettingsContract {
         val account: Account? = null,
         val themeModes: List<ThemeModeUi> = ThemeModeUi.entries,
         val themeMode: ThemeModeUi = ThemeModeUi.System,
+        val graphicsModes: List<GraphicsModeUi> = GraphicsModeUi.entries,
+        val graphicsMode: GraphicsModeUi = GraphicsModeUi.Auto,
+        /** What the automatic choice is on this device. */
+        val deviceGraphics: GraphicsModeUi = GraphicsModeUi.Full,
+        /** The glasses the graphics allow; one is no choice, and the light graphics have none. */
+        val glassModes: List<GlassModeUi> = GlassModeUi.entries,
+        val glassMode: GlassModeUi? = GlassModeUi.Liquid,
+        val glass: GlassSettings = GlassSettings(),
+        /** The strengths the chosen glass has. */
+        val glassParameters: List<GlassParameterUi> = GlassParameterUi.entries,
+        /** At least one strength differs from the default. */
+        val canResetGlass: Boolean = false,
+        val animationSpeeds: List<AnimationSpeedUi> = AnimationSpeedUi.entries,
+        val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
+        val motions: List<MotionUi> = MotionUi.entries,
+        val motion: MotionSettings = MotionSettings(),
+        /** With the animations off there is nothing to choose between. */
+        val isMotionAvailable: Boolean = true,
+        val hapticStrengths: List<HapticStrengthUi> = HapticStrengthUi.entries,
+        val hapticKinds: List<HapticKindUi> = HapticKindUi.entries,
+        val haptics: HapticSettings = HapticSettings(),
         val photoLayouts: List<PhotoLayoutUi> = PhotoLayoutUi.entries,
         val photoLayout: PhotoLayoutUi = PhotoLayoutUi.Masonry,
         val columnOptions: List<PhotoColumnsUi> = PhotoColumnsUi.entries,
@@ -91,9 +117,15 @@ object SettingsContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class SelectTheme(val themeMode: ThemeModeUi) : UiEvent
+        data class SelectGraphics(val graphicsMode: GraphicsModeUi) : UiEvent
+        data class SelectGlass(val glassMode: GlassModeUi) : UiEvent
+        data class ChangeGlass(val parameter: GlassParameterUi, val percent: Int) : UiEvent
+        data object ResetGlass : UiEvent
+        data class SelectAnimationSpeed(val animationSpeed: AnimationSpeedUi) : UiEvent
+        data class ToggleMotion(val motion: MotionUi, val isOn: Boolean) : UiEvent
+        data class SelectHapticStrength(val strength: HapticStrengthUi) : UiEvent
+        data class ToggleHaptic(val kind: HapticKindUi, val isOn: Boolean) : UiEvent
         data class SelectPhotoLayout(val photoLayout: PhotoLayoutUi) : UiEvent
-
-        /** `null` is the automatic number of columns. */
         data class SelectPhotoColumns(val columns: PhotoColumnsUi) : UiEvent
 
         data class SelectScreenLayout(val screenLayout: ScreenLayoutUi) : UiEvent
@@ -105,6 +137,8 @@ object SettingsContract {
         data class SelectDownloadImageQuality(val quality: ImageQualityUi) : UiEvent
 
         data class SelectLanguage(val languageTag: String) : UiEvent
+
+        data object OpenDownloads : UiEvent
 
         data object SignOut : UiEvent
 
@@ -120,7 +154,7 @@ fun PreviewSettingsUi() {
             modifier = Modifier.background(AppTheme.color.basic.background),
             component = object : SettingsComponent {
                 @Composable
-                override fun getUiState(): UiState =UiState()
+                override fun getUiState(): UiState = UiState()
             }
         )
     }
@@ -131,65 +165,50 @@ fun SettingsUi(
     modifier: Modifier = Modifier,
     component: SettingsComponent
 ) {
-    val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val screenPadding = rememberScreenPadding()
-    val canUseExpandedLayout = rememberCanUseExpandedLayout()
     val isShortWindow = rememberIsShortWindow()
-    val scroll = rememberScrollState()
+    val listState = rememberLazyListState()
 
     FloatingBarScreen(
         modifier = modifier,
-        scrolledPx = { scroll.value },
+        scrolledPx = { listState.scrolledPx() },
+        isBarPinned = false,
         bar = {
-            DefaultTopBar(
-                title = stringResource(Res.string.nav_settings),
-                titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
-                paddingValues = screenPadding.header
-            )
-        }
-    ) { topPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scroll)
-                .padding(
-                    start = screenPadding.start,
-                    end = screenPadding.end,
-                    bottom = screenPadding.bottom
-                )
-                .padding(top = topPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Column(
-                modifier = Modifier.widthIn(max = appSize.panel.contentMaxWidth),
-                verticalArrangement = Arrangement.spacedBy(appPadding.medium)
+            // As wide as the columns and centered like them, so the title starts over the first card in any window.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = screenPadding.start,
+                        top = screenPadding.underButtonsTop,
+                        end = screenPadding.end
+                    ),
+                contentAlignment = Alignment.TopCenter
             ) {
-                uiState.account?.let { account ->
-                    AccountSection(account = account, obtainEvent = obtainEvent)
-                }
-
-                AppearanceSection(uiState = uiState, obtainEvent = obtainEvent)
-
-                LanguageSection(uiState = uiState, obtainEvent = obtainEvent)
-
-                // Phones never reach the Expanded layout, so there is nothing to choose between there.
-                if (canUseExpandedLayout) {
-                    ScreenLayoutSection(uiState = uiState, obtainEvent = obtainEvent)
-                }
-
-                PhotoLayoutSection(uiState = uiState, obtainEvent = obtainEvent)
-
-                ImageQualitySection(uiState = uiState, obtainEvent = obtainEvent)
-
-                RequestsSection(uiState = uiState, obtainEvent = obtainEvent)
-
-                AboutSection()
+                DefaultTopBar(
+                    modifier = Modifier.widthIn(max = rememberSettingsMaxWidth()),
+                    title = stringResource(Res.string.nav_settings),
+                    titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
+                    paddingValues = PaddingValues()
+                )
             }
         }
+    ) { topPadding ->
+        SettingsList(
+            modifier = Modifier.fillMaxSize(),
+            uiState = uiState,
+            state = listState,
+            contentPadding = PaddingValues(
+                start = screenPadding.start,
+                top = topPadding,
+                end = screenPadding.end,
+                bottom = screenPadding.bottom
+            ),
+            obtainEvent = obtainEvent
+        )
     }
 }

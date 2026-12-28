@@ -21,16 +21,35 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.domain.repository.DownloadResult
+import org.kimoteru.wallify.core.domain.repository.WallpaperResult
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
+import org.kimoteru.wallify.core.model.download.DownloadStatus
+import org.kimoteru.wallify.core.model.download.PhotoDownload
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
+import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.data.NotifierManagerImpl
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerLogic
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
+import org.kimoteru.wallify.core.testing.data.photo
+import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
+import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
+import org.kimoteru.wallify.core.testing.fake.FakeConnectivityRepository
+import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
+import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
+import org.kimoteru.wallify.core.testing.fake.FakeSystemFeatures
+import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
+import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
+import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -45,6 +64,8 @@ class RootGraphLogicTest {
     private val authRepository = FakeAuthRepository()
     private val userRepository = FakeUserRepository()
     private val settingsRepository = FakeUserSettingsRepository()
+    private val downloadRepository = FakeDownloadRepository(downloads = listOf(DOWNLOAD))
+    private val wallpaperRepository = FakeWallpaperRepository()
     private val notifierManager = NotifierManagerImpl()
 
     @BeforeTest
@@ -175,6 +196,21 @@ class RootGraphLogicTest {
         assertEquals(3, state.photoColumns)
     }
 
+    /** The frame of a window cannot be changed once it is shown, so the first state has to be right already. */
+    @Test
+    fun systemFeaturesAreKnownBeforeAndAfterTheSettings() = runTest(dispatcher) {
+        val logic = createLogic(FakeSystemFeatures(hasSystemFrame = true, hasCommandKey = true))
+        val first = logic.uiState.value
+
+        runCurrent()
+        val loaded = logic.uiState.value
+
+        assertFalse(first.isSettingsLoaded)
+        assertTrue(loaded.isSettingsLoaded)
+        assertTrue(first.hasSystemFrame && first.hasCommandKey)
+        assertTrue(loaded.hasSystemFrame && loaded.hasCommandKey)
+    }
+
     @Test
     fun connectionIsWatchedOnlyInTheForeground() = runTest(dispatcher) {
         val logic = createLogic()
@@ -190,6 +226,72 @@ class RootGraphLogicTest {
         get() = uiState.value.notifierManagerState.notifierModel
 
     /** The text of the snackbar comes from the resources, which are read on another thread. */
+    @Test
+    fun savedPhotoIsShownFromTheSnackbar() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+
+        downloadRepository.results.emit(DownloadResult.Saved(DOWNLOAD))
+        assertNotNull(logic.awaitSnackbar().onAction).invoke()
+        runCurrent()
+
+        assertEquals(listOf(DOWNLOAD.id), downloadRepository.revealed)
+    }
+
+    /** A phone has no way to the folder of a photo. */
+    @Test
+    fun savedPhotoIsOpenedFromTheSnackbarOfAPhone() = runTest(dispatcher) {
+        downloadRepository.canReveal = false
+        val logic = createLogic()
+        runCurrent()
+
+        downloadRepository.results.emit(DownloadResult.Saved(DOWNLOAD))
+        assertNotNull(logic.awaitSnackbar().onAction).invoke()
+        runCurrent()
+
+        assertEquals(listOf(DOWNLOAD.id), downloadRepository.opened)
+    }
+
+    @Test
+    fun failedDownloadIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+
+        downloadRepository.results.emit(DownloadResult.Failed(DOWNLOAD, ResponseError(message = "down", code = 500)))
+        assertNotNull(logic.awaitSnackbar().onAction).invoke()
+        runCurrent()
+
+        assertEquals(DownloadStatus.Waiting, downloadRepository.downloads.value.single().status)
+    }
+
+    @Test
+    fun changedWallpaperIsToldWithItsPhoto() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+
+        wallpaperRepository.results.emit(WallpaperResult.Changed(photo("lake")))
+
+        assertEquals(photo("lake").urls.small, logic.awaitSnackbar().imageUrl)
+    }
+
+    @Test
+    fun failedWallpaperIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
+        val logic = createLogic()
+        runCurrent()
+
+        val placement = WallpaperPlacement(
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0f, top = 0f, right = 0.5f, bottom = 1f))
+        )
+        wallpaperRepository.results.emit(
+            WallpaperResult.Failed(photo("lake"), placement, ResponseError(message = "refused"))
+        )
+        assertNotNull(logic.awaitSnackbar().onAction).invoke()
+        runCurrent()
+
+        assertEquals(listOf("lake"), wallpaperRepository.requested)
+        assertEquals(listOf(placement), wallpaperRepository.placements)
+    }
+
     private suspend fun RootGraphLogic.awaitSnackbar(): NotifierModel =
         uiState.mapNotNull { state -> state.notifierManagerState.notifierModel }.first()
 
@@ -199,11 +301,25 @@ class RootGraphLogicTest {
         return events
     }
 
-    private fun createLogic(): RootGraphLogic = RootGraphLogic(
+    private fun createLogic(systemFeatures: SystemFeatures = FakeSystemFeatures()): RootGraphLogic = RootGraphLogic(
         connectivityRepository = connectivityRepository,
         authRepository = authRepository,
         userRepository = userRepository,
+        downloadRepository = downloadRepository,
+        wallpaperRepository = wallpaperRepository,
         notifierManager = notifierManager,
+        systemFeatures = systemFeatures,
         observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
     ).apply { onCreate() }
+
+    private companion object {
+        val DOWNLOAD = PhotoDownload(
+            id = "lake-High",
+            photoId = "lake",
+            author = "Jane Example",
+            previewUrl = "",
+            quality = ImageQuality.High,
+            status = DownloadStatus.Failed
+        )
+    }
 }

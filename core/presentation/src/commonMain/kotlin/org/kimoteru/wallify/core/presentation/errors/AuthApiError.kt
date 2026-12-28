@@ -12,8 +12,8 @@ import org.kimoteru.wallify.core.resources.generated.resources.error_auth_code_r
  */
 enum class AuthApiError(
     override val code: Int,
-    override val message: StringResource? = null,
+    override val message: StringResource? = null
 ) : ApiError {
     CODE_REJECTED(400, Res.string.error_auth_code_rejected),
-    CLIENT_REJECTED(401, Res.string.error_auth_client_rejected),
+    CLIENT_REJECTED(401, Res.string.error_auth_client_rejected)
 }
