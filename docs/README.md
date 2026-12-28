@@ -1,139 +1,144 @@
-# Доки проекта для работы с кодом
+# Project docs for working with the code
 
-Действующие правила Wallify. Сам индекс Claude Code подключает через `CLAUDE.md`, доки по темам автоматически не
-грузятся: найди строки под задачу в «Что когда читать» и прочитай эти доки до того, как трогать код.
+The rules of Wallify that are in force. Claude Code attaches the index itself through `CLAUDE.md`, the docs by topic are
+not loaded automatically: find the rows for the task in "What to read when" and read those docs before you touch the
+code.
 
-## Что пишем в доки
+## What goes into the docs
 
-Только правила: как писать код и чего не делать, с коротким «почему», если оно неочевидно. Пример — одна строка или
-ссылка на класс-образец.
+Only rules: how to write code and what not to do, with a short "why" if it is not obvious. An example is one line or a
+link to a reference class.
 
-Не пишем:
+The docs, the README files and the comments in the code are written in English.
 
-- как устроена конкретная фича (сценарии, какие экраны что показывают) — это видно в коде;
-- перечисления того, что есть в коде (списки экранов, иконок, ключей, содержимое Koin-модулей, версии библиотек);
-- историю («раньше было…») — она в git.
+Do not write:
 
-Новое правило — в док, где живёт тема; если такого раздела нет, одна-две строки в ближайший. Правило, которое
-относится к одной фиче и нигде больше не повторится, — не правило.
+- how a particular feature works (scenarios, which screens show what): the code shows it;
+- lists of what is in the code (lists of screens, icons, keys, contents of Koin modules, library versions);
+- history ("it used to be…"): it is in git.
 
-## Где лежит документация
+A new rule goes into the doc where the topic lives; if there is no such section, one or two lines into the closest one.
+A rule that concerns one feature and will not repeat anywhere else is not a rule.
 
-Вся документация — в `docs/`. В корне остаются только точки входа, которые инструменты ищут именно там:
-`README.md` (обзор для людей), `CLAUDE.md` (всегда загружаемые правила для агента) и `AGENTS.md` (указатель на них).
-Подробные правила — здесь; в корневые файлы они не копируются.
+## Where the documentation lives
 
-Исключение — `README.md` внутри каждого модуля: карта, а не правила. В нём два графа mermaid (с чем модуль связан и как
-внутри идут вызовы), файлы, с которых начать, и ссылки на правила отсюда. Графы — mermaid, а не картинки: ИИ читает их
-как текст. Рисуем главный путь, а не все классы; версий, чисел и списков экранов там нет, они устаревают. Изменил
-зависимость модуля или класс из графа — в том же изменении правишь его README; новый модуль заводим сразу с ним,
-образец — `core/data/README.md`.
+All documentation is in `docs/`. The root keeps only the entry points that tools look for exactly there: `README.md`
+(overview for people), `CLAUDE.md` (the always loaded rules for the agent) and `AGENTS.md` (a pointer to them). The
+detailed rules are here; they are not copied into the root files.
 
-## Раскладка
+The exception is the `README.md` inside every module: a map, not rules. It has two mermaid graphs (what the module is
+connected to and how the calls go inside), the files to start with, and links to the rules here. The graphs are mermaid,
+not pictures: AI reads them as text. Draw the main path, not every class; there are no versions, numbers or lists of
+screens there, they go stale. When you change a dependency of a module or a class from a graph, fix its README in the
+same change; create a new module with one right away, the reference is `core/data/README.md`.
+
+## Layout
 
 ```
 docs/
-├── README.md                     ← этот индекс
+├── README.md                     ← this index
 ├── setup/
-│   ├── commands.md               ← кто и что запускает, команды, как читать итог сборки
-│   ├── gradle-conventions.md     ← build-logic, каталог версий, api/implementation, новый модуль
-│   ├── config-and-secrets.md     ← local.properties, ApiBuildConfig, переменные окружения
-│   └── release.md                ← порядок выпуска, обновление библиотек и их лицензии, коммерческий релиз
+│   ├── commands.md               ← who runs what, commands, how to read the result of a build
+│   ├── gradle-conventions.md     ← build-logic, version catalog, api/implementation, new module
+│   ├── config-and-secrets.md     ← local.properties, ApiBuildConfig, environment variables
+│   └── release.md                ← order of a release, updating libraries and their licenses, commercial release
 ├── architecture/
-│   ├── overview.md               ← модули, граф зависимостей, платформы
-│   ├── layers.md                 ← слои и кто кого может вызывать
-│   └── data.md                   ← Response, сеть, сессия, база, DataStore, кэш, загрузка файлов, пагинация
+│   ├── overview.md               ← modules, dependency graph, platforms
+│   ├── layers.md                 ← layers and who may call whom
+│   └── data.md                   ← Response, network, session, database, DataStore, cache, downloading files, pagination
 ├── code/
-│   ├── quality.md                ← обязательно: порядок работы, чистая архитектура, принципы, читаемый и проверяемый код, проверка
-│   ├── patterns.md               ← какой паттерн какую проблему решает и образец в проекте
-│   ├── testing.md                ← что каким тестом проверять, как писать, TDD, прогон перед сдачей
-│   ├── performance.md            ← бюджет скорости, как писать быстрый экран, замеры, Baseline Profile, профайлер
-│   ├── code-style.md             ← стиль проекта, утилиты, настройки пользователя, форматирование, имена, корутины, время, expect/actual
-│   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, как подключить фичу
-│   ├── navigation.md             ← Decompose: стек, Config, события навигации
-│   ├── presentation.md           ← Component / Logic / Contract / Ui, состояние, события
-│   └── resources.md              ← строки, Compose Resources, иконки
+│   ├── quality.md                ← mandatory: order of work, clean architecture, principles, readable and testable code, checking
+│   ├── patterns.md               ← which pattern solves which problem and its reference in the project
+│   ├── testing.md                ← which test checks what, how to write, TDD, run before handing over
+│   ├── performance.md            ← speed budget, how to write a fast screen, measurements, Baseline Profile, profiler
+│   ├── code-style.md             ← project style, utilities, user settings, formatting, names, coroutines, time, expect/actual
+│   ├── di.md                     ← Koin Annotations: @Module, @Factory/@Singleton, how to plug in a feature
+│   ├── navigation.md             ← Decompose: stack, Config, navigation events
+│   ├── presentation.md           ← Component / Logic / Contract / Ui, state, events
+│   └── resources.md              ← strings, Compose Resources, icons
 └── design/
-    └── foundations.md            ← токены AppTheme, готовые компоненты дизайн-системы
+    └── foundations.md            ← AppTheme tokens, ready components of the design system
 ```
 
-## Что когда читать
+## What to read when
 
-| Задача / сигнал | Доки |
+| Task / signal | Docs |
 |---|---|
-| **Любая правка кода** (обязательно, вместе со строками ниже) | `code/quality.md` |
-| Новый класс, интерфейс или базовый тип, рефакторинг, выбор между решениями | `code/patterns.md`, `code/quality.md` § Порядок работы |
-| Ревью своего или чужого кода | `code/quality.md` § Перед сдачей |
-| Релиз, номер версии, обновление или новая библиотека, лицензия библиотеки, публикация | `setup/release.md` |
-| Коммит, описание pull request, имя ветки | `code/quality.md` § Коммиты и pull request |
-| Проверить приложение вживую: нажать, посмотреть, пройти сценарий на Desktop или Android | `code/testing.md` § Как агент проверяет приложение сам |
-| Что запускать и как, «как собрать», итог сборки | `setup/commands.md` |
-| detekt, ktlint, Android Lint: замечание, правило, baseline | `setup/commands.md` § Статический анализ |
-| Новая логика без UI (утилита, маппер, источник данных, репозиторий, use case, `Logic`), исправление бага, тест | `code/testing.md` |
-| Скорость: замерить экран или запуск, рывки, бенчмарк, Baseline Profile, профайлер, правка ради скорости, релиз | `code/performance.md` |
-| Код в `androidMain`, Robolectric; вид экрана изменился, снимок, Roborazzi | `code/testing.md` § Android на компьютере, § Снимки экранов |
-| Новый модуль, зависимость, версия, правка `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
-| Запустить Android-приложение без телефона: `apksim` | `setup/commands.md` § Android без телефона |
-| Карта кода: кто вызывает функцию, что заденет правка, `graphify` | `setup/commands.md` § Карта кода |
-| Адрес бэкенда, ключи, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
-| Новый эндпоинт, модель ответа / запроса, API-класс, источник данных, маппер, репозиторий над бэкендом | `architecture/data.md` § Сеть, § Бэкенд фото, `architecture/layers.md` |
-| Впервые открываешь модуль: зачем он, с чем связан, с какого файла начать | `README.md` этого модуля |
-| Где что лежит, какой модуль от какого зависит, платформенный код | `architecture/overview.md` |
-| Куда положить класс: репозиторий, use case, модель; кто кого может вызывать | `architecture/layers.md` |
-| Запрос к API, ошибка запроса, `Response`, заголовки, токен пользователя | `architecture/data.md` § Response, § Сеть, § Сессия |
-| Room, DataStore, каталог для скачанных файлов | `architecture/data.md` § Хранилища |
-| Кэш данных бэкенда, офлайн, очистка данных при выходе, новая таблица Room | `architecture/data.md` § Кэш |
-| Скачивание файла по ссылке, загрузки пользователя (`DownloadRepository`) | `architecture/data.md` § Загрузка файлов |
-| Постраничный список, `LazyColumn` / сетка с подгрузкой | `architecture/data.md` § Пагинация, `design/foundations.md` § Списки |
-| Новый экран или фича | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
-| Состояние экрана, события, диалог ошибки, снекбар | `code/presentation.md` |
-| Новый `Koin`-модуль, регистрация зависимости | `code/di.md` |
-| Переход между экранами, back, корневой граф | `code/navigation.md` |
-| Строка интерфейса, иконка, картинка | `code/resources.md` |
-| Горячая клавиша, пункт меню macOS или Windows (`AppCommand`) | `code/navigation.md` § Команды |
-| Язык приложения, выбор языка, новый перевод | `code/resources.md` § Строки, § Язык |
-| Цвета, шрифты, отступы, готовая кнопка / диалог / шиммер | `design/foundations.md` |
-| Адаптивность: планшет, окно десктопа, изменение размера окна, рейл вместо нижней панели | `design/foundations.md` § Адаптивность, § Заголовок окна Desktop |
-| Блюр: диалог или шторка с размытым фоном вместо затемнения, `Haze` | `design/foundations.md` § Блюр |
-| Стеклянная поверхность, кнопка, чип, док / рейл / drawer, шторка или диалог фильтров, отступы экрана под плавающую навигацию, сетка фото | `design/foundations.md` § Стекло, § Списки |
-| Вкладки основной навигации, фото и профиль поверх них, аргумент экрана | `code/navigation.md` § Вложенный граф вкладок |
-| Выбор темы пользователем (`ThemeMode`) | `design/foundations.md` § Выбор темы |
-| Вибрация (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Вибрация |
-| Настройки пользователя (`UserSettings`): что обязан учесть любой новый код, новая настройка | `code/code-style.md` § Настройки пользователя |
-| Стиль проекта, готовые утилиты `core:common`, корутины, диспетчеры, время, имена, `expect`/`actual` | `code/code-style.md` |
+| **Any code edit** (mandatory, together with the rows below) | `code/quality.md` |
+| New class, interface or base type, refactoring, choosing between solutions | `code/patterns.md`, `code/quality.md` § Order of work |
+| Review of your own or someone else's code | `code/quality.md` § Before handing over |
+| Release, version number, updating or adding a library, license of a library, publishing | `setup/release.md` |
+| Commit, pull request description, branch name | `code/quality.md` § Commits and pull requests |
+| Check the app live: tap, look, walk through a scenario on Desktop or Android | `code/testing.md` § How an agent checks the app itself |
+| What to run and how, "how to build", result of a build | `setup/commands.md` |
+| detekt, ktlint, Android Lint: a finding, a rule, the baseline | `setup/commands.md` § Static analysis |
+| New logic without UI (utility, mapper, data source, repository, use case, `Logic`), bug fix, test | `code/testing.md` |
+| Speed: measure a screen or the start, jank, benchmark, Baseline Profile, profiler, a change for speed, release | `code/performance.md` |
+| Code in `androidMain`, Robolectric; the look of a screen changed, picture of a screen, Roborazzi | `code/testing.md` § Android on the computer, § Pictures of the screens |
+| New module, dependency, version, an edit of `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
+| Run the Android app without a phone: `apksim` | `setup/commands.md` § Android without a phone |
+| Code map: who calls a function, what an edit will touch, `graphify` | `setup/commands.md` § Code map |
+| Backend address, keys, `local.properties`, `ApiBuildConfig` | `setup/config-and-secrets.md` |
+| New endpoint, response / request model, API class, data source, mapper, repository over the backend | `architecture/data.md` § Network, § Photo backend, `architecture/layers.md` |
+| Opening a module for the first time: what it is for, what it is connected to, which file to start with | the `README.md` of that module |
+| Where things are, which module depends on which, platform code | `architecture/overview.md` |
+| Where to put a class: repository, use case, model; who may call whom | `architecture/layers.md` |
+| API request, request error, `Response`, headers, user token | `architecture/data.md` § Response, § Network, § Session |
+| Room, DataStore, the directory for downloaded files | `architecture/data.md` § Storage |
+| Cache of backend data, offline, clearing data on sign-out, new Room table | `architecture/data.md` § Cache |
+| Downloading a file by a link, downloads of the user (`DownloadRepository`) | `architecture/data.md` § Downloading files |
+| Paged list, `LazyColumn` / grid with loading more | `architecture/data.md` § Pagination, `design/foundations.md` § Lists |
+| New screen or feature | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
+| Screen state, events, error dialog, snackbar | `code/presentation.md` |
+| New `Koin` module, registering a dependency | `code/di.md` |
+| Moving between screens, back, root graph | `code/navigation.md` |
+| Interface string, icon, picture | `code/resources.md` |
+| Hotkey, menu item on macOS or Windows (`AppCommand`) | `code/navigation.md` § Commands |
+| App language, choosing the language, new translation | `code/resources.md` § Strings, § Language |
+| Colors, fonts, paddings, a ready button / dialog / shimmer | `design/foundations.md` |
+| Adaptivity: tablet, desktop window, resizing the window, rail instead of the bottom bar | `design/foundations.md` § Adaptivity, § Desktop window title bar |
+| Blur: a dialog or sheet with a blurred background instead of dimming, `Haze` | `design/foundations.md` § Blur |
+| Glass surface, button, chip, dock / rail / drawer, filter sheet or dialog, screen paddings under floating navigation, photo grid | `design/foundations.md` § Glass, § Lists |
+| Tabs of the main navigation, photo and profile over them, screen argument | `code/navigation.md` § Nested graph of tabs |
+| The user's choice of theme (`ThemeMode`) | `design/foundations.md` § Choosing the theme |
+| Vibration (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Haptics |
+| User settings (`UserSettings`): what any new code must take into account, new setting | `code/code-style.md` § User settings |
+| Project style, ready utilities of `core:common`, coroutines, dispatchers, time, names, `expect`/`actual` | `code/code-style.md` |
 
-## Жёсткое правило
+## Hard rule
 
-Ссылаясь на правило, указывай док и раздел (`code/di.md` § Фичи). Если поведение не описано ни здесь, ни в
-`CLAUDE.md`, правила ещё нет — спроси пользователя, а не придумывай. Поменялось правило — в том же изменении
-обновляется док, где оно описано.
+When you refer to a rule, give the doc and the section (`code/di.md` § Features). If a behavior is described neither
+here nor in `CLAUDE.md`, there is no rule yet: ask the user, do not make one up. A rule has changed: the doc where it is
+described is updated in the same change.
 
-## Как доки доходят до любой модели
+## How the docs reach any model
 
-Агент читает доки не по желанию, а принудительно.
+The agent reads the docs not by choice but by force.
 
-1. `CLAUDE.md` загружается сам и подключает этот индекс (`@docs/README.md`), так что таблица «Что когда читать» всегда
-   в контексте, в том числе у субагентов.
-2. Хук `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) блокирует `Write`, `Edit` и другие
-   правки файлов проекта, пока в сессии не вызван `Read` хотя бы на один док из `docs/`, кроме этого индекса. У
-   каждого субагента своя отметка, он читает доки сам.
-3. Хук `.claude/hooks/check-rules.sh` (`PostToolUse`) после каждой правки проверяет файл на то, что видно скрипту:
-   финальный перевод строки, `android.*` / `java.*` в `commonMain`, `Dispatchers.*`, `System.currentTimeMillis`,
-   звёздочные импорты, `onCreate() = …`, строки длиннее 120 символов, в фичах — `Color(0x…)`, `TextStyle(`, `N.dp`,
-   `instanceKeeper.getOrCreate`, в модулях — `repositories {}`, глобальные `var`. Сообщает только о строках, которых нет в `HEAD`.
-   Новое правило, которое можно проверить поиском, добавляем и туда.
-4. `AGENTS.md` — указатель для других агентов (Codex, Copilot): требует прочитать этот индекс первым действием, хуков
-   у них нет.
+1. `CLAUDE.md` is loaded by itself and attaches this index (`@docs/README.md`), so the "What to read when" table is
+   always in context, including for subagents.
+2. The hook `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) blocks `Write`, `Edit` and other
+   edits of project files until `Read` has been called in the session on at least one doc from `docs/` other than this
+   index. Every subagent has its own marker, it reads the docs itself.
+3. The hook `.claude/hooks/check-rules.sh` (`PostToolUse`) after every edit checks the file for what a script can see:
+   the final newline, `android.*` / `java.*` in `commonMain`, `Dispatchers.*`, `System.currentTimeMillis`,
+   star imports, `onCreate() = …`, lines longer than 120 characters, in features `Color(0x…)`, `TextStyle(`, `N.dp`,
+   `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`. It reports only lines that are not in
+   `HEAD`. A new rule that can be checked by a search is added there too.
+4. `AGENTS.md` is a pointer for other agents (Codex, Copilot): it requires reading this index as the first action, they
+   have no hooks.
 
-Правило про доки меняем во всех этих местах сразу.
+A rule about the docs is changed in all these places at once.
 
-## Глоссарий
+## Glossary
 
-- **Фича** — модуль `feature:<name>` со своим экраном и `Koin`-модулем.
-- **Component** — Decompose-компонент экрана: держит жизненный цикл и навигацию, делегирует логике (`code/presentation.md`).
-- **Logic** — класс с состоянием экрана (`StateFlow`) и бизнес-вызовами; переживает пересоздание через `instanceKeeper`.
-- **Contract** — `UiState` и `UiEvent` экрана, лежит рядом с `Ui`.
-- **Ui** — composable экрана, получает только компонент.
-- **Response** — единственный тип результата операции данных (`Success` / `Error`) из `core:common`.
-- **Root graph** — `feature:root`: стек верхнего уровня, снекбары об ошибке запроса и об отсутствии сети. Вкладки
-  вошедшего пользователя — отдельная фича `feature:main`.
+- **Feature** — a `feature:<name>` module with its own screen and `Koin` module.
+- **Component** — the Decompose component of a screen: holds the lifecycle and navigation, delegates to the logic
+  (`code/presentation.md`).
+- **Logic** — a class with the state of a screen (`StateFlow`) and the business calls; survives recreation through
+  `instanceKeeper`.
+- **Contract** — `UiState` and `UiEvent` of a screen, lies next to the `Ui`.
+- **Ui** — the composable of a screen, receives only the component.
+- **Response** — the only result type of a data operation (`Success` / `Error`) from `core:common`.
+- **Root graph** — `feature:root`: the top level stack, snackbars about a request failure and about no network. The tabs
+  of a signed-in user are a separate feature `feature:main`.

@@ -1,87 +1,92 @@
-# Ресурсы: строки, иконки, картинки
+# Resources: strings, icons, pictures
 
-Где лежат и как получаются строки, иконки и изображения.
+Where strings, icons and images live and how to get them.
 
 Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations.md`.
 
-## Строки
+## Strings
 
-1. Все ресурсы проекта — строки, шрифты, картинки — лежат в одном модуле `core:resources`,
-   `src/commonMain/composeResources/`. В других модулях папки `composeResources` нет.
-2. Все строки — один файл на язык: `values/strings.xml` (английский, язык по умолчанию). Внутри он разбит
-   комментариями-разделами по областям (`Common`, `Errors`, `Legal`, `Permissions`); новая область — новый
-   раздел в конце, а не новый файл. Так другой язык — это ровно один файл с тем же набором ключей.
-3. Ключ — `snake_case` с префиксом области, по смыслу, а не по тексту: `error_dialog_title`, `permission_allow_access`.
-   Ключи общие на весь проект, повторять их нельзя. К каждой строке — английский комментарий с контекстом (где
-   показывается, что вставляется в плейсхолдер).
-4. Доступ — публичный `Res` из `org.kimoteru.wallify.core.resources.generated.resources`:
-   `stringResource(Res.string.error_dialog_title)`. Модуль, которому нужны ресурсы, зависит от `core:resources`
-   (фичи получают его от `wallify.feature`).
-5. В `Logic`, репозиториях и use case'ах строк нет: туда приходят данные и коды, перевод делает Ui. Исключение —
-   общий снекбар: его рисует корень, поэтому логика сама берёт `getString` и передаёт в `NotifierManager`
-   (текст сбоя действия по типу ошибки — `ResponseError.errorMessage()` из `core:presentation`, `error_no_internet`
-   пока нет сети). Текст своего статуса действия — `StringResource` в enum `XxxApiError` (`code/presentation.md`
-   § Ошибка действия), строку из него берёт `handleResponse`.
-   Строка читается из файла при первом показе, в главном потоке, поэтому `RootGraphLogic` заранее читает все строки в
-   фоне (`readStrings`). По той же причине в файлах UI нет `Regex` верхнего уровня: первый в приложении стоит Android
-   десятков миллисекунд.
-6. Строка с подстановкой — `%1$s`, `%2$s` в XML и `stringResource(Res.string.name, arg1, arg2)`; склеивать текст из
-   частей в коде нельзя (порядок слов зависит от языка).
-7. Название приложения для Android (манифест, лаунчер) — `androidApp/src/main/res/values/strings.xml` (`app_name`);
-   в экранах используется `Res.string.app_name`.
-8. Литералов вида `Text("…")`, `title = "…"` в composable нет. Единственное исключение — технические подписи
-   (`label` анимаций, имена иконок).
-9. Новый язык: папка `values-<код>/` рядом с `values/` (`values-ru/strings.xml`, `values-de/strings.xml`) с тем же
-   набором ключей, в том же порядке и с теми же разделами; комментарии-контексты переносим как есть. Ключа нет в
-   переводе — используется английский. Добавили строку в `values/strings.xml` — добавьте её во все языки.
-   Региональные варианты — `values-pt-rBR/`. Язык интерфейса выбирает пользователь (раздел «Язык» ниже).
+1. All resources of the project (strings, fonts, pictures) are in one module, `core:resources`,
+   `src/commonMain/composeResources/`. Other modules have no `composeResources` folder.
+2. All strings are one file per language: `values/strings.xml` (English, the default language). Inside, it is split by
+   comment sections into areas (`Common`, `Errors`, `Legal`, `Permissions`); a new area is a new section at the end,
+   not a new file. This way another language is exactly one file with the same set of keys.
+3. A key is `snake_case` with an area prefix, by meaning and not by text: `error_dialog_title`,
+   `permission_allow_access`. Keys are shared across the whole project and must not repeat. Every string has an English
+   comment with context (where it is shown, what goes into the placeholder).
+4. Access is the public `Res` from `org.kimoteru.wallify.core.resources.generated.resources`:
+   `stringResource(Res.string.error_dialog_title)`. A module that needs resources depends on `core:resources`
+   (features get it from `wallify.feature`).
+5. There are no strings in `Logic`, repositories and use cases: data and codes arrive there, Ui does the translation.
+   The exception is the shared snackbar: the root draws it, so the logic takes `getString` itself and passes it to
+   `NotifierManager` (the failure text of an action by error type is `ResponseError.errorMessage()` from
+   `core:presentation`, `error_no_internet` while there is no network). The text of an action's own status is a
+   `StringResource` in the `XxxApiError` enum (`code/presentation.md` § Action failure), `handleResponse` takes the
+   string from it.
+   A string is read from the file on first display, on the main thread, so `RootGraphLogic` reads all strings in the
+   background in advance (`readStrings`). For the same reason UI files have no top-level `Regex`: the first one in the
+   app costs Android tens of milliseconds.
+6. A string with a substitution is `%1$s`, `%2$s` in XML and `stringResource(Res.string.name, arg1, arg2)`; do not
+   glue text from parts in code (word order depends on the language).
+7. The app name for Android (manifest, launcher) is `androidApp/src/main/res/values/strings.xml` (`app_name`);
+   screens use `Res.string.app_name`.
+8. There are no literals like `Text("…")`, `title = "…"` in composables. The only exception is technical labels
+   (`label` of animations, icon names).
+9. A new language: a `values-<code>/` folder next to `values/` (`values-ru/strings.xml`, `values-de/strings.xml`) with
+   the same set of keys, in the same order and with the same sections; carry the context comments over as they are. A
+   key missing from the translation falls back to English. If you added a string to `values/strings.xml`, add it to all
+   languages. Regional variants are `values-pt-rBR/`. The user chooses the interface language (the "Language" section
+   below).
 
-## Иконки
+## Icons
 
-- Простые иконки — `ImageVector`, нарисованный в коде (`AppIcons` в `core:design-system`, `ui/icon`): путь в
-  viewport 24×24, заливка чёрная — цвет задаёт `tint`. Новая иконка — новый `val` в `AppIcons`; рисуем её через
-  `AppIcon(icon = AppIcons.Xxx, tint, size)`. Функция `IconXxx` нужна только для иконки с особым видом по умолчанию
-  (`IconBack`, `IconClose`).
-- Путь иконки берём из Material Symbols (24 px, Filled) строкой SVG-пути (`icon("Name", "M…")`); сложные
-  многоцветные векторы — XML в `composeResources/drawable`.
-- Иконка двигается сама: `AppIcon` проигрывает её движение, когда нажали элемент вокруг (`debouncedClickable`), навели
-  на него курсор или сменили саму иконку. На экране для этого ничего не пишем. Состояние, которое нажатием не
-  выразить, — параметры `isActive` (выбранная вкладка, поле в фокусе) и `isLooping` (работа идёт).
-- Новой иконке — движение по смыслу в `iconMotion` (`ui/icon/IconMotion.kt`): стрелка падает, крышка открывается. Части,
-  которые двигаются отдельно, — отдельные пути в `icon("Name", "M…", "M…")`. Движение начинается и заканчивается
-  нарисованным видом (`IconMotionTest` проверяет каждую иконку), иначе она прыгает. Без своего движения иконка
-  просто поддаётся, как кнопка. Material `Icon` напрямую не берём: он стоит на месте.
-- Шрифт приложения (Plus Jakarta Sans, четыре начертания) лежит в `composeResources/font`; в `FontFamily` его собирает
-  `rememberAppFontFamily()` из `core:design-system`, экраны шрифт не выбирают.
-- Иконка, на которую нигде нет ссылки, не лежит в проекте.
-- Иконка приложения — не пункт `AppIcons`. Знак — W из четырёх цветных лент на почти чёрном фоне. Геометрия и цвета
-  одни и те же в `androidApp/.../res/drawable/ic_launcher_*`, в системном сплэше `drawable-v31/ic_splash.xml` и в
-  `SplashMark` (`feature:splash`, цвета — `AppTheme.gradient.mark`): меняем их вместе. На Desktop растр в
-  `desktopApp/src/main/resources/icons`: `icon.png` для окна и Dock, `icon.icns` и `icon.ico` для собранного приложения.
-  В заголовок своего окна её не кладём.
-- Сплэш один. На Android 12+ его показывает система: анимированный `ic_splash`, а `keepSplashUntilContent` даёт
-  анимации закончиться и ждёт содержимого первого экрана (`ReportContentShown`: в ленте это фото дня), но не дольше
-  10 с (`CONTENT_WAIT_MILLIS`): сбой запроса ожидание заканчивает сам, предел нужен для зависшего. Знак виден
-  при любом запуске (`icon_preferred`, Android 13+), а фон — в теме, выбранной в приложении (`keepSplashTheme`): со
-  второго запуска, систему об этом просит само приложение. Экран `feature:splash` там пуст и сразу уступает место
-  (`SystemFeatures.hasSystemSplash`). На Desktop и старых Android знак рисует он сам: сначала до конца (`SplashUi`),
-  потом тот же рисунок лежит поверх первого экрана, пока тот грузится (`SplashCover`). Библиотеку `core-splashscreen` не берём: до Android 12 она показывает
-  неподвижную иконку.
+- Simple icons are an `ImageVector` drawn in code (`AppIcons` in `core:design-system`, `ui/icon`): a path in a 24×24
+  viewport, black fill, `tint` sets the color. A new icon is a new `val` in `AppIcons`; draw it through
+  `AppIcon(icon = AppIcons.Xxx, tint, size)`. An `IconXxx` function is needed only for an icon with a special default
+  look (`IconBack`, `IconClose`).
+- Take the icon path from Material Symbols (24 px, Filled) as an SVG path string (`icon("Name", "M…")`); complex
+  multicolor vectors are XML in `composeResources/drawable`.
+- An icon moves by itself: `AppIcon` plays its motion when the element around it is pressed (`debouncedClickable`),
+  when the cursor hovers over it or when the icon itself is changed. You write nothing for this on the screen. A state
+  that a press cannot express is the parameters `isActive` (the selected tab, a field in focus) and `isLooping` (work
+  is in progress).
+- Give a new icon a motion by its meaning in `iconMotion` (`ui/icon/IconMotion.kt`): an arrow drops, a lid opens.
+  Parts that move separately are separate paths in `icon("Name", "M…", "M…")`. The motion starts and ends in the drawn
+  look (`IconMotionTest` checks every icon), otherwise the icon jumps. Without its own motion the icon just gives way,
+  like a button. Do not use Material `Icon` directly: it stands still.
+- The app font (Plus Jakarta Sans, four faces) is in `composeResources/font`; `rememberAppFontFamily()` from
+  `core:design-system` assembles it into a `FontFamily`, screens do not choose the font.
+- An icon that is not referenced anywhere does not stay in the project.
+- The app icon is not an `AppIcons` item. The mark is a W of four colored ribbons on an almost black background.
+  Geometry and colors are the same in `androidApp/.../res/drawable/ic_launcher_*`, in the system splash
+  `drawable-v31/ic_splash.xml` and in `SplashMark` (`feature:splash`, colors are `AppTheme.gradient.mark`): change them
+  together. On Desktop the raster is in `desktopApp/src/main/resources/icons`: `icon.png` for the window and the Dock,
+  `icon.icns` and `icon.ico` for the built app. Do not put it into the title of your own window.
+- There is one splash. On Android 12+ the system shows it: the animated `ic_splash`, and `keepSplashUntilContent` lets
+  the animation finish and waits for the content of the first screen (`ReportContentShown`: in the feed it is the photo
+  of the day), but no longer than 10 s (`CONTENT_WAIT_MILLIS`): a request failure ends the waiting by itself, the
+  limit is for a hung request. The mark is visible on any launch (`icon_preferred`, Android 13+), and the background
+  is in the theme chosen in the app (`keepSplashTheme`): from the second launch, the app itself asks the system for
+  this. The `feature:splash` screen is empty there and gives way at once (`SystemFeatures.hasSystemSplash`). On Desktop
+  and old Android it draws the mark itself: first to the end (`SplashUi`), then the same drawing lies over the first
+  screen while that one loads (`SplashCover`). We do not take the `core-splashscreen` library: below Android 12 it shows
+  a still icon.
 
-## Изображения
+## Images
 
-- Картинки по сети — Coil (`AsyncImage`); локальные растровые — `composeResources/drawable`, `painterResource`.
-- Размер и форма — токены `AppTheme.size` / `AppTheme.corner`, не числа в вёрстке.
+- Images from the network are Coil (`AsyncImage`); local raster ones are `composeResources/drawable`,
+  `painterResource`.
+- Size and shape are the `AppTheme.size` / `AppTheme.corner` tokens, not numbers in the layout.
 
-## Язык
+## Language
 
-Языки приложения — `SupportedLanguages` (`core:model`): английский и русский. Пользователь выбирает один из них в
-настройках; выбор лежит в `UserSettings.languageTag` (по умолчанию английский, варианта «язык системы» нет). Корень
-кладёт его в `UiState.languageTag`, приложения передают его в `AppTheme(languageTag)`, которым оборачивают
-`RootGraphUi`: строки читаются на выбранном языке и сразу меняются. Язык меняем рекомпозицией, а не
-пересозданием: `AppTheme` ставит локаль по умолчанию и провайдит статический `LocalAppLocale` (`ui/locale`), и всё
-дерево перечитывает строки с сохранённым состоянием. `key(language)` из доки JetBrains не используем: он строит
-контент заново, и интерфейс прыгает (теряются скролл и состояние экранов). Выбранный язык уходит и в
-заголовок `Accept-Language`, и в параметр `lang` поиска фото (английский не отправляем). Названия языков — данные
-списка (`AppLanguage.name`, на самом языке), в `strings.xml` их нет. Новый язык — запись в `SupportedLanguages` и
-`values-<код>/strings.xml` (правило 9).
+The app's languages are `SupportedLanguages` (`core:model`): English and Russian. The user chooses one of them in the
+settings; the choice is in `UserSettings.languageTag` (English by default, there is no "system language" option). The
+root puts it into `UiState.languageTag`, the apps pass it to `AppTheme(languageTag)`, which wraps `RootGraphUi`:
+strings are read in the chosen language and change at once. The language changes by recomposition, not by
+recreation: `AppTheme` sets the default locale and provides the static `LocalAppLocale` (`ui/locale`), and the whole
+tree rereads the strings with its state kept. We do not use `key(language)` from the JetBrains docs: it builds the
+content anew, and the interface jumps (the scroll and the screens' state are lost). The chosen language also goes into
+the `Accept-Language` header and into the `lang` parameter of photo search (we do not send English). The language
+names are list data (`AppLanguage.name`, in the language itself), they are not in `strings.xml`. A new language is an
+entry in `SupportedLanguages` and `values-<code>/strings.xml` (rule 9).

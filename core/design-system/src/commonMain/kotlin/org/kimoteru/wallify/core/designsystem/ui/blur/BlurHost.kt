@@ -51,7 +51,7 @@ internal fun rememberGlassInput(state: HazeState): HazeInput {
  * (`FloatingBarScreen` does it for its list), the frosted bars (top bar, dock, rail) are siblings of that content,
  * and the overlays of the screen (`ScreenOverlay`: sheets and dialogs) are drawn here, after everything the screen
  * owns. The host itself is no source: an effect inside a source cannot sample it. See `docs/design/foundations.md`
- * § Блюр. Without a state no surface samples the screen, so the plain material gets none.
+ * § Blur. Without a state no surface samples the screen, so the plain material gets none.
  */
 @Composable
 fun BlurHost(

@@ -30,7 +30,7 @@ interface UserRepository {
      */
     val currentUserLoadError: StateFlow<ResponseError?>
 
-    /** Loads the signed-in user again now (the user pressed «Повторить»); does nothing while there is no failure. */
+    /** Loads the signed-in user again now (the user pressed "Try again"); does nothing while there is no failure. */
     fun retryCurrentUserLoad()
 
     fun clearCurrentUser()

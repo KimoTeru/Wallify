@@ -224,10 +224,10 @@ abstract class BaseLogicCore<
     open fun obtainUiEvent(event: UiEvent) = Unit
 
     /**
-     * Runs one action of the screen and handles its failure (`code/presentation.md` § Ошибка действия). Nothing is
+     * Runs one action of the screen and handles its failure (`code/presentation.md` § Action failure). Nothing is
      * repeated by itself. A status from [Error] shows its message and goes to [onTypedError]; 401 shows nothing, the
      * data layer has already ended the session; the exhausted request limit shows its text without a repeat; any
-     * other failure shows the text by the type of the error with «Повторить», which runs [onRetry] or, without it,
+     * other failure shows the text by the type of the error with "Try again", which runs [onRetry] or, without it,
      * the same [request] with the same callbacks (offline the root keeps its own snackbar instead). [onError] gets
      * every failure after it was handled, for the screen's own state.
      */
@@ -260,7 +260,7 @@ abstract class BaseLogicCore<
     )
 
     /**
-     * Shows [error] in the root snackbar with «Повторить», which runs [onRetry] in the scope of this logic. The
+     * Shows [error] in the root snackbar with "Try again", which runs [onRetry] in the scope of this logic. The
      * exhausted request limit gets no button: a repeat right away fails the same way. Offline the root shows nothing
      * of it: its own snackbar about the internet is up.
      */
@@ -315,7 +315,7 @@ abstract class BaseLogicCore<
     }
 
     /**
-     * Shows a failed refresh of the list [list] over shown items (`RefreshErrorEffect`) with «Повторить», which runs
+     * Shows a failed refresh of the list [list] over shown items (`RefreshErrorEffect`) with "Try again", which runs
      * [onRetry]; `null` [error] with [hasItems] means the failure of the list is over. A failure is shown once per
      * list until the list reports it over: the screen recreated after a rotation reports the same failure again.
      * [onRetry] does not hold the list: the screen puts the press in its state ([withListRetry]), and the failed

@@ -1,163 +1,166 @@
-# Проверки и запуск
+# Checks and running
 
-Что запускаем, в каком порядке и как читаем итог. Какие тесты писать — `code/testing.md`.
+What we run, in what order and how we read the result. Which tests to write: `code/testing.md`.
 
 Related: `code/testing.md`, `setup/gradle-conventions.md`.
 
-## Кто запускает
+## Who runs what
 
-Агент сам запускает сборку и тесты. Пользователь просил не собирать — не запускает, проверяет чтением и в отчёте прямо
-пишет, что изменение не собиралось. Идущую сборку по просьбе останавливает сразу.
+The agent runs the build and tests itself. If the user asked not to build, it does not run them, checks by reading and
+says plainly in the report that the change was not built. It stops a running build at once on request.
 
-Приложение запускает пользователь; агент смотрит на Desktop через MCP Hot Reload (ниже). Android проверяем на
-устройстве или эмуляторе пользователя.
+The user runs the app; the agent watches Desktop through MCP Hot Reload (below). Android is checked on the user's device
+or emulator.
 
-## Проверка чтением
+## Checking by reading
 
-Быстрее сборки и обязательна перед ней:
+Faster than a build and mandatory before it:
 
-- Каждый импорт из проекта (`org.kimoteru.wallify.*`) указывает на существующий класс или функцию.
-- Модуль, который импортирует класс из другого модуля, имеет `projects.*` на него в `build.gradle.kts` (feature-модули
-  получают `common`, `model`, `domain`, `design-system`, `presentation` от плагина `wallify.feature`).
-- Типы, которые видны в публичном API модуля, отдаются через `api`, иначе потребитель получит
-  `Cannot access class …` (`setup/gradle-conventions.md` § api и implementation).
-- Новая зависимость есть в `gradle/libs.versions.toml`, новый модуль — в `settings.gradle.kts` и `graphProjects`.
-- Нет ссылок на удалённые классы и ресурсы; ключи строк совпадают в обоих языках.
+- Every import from the project (`org.kimoteru.wallify.*`) points to an existing class or function.
+- A module that imports a class from another module has `projects.*` on it in `build.gradle.kts` (feature modules get
+  `common`, `model`, `domain`, `design-system`, `presentation` from the `wallify.feature` plugin).
+- Types visible in the public API of a module are exposed through `api`, otherwise the consumer gets
+  `Cannot access class …` (`setup/gradle-conventions.md` § api and implementation).
+- A new dependency is in `gradle/libs.versions.toml`, a new module is in `settings.gradle.kts` and `graphProjects`.
+- No references to deleted classes and resources; string keys match in both languages.
 
-Код правим только инструментами редактирования файлов. Скрипты для чтения и проверки допустимы, скрипты, которые меняют
-код, — нет.
+Edit code only with file editing tools. Scripts for reading and checking are allowed, scripts that change code are not.
 
-## Команды
+## Commands
 
 ```
-./gradlew :<module>:jvmTest             # тесты одного модуля
-./gradlew allTests                      # тесты всех модулей
-./gradlew koverHtmlReport -Pcoverage    # покрытие тестами, отчёт в build/reports/kover/html
-./gradlew detekt                        # ошибки Kotlin и Compose, форматирование; несколько секунд
-./gradlew :androidApp:lintRelease       # Android Lint приложения и всех модулей
+./gradlew :<module>:jvmTest             # tests of one module
+./gradlew allTests                      # tests of all modules
+./gradlew koverHtmlReport -Pcoverage    # test coverage, report in build/reports/kover/html
+./gradlew detekt                        # Kotlin and Compose errors, formatting; a few seconds
+./gradlew :androidApp:lintRelease       # Android Lint of the app and all modules
 ./gradlew :androidApp:assembleDebug     # Android
-./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
-./gradlew :desktopApp:run               # запуск Desktop
-./gradlew :desktopApp:hotRun --auto     # Desktop с hot reload
-./gradlew checkAll                      # стиль, Lint, тесты, снимки экранов (если записаны)
-./gradlew buildRelease                  # то же, затем release-APK и установщик Desktop для текущей ОС
+./gradlew :desktopApp:compileKotlin     # Desktop (macOS and Windows) without running
+./gradlew :desktopApp:run               # run Desktop
+./gradlew :desktopApp:hotRun --auto     # Desktop with hot reload
+./gradlew checkAll                      # style, Lint, tests, pictures of the screens (if recorded)
+./gradlew buildRelease                  # the same, then the release APK and the Desktop installer for the current OS
 ```
 
-Запуск приложения (`androidApp`, `desktopApp`) Android Studio создаёт сама. Свои команды лежат в `.run/`, в списке
-запуска это папки (`folderName`): `Android` и `Desktop` — варианты сборки и установка, `Gradle` — проверки и выпуск.
-Служебные задачи туда не выносим.
+Android Studio creates the app run configurations (`androidApp`, `desktopApp`) itself. Our own commands are in `.run/`,
+in the run list these are folders (`folderName`): `Android` and `Desktop` are build variants and installation, `Gradle`
+is checks and release. Do not put service tasks there.
 
-- Варианты Android: `debug` — для разработки, `benchmark` — демо с подставными данными, ставится рядом с приложением,
-  `release` — то, что получит пользователь; он заменяет на устройстве `debug`. `profile` нужен только замерам.
-- Задачи `install…` ставят сборку на все подключённые устройства сразу и не открывают её. apksim держит одно
-  приложение, поэтому перед установкой демо закрываем его.
-- На чистую, как после первой установки: `App from scratch` на телефоне, `apksim from scratch` в apksim — открытый
-  apksim стирать данные отказывается, поэтому `scripts/apksim-clean.sh` перезапускает его. Оба стирают вход в аккаунт и
-  настройки приложения: агент запускает их только по просьбе.
-- `Release APK`, `Release bundle` и `Installer` собирают без проверок, для себя. Отдаём только `Build release`.
+- Android variants: `debug` is for development, `benchmark` is a demo with fake data, installed next to the app,
+  `release` is what the user gets; it replaces `debug` on the device. `profile` is needed only for benchmarks.
+- `install…` tasks install the build on all connected devices at once and do not open it. apksim holds one app, so
+  close it before installing the demo.
+- From scratch, as after the first install: `App from scratch` on the phone, `apksim from scratch` in apksim: an open
+  apksim refuses to erase data, so `scripts/apksim-clean.sh` restarts it. Both erase the account sign-in and the app
+  settings: the agent runs them only on request.
+- `Release APK`, `Release bundle` and `Installer` build without checks, for yourself. Hand out only `Build release`.
 
-- `buildRelease` кладёт файлы в `build/release/` только после `checkAll`: упал тест — новой сборки нет, а в папке
-  остаётся прежняя. `-PskipTests` собирает без проверок; такую сборку никому не отдаём.
+- `buildRelease` puts files in `build/release/` only after `checkAll`: if a test failed, there is no new build, and the
+  previous one stays in the folder. `-PskipTests` builds without checks; do not give such a build to anyone.
 
-- При разработке — тесты только того, что изменили или добавили. Полный прогон (`checkAll`) — отдельный запуск, в
-  релизной сборке он обязателен (`code/testing.md` § Прогон перед сдачей).
-- Итог берём из строки `BUILD SUCCESSFUL` / `BUILD FAILED` и кода выхода самого Gradle. После `| tail` или `; tail` код
-  выхода принадлежит `tail`: сборка, которая не запустилась, выглядит успешной.
-- Java берём из Android Studio (JetBrains 25): сборка, тесты и запуск идут на ней (`gradle/gradle-daemon-jvm.properties`),
-  а без `JAVA_HOME` её находят сами `gradlew` и `gradlew.bat`. Эти строки в скриптах наши: `./gradlew wrapper` их
-  стирает, после обновления Gradle возвращаем. Сменилась версия Java в Android Studio —
-  `./gradlew updateDaemonJvm --jvm-version=<версия> --jvm-vendor=jetbrains`.
-- `Unable to locate a Java Runtime` — Android Studio стоит не в обычной папке: задаём `JAVA_HOME` на её `jbr`.
-- Ошибки компиляции правим с первой: остальные часто её следствие.
-- После правок сборки нужен Gradle sync в IDE. Если после него Gradle жалуется на модуль, которого нет, проверь
-  `settings.gradle.kts` и `.idea/gradle.xml` (`.idea` в git не лежит).
-- `allTests` и `buildRelease` — корневые задачи. `buildRelease` собирает release-APK и установщик Desktop и копирует их
-  в `build/release/` как `Wallify-<версия>.<apk|dmg|msi|deb>` (задачи `copyReleaseApk` и `copyReleaseInstaller` в
-  convention-плагинах приложений). Стандартные выходы AGP и Compose не переносим: их ищет IDE. APK берём из Artifacts
-  API (`SingleArtifact.APK`), а не по пути `build/outputs`: AGP сам свяжет копирование со сборкой. Установщик
-  собирается только под ОС, на которой запущена задача: DMG на macOS, MSI на Windows, DEB на Linux.
-- Для установщика Desktop нужен полный JDK: в Java из Android Studio нет `jpackage`. Gradle сам находит или скачивает
-  Azul 25 (`DesktopApplicationConventionPlugin`), и эта же Java попадает внутрь приложения. Больше он ни для чего
-  не нужен. Версию держим той же, что в Android Studio, и меняем вместе с ней. Установщик собирается с AppCDS (`AotMode.AppCdsAuto`), при первом закрытии приложение пишет архив классов и
-  дальше запускается быстрее. Скорость запуска меряем на втором запуске.
-- JDK проекта в Android Studio (Project Structure → SDK) — `jbr-25`, её собственный. Gradle JDK отдельно не выбираем:
-  Android Studio берёт его из `gradle/gradle-daemon-jvm.properties`.
+- During development, run only the tests of what you changed or added. A full run (`checkAll`) is a separate launch; in
+  a release build it is mandatory (`code/testing.md` § Run before handing over).
+- Take the result from the `BUILD SUCCESSFUL` / `BUILD FAILED` line and the exit code of Gradle itself. After `| tail`
+  or `; tail` the exit code belongs to `tail`: a build that did not start looks successful.
+- Java comes from Android Studio (JetBrains 25): the build, tests and launch run on it
+  (`gradle/gradle-daemon-jvm.properties`), and without `JAVA_HOME` `gradlew` and `gradlew.bat` find it themselves. Those
+  lines in the scripts are ours: `./gradlew wrapper` erases them, restore them after updating Gradle. If the Java
+  version in Android Studio changed, run `./gradlew updateDaemonJvm --jvm-version=<version> --jvm-vendor=jetbrains`.
+- `Unable to locate a Java Runtime`: Android Studio is not installed in the usual folder; set `JAVA_HOME` to its `jbr`.
+- Fix compilation errors starting from the first one: the rest are often its consequence.
+- After build changes the IDE needs a Gradle sync. If after it Gradle complains about a module that does not exist,
+  check `settings.gradle.kts` and `.idea/gradle.xml` (`.idea` is not in git).
+- `allTests` and `buildRelease` are root tasks. `buildRelease` builds the release APK and the Desktop installer and
+  copies them to `build/release/` as `Wallify-<version>.<apk|dmg|msi|deb>` (tasks `copyReleaseApk` and
+  `copyReleaseInstaller` in the convention plugins of the apps). Do not move the standard AGP and Compose outputs: the
+  IDE looks for them. Take the APK from the Artifacts API (`SingleArtifact.APK`), not by the path `build/outputs`: AGP
+  links the copy to the build itself. The installer is built only for the OS the task runs on: DMG on macOS, MSI on
+  Windows, DEB on Linux.
+- The Desktop installer needs a full JDK: the Java from Android Studio has no `jpackage`. Gradle itself finds or
+  downloads Azul 25 (`DesktopApplicationConventionPlugin`), and this same Java goes inside the app. It is needed for
+  nothing else. Keep the version the same as in Android Studio and change them together. The installer is built with
+  AppCDS (`AotMode.AppCdsAuto`): on the first close the app writes a class archive and starts faster from then on.
+  Measure startup speed on the second launch.
+- The project JDK in Android Studio (Project Structure → SDK) is `jbr-25`, its own. Do not choose the Gradle JDK
+  separately: Android Studio takes it from `gradle/gradle-daemon-jvm.properties`.
 
-## Статический анализ
+## Static analysis
 
-**detekt** ищет частые ошибки Kotlin и Compose (Compose Rules) и проверяет форматирование (ktlint, настроен как
-`.editorconfig`) по исходникам всего репозитория, без компиляции. Настройка
-— корневой `build.gradle.kts` и `config/detekt/detekt.yml`, отчёт — `build/reports/detekt/detekt.html`.
+**detekt** looks for common Kotlin and Compose mistakes (Compose Rules) and checks formatting (ktlint, configured by
+`.editorconfig`) over the sources of the whole repository, without compiling. Configuration: the root
+`build.gradle.kts` and `config/detekt/detekt.yml`, report: `build/reports/detekt/detekt.html`.
 
-- Новое замечание роняет задачу. Исправляем код; правило выключаем, только если оно спорит с правилом проекта, и
-  причину пишем рядом в `detekt.yml`.
-- `config/detekt/baseline.xml` — старые замечания. Новых туда не добавляем; исправили старое — убираем его строку.
-- Версии detekt и Compose Rules меняем вместе, по таблице совместимости (ссылка в `libs.versions.toml`). Стоит
-  альфа 2.0: стабильная 1.23 не читает синтаксис Kotlin 2.4.
-- Границы слоёв отдельно не проверяем: фича не зависит от `core:data`, и лишний импорт не скомпилируется.
+- A new finding fails the task. Fix the code; turn a rule off only if it argues with a project rule, and write the
+  reason next to it in `detekt.yml`.
+- `config/detekt/baseline.xml` holds old findings. Do not add new ones there; when you fix an old one, remove its line.
+- Change the versions of detekt and Compose Rules together, by the compatibility table (link in `libs.versions.toml`).
+  The 2.0 alpha is used: stable 1.23 does not read Kotlin 2.4 syntax.
+- Layer boundaries are not checked separately: a feature does not depend on `core:data`, and an extra import will not
+  compile.
 
-**Android Lint** ищет ошибки платформы: вызов API новее `minSdk`, лишние ресурсы, чтение анимируемого значения вне
-лямбды. Настройка — `AndroidApplicationConventionPlugin`; отчёт — `androidApp/build/reports/lint-results-release.html`.
+**Android Lint** looks for platform mistakes: calls to an API newer than `minSdk`, unused resources, reading an animated
+value outside a lambda. Configuration: `AndroidApplicationConventionPlugin`; report:
+`androidApp/build/reports/lint-results-release.html`.
 
-- Любое предупреждение роняет задачу. Ложное закрываем `@SuppressLint` на месте, с причиной в комментарии.
-- Модули проверяются через приложение и только с плагином `com.android.lint`: его подключает
-  `KmpLibraryConventionPlugin`.
+- Any warning fails the task. Silence a false one with `@SuppressLint` on the spot, with the reason in a comment.
+- Modules are checked through the app and only with the `com.android.lint` plugin: `KmpLibraryConventionPlugin` applies
+  it.
 
 ## MCP Hot Reload
 
-- `.mcp.json` в корне подключает MCP-сервер Compose Hot Reload: Claude Code сам запускает задачу
-  `:desktopApp:hotMcpServer`. Задача приходит с плагином Compose Multiplatform (Hot Reload 1.2.0+), отдельной
-  зависимости нет.
-- В конфиге полный путь задачи: короткое `hotMcpServer` совпадёт и с `hotMcpServerJvm` KMP-модулей с Compose, и
-  Gradle запустит несколько серверов.
-- Приложение запускает пользователь (`./gradlew :desktopApp:hotRun --auto`). Сервер ждёт его и подключается сам; через
-  него агент видит экран Desktop (скриншот, дерево семантики, ошибки UI, логи) и проверяет свою правку после reload.
-- Сервер работает только с Desktop: вёрстку Android он не показывает.
+- `.mcp.json` in the root connects the Compose Hot Reload MCP server: Claude Code runs the task
+  `:desktopApp:hotMcpServer` itself. The task comes with the Compose Multiplatform plugin (Hot Reload 1.2.0+), there is
+  no separate dependency.
+- The config has the full task path: the short `hotMcpServer` would also match `hotMcpServerJvm` of the KMP modules with
+  Compose, and Gradle would start several servers.
+- The user runs the app (`./gradlew :desktopApp:hotRun --auto`). The server waits for it and connects by itself; through
+  it the agent sees the Desktop screen (screenshot, semantics tree, UI errors, logs) and checks its change after reload.
+- The server works only with Desktop: it does not show the Android layout.
 
-## Android без телефона: apksim
+## Android without a phone: apksim
 
-На компьютере пользователя стоит `apksim` (Homebrew). Нет команды — предложи установить:
-`brew install --cask aglose/apksim/apksim`. Android CLI от Google (`android`) пользователь удалил: не предлагаем.
+The user's computer has `apksim` (Homebrew). If the command is missing, suggest installing it:
+`brew install --cask aglose/apksim/apksim`. The user removed Google's Android CLI (`android`): do not suggest it.
 
-**[apksim](https://github.com/aglose/apksim)** запускает наш APK прямо на Mac, без телефона и эмулятора. Проверено на
-версии 0.107.0: демо-сборка открывается за секунду-полторы, стекло рисуется, нажатия и чтение экрана через `adb`
-работают.
+**[apksim](https://github.com/aglose/apksim)** runs our APK right on the Mac, without a phone or an emulator. Checked on
+version 0.107.0: the demo build opens in a second to a second and a half, glass is drawn, taps and reading the screen
+through `adb` work.
 
 ```
 ./gradlew :androidApp:assembleBenchmark
 apksim --headless --no-network --adb 5599 androidApp/build/outputs/apk/benchmark/androidApp-benchmark.apk
-adb connect localhost:5599                                 # дальше adb -s localhost:5599 …
+adb connect localhost:5599                                 # from here on adb -s localhost:5599 …
 ```
 
-- Берём его, чтобы посмотреть экран Android и пройти сценарий, когда телефон занят или заблокирован. Показать
-  окно пользователю — `--window front` вместо `--headless`: без обоих параметров apksim ждёт в строке меню, и экрана не
-  видно. Чистый запуск — `--fresh`; в конце закрываем свой процесс.
-- Запускаем демо-сборку `benchmark`: данные в ней подставные, вход и лимит запросов не тратятся.
-- Телефон он не заменяет: скорость, вибрация, оболочка производителя, настоящая галерея — только на устройстве. Там,
-  где он ведёт себя иначе, прав телефон.
-- `EveryFunctionTest` и `EverySettingTest` на нём пока не проходят: `pm clear` не сбрасывает настройки, а итог прогона
-  обрывается ошибкой `UnsupportedEncodingException: UTF_8`. Их запускаем на телефоне.
-- В Android Studio это устройство `apksim phone`: Run открывает его, если оно закрыто, а в открытое ставит новую сборку,
-  данные приложения остаются. Debug и Apply Changes не работают. Устройство пропало или не видно окна — настраиваем
-  заново:
+- Use it to look at an Android screen and walk through a scenario when the phone is busy or locked. To show the window
+  to the user, use `--window front` instead of `--headless`: without both parameters apksim waits in the menu bar, and
+  the screen is not visible. A clean start is `--fresh`; close your own process at the end.
+- Run the demo build `benchmark`: its data is fake, the sign-in and the request limit are not spent.
+- It does not replace a phone: speed, haptics, the manufacturer's shell, the real gallery are only on a device. Where it
+  behaves differently, the phone is right.
+- `EveryFunctionTest` and `EverySettingTest` do not pass on it yet: `pm clear` does not reset settings, and the result
+  of the run breaks off with an `UnsupportedEncodingException: UTF_8` error. Run them on a phone.
+- In Android Studio it is the device `apksim phone`: Run opens it if it is closed, and installs the new build into an
+  open one, the app data stays. Debug and Apply Changes do not work. If the device is gone or the window is not visible,
+  set it up again:
   ```
   apksim config set wallify --window front
   apksim avd install --config wallify androidApp/build/outputs/apk/debug/androidApp-debug.apk
   ```
-- `apksim serve` и `apksim beam` открывают приложение другим людям: только по просьбе пользователя.
+- `apksim serve` and `apksim beam` open the app to other people: only at the user's request.
 
-## Карта кода (Graphify)
+## Code map (Graphify)
 
-- `.mcp.json` подключает `graphify-local` — бесплатный открытый Graphify (Apache 2.0). Он работает на своём компьютере,
-  без аккаунта, ключей и ИИ: код никуда не отправляется. Нужен только `uv`, сам инструмент он скачивает при первом
-  запуске.
-- Карта (`graphify-out/`) строится при запуске сервера за несколько секунд и в git не лежит. После больших правок в той
-  же сессии обновляем её сами:
+- `.mcp.json` connects `graphify-local`, the free open-source Graphify (Apache 2.0). It works on your own computer,
+  without an account, keys or AI: the code is not sent anywhere. Only `uv` is needed, it downloads the tool itself on
+  the first launch.
+- The map (`graphify-out/`) is built when the server starts, in a few seconds, and is not in git. After large changes in
+  the same session update it yourself:
   ```
   uvx --from "graphifyy[mcp]==0.9.133" graphify update .
   ```
-- Спрашиваем у неё, кто вызывает функцию, что заденет правка (`affected`) и как связаны два класса. Новый синтаксис
-  Kotlin она разбирает не весь: «не найдено» перепроверяем поиском по коду.
-- Ошибки в pull request карта не ищет. Их проверяет `/code-review <номер PR>` в Claude Code; облачным Graphify не
-  пользуемся.
-- Версия закреплена в `.mcp.json` и здесь: меняем их вместе.
+- Ask it who calls a function, what a change will affect (`affected`) and how two classes are connected. It does not
+  parse all of the new Kotlin syntax: double-check "not found" with a code search.
+- The map does not look for errors in pull requests. `/code-review <PR number>` in Claude Code checks them; we do not
+  use cloud Graphify.
+- The version is pinned in `.mcp.json` and here: change them together.

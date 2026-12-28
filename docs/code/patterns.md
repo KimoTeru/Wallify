@@ -1,86 +1,87 @@
-# Паттерны
+# Patterns
 
-Какой паттерн решает какую проблему и как он выглядит в этом проекте. Читаем перед тем, как завести новый класс,
-интерфейс или базовый тип.
+Which pattern solves which problem and how it looks in this project. Read before you create a new class, interface or
+base type.
 
 Related: `code/quality.md`, `architecture/layers.md`, `code/presentation.md`.
 
-## Как выбирать
+## How to choose
 
-1. Сначала проблема, потом паттерн. Проблему не назвать одной фразой — паттерн не нужен.
-2. Средство Kotlin важнее схемы из книги: лямбда вместо интерфейса с одним методом, `sealed` вместо иерархии состояний,
-   именованные аргументы вместо билдера, `by` вместо обёртки руками.
-3. В проекте уже решено похожее — берём ту же форму (столбец «Образец»), второй способ рядом не заводим.
-4. Паттерна в проекте ещё нет или он добавляет слой — сначала предложить пользователю (`code/quality.md` § Порядок
-   работы).
-5. Имя паттерна в имени класса ставим, когда оно помогает (`HttpClientFactory`); `XxxManager` и `XxxHelper` без смысла
-   не пишем.
+1. The problem first, then the pattern. You cannot name the problem in one sentence: no pattern is needed.
+2. A Kotlin tool matters more than a scheme from a book: a lambda instead of an interface with one method, `sealed`
+   instead of a hierarchy of states, named arguments instead of a builder, `by` instead of a wrapper by hand.
+3. Something similar is already solved in the project: take the same form (column "Reference"), do not add a second way
+   next to it.
+4. The pattern is not in the project yet or it adds a layer: propose it to the user first (`code/quality.md` § Order of
+   work).
+5. Put the pattern name into the class name when it helps (`HttpClientFactory`); do not write `XxxManager` and
+   `XxxHelper` without meaning.
 
-## Архитектурные
+## Architectural
 
-| Паттерн | Когда | Образец |
+| Pattern | When | Reference |
 |---|---|---|
-| Repository | Любой доступ к данным из фичи | `CollectionRepository` и `CollectionRepositoryImpl` |
-| Data source | Один источник: API, DataStore | `PhotoRemoteDataSource`, `DataStoreUserSettingsDataSource` |
-| Use case | Логика нужна нескольким экранам или это больше одного вызова. Однострочную обёртку не заводим | `ObserveUserSettingsUseCase` |
-| Однонаправленный поток (MVI) | Каждый экран: `UiEvent` → `Logic` → `UiState` | `feature/random` |
-| Внедрение зависимостей | Каждый класс с зависимостями, через конструктор (`code/di.md`) | `PhotoLogic` |
-| Маппер | Граница слоёв; функция-расширение в файле модели | `XxxResponse.toDomain()`, `XxxEntity.toDomain()` |
-| Единый источник правды | Данные бэкенда: сеть пишет в базу, экран читает базу | `CacheLoader`, `ListRemoteMediator` |
-| Результат вместо исключения | Операция, которая может упасть | `Response`, `ApiFailure` |
+| Repository | Any access to data from a feature | `CollectionRepository` and `CollectionRepositoryImpl` |
+| Data source | One source: API, DataStore | `PhotoRemoteDataSource`, `DataStoreUserSettingsDataSource` |
+| Use case | Several screens need the logic or it is more than one call. Do not add a one-line wrapper | `ObserveUserSettingsUseCase` |
+| One-way flow (MVI) | Every screen: `UiEvent` → `Logic` → `UiState` | `feature/random` |
+| Dependency injection | Every class with dependencies, through the constructor (`code/di.md`) | `PhotoLogic` |
+| Mapper | A layer boundary; an extension function in the model file | `XxxResponse.toDomain()`, `XxxEntity.toDomain()` |
+| Single source of truth | Backend data: the network writes to the database, the screen reads the database | `CacheLoader`, `ListRemoteMediator` |
+| Result instead of an exception | An operation that can fail | `Response`, `ApiFailure` |
 
-## Порождающие
+## Creational
 
-| Паттерн | Когда | Как у нас |
+| Pattern | When | How we do it |
 |---|---|---|
-| Фабричный метод | Создание требует правил или имени | функция `of` в `companion object`: `ResponseErrorType.of` |
-| Фабрика | Объект собирается из нескольких зависимостей или в разных видах | `HttpClientFactory` (`create`, `createPlain`) |
-| Абстрактная фабрика | Семейство объектов зависит от платформы | `expect`/`actual`: `DatabaseBuilder` |
-| Билдер | Много шагов или вложенная структура | именованные аргументы со значениями по умолчанию; для вложенного — DSL библиотеки (`HttpClient { … }`), `buildList`. Свой класс `Builder` для модели не пишем |
-| Одиночка | Один экземпляр на приложение | `@Singleton` Koin. `object` — только без состояния (`EndpointTemplates`) |
-| Прототип | Изменённая копия | `data class` и `copy()` |
+| Factory method | Creation needs rules or a name | function `of` in a `companion object`: `ResponseErrorType.of` |
+| Factory | An object is assembled from several dependencies or in different kinds | `HttpClientFactory` (`create`, `createPlain`) |
+| Abstract factory | A family of objects depends on the platform | `expect`/`actual`: `DatabaseBuilder` |
+| Builder | Many steps or a nested structure | named arguments with default values; for nesting, the library DSL (`HttpClient { … }`), `buildList`. Do not write your own `Builder` class for a model |
+| Singleton | One instance per app | `@Singleton` of Koin. `object` only without state (`EndpointTemplates`) |
+| Prototype | A changed copy | `data class` and `copy()` |
 
-## Структурные
+## Structural
 
-| Паттерн | Когда | Как у нас |
+| Pattern | When | How we do it |
 |---|---|---|
-| Адаптер | Чужой или платформенный API под свой интерфейс | `AuthBrowser`: `AndroidAuthBrowser`, `JvmAuthBrowser` |
-| Фасад | Скрыть несколько источников за простым вызовом | репозиторий; `handleResponse` базовой логики |
-| Декоратор | Добавить поведение, не меняя класс | `OpenEndPagingSource` вокруг источника Room; цепочка `Modifier` |
-| Компоновщик | Дерево из однотипных частей | Composable со слотом `content` |
-| Заместитель | Отложить дорогой объект | `by lazy`, `Lazy<T>` в конструкторе |
-| Приспособленец | Один неизменяемый объект на всех | `AppIcons`, токены темы |
-| Мост | Две независимые оси изменений | два параметра вместо наследования: `GlassLevel` и материал стекла |
-| Тип-обёртка | Два объекта одного типа путаются в графе | `DownloadHttpClient` |
+| Adapter | Someone else's or a platform API under your own interface | `AuthBrowser`: `AndroidAuthBrowser`, `JvmAuthBrowser` |
+| Facade | Hide several sources behind a simple call | a repository; `handleResponse` of the base logic |
+| Decorator | Add behavior without changing the class | `OpenEndPagingSource` around the Room source; a `Modifier` chain |
+| Composite | A tree of parts of the same kind | A composable with a `content` slot |
+| Proxy | Postpone an expensive object | `by lazy`, `Lazy<T>` in the constructor |
+| Flyweight | One immutable object for everyone | `AppIcons`, theme tokens |
+| Bridge | Two independent axes of change | two parameters instead of inheritance: `GlassLevel` and the glass material |
+| Wrapper type | Two objects of one type get mixed up in the graph | `DownloadHttpClient` |
 
-## Поведенческие
+## Behavioral
 
-| Паттерн | Когда | Как у нас |
+| Pattern | When | How we do it |
 |---|---|---|
-| Наблюдатель | Данные меняются со временем | `StateFlow`, `Flow` из Room; `CurrentUserSync` |
-| Состояние | Состояния исключают друг друга | `sealed interface`: `Resource`, `ApiFailure` |
-| Стратегия | Алгоритм выбирает вызывающий | параметр-лямбда (`fetch`, `toDomain` в `CacheLoader.pager`) или `enum` с функцией (`forQuality`) |
-| Команда | Действие передаётся как данные | `UiEvent`; `onAction` в `NotifierModel` |
-| Шаблонный метод | Общий порядок шагов, разный один шаг | `SuspendUseCase.execute`. Новый базовый класс — только после обсуждения |
-| Цепочка обязанностей | Запрос проходит через независимые обработчики | плагины Ktor (`plugin/` в `core:network`) |
-| Посредник | Участники не должны знать друг о друге | граф навигации: экран зовёт колбэк и не знает, куда ведёт переход |
-| Хранитель | Восстановить состояние | `rememberSaveable` с `Saver` (`rememberPhotoGridState`), сериализуемый `Config` |
-| Итератор | Обход без знания об устройстве | `Flow`, `PagingData`, последовательности Kotlin |
-| Посетитель | Разные действия над закрытым набором типов | `when` по `sealed` без `else` |
-| Интерпретатор | Свой язык выражений | не используем |
+| Observer | Data changes over time | `StateFlow`, a `Flow` from Room; `CurrentUserSync` |
+| State | States exclude each other | `sealed interface`: `Resource`, `ApiFailure` |
+| Strategy | The caller chooses the algorithm | a lambda parameter (`fetch`, `toDomain` in `CacheLoader.pager`) or an `enum` with a function (`forQuality`) |
+| Command | An action is passed as data | `UiEvent`; `onAction` in `NotifierModel` |
+| Template method | A shared order of steps, one step differs | `SuspendUseCase.execute`. A new base class only after a discussion |
+| Chain of responsibility | A request passes through independent handlers | Ktor plugins (`plugin/` in `core:network`) |
+| Mediator | Participants must not know about each other | the navigation graph: a screen calls a callback and does not know where the transition leads |
+| Memento | Restore state | `rememberSaveable` with a `Saver` (`rememberPhotoGridState`), a serializable `Config` |
+| Iterator | Traversal without knowing the structure | `Flow`, `PagingData`, Kotlin sequences |
+| Visitor | Different actions over a closed set of types | `when` over `sealed` without `else` |
+| Interpreter | Your own expression language | not used |
 
-## Чего не делаем
+## What we do not do
 
-- Интерфейс с единственной реализацией внутри одного модуля. Он нужен на границе слоя, для платформ или для фейка в
-  тесте.
-- `BaseXxx` ради двух общих строк: выносим функцию.
-- Флаг `isXxxMode`, который меняет половину функции: это две функции.
-- Класс-сборник `Utils` и `Manager` на все случаи.
-- Шину событий на всё приложение: связь видна только через колбэк, поток или репозиторий.
-- Локатор сервисов (`KoinPlatform.getKoin().get()`) вне `main()`.
+- An interface with a single implementation inside one module. It is needed at a layer boundary, for platforms or for a
+  fake in a test.
+- A `BaseXxx` for the sake of two shared lines: extract a function.
+- An `isXxxMode` flag that changes half of a function: these are two functions.
+- A catch-all `Utils` class and a `Manager` for every case.
+- An event bus for the whole app: a connection is visible only through a callback, a flow or a repository.
+- A service locator (`KoinPlatform.getKoin().get()`) outside `main()`.
 
-## Источники
+## Sources
 
-- [Каталог паттернов](https://refactoring.guru/design-patterns/catalog) — проблема и схема каждого паттерна.
-- [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) — фабричные функции, значения по
-  умолчанию, `sealed`.
+- [Patterns catalog](https://refactoring.guru/design-patterns/catalog): the problem and the scheme of each pattern.
+- [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html): factory functions, default values,
+  `sealed`.

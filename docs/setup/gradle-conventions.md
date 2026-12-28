@@ -1,126 +1,129 @@
-# Gradle: convention-плагины, версии, модули
+# Gradle: convention plugins, versions, modules
 
-Как устроена сборка и что делать при правке `*.gradle.kts`. Относится ко всему репозиторию.
+How the build is set up and what to do when editing `*.gradle.kts`. Applies to the whole repository.
 
 Related: `setup/commands.md`, `architecture/overview.md`.
 
-## Правила
+## Rules
 
-1. Версии и координаты библиотек — только в `gradle/libs.versions.toml`. В `build.gradle.kts` модулей — только
-   `libs.*` и `projects.*`; строк вида `"group:name:1.0"` нет.
-2. Общая настройка модулей — в `build-logic/convention` (плагины `wallify.*`), а не копипастой в модулях. Модуль
-   подключает плагин через `alias(libs.plugins.wallify.…)`.
-3. `repositories {}` в модулях запрещены: репозитории объявлены в `settings.gradle.kts`, и с чужим репозиторием сборка
-   падает (`FAIL_ON_PROJECT_REPOS`).
-4. Зависимости между модулями — type-safe accessors: `projects.core.common`, `projects.core.designSystem`
-   (дефис в имени модуля → camelCase), а не `project(":core:common")`. Цена известна и принята: добавленный или
-   переименованный модуль перекомпилирует все скрипты сборки (12–30 секунд вместо 3).
-5. Версию Kotlin, Compose Multiplatform и AGP меняют только вместе и только по просьбе пользователя.
-6. Release-сборка Android идёт через R8 (`isMinifyEnabled`, `isShrinkResources` в `wallify.android.application`):
-   без него Compose заметно медленнее. Плавность и рывки меряем только на release. Свои правила R8 — в
-   `androidApp/proguard-rules.pro` и только под то, о чём сообщил R8 (`missing_rules.txt`) или что упало на release:
-   библиотеки приносят свои. Исключение — `-assumenosideeffects` для `log` из `core:common`: он убирает лог из
-   release и стоит в правилах обоих приложений (`code/code-style.md` § Прочее). Правило узкое (класс и член, а не
-   `-keep class lib.** { *; }`): широкий `-keep` выключает оптимизацию библиотеки. Перед новым правилом смотрим, нет ли его уже в jar библиотеки
-   (`META-INF/proguard`, `META-INF/com.android.tools`).
-   Приложение нигде не публикуется, поэтому release подписан debug-ключом (`wallify.android.application`): APK
-   ставится как есть, своего keystore и паролей в сборке нет. Поверх APK, собранного на другой машине (там свой
-   `~/.android/debug.keystore`), обновление не встанет — сначала удалить старое.
-7. Desktop собирается через ProGuard задачами `…Release…` (`packageReleaseDmg`, `runRelease`); правила —
-   `desktopApp/proguard-rules.pro` (`wallify.desktop.application`), имена не обфусцируем. Правила библиотек здесь
-   применяются не гарантированно, поэтому нужные (ServiceLoader, JNI, сериализация, protobuf DataStore) скопированы
-   в файл из jar текущих версий: обновили библиотеку — сверяем её правила. Библиотеки только сжимаем, без оптимизации:
-   она портит их классы, и приложение закрывается при запуске. Тесты и успешная сборка этого не видят, поэтому после
-   правки правил или обновления библиотеки открываем `./gradlew :desktopApp:runReleaseDistributable`. Имя пакета — `ProjectConfig.APP_NAME`
-   (так приложение называется в системе), идентификатор macOS — `bundleID = APPLICATION_ID`. На Windows пункт в «Пуске» даёт `menu = true`, а
-   обновление поверх старой версии — `upgradeUuid`, выведенный из `APPLICATION_ID` (`UUID.nameUUIDFromBytes`):
-   сменится id — Windows перестанет считать новую версию обновлением. На Linux пункт в
-   меню приложений даёт `shortcut = true`. Пакеты (DMG, MSI, DEB) не
-   подписываются: подпись macOS и Windows требует платных сертификатов, а приложение не публикуется. DMG, собранный на
-   этом же Mac, открывается без предупреждений; скачанный (из CI) macOS блокирует при первом запуске — «Системные
-   настройки → Конфиденциальность и безопасность → Всё равно открыть» или `xattr -dr com.apple.quarantine` на `.app`.
+1. Library versions and coordinates only in `gradle/libs.versions.toml`. In module `build.gradle.kts` files only
+   `libs.*` and `projects.*`; there are no strings like `"group:name:1.0"`.
+2. Shared module configuration goes in `build-logic/convention` (the `wallify.*` plugins), not copy-pasted into modules.
+   A module applies a plugin through `alias(libs.plugins.wallify.…)`.
+3. `repositories {}` in modules is forbidden: repositories are declared in `settings.gradle.kts`, and the build fails on
+   a foreign repository (`FAIL_ON_PROJECT_REPOS`).
+4. Dependencies between modules use type-safe accessors: `projects.core.common`, `projects.core.designSystem`
+   (a hyphen in a module name → camelCase), not `project(":core:common")`. The price is known and accepted: an added or
+   renamed module recompiles all build scripts (12–30 seconds instead of 3).
+5. Change the versions of Kotlin, Compose Multiplatform and AGP only together and only at the user's request.
+6. The Android release build goes through R8 (`isMinifyEnabled`, `isShrinkResources` in `wallify.android.application`):
+   without it Compose is noticeably slower. Measure smoothness and jank only on release. Our own R8 rules go in
+   `androidApp/proguard-rules.pro` and only for what R8 reported (`missing_rules.txt`) or what crashed on release:
+   libraries bring their own. The exception is `-assumenosideeffects` for `log` from `core:common`: it removes the log
+   from release and is in the rules of both apps (`code/code-style.md` § Other). A rule is narrow (class and member, not
+   `-keep class lib.** { *; }`): a wide `-keep` turns off optimization of the library. Before a new rule, check whether
+   it is already in the library's jar (`META-INF/proguard`, `META-INF/com.android.tools`).
+   The app is not published anywhere, so release is signed with the debug key (`wallify.android.application`): the APK
+   installs as is, the build has no keystore of its own and no passwords. It will not install as an update over an APK
+   built on another machine (which has its own `~/.android/debug.keystore`): remove the old one first.
+7. Desktop is built through ProGuard by the `…Release…` tasks (`packageReleaseDmg`, `runRelease`); the rules are in
+   `desktopApp/proguard-rules.pro` (`wallify.desktop.application`), names are not obfuscated. Library rules are not
+   guaranteed to apply here, so the needed ones (ServiceLoader, JNI, serialization, protobuf DataStore) are copied into
+   the file from the jars of the current versions: after updating a library, check its rules. Libraries are only shrunk,
+   not optimized: optimization breaks their classes, and the app closes at startup. Tests and a successful build do not
+   see this, so after changing rules or updating a library open `./gradlew :desktopApp:runReleaseDistributable`. The
+   package name is `ProjectConfig.APP_NAME` (this is what the app is called in the system), the macOS identifier is
+   `bundleID = APPLICATION_ID`. On Windows `menu = true` gives a Start menu entry, and `upgradeUuid`, derived from
+   `APPLICATION_ID` (`UUID.nameUUIDFromBytes`), gives an update over the old version: if the id changes, Windows stops
+   treating the new version as an update. On Linux `shortcut = true` gives an entry in the applications menu. Packages
+   (DMG, MSI, DEB) are not signed: macOS and Windows signing needs paid certificates, and the app is not published. A
+   DMG built on this same Mac opens without warnings; a downloaded one (from CI) is blocked by macOS on first launch:
+   "System Settings → Privacy & Security → Open Anyway" or `xattr -dr com.apple.quarantine` on the `.app`.
 
-8. Debug есть только у приложения Android (запуск из Android Studio, превью) и у задач `run` и `hotRun` Desktop. У
-   модулей KMP и JVM вариант один, он и идёт в релиз: `debugImplementation` и `BuildConfig.DEBUG` в них нет. `checkAll` и
-   `buildRelease` отладочный вариант не собирают: Lint проверяет release. Новую проверку подключаем так же, а после
-   правки смотрим `./gradlew buildRelease --dry-run`: задач `…Debug…` там нет, кроме `stripReleaseDebugSymbols`.
-9. Модуль и плагин не читают и не настраивают другой проект (правила изолированных проектов Gradle).
-   Нет `subprojects { … }`, `allprojects { … }`, `rootProject.layout`, `tasks` чужого модуля. Общее настраивает плагин
-   `wallify.*` внутри самого модуля, папку репозитория даёт `isolated.rootProject.projectDirectory`, на чужую задачу
-   ссылаемся путём (`dependsOn(":androidApp:lintRelease")`). Сам режим выключен: он берёт на 0,2 ГБ памяти больше, а
-   времени на нашем числе модулей не экономит. После правки плагинов проверяем, что сборка к нему готова:
-   `./gradlew checkAll --dry-run -Dorg.gradle.isolated-projects=true`.
-10. Product flavors не заводим: IDE видит только выбранный вариант, и синхронизация дольше. Нужна вторая версия
-    приложения — отдельный модуль приложения поверх общих.
-11. Память сборки важнее её скорости: на компьютере 16 ГБ. Кучу, число потоков и параллельность в `gradle.properties`
-    увеличиваем только с замером пика памяти полной сборки, а не потому, что так советует гайд.
+8. Debug exists only for the Android app (running from Android Studio, previews) and for the Desktop `run` and `hotRun`
+   tasks. KMP and JVM modules have one variant, and it is the one that goes into release: there is no
+   `debugImplementation` or `BuildConfig.DEBUG` in them. `checkAll` and `buildRelease` do not build the debug variant:
+   Lint checks release. Add a new check the same way, and after the change look at `./gradlew buildRelease --dry-run`:
+   there are no `…Debug…` tasks there, except `stripReleaseDebugSymbols`.
+9. A module or plugin does not read or configure another project (the rules of Gradle isolated projects).
+   No `subprojects { … }`, `allprojects { … }`, `rootProject.layout`, `tasks` of another module. Shared things are
+   configured by a `wallify.*` plugin inside the module itself, `isolated.rootProject.projectDirectory` gives the
+   repository folder, refer to another module's task by path (`dependsOn(":androidApp:lintRelease")`). The mode itself
+   is off: it takes 0.2 GB more memory and saves no time with our number of modules. After changing plugins, check that
+   the build is ready for it: `./gradlew checkAll --dry-run -Dorg.gradle.isolated-projects=true`.
+10. Do not add product flavors: the IDE sees only the selected variant, and sync takes longer. If a second version of
+    the app is needed, make a separate app module on top of the shared ones.
+11. Build memory matters more than build speed: the computer has 16 GB. Increase the heap, the number of threads and
+    parallelism in `gradle.properties` only with a measurement of the memory peak of a full build, not because a guide
+    advises it.
 
-## Convention-плагины
+## Convention plugins
 
-| Плагин | Для чего |
+| Plugin | What it is for |
 |---|---|
-| `wallify.kmp.library` | KMP-библиотека: таргеты Android (KMP-library) и JVM, `namespace` из пути модуля без дефисов (`:core:design-system` → `org.kimoteru.wallify.core.designsystem`), `commonTest` с `kotlin-test` |
-| `wallify.compose` | Compose Multiplatform и compiler plugin, базовые Compose-зависимости |
-| `wallify.feature` | `kmp.library` + `compose` + serialization + Decompose, Koin и его компиляторный плагин, `common`, `model`, `domain`, `design-system`, `resources`, `presentation`; `commonTest` с `core:testing` и `kotlinx-coroutines-test`, `jvmTest` с нативной библиотекой Compose (без неё `getString` в тесте логики падает) |
-| `wallify.api.config` | Генерирует `ApiBuildConfig` (два обязательных ключа бэкенда `API_ACCESS_KEY`, `API_SECRET_KEY`) из `local.properties` или окружения; без ключей падает уже Gradle Sync; подключён в `core:network` |
-| `wallify.android.application` | Android-приложение: SDK, Compose, граф Koin |
-| `wallify.desktop.application` | Desktop-приложение: JVM, окно, пакеты, граф Koin |
-| `wallify.android.benchmark` | Модуль замеров `benchmark`: `com.android.test`, Macrobenchmark поверх `androidApp` |
+| `wallify.kmp.library` | KMP library: Android (KMP-library) and JVM targets, `namespace` from the module path without hyphens (`:core:design-system` → `org.kimoteru.wallify.core.designsystem`), `commonTest` with `kotlin-test` |
+| `wallify.compose` | Compose Multiplatform and the compiler plugin, basic Compose dependencies |
+| `wallify.feature` | `kmp.library` + `compose` + serialization + Decompose, Koin and its compiler plugin, `common`, `model`, `domain`, `design-system`, `resources`, `presentation`; `commonTest` with `core:testing` and `kotlinx-coroutines-test`, `jvmTest` with the native Compose library (without it `getString` in a logic test fails) |
+| `wallify.api.config` | Generates `ApiBuildConfig` (two mandatory backend keys `API_ACCESS_KEY`, `API_SECRET_KEY`) from `local.properties` or the environment; without the keys Gradle Sync already fails; applied in `core:network` |
+| `wallify.android.application` | Android app: SDK, Compose, Koin graph |
+| `wallify.desktop.application` | Desktop app: JVM, window, packages, Koin graph |
+| `wallify.android.benchmark` | The `benchmark` module: `com.android.test`, Macrobenchmark on top of `androidApp` |
 
-Оба приложения получают граф Koin из `applyAppGraph()` (`build-logic/.../AppGraph.kt`): плагин компилятора, `koin-core`,
-`koin-annotations` и зависимости на все модули с привязками.
+Both apps get the Koin graph from `applyAppGraph()` (`build-logic/.../AppGraph.kt`): the compiler plugin, `koin-core`,
+`koin-annotations` and dependencies on all modules with bindings.
 
-Код лежит в папках прямо под `build-logic/convention/src/main/kotlin`, пакет —
-`org.kimoteru.wallify.buildlogic.<папка>`:
+The code is in folders right under `build-logic/convention/src/main/kotlin`, the package is
+`org.kimoteru.wallify.buildlogic.<folder>`:
 
-| Папка | Что лежит |
+| Folder | What is in it |
 |---|---|
-| `plugin/` | Сами convention-плагины (`*ConventionPlugin`); их классы указаны в `convention/build.gradle.kts` |
-| `task/` | Gradle-задачи (`GenerateApiConfigTask`) |
-| `config/` | Константы сборки (`ProjectConfig`, `PluginIds`) |
-| `extension/` | Расширения над `Project` и `DependencyHandler` (каталог версий, `localSecret`, `implementation`) |
-| `graph/` | Граф модулей приложений (`AppGraph.kt`, `graphProjects`) |
+| `plugin/` | The convention plugins themselves (`*ConventionPlugin`); their classes are listed in `convention/build.gradle.kts` |
+| `task/` | Gradle tasks (`GenerateApiConfigTask`) |
+| `config/` | Build constants (`ProjectConfig`, `PluginIds`) |
+| `extension/` | Extensions on `Project` and `DependencyHandler` (version catalog, `localSecret`, `implementation`) |
+| `graph/` | The module graph of the apps (`AppGraph.kt`, `graphProjects`) |
 
-Новый плагин — в `plugin/`, регистрация в `gradlePlugin { … }` с полным именем класса.
+A new plugin goes in `plugin/`, registered in `gradlePlugin { … }` with the full class name.
 
-Сломанная в плагине зависимость ломает все модули сразу: правишь плагин — перечитай, кого он затрагивает.
+A broken dependency in a plugin breaks all modules at once: when you edit a plugin, reread whom it affects.
 
-## Новый модуль
+## New module
 
-1. Папка `core/<name>` или `feature/<name>` с `build.gradle.kts`, где подключён `wallify.kmp.library` (для фичи —
-   `wallify.feature`) и только модульные зависимости.
-2. `include(":core:<name>")` в `settings.gradle.kts`.
-3. Исходники в `src/commonMain/kotlin/org/kimoteru/wallify/core/<name>/` (для фичи — `.../feature/<name>/`);
-   платформенные — `androidMain` / `jvmMain`.
-4. Корневой Koin-класс `XxxModule` (`@Module @Configuration @ComponentScan`) и модуль в списке
-   `graphProjects` в `build-logic/.../AppGraph.kt`, иначе граф его не увидит (`code/di.md`).
-5. Строка в графе `architecture/overview.md`, если модуль новый по смыслу.
-6. `README.md` модуля с графами связей и устройства (`docs/README.md` § Где лежит документация, образец —
-   `core/data/README.md`).
+1. A folder `core/<name>` or `feature/<name>` with a `build.gradle.kts` that applies `wallify.kmp.library` (for a
+   feature, `wallify.feature`) and has only module dependencies.
+2. `include(":core:<name>")` in `settings.gradle.kts`.
+3. Sources in `src/commonMain/kotlin/org/kimoteru/wallify/core/<name>/` (for a feature, `.../feature/<name>/`);
+   platform ones in `androidMain` / `jvmMain`.
+4. A root Koin class `XxxModule` (`@Module @Configuration @ComponentScan`) and the module in the `graphProjects` list in
+   `build-logic/.../AppGraph.kt`, otherwise the graph will not see it (`code/di.md`).
+5. A line in the graph of `architecture/overview.md`, if the module is new in meaning.
+6. A `README.md` of the module with graphs of its connections and structure (`docs/README.md` § Where the documentation
+   lives, reference: `core/data/README.md`).
 
-## api и implementation
+## api and implementation
 
-- Если тип из зависимости виден в публичном API модуля (параметр, возвращаемое значение, супертип), зависимость
-  объявляется как `api`. Иначе потребитель получает `Cannot access class …`.
-- Так сделано, например, для корутин в `core:common`, `core:common` в `core:domain`, `okio` в `core:storage`,
-  `androidx.datastore` в `core:datastore`, Room, `room-paging`, `paging-common` и `core:model` в `core:database`
-  (в DAO `PagingSource`, в сущностях и мапперах модели), Ktor client, `core:common` и `core:model` в `core:network`,
-  `paging-common` в `core:common`, `paging-compose` в `core:design-system`, `core:platform` в `core:presentation`
-  (`intentNavigator` базовой логики).
-- Всё остальное — `implementation`.
-- Зависимость, которую библиотека находит только в рантайме (Coil берёт сетевой загрузчик через `ServiceLoader`:
-  `coil-network-ktor` и движок `ktor-client-okhttp`), не относится к коду модуля, где ею пользуются косвенно, и
-  подключается в приложениях (`androidApp`, `desktopApp`), а не в `core:design-system`.
+- If a type from a dependency is visible in the public API of a module (parameter, return value, supertype), declare the
+  dependency as `api`. Otherwise the consumer gets `Cannot access class …`.
+- This is done, for example, for coroutines in `core:common`, `core:common` in `core:domain`, `okio` in `core:storage`,
+  `androidx.datastore` in `core:datastore`, Room, `room-paging`, `paging-common` and `core:model` in `core:database`
+  (`PagingSource` in the DAOs, models in entities and mappers), Ktor client, `core:common` and `core:model` in
+  `core:network`, `paging-common` in `core:common`, `paging-compose` in `core:design-system`, `core:platform` in
+  `core:presentation` (`intentNavigator` of the base logic).
+- Everything else is `implementation`.
+- A dependency that a library finds only at runtime (Coil takes its network loader through `ServiceLoader`:
+  `coil-network-ktor` and the `ktor-client-okhttp` engine) does not belong to the code of a module where it is used
+  indirectly, and is added in the apps (`androidApp`, `desktopApp`), not in `core:design-system`.
 
 ## Compose Resources
 
-- Все ресурсы лежат в одном модуле `core:resources`, в `src/commonMain/composeResources/`. Его `build.gradle.kts`
-  содержит `compose.resources { publicResClass = true }`, поэтому `Res` публичный.
-- В `core:resources` включено `kotlin { android { androidResources.enable = true } }`: без него плагин
-  `com.android.kotlin.multiplatform.library` не кладёт ресурсы Compose в приложение, и на Android первый же
-  `stringResource` падает с `MissingResourceException`. Это нужно каждому KMP-модулю, у которого есть
-  `composeResources` (у нас такой один).
-- Пакет класса `Res` задаёт плагин `wallify.compose`: `<namespace модуля>.generated.resources`, для `core:resources`
-  это `org.kimoteru.wallify.core.resources.generated.resources`. В других модулях блок `compose.resources` не нужен.
-- Модуль, которому нужны ресурсы, подключает `projects.core.resources`; фичи получают его от `wallify.feature`
+- All resources are in one module, `core:resources`, in `src/commonMain/composeResources/`. Its `build.gradle.kts`
+  contains `compose.resources { publicResClass = true }`, so `Res` is public.
+- `core:resources` has `kotlin { android { androidResources.enable = true } }` turned on: without it the
+  `com.android.kotlin.multiplatform.library` plugin does not put Compose resources into the app, and on Android the very
+  first `stringResource` fails with `MissingResourceException`. Every KMP module that has `composeResources` needs this
+  (we have one such module).
+- The package of the `Res` class is set by the `wallify.compose` plugin: `<module namespace>.generated.resources`, for
+  `core:resources` it is `org.kimoteru.wallify.core.resources.generated.resources`. Other modules do not need the
+  `compose.resources` block.
+- A module that needs resources adds `projects.core.resources`; features get it from `wallify.feature`
   (`code/resources.md`).

@@ -1,75 +1,75 @@
-# Конфигурация и секреты
+# Configuration and secrets
 
-Где лежат адрес бэкенда, ключи доступа и как они попадают в приложение. Ключи в git не попадают никогда.
+Where the backend address and access keys live and how they get into the app. Keys never get into git.
 
-Related: `architecture/data.md` § Сеть, `setup/gradle-conventions.md`.
+Related: `architecture/data.md` § Network, `setup/gradle-conventions.md`.
 
-## Правила
+## Rules
 
-1. Адрес бэкенда публичный и встроен в код: константа `API_BASE_URL` в `apiNetworkConfig`. Через сборку и
-   `local.properties` он не настраивается.
-2. Ключи бэкенда не пишем в код, `gradle.properties`, README и тесты. Источники — `local.properties` (в `.gitignore`)
-   и переменные окружения.
-3. В тестах используем вымышленный хост (`https://api.example.com/`) и фейковые ключи.
-4. Оба ключа — ключ доступа и секретный ключ — обязательны, значений по умолчанию нет. Проверка — при настройке
-   проекта (плагин `wallify.api.config`), а не в задаче: без любого из ключей падает уже Gradle Sync, и человек,
-   впервые открывший проект, сразу видит, чего не хватает. Цена — без ключей не работает ни одна задача Gradle, в
-   том числе тесты и `clean`; в CI ключи задаются переменными окружения. Пустую строку вместо ключа не подставляем.
-   Ошибка — `GradleException` с полным текстом: каких значений нет, пример строк для `local.properties` и ссылка на
-   этот док.
-5. Ключ доступа уходит в статический заголовок авторизации (`apiNetworkConfig`). Секретный ключ в запросы не попадает:
-   он нужен только там, где пользовательская авторизация обменивается на токен, и приходит туда как `ApiCredentials`
-   из `core:network`. Его и ключ доступа не логируем: `ApiCredentials.toString()` значения скрывает.
-6. Ключи вшиваются в сборку, поэтому их можно извлечь из готового приложения. Бэкенд требует держать их
-   конфиденциальными: для публичного релиза запросы с ключами переносим на собственный прокси, а в приложении
-   оставляем только адрес прокси.
-7. Токен пользователя — такой же секрет: в логи, отчёты об ошибках, примеры и тесты он не попадает. Резервные копии
-   выключены (`allowBackup="false"`, `data_extraction_rules`): новый файл с данными пользователя в них не добавляем.
-8. Новое секретное значение добавляется так же, как существующие: `localSecret(name, default)` в
-   `build-logic` → `GenerateApiConfigTask` → константа в `ApiBuildConfig` → привязка в `NetworkModule`. Приложения
-   значения не передают. Если значение обязательное, его имя добавляется в
-   `checkRequiredKeys` в `ApiConfigConventionPlugin`.
+1. The backend address is public and built into the code: the constant `API_BASE_URL` in `apiNetworkConfig`. It is not
+   configured through the build or `local.properties`.
+2. Do not write backend keys in code, `gradle.properties`, README or tests. The sources are `local.properties` (in
+   `.gitignore`) and environment variables.
+3. Tests use a made-up host (`https://api.example.com/`) and fake keys.
+4. Both keys, the access key and the secret key, are mandatory, there are no default values. The check runs when the
+   project is configured (the `wallify.api.config` plugin), not in a task: without either key Gradle Sync already fails,
+   and a person who opens the project for the first time sees at once what is missing. The price: without the keys no
+   Gradle task works, including tests and `clean`; in CI the keys are set as environment variables. Do not substitute an
+   empty string for a key. The error is a `GradleException` with the full text: which values are missing, an example of
+   the lines for `local.properties` and a link to this doc.
+5. The access key goes into the static authorization header (`apiNetworkConfig`). The secret key does not get into
+   requests: it is needed only where user authorization is exchanged for a token, and it arrives there as
+   `ApiCredentials` from `core:network`. Do not log it or the access key: `ApiCredentials.toString()` hides the values.
+6. The keys are baked into the build, so they can be extracted from a finished app. The backend requires keeping them
+   confidential: for a public release move requests with keys to our own proxy, and leave only the proxy address in the
+   app.
+7. The user token is a secret too: it does not get into logs, error reports, examples or tests. Backups are turned off
+   (`allowBackup="false"`, `data_extraction_rules`): do not add a new file with user data to them.
+8. Add a new secret value the same way as the existing ones: `localSecret(name, default)` in `build-logic` →
+   `GenerateApiConfigTask` → constant in `ApiBuildConfig` → binding in `NetworkModule`. The apps do not pass the values.
+   If the value is mandatory, its name is added to `checkRequiredKeys` in `ApiConfigConventionPlugin`.
 
-## Откуда берутся значения
+## Where the values come from
 
-Имя одно и то же в `local.properties` и в окружении:
+The name is the same in `local.properties` and in the environment:
 
 ```
 API_ACCESS_KEY=…
 API_SECRET_KEY=…
 ```
 
-| Что | Имя |
+| What | Name |
 |---|---|
-| Ключ доступа (обязателен) | `API_ACCESS_KEY` |
-| Секретный ключ (обязателен) | `API_SECRET_KEY` |
+| Access key (mandatory) | `API_ACCESS_KEY` |
+| Secret key (mandatory) | `API_SECRET_KEY` |
 
-- Образец файла — `local.properties.example` в корне: новое значение добавляем и туда, без самого ключа.
-- Новое значение называем так же: `UPPER_SNAKE_CASE`, одно имя для файла и окружения.
-- Значения читает convention-плагин `wallify.api.config` (подключён в `core:network`) при сборке и генерирует
-  `ApiBuildConfig` в `core/network/build/generated/apiConfig`. Файл лежит в `build/`, в git он не попадает.
-  Одинаково для Android и Desktop.
-- Переменные окружения нужны при сборке, а не при запуске: для Desktop задавайте их в Run Configuration Gradle-задачи
-  или в `local.properties`.
-- После смены значений пересоберите проект: задача `generateApiConfig` обновит константы.
-- Правило чтения: сначала `local.properties`, потом окружение.
+- The sample file is `local.properties.example` in the root: add a new value there too, without the key itself.
+- Name a new value the same way: `UPPER_SNAKE_CASE`, one name for the file and the environment.
+- The `wallify.api.config` convention plugin (applied in `core:network`) reads the values at build time and generates
+  `ApiBuildConfig` in `core/network/build/generated/apiConfig`. The file is in `build/`, it does not get into git. The
+  same for Android and Desktop.
+- Environment variables are needed at build time, not at run time: for Desktop set them in the Run Configuration of the
+  Gradle task or in `local.properties`.
+- After changing values, rebuild the project: the `generateApiConfig` task updates the constants.
+- Read order: `local.properties` first, then the environment.
 
-## Вход пользователя
+## User sign-in
 
-Вход идёт через системный браузер, поэтому в список Redirect URI приложения на сайте бэкенда нужно добавить оба адреса
-возврата (по одному на строку), иначе авторизация завершится ошибкой:
+Sign-in goes through the system browser, so both return addresses must be added to the Redirect URI list of the
+application on the backend's site (one per line), otherwise authorization ends with an error:
 
 ```
 wallify://oauth/callback
 http://127.0.0.1:49721/oauth/callback
 ```
 
-Первый принимает Android (ссылка на `MainActivity`), второй — Desktop (временный сервер на петлевом интерфейсе,
-порт задан в `JvmAuthBrowser`). Сменили адрес или порт в коде — смените и список там. Своего сервера для входа не
-нужно. Запрашиваем только те права, которыми пользуются экраны (`OAUTH_SCOPES` в `AuthApi`): новому
-действию нужно новое право — добавляем его вместе с этим действием, вошедшим пользователям придётся войти заново.
+The first one is received by Android (a link to `MainActivity`), the second by Desktop (a temporary server on the
+loopback interface, the port is set in `JvmAuthBrowser`). If you change the address or port in code, change the list
+there too. No server of our own is needed for sign-in. We request only the permissions that screens use
+(`OAUTH_SCOPES` in `AuthApi`): a new action needs a new permission, add it together with that action, and signed-in
+users will have to sign in again.
 
-## Где живёт всё, что специфично для бэкенда
+## Where everything specific to the backend lives
 
-`core:network`: `apiNetworkConfig` (адрес, имена и значения статических заголовков), API-классы и модели запросов и ответов. Остальной код
-от конкретного бэкенда не зависит (`architecture/data.md` § Сеть).
+`core:network`: `apiNetworkConfig` (address, names and values of static headers), API classes and request and response
+models. The rest of the code does not depend on a particular backend (`architecture/data.md` § Network).

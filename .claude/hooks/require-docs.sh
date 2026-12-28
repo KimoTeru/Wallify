@@ -28,7 +28,7 @@ case "$tool" in
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: "STOP. Правка заблокирована: в этой сессии ещё не прочитан ни один док под задачу. Индекс docs/README.md уже в контексте (CLAUDE.md): найди в «Что когда читать» строки под задачу, прочитай эти доки инструментом Read, напиши строку «Доки: <файлы>» и повтори правку. Обходить хук нельзя."
+        permissionDecisionReason: "STOP. Edit blocked: no doc for the task has been read in this session yet. The index docs/README.md is already in context (CLAUDE.md): find the rows for the task in \"What to read when\", read those docs with the Read tool, write the line \"Docs: <files>\" and repeat the edit. Do not work around the hook."
       }
     }'
     exit 0

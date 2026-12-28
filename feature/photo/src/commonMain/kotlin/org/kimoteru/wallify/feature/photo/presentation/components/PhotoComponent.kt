@@ -196,7 +196,7 @@ class PhotoLogic(
         }
     }
 
-    /** «Повторить»: `flatMapLatest` drops the failed subscription and follows the photo again. */
+    /** "Try again": `flatMapLatest` drops the failed subscription and follows the photo again. */
     private fun reloadPhoto() {
         photoReloadKey.update { it.inc() }
     }

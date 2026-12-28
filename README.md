@@ -221,8 +221,6 @@ The full graph and its rules are in [`docs/architecture/overview.md`](docs/archi
 
 ## Documentation
 
-The detailed rules are written in Russian.
-
 | File | Purpose |
 |---|---|
 | [`docs/README.md`](docs/README.md) | Index of the rules: what to read for which task |

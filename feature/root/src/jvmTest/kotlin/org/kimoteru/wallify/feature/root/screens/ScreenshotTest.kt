@@ -20,7 +20,7 @@ private const val ALLOWED_CHANGE = 0.002f
 /**
  * The look of every screen against the picture that was accepted: an accidental change of a color, a margin or a font
  * is seen here at once. On a phone in both schemes and in a window of a computer. A change on purpose is recorded anew
- * (`code/testing.md` § Снимки экранов).
+ * (`code/testing.md` § Pictures of the screens).
  */
 @OptIn(ExperimentalTestApi::class)
 class ScreenshotTest {
