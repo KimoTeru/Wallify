@@ -17,7 +17,7 @@
       "command": "sh",
       "args": [
         "-c",
-        "uvx --from \"graphifyy[mcp]==0.9.133\" graphify extract . --code-only >&2 && exec uvx --from \"graphifyy[mcp]==0.9.133\" graphify-mcp graphify-out/graph.json"
+        "uvx --from \"graphifyy[mcp]==0.9.137\" graphify extract . --code-only >&2 && exec uvx --from \"graphifyy[mcp]==0.9.137\" graphify-mcp graphify-out/graph.json"
       ],
       "env": {
         "GRAPHIFY_BACKEND": "none",

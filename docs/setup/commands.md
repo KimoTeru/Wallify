@@ -157,7 +157,7 @@ adb connect localhost:5599                                 # from here on adb -s
 - The map (`graphify-out/`) is built when the server starts, in a few seconds, and is not in git. After large changes in
   the same session update it yourself:
   ```
-  uvx --from "graphifyy[mcp]==0.9.133" graphify update .
+  uvx --from "graphifyy[mcp]==0.9.137" graphify update .
   ```
 - Ask it who calls a function, what a change will affect (`affected`) and how two classes are connected. It does not
   parse all of the new Kotlin syntax: double-check "not found" with a code search.
