@@ -1,0 +1,3 @@
+# A Windows checkout must not change how the wrapper scripts end their lines.
+gradlew text eol=lf
+*.bat text eol=crlf

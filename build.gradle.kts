@@ -74,7 +74,13 @@ tasks.register("checkAll") {
     group = "wallify"
     description = "Style, Android Lint, every test and the pictures of the screens."
     // Lint reads the build that is given to the user: the debug one is only for the work in Android Studio.
-    dependsOn("detekt", ":androidApp:lintRelease", "allTests", ":feature:root:verifyRoborazziJvm")
+    dependsOn("detekt", ":androidApp:lintRelease", "allTests")
+    // The accepted pictures are not in git, so a fresh copy of the project has nothing to compare with.
+    if (file("feature/root/src/jvmTest/screenshots").exists()) {
+        dependsOn(":feature:root:verifyRoborazziJvm")
+    } else {
+        doFirst { logger.warn("No accepted pictures of the screens, not compared: docs/code/testing.md.") }
+    }
 }
 
 // The files get into build/release only after `checkAll` has passed (the `copy…` tasks wait for it). `-PskipTests` builds

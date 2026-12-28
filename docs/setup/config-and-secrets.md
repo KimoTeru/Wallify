@@ -44,6 +44,7 @@ API_SECRET_KEY=…
 | Ключ доступа (обязателен) | `API_ACCESS_KEY` |
 | Секретный ключ (обязателен) | `API_SECRET_KEY` |
 
+- Образец файла — `local.properties.example` в корне: новое значение добавляем и туда, без самого ключа.
 - Новое значение называем так же: `UPPER_SNAKE_CASE`, одно имя для файла и окружения.
 - Значения читает convention-плагин `wallify.api.config` (подключён в `core:network`) при сборке и генерирует
   `ApiBuildConfig` в `core/network/build/generated/apiConfig`. Файл лежит в `build/`, в git он не попадает.

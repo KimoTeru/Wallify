@@ -39,7 +39,7 @@ kotlin {
     }
 }
 
-// The accepted look of the screens lies in git beside the tests: docs/code/testing.md § Снимки экранов.
+// The accepted look of the screens lies beside the tests, not in git: docs/code/testing.md § Снимки экранов.
 roborazzi {
     outputDir.set(file("src/jvmTest/screenshots"))
 }
