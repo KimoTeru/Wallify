@@ -5,7 +5,7 @@ config:
   validation: true
 
 complexity:
-  # code/quality.md § Principles: a composable up to 100 lines; other functions here are shorter anyway.
+  # The limits of the project are lower (code/quality.md § Size and complexity): lower this one as the old code is split.
   LongMethod:
     allowedLines: 100
   # `obtainUiEvent` is one flat `when` over the events of a screen.

@@ -295,6 +295,9 @@ The full graph and its rules are in [`docs/architecture/overview.md`](docs/archi
 
 | File | Purpose |
 |---|---|
+| [`docs/start/first-half-hour.md`](docs/start/first-half-hour.md) | New here? Run it, look around, open the first screen |
+| [`docs/start/one-action.md`](docs/start/one-action.md) | How the layers work together, on one press |
+| [`docs/architecture/decisions.md`](docs/architecture/decisions.md) | What was chosen, why and what was rejected |
 | [`docs/README.md`](docs/README.md) | Index of the rules: what to read for which task |
 | `README.md` in every module, such as [`core/data`](core/data/README.md) | Graphs: what it is connected to, how it works inside, where to start |
 | [`CLAUDE.md`](CLAUDE.md) | Short always-on rules for AI agents |

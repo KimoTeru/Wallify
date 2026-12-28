@@ -24,6 +24,11 @@ Related: `code/presentation.md`, `code/di.md`.
 8. Decompose handles the system "back" button on Android (`handleBackButton = true`); your own handlers go through
    `PlatformBackHandler` (on Desktop "back" is the Esc key and the `Back` command, § Commands). A sheet and a dialog of
    the screen (`GlassOverlay`) close on "back" first: inside the content use `PlatformBackHandler(onBack = close)`.
+9. A screen that closes itself after a request (deleted, saved) is removed from the stack by its own `Config`, not by
+   `onBackClicked()`: while the answer was on its way the user may have opened another screen, and "back" would close
+   that one.
+10. A screen argument that can change (a username) is only the way to open the screen. What the screen shows and asks
+    for next follows the data, not the argument.
 
 ## Screen by session
 
@@ -74,7 +79,7 @@ on the root.
 4. The component passes a screen argument that the logic needs (`photoId`, `ProfileTarget`) like this:
    `get<XxxLogic> { parametersOf(arg) }`, and in the logic's constructor it is marked with `@InjectedParam`; the
    parameter must not be `null`, for an optional one create a target type.
-5. The tabs window adapts (`GlassDock` / `GlassRail`, `design/foundations.md` § Glass).
+5. The tabs window adapts (`GlassDock` / `GlassRail`, `design/glass.md` § Glass).
 
 ## Commands
 
@@ -122,5 +127,5 @@ A tab (`rememberTabTransition` in `feature:main`) expands from the place of the 
 (`Tab.revealShape()`; a new tab needs one too). The transition only clips the new screen (`clipPath`) and slightly
 pushes the old one apart, but does not change transparency: the tab is the source of the dock's blur, and Haze blurs
 the source without the transparency of the layers around it, so a fade would show both tabs under the dock
-(`design/foundations.md` § Blur). Every screen of the root stack has its own `BlurHost`, so transparency is fine
+(`design/glass.md` § Blur). Every screen of the root stack has its own `BlurHost`, so transparency is fine
 there.

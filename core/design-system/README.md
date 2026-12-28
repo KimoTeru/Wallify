@@ -54,5 +54,5 @@ flowchart TB
 ## Rules
 
 - [foundations.md](../../docs/design/foundations.md) § Tokens, § Rules, § Ready components
-- [foundations.md](../../docs/design/foundations.md) § Glass, § Blur, § Adaptivity
+- [glass.md](../../docs/design/glass.md), [adaptivity.md](../../docs/design/adaptivity.md)
 - [performance.md](../../docs/code/performance.md)

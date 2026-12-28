@@ -322,7 +322,9 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
 download it again.
 
 - Parallel requests for one file wait for the first download.
-- A file is written to a temporary path and moved atomically; an empty response is an error, not a file.
+- A file is written to a temporary path and moved atomically; an empty response is an error, not a file. The same goes
+  for every file that is later found by its name, a copy in the user's folder too: a half of a file must never have the
+  final name.
 - The extension is determined by the URL (`formatFromUrl`); the file name is `name` brought to a safe form.
 - `sizeOf(url)` learns the weight of a file with one headers request. The picture server is not part of the backend
   limit.

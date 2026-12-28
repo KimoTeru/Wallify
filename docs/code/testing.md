@@ -31,10 +31,9 @@ A must:
 - **New `Logic`**: initial state, success, error, retry, navigation, a second press while working.
 - **New repository**: success, network error, reading what was saved without network.
 - **New mapper**: a full response and a response without the optional fields.
-- **New screen**: a line in `ScreenLayoutTest`, a picture in `ScreenshotTest`, a press of every control and a line in
-  the measurements (`code/performance.md` § Rules).
-- **New screen**: a line in `ScreenBackgroundTest`: it covers the previous screen with any glass. Coverage does not see
-  this: the line ran, but nobody checked what came out on the screen.
+- **New screen**: a line in `ScreenLayoutTest`, pictures in `ScreenshotTest` (§ Pictures of the screens), a press of
+  every control, a line in `ScreenBackgroundTest` (it covers the previous screen with any glass) and a line in the
+  measurements (`code/performance.md` § Rules).
 - **New function of a screen**: a scenario in `EveryFunctionTest`: a chain like the user's, with a return back, not a
   single press. It passes with every set of settings (`Look`). A new setting goes into `EverySettingTest` and into one of
   the sets. The data is fake: nothing goes to the network, the gallery or the wallpaper, so replace a new repository in
@@ -43,10 +42,14 @@ A must:
 - **New `XxxUi` over a domain enum**: "every value there and back".
 - **Bug**: first a test that reproduces it.
 
-We do not check: someone else's library, getters, Compose itself and private functions directly. Every line of our code
-is run by at least one test (`koverHtmlReport -Pcoverage`), but do not write a test without a check of the result just
-for the percentage. What even Robolectric cannot reach (the system share window on Desktop, how a photo looks in a real
-gallery), move into a testable part, and name the rest in the report.
+We do not check: someone else's library, getters, Compose itself and private functions directly.
+
+Coverage (`koverHtmlReport -Pcoverage`) shows what is not tested, it does not show that the rest is tested well. So the
+goal is not a percentage: every decision has a test of each of its outcomes, and an uncovered line has a reason we can
+name. Do not write a test without a check of the result just for the number.
+
+What even Robolectric cannot reach (the system share window on Desktop, how a photo looks in a real gallery), move into
+a testable part, and name the rest in the report.
 
 ## Hard cases
 
@@ -67,6 +70,30 @@ that applies to it:
 | Another time zone and time format | `AndroidManagersTest`, `DesktopManagersTest` |
 
 Found an error that is not in the list: first a test, then the fix, then a new line here.
+
+## How to choose the cases
+
+Do not think up examples, derive them. First write the list of cases in words, then the tests.
+
+1. **Groups**
+   ([equivalence partitioning](https://en.wikipedia.org/wiki/Equivalence_partitioning)). Split the input into groups
+   that the code treats in the same way, the wrong ones too, and take one value from each: a photo is upright, wide,
+   square, without a size. A second value of the same group checks nothing new. A small closed set (an `enum`) is
+   checked whole.
+2. **Borders** ([boundary values](https://en.wikipedia.org/wiki/Boundary-value_analysis)). Errors live there: take the
+   border itself and the nearest value on each side. For a page of 30: 0, 1, 29, 30, 31. For a period: a moment before
+   the end, the end, a moment after it.
+3. **Conditions.** For `isSaving && isValid` one test per part that turns the answer over. Three and more conditions that
+   affect each other: a [decision table](https://en.wikipedia.org/wiki/Decision_table), a rule per column, and a test
+   per rule; what does not matter for a rule is not varied.
+4. **State × event** ([state transition table](https://en.wikipedia.org/wiki/State_transition_table)). For a `Logic`
+   states are in the rows, events in the columns, the next state in the cell. An empty cell is a question "what if":
+   delete while saving, refresh while loading, an answer after leaving the screen. A forbidden pair is tested too:
+   nothing happens.
+5. **Every step may fail.** An operation of three steps has three tests of a failure, and each checks what is left after
+   it: no half of a file, no row in the database, no flag that stays on.
+6. **Order of answers.** Two requests are on the way, the second answers first: the late answer does not replace the new
+   one. A `CompletableDeferred` in the fake sets the order.
 
 ## Android on the computer
 
@@ -98,41 +125,121 @@ with the accepted picture from `feature/root/src/jvmTest/screenshots`. Desktop d
   differently, and the comparison would show false differences. In a fresh copy of the project there is nothing to
   compare with: `checkAll` and `buildRelease` skip the comparison with a warning. To compare, record the pictures on the
   code before the change.
+- A screen has pictures of its usual look on a phone, a tablet and a desktop, and in both themes on the phone. Loading,
+  empty and error are one picture each, on the phone, in one theme. Do not record every combination: many pictures
+  change at once, and nobody looks at them any more.
+- The states of a design system component (selected, disabled, a 200 % font) are pictures of the component, not of a
+  screen with it.
 - Glass and blur are not on the pictures (`GlassMaterial.Plain`), look at them live.
 
 ## How to write
 
+**Shape**
+
 - **Place.** `commonTest` of the module; `jvmTest` only if a platform API is needed.
-- **Name** is a phrase about behavior: `tokenRejectedByBackendEndsTheSession`. The name of a failed test says what
-  broke.
-- **One scenario.** Setup, action and check are separated by an empty line. No conditions in the check; a loop only to
-  go over all values (`enum`, windows, languages).
+- **Name** is a phrase about behavior, the situation and the result: `tokenRejectedByBackendEndsTheSession`. The name of
+  a failed test says what broke. It is in camelCase: names with spaces in backticks run on Android only from version 11.
+  "And" that joins two results is two tests.
+- **Three parts** (Arrange, Act, Assert, the same as Given, When, Then): what was, what was done, what came out,
+  separated by an empty line. One action: a second one after the check is a second test. A walk through the app is the
+  exception, it is a scenario.
+- **Short.** Up to 25 lines, usually 5–10. Setup longer than the check: a function with default parameters or a fake is
+  missing, or the class does too much.
+- **No logic**: no `if`, `when` and formulas in a test, otherwise the test needs a test. A loop only goes over all
+  values (`enum`, windows, languages), and the failure names the value it stopped at.
+- **Independent and repeatable.** No network, real time (`TimeProvider`), files of the installed app, shared state or
+  order of running. The result is the same on any computer.
+
+**Check**
+
 - **Behavior, not structure.** Check the state, the event and what went to the repository. Rewrote the class inside: the
   test does not change.
+- **An exact check.** The whole object or list, not "not null" and not only its size. Several `assert` are fine when
+  they are about one result.
+- **The expected value is written by hand.** `assertEquals("1 h 5 min", …)`, not the same formula as in the code: a
+  formula copied into the test repeats its error.
+- **Everything that matters is in the test.** The value the check depends on is seen in it, not in a helper or in
+  `SampleData`. Repeating two lines is better than hiding them.
+
+**Data and stand-ins**
+
 - **Fakes, not mocks.** There are no mock libraries. Fakes of repositories, dispatchers and managers are shared, in the
   module `core:testing` (§ Shared fakes and data); write your own fake only for what one module sees (`FakeListDao`). A
   fake is passed into the constructor and behaves by the contract of the interface: saved, so the next request returns
   it.
+- **A fake can lie.** It answers as we think the backend does. The answers in tests are written by the documentation of
+  the backend; when it changes, or a strange error comes from a real one, compare them with a real answer by hand (the
+  limit is 50 requests an hour).
 - **Data.** A function with default parameters (`user(id = "u1")`) from `core:testing`: the test shows only what
   matters.
-- **Coroutines.** `runTest`; the logic and the test share one `StandardTestDispatcher`; after an event, `runCurrent()`;
-  background subscriptions go in `backgroundScope`. Do not write `Thread.sleep` or `delay` to wait. The double press
-  protection goes by the real clock: `forgetLastPress()` from `core:testing` resets it before a press (inside `press`).
-- **`StateFlow`** is checked through `value`, `PagingData` through the requests that went to the repository, and in the
-  tests of the repository itself through `shownItems()` (`CacheTestEnvironment.kt`).
-- **Action failure.** Check the retry too: `notifierManager.awaitShown().onAction` presses "Try again"
-  (`CollectionLogicsTest`).
-- **Snackbar text** is read from resources in another thread: wait with `awaitShown()`, do not check right away.
-- **Speed.** Test classes run in several processes at once (`maxParallelForks` in `wallify.kmp.library`), the tests of
-  one class in turn: cut a slow class into parts. Screens are drawn with `GlassMaterial.Plain` (`screenTest`): the
-  processor computes the blur, and it took nine tenths of the time. Turn glass on only where you check glass itself.
-- **Independence.** No network, real time (`TimeProvider`), files of the installed app, shared state or order of
-  running.
-- **A screen** gets a stand-in component with a ready `UiState`; find an element by text or description, as a user does
-  (`press("Try again")`). There is one helper, `ScreenTest.kt`. `compose-uiTest` is connected only to tests.
+- **The network** (`MockEngine`) answers by the path of the request, not by its number in a row, and an unknown path
+  fails the test: a wrong address does not get a good answer.
+- **The database** is a real one in memory, on the JVM with the bundled SQLite, not on Robolectric. From the first
+  release every new version of the schema has a test of the migration.
 
-A test is useful if it fails on broken code. In doubt: break the condition, run it, put it back. A test that passed the
-first time and has never failed has proved nothing yet.
+**Coroutines and flows**
+
+- `runTest`; the logic and the test share one `StandardTestDispatcher`; after an event, `runCurrent()`; background
+  subscriptions go in `backgroundScope`. Do not write `Thread.sleep` or `delay` to wait.
+- `StateFlow` is checked through `value`, `PagingData` through the requests that went to the repository, and in the
+  tests of the repository itself through `shownItems()` (`CacheTestEnvironment.kt`).
+- A flow from `stateIn(WhileSubscribed)` does not work without a collector: start one in `backgroundScope` before the
+  action.
+
+**Screens and messages**
+
+- A screen gets a stand-in component with a ready `UiState`; find an element by text or description, as a user does
+  (`press("Try again")`). There is one helper, `ScreenTest.kt`. `compose-uiTest` is connected only to tests.
+- The protection from a double press goes by the real clock: `forgetLastPress()` from `core:testing` resets it before a
+  press (inside `press`).
+- A failed action is checked together with the retry: `notifierManager.awaitShown().onAction` presses "Try again"
+  (`CollectionLogicsTest`).
+- The text of a snackbar is read from resources in another thread: wait with `awaitShown()`, do not check right away.
+
+**Speed.** Test classes run in several processes at once (`maxParallelForks` in `wallify.kmp.library`), the tests of one
+class in turn: cut a slow class into parts. Screens are drawn with `GlassMaterial.Plain` (`screenTest`): the processor
+computes the blur, and it took nine tenths of the time. Turn glass on only where you check glass itself.
+
+## Quality of a test
+
+A test is code like any other: the same rules of names, size and repetition, the same review. It is judged by four
+measures. A test that fails one of the first two is worth nothing, however good the rest is.
+
+| Measure | The question | How to check |
+|---|---|---|
+| Catches errors | Does it fail when the code is broken? | Break the condition, remove a line, change `<` to `<=`, run it, put it back. Still green: the check is weak |
+| Survives refactoring | Does it stay green when only the structure changed? | Rename a private function, join two classes: nothing in the test changes |
+| Answers fast | Is it run all the time? | A test of logic takes milliseconds. A slow one is there only if a small one cannot see the same |
+| Easy to keep | Is it understood at once and cheap to change? | A stranger tells from the test alone what is checked and what broke |
+
+Fast and thorough pull in different directions: a test of the whole app catches more and is slower. So there are many
+small ones and a few big ones (§ Which test for what), not one kind for everything.
+
+**A good failure** names the case, the expected and the received value, and leads to the place without a debugger. Look
+at the failure once while the test is red: that is what the next person will see.
+
+**Signs of a bad test,** rewrite it:
+
+| Sign | What is wrong |
+|---|---|
+| There is no check, it passes with an empty function, or the expected value is taken from the same code | It checks nothing |
+| It calls many functions and checks each a little | Several tests in one, the first failure hides the rest |
+| Several tests check the same thing | One is enough, the rest only cost time |
+| Common setup makes what this test does not use | The case is hidden: make only what is needed |
+| It compares `toString()` or a whole text where one value matters | It fails on every change of the format |
+| It fails after a refactoring that changed no behavior | It checks how the class is built |
+| It needs a wait "just in case" | Time or a thread is not under control |
+| It fails every other time or only together with others | One of five: shared state, a wait instead of a condition, a real service, the real clock, something not closed |
+| It has to be read together with three helpers | The case is hidden |
+| Its failure says only `expected true` | Compare values, not a `Boolean`, or add a message |
+
+**The whole set** is good when a green run is enough to release:
+
+- An error found by a person or by a user means a missing test: which one should have caught it?
+- An unstable test is repaired first. When red may mean nothing, nobody believes red any more.
+- The set is fast enough to be run without thinking.
+- A test is deleted when the behavior is gone or another test checks the same. A test that is only in the way is
+  rewritten. Both with the user's consent (§ Run before handing over).
 
 ## Shared fakes and data
 
@@ -201,7 +308,7 @@ Order of checking the live app:
    accessibility error, not a reason to add a `testTag`.
 3. After each step read the screen again: the list of elements for text and state, a screenshot for the look.
 4. Go through what was touched: the main path, error, emptiness, "back", both themes, both kinds of glass, both
-   languages and three window widths (`design/foundations.md` § Checking adaptivity).
+   languages and three window widths (`design/adaptivity.md` § Checking adaptivity).
 5. Look at the logs: an error may not have reached the screen.
 6. Pin a found bug with a test, then fix it.
 
@@ -245,6 +352,25 @@ Limits:
   broken data, a full disk, recreation in the middle of work.
 - [Core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality): what the app must
   withstand: returning, rotation, dark theme, "back".
+- Software Engineering at Google: [Unit Testing](https://abseil.io/resources/swe-book/html/ch12.html) and
+  [Test Doubles](https://abseil.io/resources/swe-book/html/ch13.html): one behavior, the whole case in the test, state
+  instead of calls, a contract for a fake.
+- [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html): three parts of a test,
+  what not to test.
+- [Testing Kotlin flows](https://developer.android.com/kotlin/flow/test): `StateFlow` and collectors in a test.
+- [Unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices):
+  three parts, no logic, one action, the qualities of a test.
+- Fowler: [Test Coverage](https://martinfowler.com/bliki/TestCoverage.html) and
+  [Non-determinism in tests](https://martinfowler.com/articles/nonDeterminism.html): what coverage tells, why a test
+  fails every other time.
+- [Screenshot testing](https://developer.android.com/training/testing/ui-tests/screenshot): few pictures, not every
+  combination.
+- [Test a Room database](https://developer.android.com/training/data-storage/room/testing-db) and
+  [Ktor: testing a client](https://ktor.io/docs/client-testing.html): a real database in memory, `MockEngine`.
+- [The four pillars of a good unit test](https://livebook.manning.com/book/unit-testing/chapter-4), V. Khorikov, and
+  [Test Desiderata](https://testdesiderata.com/), K. Beck: by what a test is judged.
+- [Test smells](https://testsmells.org/pages/testsmells.html): signs of a bad test.
+- [Mutation testing](https://en.wikipedia.org/wiki/Mutation_testing): break the code and see whether a test notices.
 - [Property-based testing](https://kotest.io/docs/proptest/property-based-testing.html): checking a rule on random data
   instead of one example.
 - [Use test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles): fakes and mocks.

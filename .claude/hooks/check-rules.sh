@@ -42,6 +42,7 @@ case "$relative" in
     check 'System\.currentTimeMillis' 'TimeProvider or kotlin.time.Clock (code/code-style.md § Time)'
     if [[ "$relative" == */src/*ain/* ]]; then
       check '^((private|internal|public|lateinit) )*var ' 'no global var: state lives in a class instance (code/quality.md § Readable and testable code)'
+      check '^[[:space:]]*if \(.*\) return(@[A-Za-z]+)?$' 'no bare exit: a named condition around the action (code/quality.md § Explicit conditions)'
     fi
     check '^import .*\.\*$' 'no star imports (code/code-style.md § Formatting)'
     check 'override fun onCreate\(\) = ' 'write onCreate() out in full: coroutineScope.launch { launch { … } } (code/presentation.md, item 8)'

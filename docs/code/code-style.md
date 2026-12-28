@@ -11,8 +11,9 @@ New code must look like the code next to it: the same layer, the same shape, the
 
 1. Before an edit, read two or three neighboring files of the same layer (screen, repository, API class) and repeat
    their shape: order of members, names, local aliases, the way a result is handled.
-2. Do not write your own version of something the project already has a utility for. First search `core/common` (`rg`
-   by name and by meaning), then write your own code. Typical replacements:
+2. Do not write your own version of something the project already has a utility for. First search `core/common`,
+   `ui/modifier` and the ready components of `core:design-system` (`design/foundations.md` § Ready components) with `rg`
+   by name and by meaning, then write your own code. Typical replacements:
 
    | Do not write | Write |
    |---|---|
@@ -22,12 +23,113 @@ New code must look like the code next to it: the same layer, the same shape, the
    | `try { … } catch (e: Exception)` around a request | `responseOf { … }`, `executeRequest { … }` |
    | `Dispatchers.IO` / `Main` | `AppDispatchers` |
    | `""`, `"/"`, `"_"`, `"; "` | `String.Empty`, `String.Slash`, `String.Underscore`, `String.SemicolonSpace` |
+   | `.then(if (isWide) Modifier.width(…) else Modifier)` | `.applyIf(isWide) { width(…) }` |
+   | `.then(flightStart.modifier)`, `.then(size?.let { … } ?: Modifier)` | `.applyIfNotNull { flightStart.modifier }` |
+   | `.then(when (value) { … })`, several checks of one value | `.applyIf(value) { current -> … }` |
+   | the same with a composable modifier inside | `applyIfComposable`, `applyIfNotNullComposable` |
 
-3. If there is no utility for a repeated technique, add it to `core:common` (with KDoc if the contract is not obvious)
-   and use it instead of copying the technique from file to file. A module that needs it adds a dependency on
-   `core:common`.
+   A bare `.then(…)` is written only inside such utilities (`ui/modifier/ModifierExt.kt`), not in screens and
+   components.
+3. Do not repeat what the project already knows (§ No repetition).
 4. If a neighboring file breaks the rules from `docs/`, the doc wins; fix the neighboring file in a separate short
    change or report it.
+
+## No repetition
+
+Every piece of knowledge lives in one place. This is about all code: logic, repositories, requests, conditions,
+screens, tests, Gradle scripts, and about the docs.
+
+**What repetition is.** Not the same lines but the same knowledge. The test: one thing about the app has changed, how
+many places have to be changed? More than one is repetition, even if the places look different.
+
+| Case | Repetition? |
+|---|---|
+| "The wallpaper is being set" is checked in three files | Yes: a new stage changes all three |
+| Two functions do the same in different ways | Yes: keep one |
+| A length is stored next to the start and the end it follows from | Yes: count it (`val progress get() = …`). It is stored only for speed, and then one class keeps it right |
+| A comment retells the steps and the numbers of the code | Yes: write what it is for, not how it works |
+| Two forms check that a title is not empty | No: today the rules are the same, tomorrow each has its own |
+| 16 as a padding and 16 as a page size | No: two constants |
+
+**What to do**
+
+| What repeats | What it becomes |
+|---|---|
+| A question about an object, a condition over its fields | A property or a method of its class |
+| A technique with someone else's type: strings, lists, flows | An extension |
+| A chain of modifiers | An extension of `Modifier`, not `composed { }` |
+| The same steps in several `Logic` | A use case; a function of the base logic only if every screen needs it |
+| The same request, saving or error handling | A function of the data layer (`CacheLoader`, `executeRequest`) |
+| A piece of a screen | A component with parameters |
+| Setup of a test | A fake or a function with default parameters in `core:testing` |
+| The same lines in `build.gradle.kts` | A convention plugin |
+
+- **When.** A rule of the app has one place from the start, a second copy is already an error. For a technique two
+  copies are still fine: look for a ready utility once more. At the third one extract it and replace all the copies in
+  the same change.
+- **Where.** As close as possible: `private` in the file, then `internal` in the module, and `core:common` or
+  `ui/modifier` only when a second module needs it. An extension of our own class lies next to that class. No files and
+  classes named `Utils`: a name says what is inside.
+- **What it looks like.** Its name tells the purpose, the call reads easier than the lines it replaces. It does not? Put
+  the lines back.
+- **A wrong shared function.** The sign: for each new caller it gets one more parameter or `if`. Do not add another one:
+  put the code back into the callers, delete in each what it does not need, and look again at what is really shared.
+- **The order of importance** (Kent Beck): the code works and is tested, it is clear, it has no repetition, it has
+  nothing extra. Clear comes before short: do not join copies at the price of a riddle.
+- Joining the copies is a change of its own, apart from new behavior. In old code do it when the file is changed
+  anyway.
+
+Sources: [DRY, The Pragmatic Programmer](https://media.pragprog.com/titles/tpp20/dry.pdf),
+[Beck Design Rules](https://martinfowler.com/bliki/BeckDesignRules.html),
+[The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction),
+[Goodbye, Clean Code](https://overreacted.io/goodbye-clean-code/),
+[Duplicate Code](https://refactoring.guru/smells/duplicate-code),
+[Kotlin: extension functions](https://kotlinlang.org/docs/coding-conventions.html#extension-functions),
+[Compose: custom modifiers](https://developer.android.com/develop/ui/compose/custom-modifiers).
+
+## Plain code
+
+The code is read like a list of actions, and a comment tells what each part is and what it is for.
+
+1. **A comment on everything.** Every class, interface, function and property of a class has a KDoc, `private` ones
+   too. It answers two questions: what it is and what it is needed for. One or two lines are enough:
+
+   ```kotlin
+   /** Loads the photos again after an upload, so the new ones are seen at once. */
+   private fun reloadAfterUpload()
+   ```
+
+   - The name is not repeated in other words: not "Updates the tab" on `updateTab`, but who needs it and when.
+   - Inside a function a step gets a line above it when its reason is not seen: a limit of the system, an order that
+     must not change.
+   - An `override` takes the comment of its interface; it gets its own only if it does something more. A `@Preview`, a
+     local `val` and a test with a full name have none.
+   - The code has changed: its comment changes in the same edit. A wrong comment is worse than none.
+   - A comment does not save a bad name: first the name, then the comment.
+2. **Plain names.** A function starts with a usual verb: `update`, `show`, `hide`, `navigate`, `open`, `close`, `load`,
+   `refresh`, `observe`, `save`, `send`, `delete`. Then goes the thing by its usual name: `updateSelectedTab`,
+   `refreshPhotos`. No metaphors: a name the reader has to unravel is replaced by what the function does.
+3. **One event, one line, one function.** `is UiEvent.Delete -> deleteCollection()`. A branch of two steps opens braces
+   and stays in place, a longer one becomes a function.
+4. **A function is a list of steps,** each step is a call with a name:
+
+   ```kotlin
+   override fun onResume() {
+       refreshProfile()
+       refreshPhotos()
+   }
+   ```
+
+5. **States are told apart by `when { … }`** with a full set of steps in every branch, even if a step repeats: each
+   case is read by itself, without looking into the neighboring one.
+6. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block becomes
+   a function when it is a part of its own (a card, a header), is used twice or the screen is past its limit
+   (`code/quality.md` § Size and complexity).
+7. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
+   in a function with a plain name, so the caller stays plain.
+
+Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
+a thousand lines.
 
 ## User settings
 
@@ -39,12 +141,12 @@ take the value ready-made: do not hardcode it and do not read the setting a seco
 |---|---|---|
 | Language | strings from `core:resources` in both languages (`code/resources.md`) | text in code |
 | Theme | `AppTheme.color` (`design/foundations.md` § Choosing the theme) | your own color, `isSystemInDarkTheme()` in a screen |
-| Speed of animations | `AppTheme.durationAnim`, zero means "instantly" (§ Speed of animations) | `tween(300)` |
+| Speed of animations | `AppTheme.durationAnim`, zero means "instantly" (`design/foundations.md` § Speed of animations) | `tween(300)` |
 | Kinds of motion | the flag from `AppTheme.motion`; ready animations check it themselves | motion without a flag |
-| Haptics | `LocalHaptics`, a press vibrates by itself (§ Haptics) | a direct call to the motor |
-| Glass and graphics | `glassSurface`, `softened`, `LocalGlassLook` (§ Glass, § Graphics by device power) | your own blur, `if` on the level |
+| Haptics | `LocalHaptics`, a press vibrates by itself (`design/foundations.md` § Haptics) | a direct call to the motor |
+| Glass and graphics | `glassSurface`, `softened`, `LocalGlassLook` (`design/glass.md`) | your own blur, `if` on the level |
 | Feed layout and number of columns | `LocalPhotoGridMode`, `LocalPhotoGridColumns` | your own number of columns |
-| Screen layout | `rememberWindowType()` (§ Adaptivity) | window width compared with a number |
+| Screen layout | `rememberWindowType()` (`design/adaptivity.md`) | window width compared with a number |
 | Picture quality | `forQuality` for a list, `forScreen` for a screen, `downloadImageQuality` for a file | the URL of a specific size |
 
 - Logic that needs a setting subscribes to it (`ObserveUserSettingsUseCase`) and changes at once, without restarting
@@ -86,13 +188,25 @@ files.
   `val appColor = AppTheme.color`, `val appPadding = AppTheme.padding`, `val appTypography = AppTheme.typography`, and
   then `style = appTypography.h5.semiBold`. A direct `AppTheme.typography` / `AppTheme.color` is allowed only in
   default parameter values in a signature and in `@Preview` (`design/foundations.md` § Rules).
+- **Ladder.** Only in Ui: the aliases of theme tokens at the start of a composable go from the shortest line to the
+  longest, lines of the same length by the alphabet:
+
+  ```kotlin
+  val appSize = AppTheme.size
+  val appColor = AppTheme.color
+  val appPadding = AppTheme.padding
+  val appTypography = AppTheme.typography
+  ```
+
+  The block holds only these aliases, an empty line separates it from the rest. Other `val`s keep the order of their
+  meaning, and outside Ui (`Logic`, repositories, models) the rule does not apply.
 - The event callback of a component is a local `val obtainEvent = component::obtainUiEvent`.
 - Take string constants of one or two characters (`""`, `"/"`, `"_"`, `"; "`) from `String.Companion` in
   `core:common/.../extensions/StringExt.kt`: `String.Empty`, `String.Slash`, `String.Underscore`,
   `joinToString(String.SemicolonSpace)`. If the constant you need is missing, add it there instead of writing a
   literal.
-- A comment answers "why" and does not retell the code. KDoc goes on public classes and functions whose contract is not
-  obvious (what comes in, what is returned, when it is an error).
+- KDoc is on every class, function and property (§ Plain code). On a public one it also says what the types do not
+  show: what is returned, when it is an error.
 - Do not leave commented-out code or a `TODO` without a reason.
 
 ## Names
@@ -116,6 +230,8 @@ files.
   directly, so that the code can be tested.
 - No `GlobalScope`. The scope of screen logic is the `coroutineScope` of the base class; background work of the app
   uses the shared `CoroutineScope` from Koin.
+- A change on the backend together with its write to the database runs in the scope of the app, the screen only waits
+  for it: a screen closed in between would cancel the write, and the database would keep what the backend no longer has.
 - In `catch (e: Exception)` inside `suspend` code, rethrow `CancellationException` (`responseOf`, `executeRequest`
   already do this).
 - Public state is a `StateFlow` (read-only), the `MutableStateFlow` is hidden. Do not write the pair "private

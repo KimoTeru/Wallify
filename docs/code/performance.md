@@ -2,7 +2,7 @@
 
 What speed we aim for, how to write a fast screen, what we measure it with and how we read the numbers.
 
-Related: `code/testing.md`, `design/foundations.md` § Graphics by device power, `architecture/data.md` § Cache.
+Related: `code/testing.md`, `design/glass.md` § Graphics by device power, `architecture/data.md` § Cache.
 
 ## Budget
 
@@ -50,7 +50,7 @@ a read during drawing does not touch the first two steps
 - A picture below the screen is not loaded ahead by more than a page.
 
 **Glass and blur** cost more than anything else in a frame: there is as much of them on screen as is visible, and on a
-weak device none at all (`design/foundations.md` § Graphics by device power).
+weak device none at all (`design/glass.md` § Graphics by device power).
 
 **Threads**
 

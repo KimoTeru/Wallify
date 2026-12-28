@@ -213,7 +213,17 @@ fun XxxUi(
   variant, and without the renderer Android Studio does not show the module's preview.
 - The contract is `object XxxContract` (or `interface`) in the Ui file; mark `UiState` with `@Immutable`.
 - `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the splash delay); the key is what really
-  restarts the effect.
+  restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if its change must
+  not restart it: otherwise the effect works with an old value
+  ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)).
+- A block gets only what it draws, a value and a lambda. The whole `UiState` goes only to the top blocks of a screen
+  ([State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
+- One component solves one problem. A variant with another look or behavior is a function of its own over a shared
+  base (`GlassButton`, `GlassIconButton`), not one more flag. What only decorates an element is a `Modifier`
+  ([Component guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md)).
+- The `modifier` of a component goes to its root element, once and first in the chain. Children do not get it, and the
+  component does not fix its own width: the caller decides
+  ([Always provide a Modifier](https://chrisbanes.me/posts/always-provide-a-modifier/)).
 - Collect one-time events of the component that need Compose with `collectComponentEvents { … }` /
   `collectAsEffect`; Ui does not perform system actions (§ Rules, item 5).
 - Every meaningful layout block is a separate composable that knows nothing about the component: it takes data and
@@ -225,7 +235,7 @@ fun XxxUi(
   the top level of the `XxxUi` function, after the main container of the screen, not inside it. This way they do not
   get the container's background and paddings and do not depend on its size. The screen's sheets and dialogs go
   through `ScreenOverlay`: the `BlurHost` of the root screen draws them next to the blur source
-  (`design/foundations.md` § Blur).
+  (`design/glass.md` § Blur).
 - Do not make decisions in Ui: what to choose, what to show, whether an action is available is a `UiState` field or
   the handling of a `UiEvent` in the logic. Ui reports a fact (`FirstTopicShown(slug)`, `ToggleColor(color)`), the
   logic decides what to do with it; Ui is left with layout, texts from resources and mapping the state to component
