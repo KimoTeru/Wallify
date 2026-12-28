@@ -10,8 +10,17 @@ A photo browser and wallpaper app for Android, macOS and Windows, built with Kot
 [![Desktop][desktop-badge]](#run)
 [![License][license-badge]](#license)
 
-[Features](#features) · [Getting Started](#getting-started) · [Troubleshooting](#troubleshooting) ·
-[Architecture](#architecture) · [Documentation](#documentation) · [License](#license)
+<b><a href="#features">Features</a></b> &nbsp;·&nbsp;
+<b><a href="#getting-started">Getting Started</a></b> &nbsp;·&nbsp;
+<b><a href="#tech-stack">Tech Stack</a></b> &nbsp;·&nbsp;
+<b><a href="#architecture">Architecture</a></b> &nbsp;·&nbsp;
+<b><a href="#documentation">Documentation</a></b>
+
+<br>
+
+<img src="docs/images/showcase.webp" alt="The feed in a wide window, the details of a photo and the choice of a wallpaper on phones" width="100%">
+
+<sub>Real screens of the app with demo data. The wallpapers on them were drawn for this page.</sub>
 
 </div>
 
@@ -22,22 +31,80 @@ A photo browser and wallpaper app for Android, macOS and Windows, built with Kot
 
 ## Features
 
-You sign in with an Unsplash account; everything below is available after that.
+You sign in with an Unsplash account in the system browser; everything below is available after that.
 
-| Screen | What it does |
-|---|---|
-| Sign-in | OAuth in the system browser |
-| All photos | Editorial feed; photo and author search with orientation, color, sort and content filters |
-| Curated | Curated topics and their photos |
-| Collections | Browse collections; create, edit and delete your own |
-| Random | Random photos |
-| Photo details | Camera data (EXIF), statistics, tags, your collections, share, download, editing of your own photos |
-| Wallpaper | Frame a photo and set it as wallpaper; where the system forbids the lock screen, leads to its settings |
-| Downloads | Progress, cancel, retry and open the downloaded files |
-| Studio and profiles | Your photos and collections, profile editing, other photographers' profiles |
-| Settings | Theme, glass and motion, layouts, language (English, Russian), image quality, request statistics |
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/icons/feed.svg" alt="" width="44"><br>
+<b>All photos</b><br>
+Editorial feed with the photo of the day. Search for photos and authors, filter by orientation and color.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/curated.svg" alt="" width="44"><br>
+<b>Curated</b><br>
+Topics picked by editors, each with its own photos and filters.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/collections.svg" alt="" width="44"><br>
+<b>Collections</b><br>
+Browse collections; create, edit and delete your own.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/icons/random.svg" alt="" width="44"><br>
+<b>Random</b><br>
+A new set of photos at every press.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/photo.svg" alt="" width="44"><br>
+<b>Photo details</b><br>
+Camera data, statistics and tags. Share, download, add to your collections, edit your own photos.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/wallpaper.svg" alt="" width="44"><br>
+<b>Wallpaper</b><br>
+Frame a photo for the home and the lock screen and set it. Where the system forbids the lock screen, the app leads to its settings.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/icons/downloads.svg" alt="" width="44"><br>
+<b>Downloads</b><br>
+Progress, cancel, retry and open the downloaded files.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/studio.svg" alt="" width="44"><br>
+<b>Studio</b><br>
+Your photos, collections and profile, and the profiles of other photographers.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/icons/settings.svg" alt="" width="44"><br>
+<b>Settings</b><br>
+Theme, glass and motion, layouts, English and Russian, image quality, request statistics.
+</td>
+</tr>
+</table>
 
-The navigation adapts to the window: a bottom dock on phones, a rail or a drawer on tablets and desktops.
+### Screens
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/images/screen-feed.webp" alt="The feed with the photo of the day, topics, colors and collections" width="100%"><br><b>Feed</b></td>
+<td align="center" width="25%"><img src="docs/images/screen-photo.webp" alt="A photo with its author and actions" width="100%"><br><b>Photo</b></td>
+<td align="center" width="25%"><img src="docs/images/screen-wallpaper.webp" alt="Framing a photo for the lock screen and the home screen" width="100%"><br><b>Wallpaper</b></td>
+<td align="center" width="25%"><img src="docs/images/screen-studio.webp" alt="The profile with numbers and photos" width="100%"><br><b>Studio</b></td>
+</tr>
+</table>
+
+### Night and day
+
+Crystalline glass over the photos in two themes. How transparent, blurred and lively it is, the user decides.
+
+<img src="docs/images/day-night.webp" alt="The feed, the collections and the settings, one half in the night theme and the other in the day theme" width="100%">
+
+The navigation adapts to the window: a floating dock on phones, a round button with a menu on tablets and desktops.
 
 ## Getting Started
 
@@ -165,6 +232,9 @@ Library versions live in [`gradle/libs.versions.toml`](gradle/libs.versions.toml
 
 ## Architecture
 
+<details>
+<summary><b>Project structure</b></summary>
+
 ```
 Wallify/
 ├── androidApp/          # Android entry point
@@ -199,6 +269,8 @@ Wallify/
 │   └── settings/        # Settings
 └── build-logic/         # Convention plugins
 ```
+
+</details>
 
 An arrow points from a module to what it depends on. Screens never reach the network, the database or the storage:
 they see only the interfaces of `core:domain`, and `core:data` implements them.
@@ -246,8 +318,8 @@ stay under the MIT License.
 
 [kotlin]: https://kotlinlang.org
 [compose]: https://www.jetbrains.com/compose-multiplatform/
-[kotlin-badge]: https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white
-[compose-badge]: https://img.shields.io/badge/Compose_Multiplatform-1.13.0-4285F4?logo=jetpackcompose&logoColor=white
-[android-badge]: https://img.shields.io/badge/Android-7.0%2B_(API_24)-3DDC84?logo=android&logoColor=white
-[desktop-badge]: https://img.shields.io/badge/Desktop-macOS_%7C_Windows-555555
-[license-badge]: https://img.shields.io/badge/License-MITNC--1.1-blue
+[kotlin-badge]: https://img.shields.io/badge/Kotlin-2.4.21-6A5CFF?logo=kotlin&logoColor=white&style=flat-square&labelColor=14141f
+[compose-badge]: https://img.shields.io/badge/Compose_Multiplatform-1.13.0-80B2FF?logo=jetpackcompose&logoColor=white&style=flat-square&labelColor=14141f
+[android-badge]: https://img.shields.io/badge/Android-7.0%2B_(API_24)-A78BFA?logo=android&logoColor=white&style=flat-square&labelColor=14141f
+[desktop-badge]: https://img.shields.io/badge/Desktop-macOS_%7C_Windows-FF7AB6?style=flat-square&labelColor=14141f
+[license-badge]: https://img.shields.io/badge/License-MITNC--1.1-FFC063?style=flat-square&labelColor=14141f
