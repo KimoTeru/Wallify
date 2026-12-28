@@ -46,6 +46,8 @@ case "$relative" in
       check '^((private|internal|public|lateinit) )*var ' 'no global var: state lives in a class instance (code/quality.md § Readable and testable code)'
       check '^[[:space:]]*if \(.*\) return(@[A-Za-z]+)?$' 'no bare exit: a named condition around the action (code/quality.md § Explicit conditions)'
       check '^[^*/]*[A-Za-z0-9_)>]!!' 'no !!: handle null (code/code-style.md § Plain code)'
+      check '^[[:space:]]*(private |internal )?va[lr] [a-wz]( |:|$)' 'a one-letter name says nothing, only x and y stay (code/code-style.md § Names)'
+      check 'catch \(e: ' 'a caught error is called error (code/code-style.md § Names)'
       check '^[[:space:]]*private val _[a-zA-Z]+ = Mutable' 'field instead of the pair _state / state (code/code-style.md § Coroutines and threads)'
       check '^[^*]*class [A-Za-z]+UseCase\b' 'no use cases, joining belongs to XxxScreenRepository (architecture/layers.md § Repository of a screen)'
       if [[ "$relative" != */ui/modifier/* ]]; then
@@ -73,6 +75,8 @@ case "$relative" in
       check 'Color\(0x' 'colors only from AppTheme (design/foundations.md)'
       check 'TextStyle\(' 'fonts only from AppTheme.typography (design/foundations.md)'
       check '[^A-Za-z0-9_.][0-9]+(\.[0-9]+)?\.(dp|sp)\b' 'sizes only from AppTheme (design/foundations.md)'
+      check 'class Default[A-Z][A-Za-z]*Component\b' 'the name of the screen goes first: XxxDefaultComponent (code/code-style.md § Names)'
+      check '^[[:space:]]*data (class|object) On[A-Z]' 'an event is a command: ShowFilters, not OnFiltersClick (code/code-style.md § Names)'
       check 'instanceKeeper\.getOrCreate' 'retainedLogic { … } creates the logic (code/presentation.md)'
     fi
     while read -r number; do

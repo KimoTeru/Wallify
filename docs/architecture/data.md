@@ -37,7 +37,7 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
   way it cannot be skipped, and a forgotten `catch` does not crash the logic. Use an exception only where a library
   has no other channel: a Paging page (`LoadState.Error`) carries `ResponseException(error: ResponseError)` (`code`,
   `type`), and the Ui gets it through `Throwable.responseError` (a foreign exception is an error without a code).
-- `catch (e: Exception)` in `suspend` code always lets `CancellationException` through.
+- `catch (error: Exception)` in `suspend` code always lets `CancellationException` through.
 
 ## Network
 

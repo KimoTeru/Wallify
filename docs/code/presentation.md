@@ -13,7 +13,7 @@ feature/<name>/src/commonMain/kotlin/.../feature/<name>/
 ├── domain/XxxScreenRepository.kt                   what data the screen needs, interface
 ├── data/XxxScreenRepositoryImpl.kt                 joins the shared repositories, `internal`
 ├── presentation/components/XxxComponent.kt         XxxComponent, XxxLogic, XxxNavigationEvent interfaces
-├── presentation/components/DefaultXxxComponent.kt  component implementation
+├── presentation/components/XxxDefaultComponent.kt  component implementation
 ├── presentation/ui/XxxUi.kt                        XxxContract, PreviewXxxUi and composable XxxUi — nothing else
 ├── presentation/ui/utils/                          layout blocks, constants and helpers of the screen, all `internal`
 └── XxxModule.kt                                    root class of the feature's Koin module (Logic is marked @Factory)
@@ -47,7 +47,7 @@ and in what order; a title, a mapper or a constant after it gets in the way. `Do
 | Part | Role | Knows about |
 |---|---|---|
 | `XxxComponent` (interface) | What Ui may ask of the screen: `getUiState()`, `obtainUiEvent(event)` | Contract |
-| `DefaultXxxComponent` | Implementation: `ComponentContext`, gets `Logic` from Koin, listens to navigation events | Logic, Decompose |
+| `XxxDefaultComponent` | Implementation: `ComponentContext`, gets `Logic` from Koin, listens to navigation events | Logic, Decompose |
 | `XxxLogic` | Screen state (`uiState: StateFlow`), handling `UiEvent`, calls of its repository, `navigate(...)` | Contract, `XxxScreenRepository` |
 | `XxxScreenRepository` | The data of this screen in one interface (`architecture/layers.md` § Repository of a screen) | `core:domain` |
 | `XxxContract` | `UiState : BaseContract.UiState`, `UiEvent : BaseContract.UiEvent` | nothing |

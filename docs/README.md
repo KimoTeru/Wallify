@@ -143,8 +143,10 @@ The agent reads the docs not by choice but by force.
    star imports, `onCreate() = …`, lines longer than 120 characters, in features `Color(0x…)`, `TextStyle(`, `N.dp`,
    `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`, a bare `if (…) return`, `!!`, the pair
    `_state` / `state`, `.then(`, a use case, shared repositories in a `Logic`, extra functions in `XxxUi.kt`, long names
-   of events. `check-shape.pl` finds functions and files past their limit, declarations without a comment and theme
-   aliases that are not a ladder. Only what is new against `HEAD` is reported, old code is silent. A new rule that can be checked by a search is added there too.
+   of events, `DefaultXxxComponent`, events like `OnClick`, one-letter names. `check-shape.pl` finds
+   functions and files past their limit, declarations without a comment and theme aliases that are not a ladder. Only
+   what is new against `HEAD` is reported, old code is silent. A new rule that can be checked by a search is added
+   there too.
 4. `AGENTS.md` is a pointer for other agents (Codex, Copilot): it requires reading this index as the first action, they
    have no hooks.
 

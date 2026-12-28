@@ -21,7 +21,7 @@ New code must look like the code next to it: the same layer, the same shape, the
    | `.map { … }.distinctUntilChanged()` | `.mapDistinctBy { … }` |
    | `combine(…) { … }.stateIn(…)` | `combineState(scope, …, initialValue) { … }` |
    | the pair `_uiState` + `uiState = _uiState.asStateFlow()` | `field` (§ Coroutines and threads) |
-   | `try { … } catch (e: Exception)` around a request | `responseOf { … }`, `executeRequest { … }` |
+   | `try { … } catch (error: Exception)` around a request | `responseOf { … }`, `executeRequest { … }` |
    | `Dispatchers.IO` / `Main` | `AppDispatchers` |
    | `""`, `"/"`, `"_"`, `"; "` | `String.Empty`, `String.Slash`, `String.Underscore`, `String.SemicolonSpace` |
    | `.then(if (isWide) Modifier.width(…) else Modifier)` | `.applyIf(isWide) { width(…) }` |
@@ -109,7 +109,8 @@ The code is read like a list of actions, and a comment tells what each part is a
    - A comment does not save a bad name: first the name, then the comment.
 2. **Plain names.** A function starts with a usual verb: `update`, `show`, `hide`, `navigate`, `open`, `close`, `load`,
    `refresh`, `observe`, `save`, `send`, `delete`. Then goes the thing by its usual name: `updateSelectedTab`,
-   `refreshPhotos`. No metaphors: a name the reader has to unravel is replaced by what the function does.
+   `refreshPhotos`. No metaphors: a name the reader has to unravel is replaced by what the function does. Which verb
+   for which action: § Names.
 3. **One event, one line, one function.** `is UiEvent.Delete -> deleteCollection()`. A branch of two steps opens braces
    and stays in place, a longer one becomes a function.
 4. **A function is a list of steps,** each step is a call with a name:
@@ -221,10 +222,65 @@ files.
 | Repository of a screen | `XxxScreenRepository` in `domain` of the feature, `XxxScreenRepositoryImpl` in its `data` |
 | Koin module | the root class `XxxModule` of the module (`@Module @Configuration @ComponentScan`) |
 | Platform implementations | `AndroidXxx`, `JvmXxx`; files `Xxx.android.kt`, `Xxx.jvm.kt` |
-| Boolean | `isX`, `hasX`, `canX` |
+| Boolean | `isX`, `hasX`, `canX`; whether a part is seen is `isVisibleX`: `isVisibleDialog`, `isVisibleFilters` |
 
+A function is a verb and the thing, and the same action has the same verb in every screen:
+
+| What it does | Name | Example |
+|---|---|---|
+| Changes one field of the state | `updateX`, a flag `updateIsX` | `updateSelectedTab`, `updateIsVisibleDialog` |
+| Opens and closes a dialog, a sheet, a menu | `showX`, `hideX`; the dialog of the screen itself `showDialog`, `closeDialog` | `showFilters`, `hideFilters` |
+| Goes to another screen | `navigateX`, back is `navigateBack` | `navigateCollection` |
+| Opens what is outside the app | `openX` | `openAppSettings` |
+| Listens to a flow for as long as the screen lives | `observeX` | `observeDownloads` |
+| Asks the backend and writes into the database | `refreshX` | `refreshPhotos` |
+| Returns a value once; returns a flow | `getX`; `getXFlow` | `getPhoto`, `getPhotoFlow` |
+| Changes data | `createX`, `saveX`, `deleteX`, `addX`, `removeX` | `deleteCollection` |
+| Turns one type into another | `toX` | `toEntity` |
+
+A variable, a property and a parameter are a noun: what lies there, not how it was got.
+
+| What | Name | Example |
+|---|---|---|
+| Object of a class | the name of the class, shortened only if nothing is lost | `photoRepository: PhotoRepository` |
+| Repository of the screen in its `Logic` | `repository`: there is only one | `private val repository: PhotoScreenRepository` |
+| A small logic inside a logic | `xLogic` | `wallpaperLogic` |
+| State and events of a screen in Ui | `uiState`, `obtainEvent` | `val uiState = component.getUiState()` |
+| Tokens of the theme in Ui | `app` and the token | `appColor`, `appPadding` |
+| One and many | `photo`, `photos`; not `photoList`, not `list` | `collections` |
+| `Map` | what is found by what | `photosById` |
+| Identifier, number of things, position | `xId`, `xCount`, `xIndex` | `photoId`, `photosCount`, `selectedTabIndex` |
+| Which one is chosen, was before, will be | `selectedX`, `previousX`, `newX` | `selectedTopic` |
+| A number with a unit | the unit is the last word | `durationMillis`, `sizeBytes`, `widthPx` |
+| A moment in time | `xAt` | `updatedAt` |
+| Flow, coroutine | `xFlow`, `xJob` | `settingsFlow`, `searchJob` |
+| Constant | `UPPER_CASE` with a unit if it has one | `SEARCH_DELAY_MILLIS`, `NAME_MAX_LENGTH` |
+
+- **A lambda parameter has a name** if the lambda is longer than one line or lies inside another one:
+  `photos.forEach { photo -> … }`. `it` is left for one short line: `photos.map { it.id }`.
+- **One letter** is only for coordinates (`x`, `y`) and type parameters (`T`). A caught error is `error`, not `e`.
+- **No abbreviations:** `description`, `preferences`, `previousHeight`, not `desc`, `prefs`, `prevHeight`. Usual ones
+  stay: `id`, `url`, `uri`, `px`, `dp`.
+- **The type is not in the name:** `name`, not `nameString`. The exception is a `Flow`, a `Job` and a `Logic`: they are
+  used differently from the value itself.
+- **The class is not repeated in its field:** `photo.width`, not `photo.photoWidth`.
+- **A flag says yes, not no:** `isEnabled`, not `isNotEnabled` or `isDisabled`: `!isDisabled` is read twice.
+- **One thing has one name** all the way from the repository to Ui: `photoId` does not become `id`, then `key`.
+- **An event is a command** and is called like the function it starts: `UiEvent.ShowFilters` → `showFilters()`,
+  `UiEvent.SelectTab(tab)` → `selectTab(tab)`. Not `OnFiltersClick` and not `TabSelected`.
+- **A callback of a composable** is `on` and the action: `onClick`, `onDismiss`, `onItemClick`.
+- **The name is whole and says what the thing is:** `selectedCollectionId`, not `selId` or `current`. A list is a plural
+  (`photos`), a function that takes a part of a screen names it (`updatePhotoTitle`, not `update`).
+- **No word that says nothing:** `data`, `info`, `item`, `process`, `handle`, `Helper`, `Utils` alone. `Manager` is only
+  for a part with a state of its own that several screens share.
+- **No image instead of a meaning:** `hops`, `breath`, `melting` make the reader guess. A drawing function says what is
+  drawn or changed: `drawWallpaperEdge`, `scaleByProgress`.
 - One file holds one main class; small related types (contract, events) may live next to it.
 - States and events are a `sealed interface` / `data class`, not a set of `Boolean` flags.
+
+Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions.html#property-names),
+[Kotlin: choose good names](https://kotlinlang.org/docs/coding-conventions.html#choose-good-names),
+[Compose: component API guidelines](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-component-api-guidelines.md).
 
 ## Coroutines and threads
 
@@ -234,7 +290,7 @@ files.
   uses the shared `CoroutineScope` from Koin.
 - A change on the backend together with its write to the database runs in the scope of the app, the screen only waits
   for it: a screen closed in between would cancel the write, and the database would keep what the backend no longer has.
-- In `catch (e: Exception)` inside `suspend` code, rethrow `CancellationException` (`responseOf`, `executeRequest`
+- In `catch (error: Exception)` inside `suspend` code, rethrow `CancellationException` (`responseOf`, `executeRequest`
   already do this).
 - Public state is a `StateFlow` (read-only), the `MutableStateFlow` is hidden. Do not write the pair "private
   `_uiState` + public `uiState = _uiState.asStateFlow()`": use an explicit backing field through `field`:

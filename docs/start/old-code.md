@@ -37,6 +37,9 @@ in the report. Before that check by a search that the old way is really gone, do
 | `MainGraphContract.UiEvent.SelectTab` in the graphs | `MainUiEvent.SelectTab`, imported under this name | `code/presentation.md` § Rules, item 4 |
 | `addListRetry`, `toggleOrientation`, `updateListImageQuality` copied in several logics | One place, everyone calls it | `code/code-style.md` § No repetition |
 | Names like `melting`, `softened`, `wayFromOutside` | A usual verb and the usual name of the thing | `code/code-style.md` § Plain code |
+| `DefaultPhotoComponent`, `DefaultFeedComponent` | `PhotoDefaultComponent`: the name of the screen goes first | `code/code-style.md` § Names |
+| `isFiltersVisible`, `updateIsFiltersVisible`, `UiEvent.ChangeQuery`, flags like `transitions`, `presses` | `isVisibleFilters`, `updateIsVisibleFilters`, `UiEvent.UpdateQuery`, `isX` | `code/code-style.md` § Names |
+| `prefs`, `prevKeyboardHeight`, `delayMs`, `list`, a caught `e` | `preferences`, `previousKeyboardHeight`, `delayMillis`, `photos`, `error` | `code/code-style.md` § Names |
 | Module `core:storage` with one class | Nothing new goes there; platform code is in `core:platform` | `architecture/overview.md` § Dependency rules |
 
 The sample of the new way is the example in the doc itself until the first screen is moved.
