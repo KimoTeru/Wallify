@@ -1,13 +1,13 @@
 # DI: Koin Annotations
 
-Как регистрировать зависимости и подключать фичи. Koin 4 с аннотациями; граф собирается и проверяется на этапе
-компиляции Kotlin-плагином Koin (`io.insert-koin.compiler.plugin`), KSP для Koin не используем.
+How to register dependencies and connect features. Koin 4 with annotations; the Koin Kotlin plugin
+(`io.insert-koin.compiler.plugin`) builds and checks the graph at compile time, we do not use KSP for Koin.
 
-Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-conventions.md` § Новый модуль.
+Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-conventions.md` § New module.
 
-## Правила
+## Rules
 
-1. В каждом Gradle-модуле с привязками один корневой класс в корневом пакете модуля:
+1. Every Gradle module with bindings has one root class in the module's root package:
 
    ```kotlin
    @Module
@@ -16,55 +16,58 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
    class DataModule
    ```
 
-   Без любой из трёх аннотаций привязки модуля не попадут в граф: ошибка будет не при сборке, а при запуске.
-2. Привязки пишем аннотациями на самих классах:
-   - `@Factory` — логика экрана (новый экземпляр на экран; жизнью управляет `instanceKeeper`) и use case'ы;
-   - `@Singleton` — репозитории, менеджеры, клиенты, всё без привязки к экрану. Не `@Single`: у `@Singleton` те же
-     параметры, а имя совпадает с JSR-330.
-3. Класс, реализующий один интерфейс, привязывается к нему автоматически:
-   `@Singleton class XxxRepositoryImpl : XxxRepository`. Реализации наружу не торчат.
-4. Если класс не может нести аннотацию (тип из `core:common` и `core:domain`, чужая библиотека, нужна сборка в коде),
-   привязка — функция внутри `@Module`-класса: `@Singleton fun json(): Json = Json { … }`. Параметры функции
-   подставляются из графа. Use case'ы `core:domain` регистрируются так, в `DataModule`: `domain` и `common` про Koin не
-   знают.
-5. Параметры, которые передаёт вызывающий (`parametersOf`), помечаем `@InjectedParam` в конструкторе, а сам класс —
-   `@Factory`: `@Singleton` запомнил бы параметр первого вызова (scope закрытого экрана) и отдавал его следующим.
-6. Значения из сборки и окружения (ключи бэкенда) в `startKoin` не передаём: они генерируются в константы
-   `ApiBuildConfig` модуля `core:network`, а `NetworkModule` сам собирает из них `ApiCredentials` и `NetworkConfig`
-   (`setup/config-and-secrets.md`). Тип, который приходит в граф снаружи как готовый объект, помечаем `@Provided` на
-   параметре конструктора (узко: параметр, а не класс).
-7. Именованные привязки (`@Named`) не заводим без причины: если нужны два клиента одного типа, лучше обёртка-тип
-   (так сделан `DownloadHttpClient`).
-8. Платформенные привязки — аннотация на `actual`-классе или на классе в `androidMain` / `jvmMain`; его подхватывает
-   `@ComponentScan` корневого класса модуля. `expect fun platformXxxModule()` не нужны. `Context` приходит из
-   `androidContext()` и в проверке графа не требует `@Provided`. Системный объект одной платформы без аннотации
-   (`java.awt.Desktop`) статикой в менеджерах не берём: его отдаёт функция `actual`-модуля `PlatformSystemModule`
-   (`@Module expect class` в `commonMain`, его подключает `PlatformModule` через `includes`; так советует руководство
-   Koin Compiler Plugin для KMP), а менеджер получает его в конструкторе. Если объект может бросить при создании
-   (`Desktop` без поддержки рабочего стола), параметр — `Lazy<T>`: объект берётся только в момент действия, внутри
-   обработки ошибки, и граф на старте не падает.
-9. Бизнес-код не зависит от Koin: классы получают зависимости через конструктор. Аннотации допустимы в `core:data`,
-   `core:network`, `core:storage`, `core:database`, `core:datastore`, `core:platform`, `core:presentation` и
-   `feature:*`; в `core:common`, `core:model`, `core:domain` их нет. `KoinComponent` допустим в `Component` и `Logic`
-   экрана (базовые классы уже его реализуют).
-10. Нужно, чтобы привязка создавалась на старте приложения (например, `SessionHeadersSynchronizer`):
+   Without any of the three annotations the module's bindings do not get into the graph: the error shows up not at
+   build time but at launch.
+2. Write bindings with annotations on the classes themselves:
+   - `@Factory` for screen logic (a new instance per screen; `instanceKeeper` manages its life) and use cases;
+   - `@Singleton` for repositories, managers, clients, everything not tied to a screen. Not `@Single`: `@Singleton` has
+     the same parameters, and its name matches JSR-330.
+3. A class that implements one interface is bound to it automatically:
+   `@Singleton class XxxRepositoryImpl : XxxRepository`. Implementations are not exposed.
+4. If a class cannot carry an annotation (a type from `core:common` and `core:domain`, a third-party library, it has to
+   be built in code), the binding is a function inside a `@Module` class: `@Singleton fun json(): Json = Json { … }`.
+   The function's parameters are supplied from the graph. The `core:domain` use cases are registered this way, in
+   `DataModule`: `domain` and `common` do not know about Koin.
+5. Mark parameters that the caller passes (`parametersOf`) with `@InjectedParam` in the constructor, and the class
+   itself with `@Factory`: `@Singleton` would remember the parameter of the first call (the scope of a closed screen)
+   and give it to the following ones.
+6. Do not pass values from the build and the environment (backend keys) into `startKoin`: they are generated into the
+   `ApiBuildConfig` constants of the `core:network` module, and `NetworkModule` itself builds `ApiCredentials` and
+   `NetworkConfig` from them (`setup/config-and-secrets.md`). Mark a type that comes into the graph from outside as a
+   ready object with `@Provided` on the constructor parameter (narrowly: the parameter, not the class).
+7. Do not add named bindings (`@Named`) without a reason: if two clients of one type are needed, a wrapper type is
+   better (`DownloadHttpClient` is done this way).
+8. Platform bindings are an annotation on the `actual` class or on a class in `androidMain` / `jvmMain`; the
+   `@ComponentScan` of the module's root class picks it up. `expect fun platformXxxModule()` are not needed. `Context`
+   comes from `androidContext()` and needs no `@Provided` in the graph check. Do not take a system object of one
+   platform that has no annotation (`java.awt.Desktop`) statically in managers: a function of the `actual` module
+   `PlatformSystemModule` provides it (`@Module expect class` in `commonMain`, `PlatformModule` connects it through
+   `includes`; this is what the Koin Compiler Plugin guide for KMP advises), and the manager gets it in its
+   constructor. If the object can throw on creation (`Desktop` without desktop support), the parameter is `Lazy<T>`:
+   the object is taken only at the moment of the action, inside error handling, and the graph does not fail at startup.
+9. Business code does not depend on Koin: classes get dependencies through the constructor. Annotations are allowed in
+   `core:data`, `core:network`, `core:storage`, `core:database`, `core:datastore`, `core:platform`,
+   `core:presentation` and `feature:*`; `core:common`, `core:model`, `core:domain` have none. `KoinComponent` is
+   allowed in a screen's `Component` and `Logic` (the base classes already implement it).
+10. When a binding must be created at app startup (for example, `SessionHeadersSynchronizer`):
     `@Singleton(createdAtStart = true)`.
 
-## Старт
+## Start
 
-- Каждое приложение — свой `@KoinApplication` класс: `MainApplication` (Android) и `DesktopApp` (Desktop). Модули в
-  нём не перечисляются: все `@Module @Configuration` из зависимостей приложения находятся сами, и весь граф
-  проверяется при компиляции. Зависимости на модули приложению даёт `applyAppGraph()` в `build-logic`.
-- Старт — `startKoin<MainApplication> { … }` (импорт `org.koin.plugin.module.dsl.startKoin`). В блоке только то, что
-  зависит от платформы: на Android `androidContext(...)`.
-- Desktop: `main` вызывает `startKoin<DesktopApp>()` до создания корневого компонента.
-- В `main()` до `application {}` зависимость, нужная вне композиции и вне компонента (`WindowStateRepository`: геометрию
-  окна читаем один раз), берём `KoinPlatform.getKoin().get<…>()` сразу после `startKoin`. Везде в остальном —
-  конструктор, без service locator: иначе зависимости не видны в сигнатуре и не подменяются в тесте.
+- Every app has its own `@KoinApplication` class: `MainApplication` (Android) and `DesktopApp` (Desktop). Modules are
+  not listed in it: all `@Module @Configuration` from the app's dependencies are found by themselves, and the whole
+  graph is checked at compile time. `applyAppGraph()` in `build-logic` gives the app its dependencies on modules.
+- Start is `startKoin<MainApplication> { … }` (import `org.koin.plugin.module.dsl.startKoin`). The block holds only
+  what depends on the platform: on Android `androidContext(...)`.
+- Desktop: `main` calls `startKoin<DesktopApp>()` before creating the root component.
+- In `main()` before `application {}`, take a dependency needed outside composition and outside a component
+  (`WindowStateRepository`: the window geometry is read once) with `KoinPlatform.getKoin().get<…>()` right after
+  `startKoin`. Everywhere else use the constructor, without a service locator: otherwise dependencies are not visible
+  in the signature and are not replaced in a test.
 
-## Фичи
+## Features
 
-Образец — `feature/splash` (`presentation/components` для логики, `XxxModule` в корне пакета):
+Reference: `feature/splash` (`presentation/components` for the logic, `XxxModule` in the package root):
 
 ```kotlin
 @Module
@@ -76,21 +79,23 @@ class SplashModule
 class SplashLogic : BaseLogic<…>()
 ```
 
-- `XxxModule.kt` в корне пакета фичи; сам `Logic` помечается `@Factory`.
-- Плагин Koin и `koin-annotations` подключает `wallify.feature`. В обычном модуле — `alias(libs.plugins.koinCompiler)`
-  и `implementation(libs.koin.annotations)` в `build.gradle.kts`.
-- Новый модуль с привязками добавляется в `graphProjects` (`build-logic/.../AppGraph.kt`), иначе плагин его не увидит.
-- Фича получает репозитории и use case'ы из `core:domain` через конструктор логики, Koin подставляет реализации.
+- `XxxModule.kt` in the root of the feature package; mark the `Logic` itself with `@Factory`.
+- `wallify.feature` applies the Koin plugin and `koin-annotations`. In an ordinary module it is
+  `alias(libs.plugins.koinCompiler)` and `implementation(libs.koin.annotations)` in `build.gradle.kts`.
+- Add a new module with bindings to `graphProjects` (`build-logic/.../AppGraph.kt`), otherwise the plugin does not see
+  it.
+- A feature gets repositories and use cases from `core:domain` through the logic's constructor, Koin substitutes the
+  implementations.
 
-## Проверка и ошибки
+## Checks and errors
 
-- Отсутствующая зависимость, неверный тип параметра, привязка не из той области видимости — ошибки сборки с кодом
-  `[KOIN-…]`, а не падение при запуске.
-- Версия Kotlin должна быть из списка, проверенного плагином (`supported-kotlin-versions.txt` в репозитории
-  `koin-compiler-plugin`); при обновлении Kotlin проверяем и плагин.
-- Не используем: `koin-ksp-compiler`, KSP-плагин для Koin, импорты `org.koin.ksp.generated.*`, ручные `module { … }`,
-  `factoryOf` / `singleOf` в коде модулей и в `startKoin` приложений.
+- A missing dependency, a wrong parameter type, a binding from the wrong scope are build errors with a `[KOIN-…]` code,
+  not a crash at launch.
+- The Kotlin version must be on the list verified by the plugin (`supported-kotlin-versions.txt` in the
+  `koin-compiler-plugin` repository); when updating Kotlin, check the plugin too.
+- We do not use: `koin-ksp-compiler`, the KSP plugin for Koin, `org.koin.ksp.generated.*` imports, manual
+  `module { … }`, `factoryOf` / `singleOf` in module code and in the apps' `startKoin`.
 
-## Тесты
+## Tests
 
-Зависимости для теста передаём в конструктор руками; Koin в юнит-тестах не поднимаем.
+Pass a test's dependencies into the constructor by hand; do not start Koin in unit tests.

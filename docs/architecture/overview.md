@@ -1,48 +1,48 @@
-# Архитектура: модули и платформы
+# Architecture: modules and platforms
 
-Где что лежит и какой модуль от какого зависит. Что такое каждый слой и кто кого вызывает — `architecture/layers.md`.
+Where things lie and which module depends on which. What each layer is and who calls whom: `architecture/layers.md`.
 
 Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 
-## Модули
+## Modules
 
-| Модуль | Роль |
+| Module | Role |
 |---|---|
-| `androidApp`, `desktopApp` | Точки входа платформ: окно или `Application`, старт Koin (`@KoinApplication`), создание корневого компонента. Список модулей графа им даёт `applyAppGraph()` в `build-logic` |
-| `benchmark` | Замеры скорости Android-приложения на телефоне снаружи (`code/performance.md`); в приложения не попадает |
-| `feature:root` | Корневой граф: сплэш, вход, фото и чужой профиль поверх вкладок, снекбары; `RootGraphUi(component)` — корневой экран, тему вокруг него задают приложения |
-| `feature:main` | Граф вкладок вошедшего пользователя: лента, подборки, случайные, студия, настройки |
-| `feature:splash`, `feature:auth` | Экраны; `feature:auth` — экран входа, показывается, пока нет сессии |
-| `feature:feed`, `feature:topics`, `feature:random`, `feature:profile`, `feature:settings` | Вкладки основной навигации; `feature:profile` также открывается над навигацией как чужой профиль |
-| `feature:photo` | Детали фото: EXIF, статистика, коллекции пользователя, скачивание |
-| `feature:downloads` | Список загрузок: прогресс, отмена, повтор, открытие файла |
-| `feature:collections` | Вкладка коллекций сервиса с созданием своей; экран одной коллекции, который корень открывает поверх навигации |
-| `core:presentation` | Базовые классы экрана, общие UI-блоки с логикой (шторка, сообщение об ошибке запроса, уведомления, разрешения) |
-| `core:design-system` | Тема, токены, компоненты без бизнес-логики |
-| `core:resources` | Единственное место ресурсов: строки (по областям), шрифты, картинки; публичный `Res` |
-| `core:domain` | Интерфейсы репозиториев, use case'ы |
-| `core:data` | Реализации репозиториев, сессия, скачивание файлов |
-| `core:model` | Чистые `@Serializable` модели |
-| `core:network` | Ktor-клиент, `Response`-обёртка запросов, API-классы, модели запросов и ответов с мапперами в доменные модели, мониторинг сети |
-| `core:database`, `core:datastore`, `core:storage` | Room (кэш данных), DataStore, каталог для скачанных файлов |
-| `core:testing` | Фейки репозиториев и готовые данные; только для `commonTest` (`code/testing.md` § Общие фейки и данные) |
-| `core:platform` | `expect`/`actual`: диспетчеры, время, язык, буфер обмена, переходы по системным ссылкам, меню «Поделиться» (`ShareManager`), кэш картинок, обои, сохранение скачанных фото, возможности системы для окна (`SystemFeatures`) |
-| `core:common` | Без зависимостей на другие `core`: `Response`, `AppDispatchers`, пагинация, расширения, flow-утилиты |
+| `androidApp`, `desktopApp` | Platform entry points: window or `Application`, Koin start (`@KoinApplication`), creation of the root component. `applyAppGraph()` in `build-logic` gives them the list of graph modules |
+| `benchmark` | Speed measurements of the Android app on a phone from outside (`code/performance.md`); does not get into the apps |
+| `feature:root` | Root graph: splash, sign-in, photo and another user's profile on top of the tabs, snackbars; `RootGraphUi(component)` is the root screen, the apps set the theme around it |
+| `feature:main` | Graph of the tabs of the signed-in user: feed, collections, random, studio, settings |
+| `feature:splash`, `feature:auth` | Screens; `feature:auth` is the sign-in screen, shown while there is no session |
+| `feature:feed`, `feature:topics`, `feature:random`, `feature:profile`, `feature:settings` | Tabs of the main navigation; `feature:profile` also opens above the navigation as another user's profile |
+| `feature:photo` | Photo details: EXIF, statistics, the user's collections, downloading |
+| `feature:downloads` | List of downloads: progress, cancel, retry, opening a file |
+| `feature:collections` | Tab of the service collections with creating your own; the screen of one collection, which the root opens on top of the navigation |
+| `core:presentation` | Base classes of a screen, shared UI blocks with logic (sheet, request error message, notifications, permissions) |
+| `core:design-system` | Theme, tokens, components without business logic |
+| `core:resources` | The only place for resources: strings (by area), fonts, pictures; public `Res` |
+| `core:domain` | Repository interfaces, use cases |
+| `core:data` | Repository implementations, session, file downloading |
+| `core:model` | Pure `@Serializable` models |
+| `core:network` | Ktor client, `Response` wrapper of requests, API classes, request and response models with mappers into domain models, network monitoring |
+| `core:database`, `core:datastore`, `core:storage` | Room (data cache), DataStore, directory for downloaded files |
+| `core:testing` | Repository fakes and ready data: for tests and the demo builds `benchmark` and `profile` in `androidApp`, does not get into the release (`code/testing.md` § Shared fakes and data) |
+| `core:platform` | `expect`/`actual`: dispatchers, time, language, clipboard, system link navigation, the "Share" menu (`ShareManager`), picture cache, wallpaper, saving downloaded photos, system capabilities for the window (`SystemFeatures`) |
+| `core:common` | No dependencies on other `core`: `Response`, `AppDispatchers`, pagination, extensions, flow utilities |
 
-## Граф зависимостей
+## Dependency graph
 
-Стрелка идёт от модуля к тому, от кого он зависит. Каждый `core`-модуль может зависеть от `core:common` (не нарисовано).
-Feature-модули получают `common`, `model`, `domain`, `presentation`, `design-system`, `resources` от плагина
-`wallify.feature`.
+An arrow goes from a module to the one it depends on. Every `core` module may depend on `core:common` (not drawn).
+Feature modules get `common`, `model`, `domain`, `presentation`, `design-system`, `resources` from the
+`wallify.feature` plugin.
 
 ```mermaid
 flowchart TB
-    subgraph apps["Приложения"]
+    subgraph apps["Apps"]
         androidApp
         desktopApp
     end
 
-    subgraph features["Фичи"]
+    subgraph features["Features"]
         root["feature:root"]
         main["feature:main"]
         splash["feature:splash"]
@@ -50,7 +50,8 @@ flowchart TB
         photo["feature:photo, downloads"]
         profile["feature:profile"]
         collections["feature:collections"]
-        tabs["feature:feed, topics,<br/>random, settings"]
+        feed["feature:feed"]
+        tabs["feature:topics,<br/>random, settings"]
     end
 
     subgraph ui["UI"]
@@ -59,13 +60,13 @@ flowchart TB
         resources["core:resources"]
     end
 
-    subgraph business["Бизнес"]
+    subgraph business["Business"]
         domain["core:domain"]
         data["core:data"]
         model["core:model"]
     end
 
-    subgraph infra["Инфраструктура"]
+    subgraph infra["Infrastructure"]
         network["core:network"]
         database["core:database"]
         datastore["core:datastore"]
@@ -79,6 +80,9 @@ flowchart TB
     apps --> data
     apps --> platform
     apps --> presentation
+    apps --> domain
+    apps --> designSystem
+    root --> feed
     root --> splash
     root --> auth
     root --> photo
@@ -87,6 +91,7 @@ flowchart TB
     root --> collections
     main --> collections
     main --> profile
+    main --> feed
     main --> tabs
     features --> presentation
     features --> domain
@@ -111,46 +116,49 @@ flowchart TB
     ui -.-> common
 ```
 
-## Правила зависимостей
+## Dependency rules
 
-1. `core:common`, `core:model` ни от чего не зависят (кроме библиотек). `core:model` — только данные, без логики и UI.
-2. `core:domain` зависит от `core:model` и `core:common`, не знает про `core:data`, сеть, базу и UI.
-   `core:presentation` зависит от `core:model`: `XxxUi` мапится в доменный enum рядом с собой (`toDomain()`,
-   обратно `toPresentation()`). `core:model` про UI не знает.
-3. Реализации (`core:data`) знают про `domain` и инфраструктуру; обратной зависимости нет. `core:presentation` отдаёт
-   `core:platform` фичам через `api`: системное действие (`intentNavigator` базовой логики) логика фичи вызывает
-   сама, без Ui.
-   `core:network` зависит от `core:model`: модель ответа API мапится в доменную рядом с собой (`toDomain()`),
-   `core:model` про сеть не знает. Так же `core:database` зависит от `core:model`: сущность Room мапится в доменную
-   модель и обратно рядом с собой (`toEntity()` / `toDomain()`), `core:model` про базу не знает.
-4. Feature-модули не зависят друг от друга, кроме двух графов: `feature:main` собирает вкладки, `feature:root`
-   собирает сплэш, вход, фото, чужой профиль и `feature:main`.
-   `core:design-system` берёт из `core:resources` шрифт темы и общие тексты своих компонентов (состояния списка
-   фото); обратной зависимости нет.
-5. Приложения зависят от всех модулей с Koin-привязками (список в `build-logic`, `applyAppGraph()`), чтобы собрать
-   граф; в коде приложения используют только `feature:root`, `design-system` (тема), `core:resources` (строки) и
-   `core:domain` (`WindowStateRepository` для геометрии окна Desktop, `data.md` § Хранилища).
-6. Новая зависимость, которая добавляет стрелку против этого графа, — повод остановиться и спросить.
+1. `core:common`, `core:model` depend on nothing (except libraries). `core:model` is only data, without logic and UI.
+2. `core:domain` depends on `core:model` and `core:common`, does not know about `core:data`, network, database or UI.
+   `core:presentation` depends on `core:model`: `XxxUi` is mapped into the domain enum next to itself (`toDomain()`,
+   back `toPresentation()`). `core:model` does not know about UI.
+3. Implementations (`core:data`) know about `domain` and the infrastructure; there is no reverse dependency.
+   `core:presentation` gives `core:platform` to features through `api`: the feature logic calls a system action
+   (`intentNavigator` of the base logic) itself, without the Ui.
+   `core:network` depends on `core:model`: an API response model is mapped into a domain one next to itself
+   (`toDomain()`), `core:model` does not know about the network. Likewise `core:database` depends on `core:model`: a
+   Room entity is mapped into a domain model and back next to itself (`toEntity()` / `toDomain()`), `core:model` does
+   not know about the database.
+4. Feature modules do not depend on each other, except two graphs: `feature:main` assembles the tabs, `feature:root`
+   assembles splash, sign-in, `feature:main` and everything that opens on top of the tabs (photo, downloads,
+   collection, another user's profile, feed).
+   `core:design-system` takes from `core:resources` the theme font and the shared texts of its components (states of
+   the photo list); there is no reverse dependency.
+5. The apps depend on all modules with Koin bindings (the list is in `build-logic`, `applyAppGraph()`) in order to
+   assemble the graph; in code the apps use only `feature:root`, `design-system` (theme), `core:resources` (strings)
+   and `core:domain` (`WindowStateRepository` for the Desktop window geometry, `data.md` § Storage).
+6. A new dependency that adds an arrow against this graph is a reason to stop and ask.
 
-## Платформы
+## Platforms
 
-- Приложение собирается под три платформы: Android, macOS и Windows. macOS и Windows — один таргет Desktop (JVM), их
-  различия (рамка окна, меню, обои, системные настройки) решаются во время работы внутри `jvmMain`. iOS-таргетов нет;
-  добавлять их без просьбы не нужно. DEB для Linux сборка тоже умеет, но это не целевая платформа: отдельно под неё
-  не делаем.
-- Новая возможность работает на всех трёх. Где система её не даёт, экран говорит об этом прямо или ведёт в системные
-  настройки (образец — `LockScreenWallpaper`). Что на какой платформе не проверено, пишем в отчёте и в pull request:
-  установщик собирается только под ОС, на которой запущена задача (`setup/commands.md`).
-- В `commonMain` — только мультиплатформенные API: `kotlin.*`, `kotlinx.*`, Compose Multiplatform, Ktor, Room KMP,
-  Koin. Без `android.*`, `java.*`, `javax.*`.
-- Платформенная реализация — `expect`/`actual` в одном модуле: интерфейс или `expect` в `commonMain`, реализации в
-  `androidMain` и `jvmMain`. Такой код есть в `core:platform`, `core:storage`, `core:datastore`, `core:database`,
-  `core:network`, `core:design-system` (язык приложения, признак широкого макета) и `core:presentation`
-  (`PlatformBackHandler`). В `core:common` только `jvmMain`: каталог Desktop-приложения (`appDirectory`), общий для
-  базы, DataStore и скачанных файлов. Новая платформенная часть в другом модуле допустима, если она нужна самому модулю; список
-  выше при этом дополняется.
-- Исключение — `take_permission` в `core:presentation`: он есть только в `androidMain`, на Desktop разрешений нет
-  и аналога не нужно (`code/presentation.md` § Общие блоки).
-- Если `androidMain` и `jvmMain` нужен один и тот же JVM-код, пока допустимо небольшое дублирование; общий
-  промежуточный source set заводится только по просьбе.
-- `TODO` и `return null` вместо реализации на одной из платформ не оставляем.
+- The app is built for three platforms: Android, macOS and Windows. macOS and Windows are one Desktop (JVM) target,
+  their differences (window frame, menu, wallpaper, system settings) are resolved at run time inside `jvmMain`. There
+  are no iOS targets; do not add them without a request. The build can also make a DEB for Linux, but it is not a
+  target platform: do nothing separately for it.
+- A new capability works on all three. Where the system does not provide it, the screen says so directly or leads to
+  the system settings (the reference is `LockScreenWallpaper`). Write in the report and in the pull request what has
+  not been checked on which platform: an installer is built only for the OS on which the task is run
+  (`setup/commands.md`).
+- In `commonMain` only multiplatform APIs: `kotlin.*`, `kotlinx.*`, Compose Multiplatform, Ktor, Room KMP, Koin. No
+  `android.*`, `java.*`, `javax.*`.
+- A platform implementation is `expect`/`actual` in one module: the interface or `expect` in `commonMain`, the
+  implementations in `androidMain` and `jvmMain`. Such code is in `core:platform`, `core:storage`, `core:datastore`,
+  `core:database`, `core:network`, `core:design-system` (app language, wide layout flag) and `core:presentation`
+  (`PlatformBackHandler`). `core:common` has only `jvmMain`: the directory of the Desktop app (`appDirectory`), shared
+  by the database, DataStore and downloaded files. A new platform part in another module is allowed if the module
+  itself needs it; the list above is then extended.
+- The exception is `take_permission` in `core:presentation`: it exists only in `androidMain`, on Desktop there are no
+  permissions and no counterpart is needed (`code/presentation.md` § Shared blocks (`core:presentation`)).
+- If `androidMain` and `jvmMain` need the same JVM code, a small duplication is acceptable for now; create a shared
+  intermediate source set only on request.
+- Do not leave `TODO` or `return null` instead of an implementation on one of the platforms.

@@ -85,6 +85,7 @@ desktop.ini
 **/src/jvmTest/screenshots/
 # Pictures of the docs
 !docs/**/*.png
+!docs/**/*.webp
 !docs/**/*.gif
 
 # Measurements: traces of a phone, dumps of memory, reports of benchmarks

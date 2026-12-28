@@ -1,0 +1,4 @@
+# Copy to local.properties (Android Studio adds sdk.dir there itself) and fill in the keys of your application:
+# https://unsplash.com/developers. Without both keys the project does not sync: docs/setup/config-and-secrets.md.
+API_ACCESS_KEY=
+API_SECRET_KEY=

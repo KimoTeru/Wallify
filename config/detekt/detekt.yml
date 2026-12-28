@@ -5,13 +5,13 @@ config:
   validation: true
 
 complexity:
-  # code/quality.md § Принципы: a composable up to 100 lines; other functions here are shorter anyway.
+  # code/quality.md § Principles: a composable up to 100 lines; other functions here are shorter anyway.
   LongMethod:
     allowedLines: 100
   # `obtainUiEvent` is one flat `when` over the events of a screen.
   CyclomaticComplexMethod:
     ignoreSimpleWhenEntries: true
-  # A logic has a short `updateXxx` for every field of its state (code/presentation.md, п. 3), a DAO a query each.
+  # A logic has a short `updateXxx` for every field of its state (code/presentation.md, item 3), a DAO a query each.
   TooManyFunctions:
     active: false
   LongParameterList:
@@ -27,7 +27,7 @@ naming:
     ignoreAnnotated: ['Composable']
   PackageNaming:
     packagePattern: '[a-z]+(\.[a-z][A-Za-z0-9_]*)*'
-  # `XxxUi.kt` holds the contract, the preview and the screen (code/presentation.md § Форма экрана).
+  # `XxxUi.kt` holds the contract, the preview and the screen (code/presentation.md § Shape of a screen).
   MatchingDeclarationName:
     active: false
   # The sources of build-logic lie without the common prefix of their package.
@@ -35,7 +35,7 @@ naming:
     excludes: ['**/build-logic/**']
 
 style:
-  # code/code-style.md § Форматирование: a file ends right after its last character.
+  # code/code-style.md § Formatting: a file ends right after its last character.
   NewLineAtEndOfFile:
     active: false
   # The path of an icon is one line of data.
@@ -48,7 +48,7 @@ style:
     max: 4
     excludeGuardClauses: true
 
-# Formatting, the same as `.editorconfig` (code/code-style.md § Форматирование).
+# Formatting, the same as `.editorconfig` (code/code-style.md § Formatting).
 ktlint:
   FinalNewline:
     insertFinalNewLine: false
@@ -86,17 +86,17 @@ ktlint:
     active: false
 
 Compose:
-  # The project puts `modifier` first and the required parameters after it (code/presentation.md, п. 1).
+  # The project puts `modifier` first and the required parameters after it (code/presentation.md, item 1).
   ComposableParamOrder:
     active: false
   LambdaParameterEventTrailing:
     active: false
-  # An event tells what has happened, so `onRefreshRetried` is right here (code/presentation.md, п. 4).
+  # An event tells what has happened, so `onRefreshRetried` is right here (code/presentation.md, item 4).
   ParameterNaming:
     active: false
   # The theme and the glass are given through locals on purpose (design/foundations.md).
   CompositionLocalAllowlist:
     active: false
-  # `PreviewXxxUi` is public in every feature (code/presentation.md § Каркас Ui).
+  # `PreviewXxxUi` is public in every feature (code/presentation.md § Ui skeleton).
   PreviewPublic:
     active: false

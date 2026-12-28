@@ -11,8 +11,8 @@ import org.kimoteru.wallify.core.common.response.responseError
 
 /**
  * Reports a failed refresh of a list that already shows items (the saved list stays on screen) to [onChange] and
- * repeats the list when its key is in [retryLists] (the presses of «Повторить» from the state of the screen,
- * `code/presentation.md` § Ошибка действия). The effect keeps no state of its own: the screen answers the repeat with
+ * repeats the list when its key is in [retryLists] (the presses of "Try again" from the state of the screen,
+ * `code/presentation.md` § Action failure). The effect keeps no state of its own: the screen answers the repeat with
  * [onRetried], and its logic decides what is shown once. [onChange] gets the key of the list, its failure (`null`
  * when there is none) and whether the list has items: a new composition starts without items, and its `null` is not
  * the end of a failure. The key of the list is its place in the composition, the same after a rotation. A list

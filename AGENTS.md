@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Правила для агентов — в `CLAUDE.md`, подробные доки — в `docs/` (начни с `docs/README.md`).
+The rules for agents are in `CLAUDE.md`, the detailed docs are in `docs/` (start with `docs/README.md`).
 
-**Обязательно для любой модели и любого агента (в том числе субагента):** до первой правки прочитай
-`docs/README.md` инструментом `Read`, найди в «Что когда читать» строки под задачу и прочитай эти доки. Перед первой
-правкой напиши строку `Доки: <список прочитанных файлов>`.
+**Mandatory for every model and every agent (subagents too):** before the first edit, read `docs/README.md` with the
+`Read` tool, find the rows for the task in "What to read when" and read those docs. Before the first edit write the line
+`Docs: <list of the files read>`.
 
-Приложение собирается под три платформы: Android, macOS и Windows (две последние — один таргет Desktop, JVM).
-Изменение должно работать на всех трёх (`docs/architecture/overview.md` § Платформы).
+The app is built for three platforms: Android, macOS and Windows (the last two are one Desktop, JVM, target). A change
+must work on all three (`docs/architecture/overview.md` § Platforms).
 
-Коротко: любая правка кода — по `docs/code/quality.md`, дорогие решения сначала предлагаем пользователю, тесты запускаем
-перед сдачей (`docs/setup/commands.md`), код пишем вручную, общаемся по-русски.
+In short: every code edit follows `docs/code/quality.md`, offer expensive decisions to the user first, run the tests
+before handing over (`docs/setup/commands.md`), write code by hand, talk to the user in Russian.

@@ -69,7 +69,7 @@ class DeviceClock(
     private fun localMillis(): Long = time.nowEpochMillis().let { now -> now + timeZone.offsetMillis(now) }
 }
 
-/** There is no date library in the project (`code/code-style.md` § Время). */
+/** There is no date library in the project (`code/code-style.md` § Time). */
 private fun monthAndDay(epochDay: Int): Pair<Int, Int> {
     val dayOfEra = (epochDay + DAYS_TO_EPOCH).mod(DAYS_OF_ERA)
     val yearOfEra = (

@@ -172,7 +172,7 @@ class ProfileLogic(
         showUser(saved)
     }
 
-    /** «Повторить»: `flatMapLatest` drops the failed subscriptions and follows the user and the statistics again. */
+    /** "Try again": `flatMapLatest` drops the failed subscriptions and follows the user and the statistics again. */
     private fun reloadProfile() {
         profileReloadKey.update { it.inc() }
     }
@@ -279,7 +279,7 @@ class ProfileLogic(
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** «Повторить» on a failed refresh of the list [list] of the tab: it repeats itself. */
+    /** "Try again" on a failed refresh of the list [list] of the tab: it repeats itself. */
     private fun addListRetry(list: Long) {
         uiState.update { it.copy(listRetries = withListRetry(it.listRetries, list)) }
     }

@@ -3,8 +3,8 @@ package org.kimoteru.wallify.core.presentation.base
 import org.kimoteru.wallify.core.common.response.ResponseError
 
 /**
- * Lists whose failed refresh is already shown to the user (`RefreshErrorEffect`, `code/presentation.md` § Ошибка
- * действия). It lives in the logic, so a screen recreated after a rotation does not show the same failure again.
+ * Lists whose failed refresh is already shown to the user (`RefreshErrorEffect`, `code/presentation.md` § Action
+ * failure). It lives in the logic, so a screen recreated after a rotation does not show the same failure again.
  */
 internal class ListRefreshFailures {
 

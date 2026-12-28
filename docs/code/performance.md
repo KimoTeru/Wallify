@@ -1,143 +1,150 @@
-# Производительность
+# Performance
 
-Какой скорости добиваемся, как писать быстрый экран, чем её измеряем и как читаем числа.
+What speed we aim for, how to write a fast screen, what we measure it with and how we read the numbers.
 
-Related: `code/testing.md`, `design/foundations.md` § Графика по мощности устройства, `architecture/data.md` § Кэш.
+Related: `code/testing.md`, `design/foundations.md` § Graphics by device power, `architecture/data.md` § Cache.
 
-## Бюджет
+## Budget
 
-| Что | Цель | Граница: так не выпускаем |
+| What | Target | Limit: we do not release like this |
 |---|---|---|
-| Холодный запуск до первого кадра | 500 мс | 1 с |
-| Холодный запуск до первых фото из базы | 1 с | 2 с |
-| Работа над кадром, P50 | половина срока кадра: 4 мс на 120 Гц, 8 мс на 60 Гц | весь срок |
-| Опоздание кадра (`frameOverrunMs`), P95 | 0 и меньше | 8 мс |
-| Самый долгий кадр при открытии экрана | 16 мс | 50 мс |
+| Cold start to the first frame | 500 ms | 1 s |
+| Cold start to the first photos from the database | 1 s | 2 s |
+| Work on a frame, P50 | half of the frame deadline: 4 ms at 120 Hz, 8 ms at 60 Hz | the whole deadline |
+| Frame lateness (`frameOverrunMs`), P95 | 0 or less | 8 ms |
+| The longest frame when a screen opens | 16 ms | 50 ms |
 
-- Цели — наши, для недорогого телефона. Google Play считает плохим гораздо худшее: холодный запуск от 5 с, тёплый от 2 с,
-  горячий от 1 с, а замерший кадр — от 700 мс ([Android vitals](https://support.google.com/googleplay/android-developer/answer/9844486)).
-  Дойти до этих границ — значит потерять место в поиске магазина.
-- Вышли за границу — это ошибка: чиним до следующей фичи, а не «потом».
+- The targets are ours, for an inexpensive phone. Google Play counts as bad something much worse: cold start from 5 s,
+  warm from 2 s, hot from 1 s, and a frozen frame from 700 ms
+  ([Android vitals](https://support.google.com/googleplay/android-developer/answer/9844486)). Reaching those limits
+  means losing the place in store search.
+- Going past the limit is a bug: fix it before the next feature, not "later".
 
-## Как писать быстрый экран
+## How to write a fast screen
 
-Кадр в Compose — три шага: композиция, вёрстка, рисование. Чем позже прочитано состояние, тем меньше работы: чтение
-при рисовании не трогает первые два шага ([Best practices](https://developer.android.com/develop/ui/compose/performance/bestpractices)).
+A frame in Compose has three steps: composition, layout, drawing. The later a state is read, the less work there is:
+a read during drawing does not touch the first two steps
+([Best practices](https://developer.android.com/develop/ui/compose/performance/bestpractices)).
 
-**Состояние**
+**State**
 
-- Значение, которое меняется каждый кадр (прокрутка, анимация, палец), читаем в лямбде: `graphicsLayer { }`,
-  `offset { }`, `drawBehind { }`. Вниз передаём `() -> Float`, а не `Float`. Образец — `ScrollGlassBar`.
-- От частого значения нужен редкий ответ («список сдвинут?») — `remember { derivedStateOf { … } }`. Для простого сравнения с
-  Compose 1.13 дешевле `computedStateOf`: он не хранит прошлый результат.
-- В композиции не пишем в состояние, которое в ней же прочитали: это бесконечная перерисовка.
-- Тяжёлое (сортировка, форматирование, разбор) — в `Logic` до `UiState`, а не в теле composable. То, что остаётся в Ui, —
-  под `remember` с ключами.
+- Read a value that changes every frame (scroll, animation, finger) in a lambda: `graphicsLayer { }`,
+  `offset { }`, `drawBehind { }`. Pass `() -> Float` down, not `Float`. Reference: `ScrollGlassBar`.
+- When a frequent value needs a rare answer ("is the list scrolled?"), use `remember { derivedStateOf { … } }`. For a
+  simple comparison, from Compose 1.13 `computedStateOf` is cheaper: it does not keep the previous result.
+- Do not write during composition to a state that was read in that same composition: that is endless recomposition.
+- Heavy work (sorting, formatting, parsing) goes in `Logic` before `UiState`, not in a composable body. What stays in Ui
+  goes under `remember` with keys.
 
-**Списки**
+**Lists**
 
-- У каждого элемента `key` из id и `contentType` по виду: без ключа вставка сверху перерисовывает всё, без типа карточка
-  не использует узлы другой карточки. Образец — `photoItems`.
-- Экран не создаём одним элементом списка: шапка из фото, карточки и фильтров строится целиком в одном кадре. Делим её на
-  элементы или откладываем то, чего не видно сразу.
-- `composed { }` и `BoxWithConstraints` в карточке списка не ставим: у каждой появляется своя композиция.
+- Every item has a `key` from the id and a `contentType` by kind: without a key an insert at the top redraws
+  everything, without a type a card does not reuse the nodes of another card. Reference: `photoItems`.
+- Do not build a screen as one list item: a header of a photo, a card and filters is built whole in one frame. Split it
+  into items or postpone what is not visible at once.
+- Do not put `composed { }` or `BoxWithConstraints` in a list card: each one gets its own composition.
 
-**Картинки**
+**Pictures**
 
-- Просим размер, который покажем (`forQuality`, `forScreen`): лишние пиксели — это память и время распаковки.
-- Картинка ниже экрана не грузится заранее больше чем на страницу.
+- Ask for the size you will show (`forQuality`, `forScreen`): extra pixels cost memory and decoding time.
+- A picture below the screen is not loaded ahead by more than a page.
 
-**Стекло и блюр** дороже всего остального в кадре: на экране их столько, сколько видно, а на слабом устройстве нет вовсе
-(`design/foundations.md` § Графика по мощности устройства).
+**Glass and blur** cost more than anything else in a frame: there is as much of them on screen as is visible, and on a
+weak device none at all (`design/foundations.md` § Graphics by device power).
 
-**Потоки**
+**Threads**
 
-- На главном потоке нет сети, базы, файлов и разбора JSON: всё это — `dispatchers.io` в репозитории
-  (`architecture/data.md` § Пагинация).
-- При запуске делаем только нужное первому экрану. Остальное — `Lazy`, `createdAtStart` в Koin лишь с причиной в
-  комментарии.
+- No network, database, files or JSON parsing on the main thread: all of that is `dispatchers.io` in the repository
+  (`architecture/data.md` § Pagination).
+- At startup do only what the first screen needs. The rest is `Lazy`, `createdAtStart` in Koin only with the reason in a
+  comment.
 
-**Память**
+**Memory**
 
-- Долгоживущий объект не держит экран: в `@Singleton` нет `Context` экрана, компонента и лямбды из Ui.
-- Кэш всегда с пределом. Подписка живёт в scope, который закрывается вместе с экраном.
+- A long-lived object does not hold a screen: a `@Singleton` has no screen `Context`, component or lambda from Ui.
+- A cache always has a limit. A subscription lives in a scope that closes together with the screen.
 
-Стабильность типов заранее не вычищаем и не раздаём `@Stable` на всякий случай: сначала замер показывает лишнюю
-перерисовку, потом правим её место.
+Do not clean up type stability in advance and do not hand out `@Stable` just in case: first a measurement shows an
+extra recomposition, then we fix that place.
 
-## Чем меряем
+## What we measure with
 
-| Что | Инструмент | Где лежит |
+| What | Tool | Where it lives |
 |---|---|---|
-| Android: запуск приложения, кадры каждого экрана при открытии и прокрутке | [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview) | модуль `:benchmark` |
-| Desktop: первый кадр экрана и кадр его прокрутки | [kotlinx-benchmark](https://github.com/Kotlin/kotlinx-benchmark) (JMH) | `feature/root/src/jvmBenchmark` |
+| Android: app startup, frames of each screen on open and scroll | [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview) | module `:benchmark` |
+| Desktop: the first frame of a screen and a frame of its scroll | [kotlinx-benchmark](https://github.com/Kotlin/kotlinx-benchmark) (JMH) | `feature/root/src/jvmBenchmark` |
 
-Замеры живут отдельно от тестов: в `allTests` не входят и ничего не роняют, их запускают по делу.
+Benchmarks live apart from tests: they are not part of `allTests` and fail nothing, they are run when there is a reason.
 
-## Запуск
+## Running
 
 ```
-./gradlew :feature:root:jvmBenchmarkBenchmark              # Desktop, все экраны
-./gradlew :benchmark:connectedBenchmarkAndroidTest         # Android, телефон подключён и разблокирован
+./gradlew :feature:root:jvmBenchmarkBenchmark              # Desktop, all screens
+./gradlew :benchmark:connectedBenchmarkAndroidTest         # Android, the phone is connected and unlocked
 ```
 
-- Отчёт Desktop — `feature/root/build/reports/benchmarks/`, Android — `benchmark/build/outputs/` (числа в JSON и
-  трассы, которые открываются в Android Studio).
-- Меряем только то, что правим: один экран занимает минуту, все — десять. К команде Android добавляем
-  `-Pandroid.testInstrumentationRunnerArguments.class=org.kimoteru.wallify.benchmark.StartupBenchmark`, для экрана —
+- The Desktop report is in `feature/root/build/reports/benchmarks/`, the Android one in `benchmark/build/outputs/`
+  (numbers in JSON and traces that open in Android Studio).
+- Measure only what you change: one screen takes a minute, all of them ten. To the Android command add
+  `-Pandroid.testInstrumentationRunnerArguments.class=org.kimoteru.wallify.benchmark.StartupBenchmark`, for a screen
   `….ScreenBenchmark#openAndFling[Profile]`.
-- На Android ставится отдельная сборка `benchmark`: release-код с именем пакета `….measured` и данными из
-  `core:testing`. Приложение пользователя, его вход и лимит запросов она не трогает.
-- Во время замера телефон не трогаем, он заряжен больше чем на четверть и не горячий. На компьютере не идёт другая
-  сборка: она меняет числа в разы.
-- Сравниваем только замеры одного устройства, до правки и после. Числа эмулятора ничего не говорят о телефоне.
+- On Android a separate `benchmark` build is installed: release code with the package name `….measured` and data from
+  `core:testing`. It does not touch the user's app, their sign-in or the request limit.
+- During a measurement do not touch the phone; it is charged more than a quarter and not hot. No other build is running
+  on the computer: it changes the numbers several times over.
+- Compare only measurements from one device, before the change and after. Emulator numbers say nothing about a phone.
 
 ## Baseline Profile
 
-[Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/overview) обязателен: это список кода,
-который Android компилирует при установке, чтобы первый запуск и первая прокрутка не были медленнее следующих. Больше
-всего он помогает слабым телефонам. Файл — `androidApp/src/release/baselineProfiles/baseline-prof.txt`, пишет его
-`BaselineProfileGenerator`, руками не правим. В `main` не кладём: сборка для записи приняла бы старый профиль за
-выполненный код.
+A [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/overview) is mandatory: it is a
+list of code that Android compiles at install, so that the first start and the first scroll are not slower than the
+following ones. It helps weak phones the most. The file is
+`androidApp/src/release/baselineProfiles/baseline-prof.txt`, written by `BaselineProfileGenerator`, do not edit it by
+hand. Do not put it in `main`: the build that records it would take the old profile for executed code.
 
 ```
-./gradlew :benchmark:connectedProfileAndroidTest       # пройти экраны на телефоне и записать профиль
+./gradlew :benchmark:connectedProfileAndroidTest       # walk the screens on the phone and record the profile
 ```
 
-- Записываем заново перед релизом, после нового экрана и после обновления Compose. Экран попадает в профиль вместе со
-  строкой в `Screen` модуля `:benchmark`.
-- Готовый файл из `benchmark/build/outputs/` кладём на место старого и меряем запуск до и после: профиль, который не
-  ускорил ни холодный, ни тёплый запуск, не принимаем. Запись идёт около семи минут.
-- Записывает его сборка `profile`: та же, что для замеров, но с настоящими именами классов. С сжатыми именами профиль
-  описал бы то, чего в релизе нет.
+- Record it again before a release, after a new screen and after a Compose update. A screen gets into the profile
+  together with a line in `Screen` of the `:benchmark` module.
+- Put the new file from `benchmark/build/outputs/` in place of the old one and measure startup before and after: do not
+  accept a profile that sped up neither cold nor warm start. Recording takes about seven minutes.
+- It is recorded by the `profile` build: the same one as for benchmarks, but with real class names. With shortened names
+  the profile would describe what is not in the release.
 
-## Профайлер
+## Profiler
 
-Правку ради скорости начинаем не с догадки, а с профайлера: Android Studio → View → Tool Windows → Profiler.
+Start a change made for speed from the profiler, not from a guess: Android Studio → View → Tool Windows → Profiler.
 
-- Смотрим процесс `org.kimoteru.wallify.measured`: отладочная сборка медленнее в разы и показывает не те места.
-- Живая нагрузка — View Live Telemetry, долгий кадр — Capture System Activities, рост памяти — Analyze Memory Usage.
-- Во время замера профайлер не подключаем: он сам нагружает телефон.
-- Каждый замер оставляет трассу `*.perfetto-trace`. Её открывает [ui.perfetto.dev](https://ui.perfetto.dev) — прямо в
-  браузере, без отправки файла.
+- Look at the process `org.kimoteru.wallify.measured`: a debug build is several times slower and points at the wrong
+  places.
+- Live load: View Live Telemetry; a long frame: Capture System Activities; memory growth: Analyze Memory Usage.
+- Do not attach the profiler during a measurement: it loads the phone itself.
+- Each measurement leaves a `*.perfetto-trace`. [ui.perfetto.dev](https://ui.perfetto.dev) opens it right in the
+  browser, without sending the file.
 
-## Как читать
+## How to read the results
 
-- `timeToInitialDisplayMs` — до первого кадра, `timeToFullDisplayMs` — до первых фото ленты.
-- `frameDurationCpuMs` — работа над одним кадром. На экране 120 Гц на кадр есть 8,3 мс, на 60 Гц — 16,7 мс.
-- `frameOverrunMs` — насколько кадр опоздал; больше нуля — рывок. Смотрим P95 и P99: средний кадр хорош почти всегда.
-- Desktop: `firstFrame` и `scrollFrame` — среднее время в миллисекундах, `Error` рядом — разброс. Разница меньше
-  разброса ничего не значит.
-- На Desktop меряется только работа процессора: композиция, вёрстка, рисование. Видеокарты, блюра и загрузки картинок в
-  числах нет, их видно на телефоне.
+- `timeToInitialDisplayMs` is up to the first frame, `timeToFullDisplayMs` up to the first photos of the feed.
+- `frameDurationCpuMs` is the work on one frame. A 120 Hz screen has 8.3 ms per frame, a 60 Hz one 16.7 ms.
+- `frameOverrunMs` is how late a frame was; above zero is jank. Look at P95 and P99: the average frame is almost always
+  fine.
+- Desktop: `firstFrame` and `scrollFrame` are the average time in milliseconds, the `Error` next to it is the spread. A
+  difference smaller than the spread means nothing.
+- On Desktop only CPU work is measured: composition, layout, drawing. The GPU, blur and picture loading are not in the
+  numbers, they are seen on a phone.
 
-## Правила
+## Rules
 
-- Новый экран — строка в `ScreenBenchmark` Desktop и в `Screen` модуля `:benchmark`: оттуда её берут и замер, и профиль.
-- Флагман скрывает тормоза. Числа с него — верхняя граница; решение о скорости принимаем по недорогому телефону.
-- Порядок правки: замер → трасса → одна причина → правка → замер. Две правки за раз не меряем: непонятно, какая помогла.
-- Правка, которая не дала разницы больше разброса, не остаётся: сложнее стало, быстрее — нет.
-- Обе сборки меряем одним и тем же тестом и по очереди: до, после, до, после. Поменялся сам тест — старое число больше
-  не годится: секунда паузы в нём однажды выглядела как ускорение запуска на треть.
-- Замер проверяет, что меряет: список, который не прокрутился, роняет его (`check` в `ScreenBenchmark` Desktop).
-- Правка ради скорости начинается с замера до и заканчивается замером после, оба числа — в отчёте.
+- A new screen means a line in the Desktop `ScreenBenchmark` and in `Screen` of the `:benchmark` module: both the
+  benchmark and the profile take it from there.
+- A flagship hides slowness. Numbers from it are the upper bound; decide about speed by an inexpensive phone.
+- Order of a change: measurement → trace → one cause → change → measurement. Do not measure two changes at once: it is
+  unclear which one helped.
+- A change that gave no difference larger than the spread does not stay: it got more complex, not faster.
+- Measure both builds with the same test and in turns: before, after, before, after. If the test itself changed, the old
+  number is no longer valid: a one-second pause in it once looked like a startup speedup of a third.
+- A benchmark checks what it measures: a list that did not scroll fails it (`check` in the Desktop `ScreenBenchmark`).
+- A change made for speed starts with a measurement before and ends with a measurement after, both numbers go in the
+  report.

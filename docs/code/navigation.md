@@ -1,114 +1,126 @@
-# Навигация: Decompose
+# Navigation: Decompose
 
-Как устроены стек экранов и переходы. Образец — `feature/root` (граф) и `feature/splash` (экран).
+How the screen stack and transitions are built. References: `feature/root` (graph) and `feature/splash` (screen).
 
 Related: `code/presentation.md`, `code/di.md`.
 
-## Правила
+## Rules
 
-1. Навигация — Decompose `StackNavigation` внутри компонента графа. Граф — наследник
-   `BaseNavigationDefaultComponent` (или `…Core`, если у графа есть своё состояние, как у корня).
-2. Конфигурация экрана — `@Serializable sealed interface Config : BaseNavigationConfig` внутри компонента графа;
-   `data object` для экранов без аргументов, `data class` — с аргументами. Аргументы — только сериализуемые данные
-   (id, строки), не модели с логикой.
-3. `child(config, componentContext)` создаёт дочерний компонент и передаёт ему **колбэки навигации**
-   (`navigateNext = { … }`), а не ссылку на граф. Экран не знает, куда идёт дальше.
-4. Переход инициирует `Logic` через `navigate(NavigationEvent)`; компонент ловит событие в `obtainNavigateEvent` и
-   вызывает `navigate(config)` / `navigateClearBackStack(config)` графа.
-5. События навигации — `sealed interface XxxNavigationEvent : BaseNavigationEvent`, по одному на экран/граф.
-6. Назад — `onBackClicked()`; пустой стек закрывает приложение через колбэк `finishApp`, который даёт платформа
+1. Navigation is Decompose `StackNavigation` inside the graph component. A graph inherits
+   `BaseNavigationDefaultComponent` (or `…Core` if the graph has its own state, like the root).
+2. The screen configuration is `@Serializable sealed interface Config : BaseNavigationConfig` inside the graph
+   component; `data object` for screens without arguments, `data class` with arguments. Arguments are serializable data
+   only (ids, strings), not models with logic.
+3. `child(config, componentContext)` creates the child component and passes it **navigation callbacks**
+   (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next.
+4. `Logic` starts a transition through `navigate(NavigationEvent)`; the component catches the event in
+   `obtainNavigateEvent` and calls the graph's `navigate(config)` / `navigateClearBackStack(config)`.
+5. Navigation events are `sealed interface XxxNavigationEvent : BaseNavigationEvent`, one per screen/graph.
+6. Back is `onBackClicked()`; an empty stack closes the app through the `finishApp` callback that the platform gives
    (Android: `finishAffinity`, Desktop: `exitApplication`).
-7. Корневой компонент создаётся один раз платформой и получает `componentContext` из Decompose
+7. The platform creates the root component once, and it gets `componentContext` from Decompose
    (Android: `defaultComponentContext()`, Desktop: `DefaultComponentContext(LifecycleRegistry)` +
-   `LifecycleController`). Desktop создаёт его на UI-потоке (`runOnUiThread`).
-8. Системная кнопка «назад» на Android обрабатывается Decompose (`handleBackButton = true`); свои обработчики —
-   через `PlatformBackHandler` (на Desktop «назад» — клавиша Esc и команда `Back`, § Команды). Шторка и диалог экрана
-   (`GlassOverlay`) закрываются по «назад» первыми: внутри содержимого — `PlatformBackHandler(onBack = close)`.
+   `LifecycleController`). Desktop creates it on the UI thread (`runOnUiThread`).
+8. Decompose handles the system "back" button on Android (`handleBackButton = true`); your own handlers go through
+   `PlatformBackHandler` (on Desktop "back" is the Esc key and the `Back` command, § Commands). A sheet and a dialog of
+   the screen (`GlassOverlay`) close on "back" first: inside the content use `PlatformBackHandler(onBack = close)`.
 
-## Экран по сессии
+## Screen by session
 
-Какой экран показать — основную навигацию или вход — решает не сам экран, а корневая логика (`RootGraphLogic`): после
-сплеша она подписывается на `AuthRepository.isSignedIn` и на каждое значение шлёт событие навигации `Main` (сессия
-есть) или `Auth` (нет); граф отвечает `navigateClearBackStack`. Поэтому вход, выход и истёкшая сессия
-(`SessionExpired`) сами переводят на нужный экран. Экраны входа и выхода сами никуда не переходят: они меняют сессию, а граф реагирует.
-Реакция графа идемпотентна: `Main` сбрасывает стек, только если активен `Splash` или `Auth` (фото и профиль поверх
-вкладок не трогаем), `Auth` — если активен не `Auth`. Подписка на сессию создаётся в `onCreate()` логики один раз
-(`code/presentation.md` § Правила, п. 8), иначе каждый поворот экрана повторял бы её и сбрасывал стек.
-Сплеш сообщает о конце вызовом `logic.onSplashFinished()`; если приложение восстановлено не на сплеше, граф вызывает
-его сам при создании.
+Which screen to show, the main navigation or sign-in, is decided not by the screen itself but by the root logic
+(`RootGraphLogic`): after the splash it subscribes to `AuthRepository.isSignedIn` and on every value sends the
+navigation event `Main` (there is a session) or `Auth` (there is none); the graph answers with
+`navigateClearBackStack`. So sign-in, sign-out and an expired session (`SessionExpired`) lead to the right screen by
+themselves. The sign-in and sign-out screens do not navigate anywhere themselves: they change the session, and the
+graph reacts.
+The graph's reaction is idempotent: `Main` resets the stack only if `Splash` or `Auth` is active (we do not touch a
+photo and a profile over the tabs), `Auth` if the active one is not `Auth`. The subscription to the session is created
+in the logic's `onCreate()` once (`code/presentation.md` § Rules, item 8), otherwise every screen rotation would
+repeat it and reset the stack.
+The splash reports the end by calling `logic.onSplashFinished()`; if the app is restored not on the splash, the graph
+calls it itself on creation.
 
-## Новый экран в графе
+## New screen in the graph
 
-1. Фича по образцу `splash` (`code/presentation.md`).
-2. В `Config` графа — новый элемент, в `Child` — новый `class`, в `child(...)` — создание компонента.
-3. В `RootGraphUi` (`when` по `Child`) — вызов `XxxUi`.
-4. Переход: событие в логике → `obtainNavigateEvent` → `navigate(...)`.
-5. Зависимость графа на модуль фичи — в `build.gradle.kts` графа; модуль фичи добавляется в `graphProjects` (`code/di.md`).
+1. A feature modeled on `splash` (`code/presentation.md`).
+2. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` the creation of the component.
+3. In `RootGraphUi` (`when` over `Child`) a call of `XxxUi`.
+4. The transition: an event in the logic → `obtainNavigateEvent` → `navigate(...)`.
+5. The graph's dependency on the feature module is in the graph's `build.gradle.kts`; add the feature module to
+   `graphProjects` (`code/di.md`).
 
-## Вложенный граф вкладок
+## Nested graph of tabs
 
-Основная навигация вошедшего пользователя — отдельный граф `feature:main` (`DefaultMainGraphComponent`) со своим
-стеком вкладок. Корень зависит от него и кладёт вкладки одним ребёнком стека; сами вкладки от корня не зависят.
+The main navigation of a signed-in user is a separate graph `feature:main` (`DefaultMainGraphComponent`) with its own
+stack of tabs. The root depends on it and puts the tabs as one child of the stack; the tabs themselves do not depend
+on the root.
 
-1. Переключение вкладки — `navigation.bringToFront(config)`: вкладки остаются в стеке и хранят состояние (экземпляры
-   и `SaveableStateHolder` в `Children`); повторный выбор активной вкладки ничего не делает. Стек вкладок —
-   `handleBackButton = false`: история переключений не должна быть историей «назад». Системная «назад» — свой
-   `BackCallback` графа: с любой вкладки, кроме стартовой (`Feed`), ведёт на неё, на стартовой он выключен, и «назад»
-   идёт дальше в корень (фото закрывается, иначе приложение завершается). Выбранную вкладку берём из активного
-   ребёнка стека (`stack.subscribeAsState()`), а не храним в состоянии: иначе «назад» рассинхронизирует её.
-2. Экран вкладки ничего не знает о корне: переходы наружу (открыть фото, коллекцию, профиль) идут колбэками, которые
-   граф вкладок получает от корня и передаёт детям (`openPhoto`, `openCollection`). Фото, коллекция и чужой профиль
-   лежат в стеке корня поверх всей навигации (`Config.Photo(photoId)`, `Config.Collection(collectionId)`,
-   `Config.Profile(username)`, `Config.Search(query)`), у них есть кнопка назад. Коллекция открывается одним экраном откуда бы ни пришли:
-   внутри другого экрана её не показываем.
-3. Один и тот же экран может жить в двух местах: `feature:profile` — вкладка «Студия» (`ProfileTarget.CurrentUser`,
-   без кнопки назад) и чужой профиль в корне (`ProfileTarget.Username`, `navigateBack` задан); `feature:feed` — вкладка
-   ленты и поиск по тегу в корне (`initialQuery`). Различие передаётся аргументом компонента.
-4. Аргумент экрана, который нужен логике (`photoId`, `ProfileTarget`), компонент передаёт так:
-   `get<XxxLogic> { parametersOf(arg) }`, а в конструкторе логики он помечен `@InjectedParam`; параметр не должен
-   быть `null`, для необязательного заводим тип-цель.
-5. Окно вкладок адаптируется (`GlassDock` / `GlassRail`, `design/foundations.md` § Стекло).
+1. Switching a tab is `navigation.bringToFront(config)`: tabs stay in the stack and keep their state (instances and
+   `SaveableStateHolder` in `Children`); choosing the active tab again does nothing. The tab stack has
+   `handleBackButton = false`: the history of switches must not be the "back" history. The system "back" is the graph's
+   own `BackCallback`: from any tab except the start one (`Feed`) it leads to it, on the start one it is disabled, and
+   "back" goes further to the root (the photo closes, otherwise the app finishes). Take the selected tab from the
+   active child of the stack (`stack.subscribeAsState()`), do not keep it in state: otherwise "back" gets it out of
+   sync.
+2. A tab screen knows nothing about the root: transitions outward (open a photo, a collection, a profile) go through
+   callbacks that the tab graph gets from the root and passes to its children (`openPhoto`, `openCollection`). A photo,
+   a collection and another user's profile sit in the root stack over the whole navigation (`Config.Photo(photoId)`,
+   `Config.Collection(collectionId)`, `Config.Profile(username)`, `Config.Search(query)`), they have a back button. A
+   collection opens as one screen wherever you came from: we do not show it inside another screen.
+3. One screen may live in two places: `feature:profile` is the "Studio" tab (`ProfileTarget.CurrentUser`, without a
+   back button) and another user's profile in the root (`ProfileTarget.Username`, `navigateBack` is set);
+   `feature:feed` is the feed tab and the search by tag in the root (`initialQuery`). The difference is passed as a
+   component argument.
+4. The component passes a screen argument that the logic needs (`photoId`, `ProfileTarget`) like this:
+   `get<XxxLogic> { parametersOf(arg) }`, and in the logic's constructor it is marked with `@InjectedParam`; the
+   parameter must not be `null`, for an optional one create a target type.
+5. The tabs window adapts (`GlassDock` / `GlassRail`, `design/foundations.md` § Glass).
 
-## Команды
+## Commands
 
-Меню и клавиши компьютера построены из одного списка — `AppCommand` (`core:presentation`, `commands`): строка меню macOS,
-кнопка меню в углу окна Windows и Linux (`CommandMenu`), обработка клавиш и карточка в настройках. Клавиша нажимается с
-Cmd на macOS и с Ctrl в остальных системах, поэтому отдельных списков для платформ нет.
+The computer's menu and keys are built from one list, `AppCommand` (`core:presentation`, `commands`): the macOS menu
+bar, the menu button in the corner of the Windows and Linux window (`CommandMenu`), key handling and the card in the
+settings. A key is pressed with Cmd on macOS and with Ctrl on other systems, so there are no separate lists per
+platform.
 
-- Новая команда — значение `AppCommand` (клавиша не повторяется, это проверяет `AppCommandsTest`) и
-  `CommandHandler(command) { … }` на экране, который её выполняет, с тем же событием, что у кнопки. Пока такого экрана
-  нет, пункт меню сам становится неактивным; `isEnabled` повторяет условие кнопки.
-- Команда всего приложения (вкладки, окно) — `isFallback = true`: обработчик экрана важнее.
-- Команда на экране, который ещё открывается, — `AppCommands.runWhenOpened`.
-- Клавиши ловит только окно (`WindowCommands.kt`), экраны на них не подписываются. Новую букву добавляем и в
-  `RussianLetters`: в русской раскладке система может сообщить букву вместо клавиши.
+- A new command is an `AppCommand` value (the key is not repeated, `AppCommandsTest` checks this) and a
+  `CommandHandler(command) { … }` on the screen that performs it, with the same event as the button. While there is no
+  such screen, the menu item becomes inactive by itself; `isEnabled` repeats the button's condition.
+- A command of the whole app (tabs, window) has `isFallback = true`: the screen's handler takes priority.
+- A command on a screen that is still opening is `AppCommands.runWhenOpened`.
+- Only the window catches keys (`WindowCommands.kt`), screens do not subscribe to them. Add a new letter to
+  `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.
 
-## Анимации
+## Animations
 
-Переход корневого стека — `screenTransition` (`feature:root`): новый экран выезжает справа и проявляется, «назад» идёт
-обратно. Меняются только слои двух экранов (`graphicsLayer`). Длительности — из `AppTheme.durationAnim`, выключенные
-переходы (`AppTheme.motion.transitions`) — это длительность 0, а не другая анимация: иначе экран соберётся заново.
+The root stack transition is `screenTransition` (`feature:root`): the new screen slides in from the right and fades
+in, "back" goes the other way. Only the layers of the two screens change (`graphicsLayer`). Durations come from
+`AppTheme.durationAnim`, disabled transitions (`AppTheme.motion.transitions`) are a duration of 0, not another
+animation: otherwise the screen is built anew.
 
-Экран фото открывается перелётом (`photoTransition`, `PhotoFlight` в `core:presentation`): фото вырастает из нажатой
-карточки и возвращается в неё, остальное проявляется вокруг. Экран со списком растёт вокруг этой карточки вместе с
-фото, и соседние карточки уезжают за края (`aroundCardFlight`): двигается один слой, список не раскладывается заново. Shared elements из Compose не используем: они
-раскладывают оба экрана дважды на каждый проход вместе со списком.
+The photo screen opens with a flight (`photoTransition`, `PhotoFlight` in `core:presentation`): the photo grows out
+of the tapped card and returns into it, the rest fades in around it. A screen with a list grows around this card
+together with the photo, and the neighboring cards move off past the edges (`aroundCardFlight`): one layer moves, the
+list is not laid out again. We do not use Compose shared elements: they lay out both screens twice on every pass,
+together with the list.
 
-- Карточка, с которой открывается фото, — `PhotoCard(card)`; своя вёрстка берёт `rememberPhotoFlightStart(card)`:
-  `modifier` на карточку, `begin()` перед `onClick`. Без этого фото откроется обычным переходом.
-- На экране фото картинка помечена `photoFlight()`, панель и кнопки под ней — `aroundPhotoFlight()`. `photoFlight()`
-  стоит на фото целиком, в его пропорциях; под окно его обрезает маска полёта. Фото, обрезанное своим
-  `ContentScale.Crop`, в начале полёта не совпало бы с карточкой, и картинка подменялась бы на глазах.
-- Фон такого экрана не рисуем сами: его кладёт `blurSource()` и проявляет по `LocalScreenCover`; остальные элементы,
-  которые должны проявиться вместе с фоном, берут `screenCover()`.
+- The card a photo opens from is `PhotoCard(card)`; custom layout takes `rememberPhotoFlightStart(card)`: `modifier`
+  on the card, `begin()` before `onClick`. Without this the photo opens with the usual transition.
+- On the photo screen the picture is marked with `photoFlight()`, the panel and the buttons under it with
+  `aroundPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the
+  window. A photo cropped by its own `ContentScale.Crop` would not match the card at the start of the flight, and the
+  picture would be swapped before your eyes.
+- Do not draw the background of such a screen yourself: `blurSource()` puts it and fades it in by `LocalScreenCover`;
+  other elements that must fade in together with the background take `screenCover()`.
 
-Полноэкранный слой внутри экрана (установка обоев, `SetupMotion`): макеты съезжаются с боков к центру и разъезжаются
-обратно, фон проявляется через `LocalScreenCover`. Из состояния экрана слой уходит только после
-анимации закрытия. Режимы внутри меняем одним движением через `updateTransition`: содержимое разложено один раз,
-двигаются только слои (`ScreensPlace`).
+A full-screen layer inside a screen (setting the wallpaper, `SetupMotion`): the mockups slide in from the sides to the
+center and slide apart back, the background fades in through `LocalScreenCover`. The layer leaves the screen state only
+after the closing animation. Change modes inside with one movement through `updateTransition`: the content is laid out
+once, only layers move (`ScreensPlace`).
 
-Вкладка (`rememberTabTransition` в `feature:main`) раскрывается из места последнего нажатия, форма раскрытия у каждой
-своя (`Tab.revealShape()`; новой вкладке нужна и она). Переход только обрезает новый экран (`clipPath`) и немного
-раздвигает старый, но не меняет прозрачность: вкладка — источник блюра дока, а Haze размывает источник без
-прозрачности слоёв вокруг него, и затухание показывало бы под доком обе вкладки (`design/foundations.md` § Блюр). У
-каждого экрана корневого стека свой `BlurHost`, поэтому там прозрачность можно.
+A tab (`rememberTabTransition` in `feature:main`) expands from the place of the last tap, each has its own reveal shape
+(`Tab.revealShape()`; a new tab needs one too). The transition only clips the new screen (`clipPath`) and slightly
+pushes the old one apart, but does not change transparency: the tab is the source of the dock's blur, and Haze blurs
+the source without the transparency of the layers around it, so a fade would show both tabs under the dock
+(`design/foundations.md` § Blur). Every screen of the root stack has its own `BlurHost`, so transparency is fine
+there.

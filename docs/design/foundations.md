@@ -1,32 +1,33 @@
-# Дизайн-система: токены и компоненты
+# Design system: tokens and components
 
-Как верстать экраны. Модуль — `core:design-system`; всё, что нужно экрану, доступно через `AppTheme`.
+How to lay out screens. The module is `core:design-system`; everything a screen needs is available through `AppTheme`.
 
 Related: `code/presentation.md`, `code/resources.md`.
 
-## Токены
+## Tokens
 
-Приложение оборачивается в `AppTheme { … }` (тёмная и светлая схемы выбираются по системной теме). Внутри значения
-читаются через объект `AppTheme`:
+The app is wrapped in `AppTheme { … }` (the dark and light schemes follow the system theme). Inside it, values are read
+through the `AppTheme` object:
 
-| Токен | Что |
+| Token | What |
 |---|---|
-| `AppTheme.color` | Цвета: `basic` (primary, background, error, white, black, dark, transparent, card, button), `text` (title, subtitle, common, fieldType, fieldHint, reversed, onReversed), `icons` (care, nav), `glass` (слои стекла) |
-| `AppTheme.typography` | Стили `h1`…`h8` и `caps` (микро-подписи, текст пишем `.uppercase()`), у каждого `regular`, `medium`, `semiBold`, `bold`; шрифт — Plus Jakarta Sans из `core:resources` |
-| `AppTheme.padding`, `corner`, `alpha`, `borderWidth`, `elevation`, `blur`, `scale`, `durationAnim`, `zIndex` | Универсальные шкалы: отступы, скругления, прозрачности, обводки, тени, размытие, масштабы, длительности анимаций, слои |
-| `AppTheme.size` | Размеры: шкала иконок и размеры конкретных компонентов (переключатель, чекбокс, разделитель, индикаторы, шторка) |
-| `AppTheme.gradient` | Градиенты общего назначения (затемнение под текстом) |
-| `AppTheme.ratio` | Узкие пропорции: доля ширины карточки и соотношения сторон изображений |
+| `AppTheme.color` | Colors: `basic` (primary, background, error, white, black, dark, transparent, card, button), `text` (title, subtitle, common, fieldType, fieldHint, reversed, onReversed), `icons` (care, nav), `glass` (glass layers) |
+| `AppTheme.typography` | Styles `h1`…`h8` and `caps` (micro labels, write the text with `.uppercase()`), each with `regular`, `medium`, `semiBold`, `bold`; the font is Plus Jakarta Sans from `core:resources` |
+| `AppTheme.padding`, `corner`, `alpha`, `borderWidth`, `elevation`, `blur`, `scale`, `durationAnim`, `zIndex` | Universal scales: paddings, corner radii, opacities, borders, shadows, blur, scales, animation durations, layers |
+| `AppTheme.size` | Sizes: the icon scale and the sizes of specific components (switch, checkbox, divider, indicators, sheet) |
+| `AppTheme.gradient` | General-purpose gradients (darkening under text) |
+| `AppTheme.ratio` | Narrow proportions: the share of the card width and the aspect ratios of images |
 
-Два вида токенов:
+Two kinds of tokens:
 
-- **Универсальные шкалы** (`padding`, `corner`, `alpha`, `borderWidth`, `elevation`, `blur`, `scale`, `durationAnim`,
-  `zIndex`, шкала иконок) хранятся полностью, даже если часть значений пока не используется: это словарь проекта.
-- **Узкие токены** — под конкретный экран или компонент (`ratio`, размеры компонента в `AppSizes`, специальные цвета и
-  градиенты). Добавляются вместе с первым использованием и убираются, когда использование исчезло. У каждой группы
-  узких токенов рядом лежит KDoc с примером (образец — `AppRatios`).
+- **Universal scales** (`padding`, `corner`, `alpha`, `borderWidth`, `elevation`, `blur`, `scale`, `durationAnim`,
+  `zIndex`, the icon scale) are kept complete, even if some values are not used yet: they are the vocabulary of the
+  project.
+- **Narrow tokens** are for a specific screen or component (`ratio`, component sizes in `AppSizes`, special colors and
+  gradients). Add them together with the first use and remove them when the use is gone. Every group of narrow tokens
+  has a KDoc with an example next to it (reference: `AppRatios`).
 
-Пример узкого токена:
+An example of a narrow token:
 
 ```kotlin
 val appRatio = AppTheme.ratio
@@ -40,386 +41,413 @@ AsyncImage(
 )
 ```
 
-## Цвета двух тем
+## Colors of the two themes
 
-- «Ночь» — для AMOLED: фон чисто чёрный (`#000000`), поверхности — нейтральные серые без оттенка. Заливка чёрным с
-  прозрачностью на таком фоне не видна: заглушкам и панелям берём цвета `glass`.
-- «День» не вывернутая «Ночь». Ночью поверхности отделяет светлая линия и белая заливка, днём — тон: белая карточка на
-  нейтральном сером фоне, линия почти не видна. Чёрных заливок у элементов управления днём нет.
-- Акцент — `basic.primary` и `basic.button.primary`: ночью белый, днём синий. Он только у главного действия и у
-  выбранного (кнопка `Solid`, чип, пункт навигации, график). Выбранное красим `basic.primary`, а не `text.title`:
-  ночью разницы нет, а днём получился бы чёрный элемент. Текст на акценте — `text.reversed`.
-- Переключатель из сегментов акцентом не красим: на одном экране их много. Бегунок — `basic.button.segment`, текст на
-  нём — `text.onSegment`.
-- Панель и кнопка поверх фото — `glass.floating`, дневной тон плотнее: тёмное фото делает тонкое белое стекло серым.
-- Новый цвет текста или поверхности проверяет `AppColorsTest`: контраст мелкого текста не ниже 4,5 в обеих темах.
+- "Night" is for AMOLED: the background is pure black (`#000000`), surfaces are neutral greys without a tint. A
+  transparent black fill is invisible on such a background: take the `glass` colors for placeholders and panels.
+- "Day" is not an inverted "Night". At night a light line and a white fill separate surfaces; in the day the tone does:
+  a white card on a neutral gray background, the line almost invisible. In the day controls have no black fills.
+- The accent is `basic.primary` and `basic.button.primary`: white at night, blue in the day. Only the main action and
+  the selected item have it (`Solid` button, chip, navigation item, chart). Paint the selected item with
+  `basic.primary`, not `text.title`: at night there is no difference, but in the day you would get a black element.
+  Text on the accent is `text.reversed`.
+- Do not paint a segmented switch with the accent: there are many of them on one screen. The thumb is
+  `basic.button.segment`, the text on it is `text.onSegment`.
+- A panel and a button over a photo are `glass.floating`, with a denser day tone: a dark photo makes thin white glass
+  gray.
+- `AppColorsTest` checks a new text or surface color: the contrast of small text is at least 4.5 in both themes.
 
-## Скорость анимаций
+## Speed of animations
 
-Пользователь выбирает `AnimationSpeed`, корень передаёт её в `AppTheme(animationFactor)`: все переходы
-`AppTheme.durationAnim` становятся короче, длиннее или выключаются. Поэтому длительность берём только из
-`durationAnim`, а не числом. `large` и `largeExtra` — темп бесконечных анимаций (загрузка), выбор на них не действует.
+The user chooses `AnimationSpeed`, and the root passes it to `AppTheme(animationFactor)`: all transitions of
+`AppTheme.durationAnim` become shorter, longer or turn off. So take durations only from `durationAnim`, never as a
+number. `large` and `largeExtra` are the tempo of infinite animations (loading); the choice does not affect them.
 
-Виды движения пользователь выключает по одному (`MotionSettings` → `AppTheme.motion`): переходы экранов, появление
-карточек, отклик на нажатие, параллакс. Новая анимация относится к одному из них и проверяет его флаг; готовые
-`entering`, `enteringBlock`, `EnteringItem`, `debouncedClickable`, `AppIcon` проверяют сами. Новый вид — поле в `MotionSettings` и
-`AppMotion` и значение `MotionUi`, переключатель в настройках появится сам. При «Выкл.» все флаги сняты
-(`UserSettings.toAppMotion`).
+The user turns off kinds of motion one by one (`MotionSettings` → `AppTheme.motion`): screen transitions, appearance of
+cards, response to a press, parallax. A new animation belongs to one of them and checks its flag; the ready
+`entering`, `enteringBlock`, `EnteringItem`, `debouncedClickable`, `AppIcon` check it themselves. A new kind is a field
+in `MotionSettings` and `AppMotion` and a `MotionUi` value; the switch appears in the settings by itself. With "Off"
+all flags are cleared (`UserSettings.toAppMotion`).
 
-Метка выбранного в ряду (док, сегменты, переключатель) — `Modifier.slidingDrop(rememberSlidingDrop(index), …)`: растягивается
-по пути, как капля. Число, которое меняется на глазах, — `RollingNumber`: катятся только изменившиеся цифры.
+The mark of the selected item in a row (dock, segments, switch) is
+`Modifier.slidingDrop(rememberSlidingDrop(index), …)`: it stretches along the way like a drop. A number that changes
+before your eyes is `RollingNumber`: only the changed digits roll.
 
-## Вибрация
+## Haptics
 
-`LocalHaptics.current.play(Haptic.…)`: `Press`, `Choice`, `Threshold`, `Success`, `Failure`. Нажатие вибрирует само —
-это делает `debouncedClickable` (роль, кроме `Button`, даёт `Choice`), второй раз в `onClick` не вызываем. Итог действия
-сообщает снекбар корня. Порог жеста отмечаем там, где он пройден. Силу и виды выбирает пользователь (`HapticSettings`),
-`AppHaptics` проверяет их сам. На компьютере мотора нет: `isAvailable` — `false`, раздел настроек скрыт.
+`LocalHaptics.current.play(Haptic.…)`: `Press`, `Choice`, `Threshold`, `Success`, `Failure`. A press vibrates by
+itself: `debouncedClickable` does it (a role other than `Button` gives `Choice`); do not call it a second time in
+`onClick`. The root snackbar reports the result of an action. Mark a gesture threshold where it is crossed. The user
+chooses the strength and the kinds (`HapticSettings`), `AppHaptics` checks them itself. A computer has no motor:
+`isAvailable` is `false`, the settings section is hidden.
 
-## Выбор темы
+## Choosing the theme
 
-Тема — «Ночь» и «День» палитры Crystalline; пользователь выбирает `ThemeMode` (`System` / `Night` / `Day`) в
-настройках, значение лежит в `UserSettings.themeMode`. `RootGraphLogic` подписан на него и кладёт в состояние корня;
-платформенные приложения читают `rootComponent.getUiState()` и оборачивают `RootGraphUi` в `AppTheme`,
-сами `ThemeMode` не знают. `AppTheme` — единственный глобальный провайдер: приложения передают в него схему
-(`isDarkTheme()` из `ThemeModeUi.kt`), язык и выбор пользователя на всё приложение (`LocalPhotoGridMode`,
-`LocalPhotoGridColumns`, `LocalWindowTypeOverride`, `LocalRefreshRequests`) из `UiState` корня. Новый local на всё
-приложение — параметр `AppTheme` и строка в его `CompositionLocalProvider`, а не ещё один провайдер ниже по дереву;
-вложенные провайдеры — только для части дерева (`LightAppTheme` / `DarkAppTheme`, `BlurHost`,
-`LocalNavigationPadding`). Значения состояния корня приложения берут из `UiState` напрямую: расширения-геттеры на
-компоненте (`RootGraphComponent.xxx() = getUiState().xxx`) не заводим, вычисление над экранным enum — функция в файле `XxxUi`.
-Android-приложение дополнительно переключает цвет значков системных панелей (`enableEdgeToEdge` в `MainActivity`),
-потому что тема приложения может отличаться от системной.
+The theme is "Night" and "Day" of the Crystalline palette; the user chooses `ThemeMode` (`System` / `Night` / `Day`) in
+the settings, the value is stored in `UserSettings.themeMode`. `RootGraphLogic` subscribes to it and puts it into the
+root state; the platform apps read `rootComponent.getUiState()` and wrap `RootGraphUi` in `AppTheme`, and do not know
+`ThemeMode` themselves. `AppTheme` is the only global provider: the apps pass it the scheme (`isDarkTheme()` from
+`ThemeModeUi.kt`), the language and the user's app-wide choices (`LocalPhotoGridMode`, `LocalPhotoGridColumns`,
+`LocalWindowTypeOverride`, `LocalRefreshRequests`) from the root `UiState`. A new app-wide local is a parameter of
+`AppTheme` and a line in its `CompositionLocalProvider`, not one more provider lower in the tree; nested providers are
+only for a part of the tree (`LightAppTheme` / `DarkAppTheme`, `BlurHost`, `LocalNavigationPadding`). The apps take
+values of the root state from `UiState` directly: do not create getter extensions on the component
+(`RootGraphComponent.xxx() = getUiState().xxx`); a computation over a screen enum is a function in the `XxxUi` file.
+The Android app additionally switches the color of the system bar icons (`enableEdgeToEdge` in `MainActivity`), because
+the app theme may differ from the system one.
 
-## Нет сети
+## No network
 
-Отсутствие сети — состояние, а не событие, поэтому его не показываем модальным окном (так в Material и в гайдах по
-офлайну): снекбар `error_no_internet` держит `RootGraphLogic`, пока сети нет. Модальных окон у сбоев нет вообще.
-Сбой с контентом на экране — снекбар с «Повторить», без контента — лейаут ошибки на весь контент фичи
-(`code/presentation.md` § Ошибка действия).
+No network is a state, not an event, so do not show it in a modal window (as in Material and in the offline
+guidelines): `RootGraphLogic` holds the `error_no_internet` snackbar while there is no network. Failures have no modal
+windows at all. A failure with content on the screen is a snackbar with "Try again"; without content it is an error
+layout over the whole content of the feature (`code/presentation.md` § Action failure).
 
-1. Без контента — `ErrorContentLayout(error, onRetry)` (`ui/layout`): заголовок и описание из
-   `networkErrorTitle(error)` / `networkErrorDescription(error)` (`ui/network`) и кнопка «Повторить». Заголовок по
-   `ResponseErrorType`, описание с HTTP-кодом («Ошибка 404: …»), ошибка без кода — сетевой сбой. Строки типов —
-   `title` / `description` экранного `ResponseErrorTypeUi` (`ui/network`, `toPresentation()`), своих строк ошибок
-   экраны не заводят. Ошибка списка — `refreshError?.responseError`. Пустой список — `ContentMessageLayout(title)`, то
-   же оформление без кнопки; третьего варианта не верстаем.
-2. С контентом — `GlassSnackbar` корня с текстом `ResponseErrorTypeUi.description` и «Повторить» (`handleResponse`,
-   `showErrorWithRetry`, `RefreshErrorEffect`). Лимит запросов — тот же снекбар без кнопки. Обычные сообщения
-   (`showShort` / `showLong`, «нет интернета») рисует тот же `GlassSnackbar` без кнопки: вид снекбара в проекте один.
-3. Состояние сети знает только корень (как `NiaAppState.isOffline` в Now in Android): `RootGraphLogic` держит снекбар
-   «нет интернета» и, пока сети нет, не показывает снекбары экранов. В экраны сеть не передаём — ни local'ом, ни
-   параметром, фичи на `ConnectivityRepository` не подписываются. Загрузку без контента повторяет пользователь
-   кнопкой «Повторить».
+1. Without content: `ErrorContentLayout(error, onRetry)` (`ui/layout`): the title and description from
+   `networkErrorTitle(error)` / `networkErrorDescription(error)` (`ui/network`) and a "Try again" button. The title
+   follows `ResponseErrorType`, the description has the HTTP code ("Error 404: …"), an error without a code is a network
+   failure. The strings of the types are `title` / `description` of the screen `ResponseErrorTypeUi` (`ui/network`,
+   `toPresentation()`); screens do not create their own error strings. A list error is `refreshError?.responseError`.
+   An empty list is `ContentMessageLayout(title)`, the same design without a button; do not lay out a third variant.
+2. With content: the root `GlassSnackbar` with the text `ResponseErrorTypeUi.description` and "Try again"
+   (`handleResponse`, `showErrorWithRetry`, `RefreshErrorEffect`). The request limit is the same snackbar without a
+   button. Ordinary messages (`showShort` / `showLong`, "no internet") are drawn by the same `GlassSnackbar` without a
+   button: the project has one kind of snackbar.
+3. Only the root knows the network state (like `NiaAppState.isOffline` in Now in Android): `RootGraphLogic` holds the
+   "no internet" snackbar and, while there is no network, does not show the snackbars of screens. Do not pass the
+   network into screens, neither by a local nor by a parameter; features do not subscribe to `ConnectivityRepository`.
+   The user repeats a download without content with the "Try again" button.
 
-## Заголовок окна Desktop
+## Desktop window title bar
 
-Отдельной полосы заголовка нет: приложение занимает всё окно, кнопки окна лежат поверх его угла. Пустая полоса ради
-трёх кнопок съедала бы высоту на каждом экране. Место кнопок — `LocalWindowCaption` (`WindowCaption`: высота, ширина у
-начала — кнопки macOS или кнопка меню Windows и Linux, ширина у конца — кнопки окна Windows и Linux), его задаёт `desktopApp/AppWindow.kt` через `AppTheme`. Отступает только
-то, что стоит в самом углу. Заголовок и кнопка «Назад» — `rememberScreenPadding().startHeader`: они опускаются под
-кнопки окна и начинаются на одной линии с содержимым; отодвинутый вбок заголовок висит отдельно от чипов и текста под
-ним. Шапка по центру (поиск ленты) — `centeredHeader`, на уровне кнопок: место под них оставлено с обеих сторон, иначе
-центр шапки сдвинут от центра окна. В узком окне Windows на это нет ширины, и шапка опускается под кнопки. Ряды друг под другом берут одинаковые отступы и ширину, а заголовок над
-содержимым, которое уже окна, — ширину этого содержимого. Экраны `LocalWindowCaption` не читают и общего отступа сверху не добавляют. Панель, закрывшая угол, отдаёт экранам `withCoveredStart()`.
+There is no separate title bar: the app fills the whole window, and the window buttons lie over its corner. An empty
+strip for three buttons would eat height on every screen. The place of the buttons is `LocalWindowCaption`
+(`WindowCaption`: height, width at the start for the macOS buttons or the menu button of Windows and Linux, width at
+the end for the window buttons of Windows and Linux), set by `desktopApp/AppWindow.kt` through `AppTheme`. Only what
+stands in the very corner steps back. The title and the "Back" button are `rememberScreenPadding().startHeader`: they
+go down below the window buttons and start on one line with the content; a title moved aside hangs apart from the chips
+and text under it. A centered header (the feed search) is `centeredHeader`, on the level of the buttons: the room for
+them is left on both sides, otherwise the center of the header is shifted from the center of the window. A narrow
+Windows window has no width for this, and the header goes below the buttons. Rows under each other take the same
+paddings and width, and a title over content narrower than the window takes the width of that content. Screens do not
+read `LocalWindowCaption` and do not add a common top padding. A panel that covers the corner gives the screens
+`withCoveredStart()`.
 
-**UI не спрашивает, какая это система** (`hostOs`, `os.name`, `isMac` в composable нет). Чем системы различаются для окна, называет
-`SystemFeatures` из `core:platform`: булево свойство по смыслу (`hasSystemFrame`, `hasCommandKey`), а не имя системы.
-`RootGraphLogic` получает его в конструктор и кладёт в `UiState` корня, окно читает `uiState.hasSystemFrame` и передаёт
-дальше параметром. Флаг нужен уже в начальном состоянии: рамку показанного окна сменить нельзя. Команда системы без UI
-(обои, показ файла в папке) проверяет систему сама внутри `core:platform`.
+**The UI does not ask which system it is** (no `hostOs`, `os.name`, `isMac` in composables). `SystemFeatures` from
+`core:platform` names how the systems differ for the window: a boolean property by meaning (`hasSystemFrame`,
+`hasCommandKey`), not the system name. `RootGraphLogic` receives it in the constructor and puts it into the root
+`UiState`; the window reads `uiState.hasSystemFrame` and passes it on as a parameter. The flag is needed already in the
+initial state: the frame of a shown window cannot be changed. A system command without UI (wallpaper, showing a file in
+a folder) checks the system itself inside `core:platform`.
 
-С системной рамкой (macOS) заголовок прозрачный (`apple.awt.transparentTitleBar`, `apple.awt.fullWindowContent`), текст скрыт
-(`apple.awt.windowTitleVisible`), окно двигает система. Светлые или тёмные кнопки задаёт `apple.awt.windowAppearance`
-по схеме темы. Без неё (Windows и Linux, `undecorated`) кнопки и края для изменения размера
-(`resizeEdge`, `resizeCorner`) рисует `WindowFrame`, а двигают окно верхняя полоска (`FloatingBarScreen` кладёт её под шапку высотой с
-кнопки окна: фото ниже неё нажимаются) и заголовок панели через `WindowCaption.dragModifier`. Размеры берём из `AppTheme.size.window`.
+With a system frame (macOS) the title bar is transparent (`apple.awt.transparentTitleBar`,
+`apple.awt.fullWindowContent`), the text is hidden (`apple.awt.windowTitleVisible`), the system moves the window.
+`apple.awt.windowAppearance` sets light or dark buttons by the theme scheme. Without it (Windows and Linux,
+`undecorated`) `WindowFrame` draws the buttons and the edges for resizing (`resizeEdge`, `resizeCorner`), and the window
+is moved by a top strip (`FloatingBarScreen` puts it under the header, as tall as the window buttons: photos below it
+can be clicked) and by the panel title through `WindowCaption.dragModifier`. Take sizes from `AppTheme.size.window`.
 
-## Стекло
+## Glass
 
-Вид интерфейса — «кристаллическое стекло»: полупрозрачные слои на глубоком фоне, крупные скругления. Обводки у
-поверхностей нет: светлая линия вокруг каждой карточки и панели читается как рамка, а не как стекло. Поверхность
-отделяют тон, размытие и мягкая тень. Цвета слоёв — `AppTheme.color.glass`.
+The look of the interface is "crystalline glass": translucent layers on a deep background, large corner radii. Surfaces
+have no border: a light line around every card and panel reads as a frame, not as glass. Tone, blur and a soft shadow
+separate a surface. The layer colors are `AppTheme.color.glass`.
 
-**Скругления** — одна лестница (шаги Material 3) и капсула, промежуточных значений и сумм шагов не вводим:
+**Corner radii** are one ladder (Material 3 steps) and a capsule; do not introduce intermediate values or sums of steps:
 
-| Что | Скругление |
+| What | Radius |
 |---|---|
-| В одну строку: кнопка, чип, поиск, вкладки, пункт меню | капсула — `CircleShape` (у `GlassButton` — `large`, половина высоты 48: текст в две строки не превращает кнопку в овал) |
-| Парит над экраном: шторка, диалог, меню, панель поверх фото, снекбар | `panel` (28) |
-| Карточка, поле ввода, вариант выбора | `medium` (16) |
-| Плитка внутри карточки, заглушка загрузки | `small` (8) |
-| Фото в сетке | без скруглений: они идут встык |
+| Single line: button, chip, search, tabs, menu item | capsule: `CircleShape` (`GlassButton` has `large`, half of the height 48: text on two lines does not turn the button into an oval) |
+| Floats over the screen: sheet, dialog, menu, panel over a photo, snackbar | `panel` (28) |
+| Card, input field, choice option | `medium` (16) |
+| Tile inside a card, loading placeholder | `small` (8) |
+| Photo in a grid | no rounding: they are edge to edge |
 
-Скругление внутри равно внешнему минус отступ, иначе дуги не параллельны и угол выглядит чужим (Apple, concentric
-shapes): `panel` (28) − отступ `mediumSpecial` (12) = `medium` (16). Поэтому отступ от панели до карточек в ней — 12.
+The inner radius equals the outer one minus the padding, otherwise the arcs are not parallel and the corner looks alien
+(Apple, concentric shapes): `panel` (28) − padding `mediumSpecial` (12) = `medium` (16). So the padding from a panel to
+the cards in it is 12.
 
-Нажимаемое обрезаем по форме (`clip`, `glassSurface`) до `debouncedClickable`: подсветка под мышкой и пальцем
-закрашивает элемент до границ, и без формы она квадратная.
+Clip a clickable element to its shape (`clip`, `glassSurface`) before `debouncedClickable`: the highlight under the
+mouse and the finger paints the element up to its bounds, and without a shape it is square.
 
-| Что | Как |
+| What | How |
 |---|---|
-| Поверхность | `Modifier.glassSurface(level, shape, edges)`; `GlassLevel`: `Sub` (утопленные панели), `Standard` (карточки), `Elevated` (приподнятые элементы), `Floating` (кнопки, поиск и панели поверх фото) и `Frosted` (док и кнопка меню) — настоящее стекло, `Panel` (раскрытое меню, сведения о фото: несколько строк текста поверх фото) — всегда матовое и плотнее, какой бы материал ни выбрал пользователь: на прозрачном столько текста не прочитать, `Sheet` (шторки и диалоги: только тон, фон под ними уже размыт), `Solid` (непрозрачный). Линия — `edges` (`GlassEdge`), по умолчанию её нет: задаём, только когда поверхность надо отрезать от соседней. Контейнер с содержимым — `GlassCard` |
-| Кнопки | `GlassButton` (`Glass`, `Solid` для главного действия, `Ghost`, `Danger` для необратимого), `GlassIconButton`. Долгое действие показывает сама кнопка: `progress` — `ButtonProgress.Share` (доля известна) или `Endless`, `stage` — ключ этапа, по нему подпись меняется с анимацией. Иконка живёт отдельно: пока она та же, её движение не начинается заново. Короткое ожидание до первых байт — не этап, а `Share(0f)`, иначе кнопка мигает. Буквы под заливкой меняют цвет по её кромке, место под «100%» занято сразу. Число, которое меняется на месте (проценты, мегабайты), — всегда стилем с `tabularNumbers()`: в шрифте «0» почти вдвое шире «1», и текст прыгает. Подпись называет текущий этап, кнопка при этом не тускнеет (образец — `WallpaperButton` в `PhotoActions.kt`). У круглой `GlassIconButton` тот же `progress` идёт кольцом по краю. На экране одна главная кнопка `Solid`, остальные действия — ряд `GlassIconButton` с подписями под ней (`PhotoActions`). Одно нажатие показывает один прогресс: если действие включает в себя другое (обои сначала скачиваются), вторая кнопка стоит спокойно |
-| Выбор | `GlassChip` (выбранный — залитый), `GlassSegmentedControl`, `GlassOption` (картинка над подписью, два-три варианта в ряд), `ColorSwatch` (образец цвета; для цветов фото — `PhotoColorSwatch`), `GlassSwitchRow` (да / нет строкой с переключателем) |
-| Поиск | `GlassSearchField`: отправка клавишей поиска, крестик очистки |
-| Ввод в форме | `GlassTextField`: подпись над полем, утопленная панель (`GlassLevel.Sub`); `maxLines > 1` — многострочное поле. Форма лежит в `GlassOverlay` |
-| Навигация | `GlassDock` (телефон: значки, подложка под выбранным перетекает каплей, `rememberSlidingDrop`), `GlassRail` (планшет и большое окно: в покое одна круглая кнопка слева внизу, под мышкой или по нажатию над ней появляется панель с названиями; панель открыта, пока мышь на ней, а открытая пальцем закрывается от выбора, нажатия мимо и прокрутки — `Modifier.onPressOrScroll`, который не отбирает нажатие у фото; пока панель появляется, её строки не нажимаются, иначе клик по кнопке попал бы в строку под мышкой); колонка на всю высоту `GlassDrawer` есть в дизайн-системе, но вкладки её не берут: она отнимает место у фото; пункты — `GlassNavItem`, своя строка панели — `GlassDrawerItem` |
-| Снекбар | `GlassSnackbar(message, imageUrl, actionLabel, onAction)`; `imageUrl` — превью фото с галочкой, только для законченного действия. Непрозрачное стекло (`GlassLevel.Solid`, над корнем блюра нет), не шире `dialogMaxWidth`, кнопка — `GlassButton` `Solid`. Экраны его не вызывают: рисует только `NotifierManagerUi` корня (`code/presentation.md` § Общие блоки) |
-| Шторка / диалог | `GlassOverlay(isSheet, title, onDismiss, footer) { close -> … }`: шторка на `Compact`, диалог на остальных. Экран кладёт её в `ScreenOverlay { … }`: `BlurHost` экрана корня рисует её над всем экраном, доком тоже, и размывает всё под ней один раз, а сама панель — только тон (`GlassLevel.Sheet`) без своего блюра. Шторка парит над системной панелью и клавиатурой и закрывается свайпом вниз, в том числе за содержимое, прокрученное до верха. Содержимое прокручивается само, свой `verticalScroll` внутри не нужен: оно уходит под заголовок, размывается там стеклом по выбору пользователя и тает (`headerGlass`), кнопки `footer` всегда видны. Заголовок по центру, `null` (по умолчанию) — только ручка; ручка закрывает шторку и нажатием, у диалога крестик |
-| Подтверждение | `ConfirmOverlay(isSheet, title, description, confirmText, onConfirm, onDismiss)` из `core:presentation` — перед тем, что нельзя отменить. `DefaultDialog` в новых экранах не берём |
-| Форма | `FormOverlay(isSheet, title, isSaveEnabled, onSave, onDismiss) { поля }` из `core:presentation`: заголовок и «Сохранить» всегда видны, поля (`GlassTextField`) прокручиваются. Кладётся в `ScreenOverlay` |
-| Док, который сжимается с прокруткой | `rememberDockScroll()`: хост навигации вешает его `nestedScroll` на контейнер экранов и отдаёт `squeeze` в `GlassDock`. Док становится меньше вслед за пальцем, но с экрана не уходит: видно, где находишься, и любая вкладка в одно касание. Отпущенный на полпути доходит до ближнего размера, переключение вкладки его раскрывает (`expand()`). Меньше 48 dp вкладку не делаем: в неё не попасть. Доля лежит в самом `DockScroll`, а не в `UiState`, и читается только при раскладке и рисовании: она меняется на каждом кадре. Содержимое, которое помещается на экран, док не сжимает. Экраны про навигацию ничего не знают |
-| Цифры | `GlassStat` (значение и подпись), `Sparkline` (график ряда без осей), `ShareBar` (полоса доли 0…1), `BarChart` (столбцы ряда от максимума, подсвечен последний, подписи краёв и максимума параметрами, для доступности — один `contentDescription`) |
-| Фото | `PhotoCard` (фото без скруглений; имя автора видно только в режиме списка, в мозаике оно в `contentDescription`), `PhotoGridLayout` (колонки по ширине окна), `PagingPhotoGrid<T>` (постраничная сетка со всеми состояниями), `UserAvatar`; компоновку (`PhotoGridMode`: мозаика, сетка, список) и число колонок берут из `LocalPhotoGridMode` и `LocalPhotoGridColumns`, их задаёт корень по настройкам пользователя — экран их не выбирает; выбор компоновки рисует `PhotoLayoutCard` (миниатюра раскладки вместо текстового переключателя). Выбор пользователя действует на ленту; «Кураторские», «Случайные» и профиль всегда показывают сетку одинаковых карточек: передают `mode = PhotoGridMode.Grid` в `PagingPhotoGrid` / `PhotoGridLayout` / `PhotoGridShimmer` и в `PhotoCard` / `PhotoCardPlaceholder` (по умолчанию `mode` — значение корня), local заново не провайдят |
+| Surface | `Modifier.glassSurface(level, shape, edges)`; `GlassLevel`: `Sub` (sunken panels), `Standard` (cards), `Elevated` (raised elements), `Floating` (buttons, search and panels over photos) and `Frosted` (dock and menu button) are real glass, `Panel` (expanded menu, photo details: several lines of text over a photo) is always matte and denser, whatever material the user chose: that much text cannot be read on transparent glass, `Sheet` (sheets and dialogs: tone only, the background under them is already blurred), `Solid` (opaque). The line is `edges` (`GlassEdge`), none by default: set it only when a surface has to be cut off from the neighboring one. A container with content is `GlassCard` |
+| Buttons | `GlassButton` (`Glass`, `Solid` for the main action, `Ghost`, `Danger` for the irreversible one), `GlassIconButton`. The button itself shows a long action: `progress` is `ButtonProgress.Share` (the share is known) or `Endless`, `stage` is the stage key, the label changes with animation by it. The icon lives separately: while it is the same, its motion does not start over. A short wait before the first bytes is not a stage but `Share(0f)`, otherwise the button blinks. Letters under the fill change color along its edge, the place for "100%" is taken at once. A number that changes in place (percent, megabytes) always uses a style with `tabularNumbers()`: in the font "0" is almost twice as wide as "1", and the text jumps. The label names the current stage, and the button does not dim (reference: `WallpaperButton` in `PhotoActions.kt`). A round `GlassIconButton` shows the same `progress` as a ring along the edge. A screen has one main `Solid` button, the other actions are a row of `GlassIconButton` with labels under it (`PhotoActions`). One press shows one progress: if an action includes another one (the wallpaper is downloaded first), the second button stays calm |
+| Choice | `GlassChip` (the selected one is filled), `GlassSegmentedControl`, `GlassOption` (a picture over a label, two or three options in a row), `ColorSwatch` (a color sample; for photo colors `PhotoColorSwatch`), `GlassSwitchRow` (yes / no as a row with a switch) |
+| Search | `GlassSearchField`: submit by the search key, a clear cross |
+| Form input | `GlassTextField`: a label above the field, a sunken panel (`GlassLevel.Sub`); `maxLines > 1` is a multiline field. The form lies in a `GlassOverlay` |
+| Navigation | `GlassDock` (phone: icons, the backing under the selected one flows like a drop, `rememberSlidingDrop`), `GlassRail` (tablet and large window: at rest one round button at the bottom left, under the mouse or on a press a panel with names appears above it; the panel is open while the mouse is on it, and one opened with a finger closes on a choice, a press outside and a scroll: `Modifier.onPressOrScroll`, which does not take the press away from a photo; while the panel is appearing its rows cannot be pressed, otherwise a click on the button would hit the row under the mouse); the full-height column `GlassDrawer` is in the design system, but the tabs do not use it: it takes room from photos; items are `GlassNavItem`, an own row of the panel is `GlassDrawerItem` |
+| Snackbar | `GlassSnackbar(message, imageUrl, actionLabel, onAction)`; `imageUrl` is a photo preview with a check mark, only for a finished action. Opaque glass (`GlassLevel.Solid`, there is no blur above the root), not wider than `dialogMaxWidth`, the button is a `Solid` `GlassButton`. Screens do not call it: only the root `NotifierManagerUi` draws it (`code/presentation.md` § Shared blocks (`core:presentation`)) |
+| Sheet / dialog | `GlassOverlay(isSheet, title, onDismiss, footer) { close -> … }`: a sheet on `Compact`, a dialog on the others. The screen puts it in `ScreenOverlay { … }`: the `BlurHost` of the root screen draws it over the whole screen, the dock too, and blurs everything under it once, while the panel itself is only a tone (`GlassLevel.Sheet`) without its own blur. The sheet floats above the system bar and the keyboard and closes on a swipe down, also on content scrolled to the top. The content scrolls by itself, no own `verticalScroll` inside is needed: it goes under the title, is blurred there with the glass the user chose and fades out (`headerGlass`), the `footer` buttons are always visible. The title is centered, `null` (default) means only the handle; the handle also closes the sheet on a press, a dialog has a cross |
+| Confirmation | `ConfirmOverlay(isSheet, title, description, confirmText, onConfirm, onDismiss)` from `core:presentation`, before what cannot be undone. Do not use `DefaultDialog` in new screens |
+| Form | `FormOverlay(isSheet, title, isSaveEnabled, onSave, onDismiss) { fields }` from `core:presentation`: the title and "Save" are always visible, the fields (`GlassTextField`) scroll. Put it in `ScreenOverlay` |
+| Dock that shrinks with scrolling | `rememberDockScroll()`: the navigation host attaches its `nestedScroll` to the screen container and passes `squeeze` to `GlassDock`. The dock gets smaller following the finger but never leaves the screen: you see where you are, and any tab is one touch away. Released halfway, it goes to the nearest size; switching a tab opens it (`expand()`). Do not make a tab smaller than 48 dp: it cannot be hit. The share is stored in `DockScroll` itself, not in `UiState`, and is read only during layout and drawing: it changes on every frame. Content that fits on the screen does not shrink the dock. Screens know nothing about navigation |
+| Numbers | `GlassStat` (value and label), `Sparkline` (a series chart without axes), `ShareBar` (a share bar 0…1), `BarChart` (columns of a series relative to the maximum, the last one highlighted, edge and maximum labels as parameters, one `contentDescription` for accessibility) |
+| Photo | `PhotoCard` (a photo without rounding; the author name is visible only in list mode, in the mosaic it is in `contentDescription`), `PhotoGridLayout` (columns by window width), `PagingPhotoGrid<T>` (a paged grid with all states), `UserAvatar`; the arrangement (`PhotoGridMode`: mosaic, grid, list) and the number of columns come from `LocalPhotoGridMode` and `LocalPhotoGridColumns`, the root sets them by the user settings, the screen does not choose them; the arrangement choice is drawn by `PhotoLayoutCard` (a miniature of the layout instead of a text switch). The user's choice applies to the feed; "Curated", "Random" and the profile always show a grid of equal cards: they pass `mode = PhotoGridMode.Grid` to `PagingPhotoGrid` / `PhotoGridLayout` / `PhotoGridShimmer` and to `PhotoCard` / `PhotoCardPlaceholder` (by default `mode` is the root value), they do not provide the local again |
 
-Стекло настраивает пользователь: материал (`GlassMode`) и прозрачность, размытие, преломление, блики (`GlassSettings`,
-0–100 %, 50 — как нарисовано; блики по умолчанию 0: это светлая линия по кромке). Преломление и блики есть только у
-Liquid. Корень собирает из этого `GlassLook` и отдаёт через `LocalGlassLook`. `Liquid` — Liquid Glass (`haze-glass`):
-фото под стеклом мягко размыто и преломляется у краёв. `Frosted` — матовое: фото
-размыто, цвета под стеклом насыщеннее, иначе блюр смешивает их в серую плёнку. Экран материал не проверяет: оба вида
-рисует `glassSurface`. Число, которое задаёт вид стекла, проходит через `GlassLook` (`tone`, `blurRadius`, `scaled`),
-иначе ползунок на него не действует. Форма — только `RoundedCornerShape` (или `CircleShape`), другую преломление не
-поддерживает. Оптика Liquid — `GlassOptics.clear`: Haze снял её с прозрачного стекла iOS, которое Apple советует для
-кнопок поверх фото (`regular` — для панелей с текстом, он матовее). `edgeOutline`, `rimHighlight` и `edgeShadow`
-нулевые: они и рисуют обводку. `edgeSoftness` не убираем: без него на дугах видны ступеньки. До Android 13 Haze сам
-рисует упрощённый вид.
+The user tunes the glass: the material (`GlassMode`) and transparency, blur, refraction, glints (`GlassSettings`,
+0–100 %, 50 is as drawn; glints are 0 by default: it is a light line along the edge). Only Liquid has refraction and
+glints. The root builds a `GlassLook` from this and provides it through `LocalGlassLook`. `Liquid` is Liquid Glass
+(`haze-glass`): the photo under the glass is softly blurred and refracted at the edges. `Frosted` is matte: the photo
+is blurred, the colors under the glass are more saturated, otherwise the blur mixes them into a gray film. A screen
+does not check the material: `glassSurface` draws both kinds. A number that sets the look of the glass goes through
+`GlassLook` (`tone`, `blurRadius`, `scaled`), otherwise the slider does not affect it. The shape is only
+`RoundedCornerShape` (or `CircleShape`), refraction does not support any other. The Liquid optics is
+`GlassOptics.clear`: Haze took it from the clear glass of iOS, which Apple recommends for buttons over photos
+(`regular` is for panels with text, it is more matte). `edgeOutline`, `rimHighlight` and `edgeShadow` are zero: they
+are what draws the border. Do not remove `edgeSoftness`: without it steps are visible on the arcs. Below Android 13
+Haze draws a simplified look itself.
 
-Размер стекла не анимируем: блюр строится заново под каждый размер и на части кадров пропадает, а форма по пути
-становится квадратной. Панель, которая открывается из кнопки, — второе стекло постоянного размера, оно проявляется
-прозрачностью и масштабом слоя (образец — `GlassRail`).
+Do not animate the size of glass: the blur is rebuilt for every size and is lost on some frames, and the shape turns
+square on the way. A panel that opens from a button is a second glass of constant size, it appears by the opacity and
+scale of a layer (reference: `GlassRail`).
 
-Несколько строк текста поверх фото — `GlassLevel.Panel`, а не `Floating`, и вторичный текст там `text.common`:
-`text.subtitle` рассчитан на фон экрана и на светлом фото теряется.
+Several lines of text over a photo are `GlassLevel.Panel`, not `Floating`, and the secondary text there is
+`text.common`: `text.subtitle` is meant for the screen background and gets lost on a light photo.
 
-Стекло держим прозрачным: заливка `glass.liquid` почти нулевая, читаемость даёт `GlassLook.dimming` — ночью светлые
-места фото гаснут, днём тёмные светлеют, ровно настолько, чтобы значки и жирный текст читались (3:1) над белым фото
-ночью и чёрным днём. Последняя половина ползунка прозрачности убирает и это. Поэтому на стекле пишем только
-`text.title` полужирным: акцентный цвет и приглушённый текст на просвечивающем фото теряются, выбранный пункт
-отмечает подложка.
+Keep the glass transparent: the `glass.liquid` fill is almost zero, `GlassLook.dimming` gives readability: at night
+light areas of a photo fade, in the day dark ones lighten, just enough for icons and bold text to read (3:1) over a
+white photo at night and a black one in the day. The last half of the transparency slider removes that too. So on
+glass write only `text.title` in bold: the accent color and muted text get lost on a photo showing through, and the
+selected item is marked by a backing.
 
-Правила:
+Rules:
 
-1. Док и рейл рисует только навигация вкладок (`feature:main`). Она кладёт в `LocalNavigationPadding`
-   место, занятое плавающим элементом; экран берёт отступы через `rememberScreenPadding()` (`startHeader`, `list(gap)`,
-   `full`), чтобы список уходил под док, а не заканчивался над ним, и не считает системные панели и вырез камеры сам.
-   Начальный край с вырезом входит в `LocalNavigationPadding`, конечный добавляет `rememberScreenPadding()`: `start` и
-   `end` бывают разными, `PaddingValues(horizontal = screenPadding.start)` не пишем.
-   Горизонтальный край текста, дока и рейла — `AppTheme.padding.medium` (16 dp). Фото этого края не держат: они идут
-   от края до края окна и под навигацией (§ Списки).
-2. Панели навигации поверх списка — док и рейл — `GlassLevel.Frosted`. Кнопки, поиск, название коллекции и
-   панели поверх фото (в том числе внутри закреплённой шапки, «назад» на фото) — `GlassLevel.Floating` (у
-   `GlassButton`, `GlassChip`, `GlassIconButton`, `GlassSegmentedControl` это параметр `level`). Каждый эффект над прокручиваемым списком пересчитывается на
-   каждом кадре, поэтому настоящее стекло только у нескольких плавающих элементов экрана, а не у карточек списка.
-   Стекло внутри прокручиваемого контента берёт фон из `GlassBackdrop(backdrop = { фото }) { панель }` (образцы —
-   `PhotoCompactContent`, `ProfileHeader`), без него остаётся плотным тоном `glass.floating`.
-   Шапки и формы на широком окне не растягиваем: ограничиваем `AppTheme.size.panel.contentMaxWidth` и центрируем
-   (образец — поиск ленты, `FeedBar`).
-   Список, над которым плавает панель (заголовок, чипы, поиск), начинается под ней и уходит под неё при прокрутке:
-   экраны собираем через один `FloatingBarScreen(scrolledPx, isBarPinned, bar)`: экран кладёт в `bar` свой заголовок
-   или кнопку и передаёт, насколько прокручен список, лямбдой (`{ scroll.value }` или `{ gridState.scrolledPx() }`).
-   Значение прокрутки в композиции не читаем: оно меняется на каждом кадре, и весь экран перекомпоновывался бы на
-   каждый пиксель; `FloatingBarScreen` читает лямбду только при отрисовке (`graphicsLayer`).
-   Шапка из стеклянных кнопок (лента, коллекция, фото) закреплена, `isBarPinned = true`: общего фона у неё нет, каждая
-   её часть — своё стекло `Floating`. Шапка с заголовком (настройки, подборки, коллекции, случайные) —
-   `isBarPinned = false`: прячется при прокрутке вниз и возвращается с первым движением вверх из любого места списка
-   (`BarScroll`). Над фото она лежит на матовом стекле (`ScrollGlassBar`), у верха списка стекла нет: текст без стекла
-   над фото не остаётся.
-   В шапке — заголовок и фильтры списка. Главное действие списка (создать, обновить) — внизу, под большим пальцем:
-   `GlassActionButton` в параметре `action`. Оно не прячется, а сжимается вместе с доком (`LocalDockSqueeze`); список
-   под ним заканчивается отступом `bottomUnderAction`.
-   Контент `FloatingBarScreen` сам помечает источником блюра. Док сжимается при прокрутке вниз. Экран об этом
-   не заботится: это делает `nestedScroll` хоста вкладок; профиль только помечает свою сетку `blurSource()`.
-   Размер одного элемента, от которого зависит раскладка другого (высота топбара — отступ списка), не храним в
-   состоянии из `onSizeChanged`: он приходит на кадр позже, первый кадр экрана раскладывается без него, и экран
-   прыгает при каждом открытии. Такой размер меряем в том же проходе — `SubcomposeLayout`, как `Scaffold`
-   (`FloatingBarScreen` делает так). Размер, нужный только для отрисовки, берём в `graphicsLayer` / `drawBehind`
-   (`size`).
-3. Цвет основной кнопки и текст на ней — `basic.button.primary` и `text.reversed`: на ночной схеме кнопка белая, на дневной
-   тёмная, поэтому белый или чёрный текст на ней не пишем.
-4. Диалог и шторка не растягиваем на всё окно: диалог — не шире `AppTheme.size.panel.dialogMaxWidth` (560 dp), шторка —
-   `sheetMaxWidth` (640 dp), на широком окне они по центру (так в Material 3). Новый диалог или шторка берут эти
-   токены, а не `fillMaxWidth()`.
-5. Цвет, которого нет в токенах, экран сам не вводит. Образцы цветов фото — `AppTheme.color.photo`: ими показываем
-   цвет в `ColorSwatch`, а интерфейс ими не красим. То, что можно показать образцом, словами не перечисляем.
+1. Only the tab navigation (`feature:main`) draws the dock and the rail. It puts the room taken by the floating element
+   into `LocalNavigationPadding`; a screen takes paddings through `rememberScreenPadding()` (`startHeader`, `list(gap)`,
+   `full`), so that the list goes under the dock instead of ending above it, and does not count the system bars and the
+   camera cutout itself. The start edge with the cutout is part of `LocalNavigationPadding`, the end one is added by
+   `rememberScreenPadding()`: `start` and `end` can differ, do not write
+   `PaddingValues(horizontal = screenPadding.start)`.
+   The horizontal edge of text, dock and rail is `AppTheme.padding.medium` (16 dp). Photos do not keep this edge: they
+   go from edge to edge of the window and under the navigation (§ Lists).
+2. The navigation panels over a list, the dock and the rail, are `GlassLevel.Frosted`. Buttons, search, the collection
+   name and panels over photos (including inside a pinned header, "back" on a photo) are `GlassLevel.Floating` (in
+   `GlassButton`, `GlassChip`, `GlassIconButton`, `GlassSegmentedControl` it is the `level` parameter). Every effect
+   over a scrolled list is recomputed on every frame, so only a few floating elements of a screen have real glass, not
+   the list cards.
+   Glass inside scrollable content takes its background from `GlassBackdrop(backdrop = { photo }) { panel }`
+   (references: `PhotoCompactContent`, `ProfileHeader`), without it it stays a dense `glass.floating` tone.
+   Do not stretch headers and forms on a wide window: limit them to `AppTheme.size.panel.contentMaxWidth` and center
+   them (reference: the feed search, `FeedBar`).
+   A list with a panel floating over it (title, chips, search) starts below it and goes under it when scrolled: build
+   screens through one `FloatingBarScreen(scrolledPx, isBarPinned, bar)`: the screen puts its title or button into
+   `bar` and passes how far the list is scrolled as a lambda (`{ scroll.value }` or `{ gridState.scrolledPx() }`).
+   Do not read the scroll value in composition: it changes on every frame, and the whole screen would recompose on
+   every pixel; `FloatingBarScreen` reads the lambda only when drawing (`graphicsLayer`).
+   A header of glass buttons (feed, collection, photo) is pinned, `isBarPinned = true`: it has no common background,
+   each of its parts is its own `Floating` glass. A header with a title (settings, topics, collections, random) is
+   `isBarPinned = false`: it hides on scrolling down and returns on the first move up from any place in the list
+   (`BarScroll`). Over photos it lies on matte glass (`ScrollGlassBar`), at the top of the list there is no glass:
+   text without glass never stays over a photo.
+   The header holds the title and the list filters. The main action of a list (create, refresh) is at the bottom, under
+   the thumb: `GlassActionButton` in the `action` parameter. It does not hide but shrinks together with the dock
+   (`LocalDockSqueeze`); the list under it ends with the `bottomUnderAction` padding.
+   `FloatingBarScreen` marks its content as the blur source itself. The dock shrinks on scrolling down. A screen does
+   not care about this: the `nestedScroll` of the tab host does it; the profile only marks its grid with
+   `blurSource()`.
+   Do not keep the size of one element that the layout of another depends on (top bar height → list padding) in state
+   from `onSizeChanged`: it arrives a frame later, the first frame of the screen is laid out without it, and the screen
+   jumps on every opening. Measure such a size in the same pass: `SubcomposeLayout`, like `Scaffold`
+   (`FloatingBarScreen` does so). A size needed only for drawing is taken in `graphicsLayer` / `drawBehind` (`size`).
+3. The color of the main button and the text on it are `basic.button.primary` and `text.reversed`: in the night scheme
+   the button is white, in the day one it is dark, so do not write white or black text on it.
+4. Do not stretch a dialog or a sheet over the whole window: a dialog is not wider than
+   `AppTheme.size.panel.dialogMaxWidth` (560 dp), a sheet `sheetMaxWidth` (640 dp), on a wide window they are centered
+   (as in Material 3). A new dialog or sheet takes these tokens, not `fillMaxWidth()`.
+5. A screen does not introduce a color that is not in the tokens. The photo color samples are `AppTheme.color.photo`:
+   show a color in `ColorSwatch` with them, but do not paint the interface with them. What can be shown as a sample is
+   not listed in words.
 
-## Адаптивность
+## Adaptivity
 
-**Главное устройство — телефон**, компьютер второй. Экран сначала придумываем и проверяем для `Compact`: управление
-одной рукой внизу, касание от 48 dp, жесты Android (свайп вниз закрывает шторку). Производительность меряем по
-телефону: 120 Гц — это около 8 мс на кадр, поэтому блюр только на панелях (§ Стекло), а значения анимации и прокрутки
-читаем при отрисовке. Широкое окно получает больше содержимого, а не растянутый телефон. Новый компонент сверяем с
-рекомендациями Material 3 и Apple; спорят они между собой — берём поведение Android.
+**The main device is the phone**, the computer is second. First design and check a screen for `Compact`: controls at
+the bottom for one hand, touch from 48 dp, Android gestures (swipe down closes a sheet). Measure performance on a phone:
+120 Hz is about 8 ms per frame, so blur is only on panels (§ Glass), and animation and scroll values are read when
+drawing. A wide window gets more content, not a stretched phone. Check a new component against the recommendations of
+Material 3 and Apple; if they disagree, take the Android behavior.
 
-Экран подстраивается под размер окна (телефон, планшет, окно десктопа) библиотеками Material 3 Adaptive от Google, портом
-JetBrains для Compose Multiplatform. Они подключены в `core:design-system` как `api`, версия одна в каталоге
-(`material3Adaptive`):
+A screen adapts to the window size (phone, tablet, desktop window) with the Material 3 Adaptive libraries by Google,
+JetBrains port for Compose Multiplatform. They are connected in `core:design-system` as `api`, with one version in the
+catalog (`material3Adaptive`):
 
-| Артефакт | Для чего |
+| Artifact | What for |
 |---|---|
-| `adaptive` | `currentWindowAdaptiveInfo()`: класс размера окна и положение складки |
-| `adaptive-layout` | Готовые раскладки: `ListDetailPaneScaffold`, `SupportingPaneScaffold` |
-| `adaptive-navigation` | Навигатор по панелям для этих раскладок |
-| `material3-adaptive-navigation-suite` | `NavigationSuiteScaffold`: нижняя панель, рейл или drawer по размеру окна |
+| `adaptive` | `currentWindowAdaptiveInfo()`: the window size class and the fold position |
+| `adaptive-layout` | Ready layouts: `ListDetailPaneScaffold`, `SupportingPaneScaffold` |
+| `adaptive-navigation` | A pane navigator for these layouts |
+| `material3-adaptive-navigation-suite` | `NavigationSuiteScaffold`: bottom bar, rail or drawer by window size |
 
-Для простого ветвления есть `rememberWindowType()` (`Compact` / `Medium` / `Expanded`) из `ui/adaptive`. Выбор компоновки
-показываем только там, где устройство может достичь `Expanded` (`rememberCanUseExpandedLayout()`: Desktop всегда,
-Android — от ширины планшета, телефон нет). Пользователь
-может принудительно выбрать компоновку экрана в настройках (`ScreenLayout`): корень кладёт её в
-`LocalWindowTypeOverride`, а `rememberWindowType()` её учитывает — поэтому ветвим только через него, не читая размер
-окна напрямую. Окно Desktop при смене выбора (но не при запуске) само принимает типичную ширину этой компоновки
-(`AppTheme.size.window`): приложение берёт из `UiState` корня `screenLayout.windowType` и `isSettingsLoaded`. Там же
-минимальные ширина и высота окна (`minWidth`, `minHeight`): окно Desktop нельзя ужать меньше. При принудительных
-Medium и Expanded минимальная ширина растёт до `mediumMinWidth` и `expandedMinWidth`: рейлу нужно
-место, иначе содержимое экранов сжимается до нескольких символов в строке. Сырые
-`WindowSizeClass` и числа ширины в экранах не пишем: нужна новая граница — расширяем `WindowType`.
-Рейл стоит у начала окна и отступает от выреза камеры (`WindowInsets.safeDrawing`, сторона Start):
-в горизонтальном положении камера на том краю, где в вертикальном была строка состояния. Короткое окно
-(высота ниже средней границы, `rememberIsShortWindow()`) держит шапку в один компактный ряд: крупный
-заголовок и второй ряд туда не помещаются.
+For simple branching there is `rememberWindowType()` (`Compact` / `Medium` / `Expanded`) from `ui/adaptive`. Show the
+layout choice only where the device can reach `Expanded` (`rememberCanUseExpandedLayout()`: Desktop always, Android
+from tablet width, a phone never). The user can force the screen layout in the settings (`ScreenLayout`): the root puts
+it into `LocalWindowTypeOverride`, and `rememberWindowType()` takes it into account, so branch only through it, without
+reading the window size directly. When the choice changes (but not at startup) the Desktop window takes the typical
+width of that layout itself (`AppTheme.size.window`): the app takes `screenLayout.windowType` and `isSettingsLoaded`
+from the root `UiState`. The minimum window width and height (`minWidth`, `minHeight`) are there too: the Desktop
+window cannot be made smaller. With forced Medium and Expanded the minimum width grows to `mediumMinWidth` and
+`expandedMinWidth`: the rail needs room, otherwise the screen content shrinks to a few characters per line. Do not
+write raw `WindowSizeClass` and width numbers in screens: if a new boundary is needed, extend `WindowType`.
+The rail stands at the start of the window and steps back from the camera cutout (`WindowInsets.safeDrawing`, Start
+side): in landscape the camera is on the edge where the status bar was in portrait. A short window (height below the
+medium boundary, `rememberIsShortWindow()`) keeps the header in one compact row: a large title and a second row do not
+fit there.
 
-### Изменение размера окна
+### Resizing the window
 
-Между границами раскладка идёт за краем окна сразу, анимация включается только на самой границе: другое число колонок,
-одна панель вместо двух. Анимировать каждый пиксель нельзя: карточки отставали бы от края на кадр.
+Between boundaries the layout follows the window edge at once, animation turns on only at the boundary itself: another
+number of columns, one pane instead of two. Do not animate every pixel: the cards would lag behind the edge by a frame.
 
-- Меняется форма раскладки — `Modifier.fadeOnChange(key)` (`ui/animation/compose`) снаружи ветвления, а не внутри ветки.
-- Кадр рисуется вместе с новым размером окна (Metal на macOS, DirectX на Windows): это включают системные свойства Skiko
-  в `main` Desktop до показа окна. Работает, только пока контент занимает всё окно, поэтому полос и отступов вокруг
-  корня не добавляем.
-- Панели навигации появляются через `AnimatedVisibility`, а уходят сразу (`ExitTransition.None`), чтобы экран занял
-  место в том же кадре.
-- Ширину окна читаем в `derivedStateOf`, наружу отдаём только итог (число колонок): иначе экран перекомпоновывается на
-  каждый пиксель. Образец — `rememberPhotoColumns`: на большом окне колонок столько, сколько влезает карточек
-  `photoGrid.minCardWidth`, если пользователь не выбрал число сам.
-- Экран с текстом на полном окне делится на две колонки по `rememberIsWideWindow()` (образец — `SettingsColumns`).
+- The shape of the layout changes: `Modifier.fadeOnChange(key)` (`ui/animation/compose`) outside the branching, not
+  inside a branch.
+- The frame is drawn together with the new window size (Metal on macOS, DirectX on Windows): Skiko system properties in
+  the Desktop `main` turn this on before the window is shown. It works only while the content fills the whole window,
+  so do not add stripes and paddings around the root.
+- Navigation panels appear through `AnimatedVisibility` and leave at once (`ExitTransition.None`), so that the screen
+  takes the room in the same frame.
+- Read the window width in `derivedStateOf`, give out only the result (the number of columns): otherwise the screen
+  recomposes on every pixel. Reference: `rememberPhotoColumns`: on a large window there are as many columns as cards of
+  `photoGrid.minCardWidth` fit, unless the user chose the number.
+- A screen with text on a full window splits into two columns by `rememberIsWideWindow()` (reference:
+  `SettingsColumns`).
 
-### Проверка адаптивности
+### Checking adaptivity
 
-Планка — уровень «Adaptive optimized» из
-[руководства Android](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality). Новый или изменённый
-экран проходит всё:
+The bar is the "Adaptive optimized" level of the
+[Android guidelines](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality). A new or changed
+screen passes all of this:
 
-- **Размер окна, а не устройство.** Раскладку выбирает окно: планшет в разделённом экране и узкое окно Desktop — это
-  `Compact`. Проверок «это телефон» или «это Desktop» в экранах нет.
-- **Три ширины и низкое окно:** `Compact`, `Medium`, `Expanded` и телефон на боку (`rememberIsShortWindow`). Все четыре
-  есть в `ScreenLayoutTest`.
-- **Место используется.** На широком окне больше колонок или вторая панель, а не растянутая карточка и не пустые поля.
-  Строка текста не шире `panel.contentMaxWidth`.
-- **Состояние переживает изменение окна:** прокрутка, введённый текст, открытая вкладка и диалог. Состояние держит
-  `Logic` или `rememberSaveable`, а разные раскладки не создают экран заново.
-- **Границы проходим в обе стороны,** медленно и рывком: нет прыжка, мигания и потерянной прокрутки.
-- **Мышь и клавиатура:** колесо прокручивает, наведение видно, Esc закрывает верхний слой, фокус идёт по порядку.
-- **Шрифт 200 %** и оба языка: текст переносится, а не обрезается.
-- **Ориентацию не фиксируем:** в манифесте нет `screenOrientation`, `resizeableActivity="false"` и ограничений пропорций
-  ([что делать и чего нет](https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts)).
+- **The window size, not the device.** The window chooses the layout: a tablet in split screen and a narrow Desktop
+  window are `Compact`. Screens have no "is this a phone" or "is this Desktop" checks.
+- **Three widths and a low window:** `Compact`, `Medium`, `Expanded` and a phone on its side (`rememberIsShortWindow`).
+  All four are in `ScreenLayoutTest`.
+- **The room is used.** A wide window has more columns or a second pane, not a stretched card and not empty margins.
+  A line of text is not wider than `panel.contentMaxWidth`.
+- **State survives a window change:** scroll, typed text, the open tab and dialog. `Logic` or `rememberSaveable` holds
+  the state, and different layouts do not create the screen anew.
+- **Cross the boundaries in both directions,** slowly and abruptly: no jump, blink or lost scroll.
+- **Mouse and keyboard:** the wheel scrolls, hover is visible, Esc closes the top layer, focus moves in order.
+- **200 % font** and both languages: text wraps instead of being cut off.
+- **Do not lock the orientation:** the manifest has no `screenOrientation`, `resizeableActivity="false"` or aspect ratio
+  limits ([what to do and what not](https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts)).
 
-### Системные панели Android
+### Android system bars
 
-Под строкой состояния и панелью навигации контент гаснет градиентом (`SystemBarsGradient`), чтобы значки читались на
-любом фото. Его один раз рисует `BlurHost`; экраны своих подложек не добавляют, а системная подложка в `MainActivity`
-выключена.
+Under the status bar and the navigation bar the content fades with a gradient (`SystemBarsGradient`), so that the icons
+read on any photo. `BlurHost` draws it once; screens do not add their own backings, and the system backing is turned off
+in `MainActivity`.
 
-## Изображения фото
+## Photo images
 
-Качество картинок выбирает пользователь: три выбора в `UserSettings` (`listImageQuality`, `detailImageQuality`,
-`downloadImageQuality`). `ImageQuality.Original` — только для скачивания: на экране это огромный файл без видимой
-разницы. Адрес по качеству — две функции из `core:presentation` (`photo`): `PhotoUrls.forQuality(quality)` для карточки
-и `PhotoUrls.forScreen(quality)` для фото на весь экран, на ступень больше, иначе оно растянуто и мутное; поля
-`urls.regular` и другие в экранах не читаем. На Desktop картинки уменьшает `SmoothImageDecoder`
-(`installDesktopImageLoader`): декодер Coil берёт ближайший пиксель и даёт зерно.
+The user chooses the picture quality: three choices in `UserSettings` (`listImageQuality`, `detailImageQuality`,
+`downloadImageQuality`). `ImageQuality.Original` is only for downloading: on the screen it is a huge file with no
+visible difference. The address by quality is two functions from `core:presentation` (`photo`):
+`PhotoUrls.forQuality(quality)` for a card and `PhotoUrls.forScreen(quality)` for a full-screen photo, one step larger,
+otherwise it is stretched and blurry; screens do not read the fields `urls.regular` and others. On Desktop
+`SmoothImageDecoder` (`installDesktopImageLoader`) downscales pictures: the Coil decoder takes the nearest pixel and
+gives grain.
 
-1. Качество — данные экрана, а не окружение дерева: `Logic` экрана берёт его из `ObserveUserSettingsUseCase` и сама
-   выбирает адреса (`forQuality`). `CompositionLocal` для него не заводим: он для того, что может понадобиться
-   любому потомку (тема, раскладка сетки), а качество нужно нескольким экранам и делает их зависимости неявными
+1. Quality is data of the screen, not the environment of the tree: the screen `Logic` takes it from
+   `ObserveUserSettingsUseCase` and chooses the addresses itself (`forQuality`). Do not create a `CompositionLocal` for
+   it: that is for what any descendant may need (theme, grid layout), while quality is needed by a few screens and would
+   make their dependencies implicit
    ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)).
-   Ui получает готовую модель и `forQuality`, разбор цвета, пропорции и инициалы не считает:
-   - карточка списка — `PhotoCardUi` (`core:presentation`, `photo.toCardUi(imageUrl, lowImageUrl, withAuthor)`): логика
-     отдаёт `Flow<PagingData<PhotoCardUi>>` из `cachedCards(scope, quality) { … }` (`core:presentation`), Ui рисует `PhotoCard(card = card, onClick)`;
-   - аватар — `AvatarUi` (`user.toAvatarUi(imageUrl)` с картинкой нужного размера), Ui — `UserAvatar(avatar = …)`;
-   - картинка одного экрана (адреса, цвет `colorArgb`, пропорции) и строки вроде `@jane • Oslo` (`handle()`,
-     `profileSubtitle()`) — поля `UiState`, которые логика пересобирает вместе с данными и качеством.
-   Компоненты дизайн-системы (`PhotoCard`, `UserAvatar`, `ProgressiveAsyncImage`) принимают готовые значения
-   (`aspectRatio`, `colorArgb` / `color`, `initials`): разбор строк и `remember` по данным в них нет.
-2. Фото показываем `ProgressiveAsyncImage` (`ui/image`; `PhotoCard` уже делает это): цвет фото, затем самая маленькая
-   версия (`ImageQuality.Low`), затем выбранная медленно (`durationAnim.medium`) проявляется поверх. Нижняя
-   остаётся непрозрачной до конца и только потом уходит: два полупрозрачных слоя мигнули бы цветом фона, поэтому
-   `crossfade` Coil здесь не берём. Маленькая не грузится, если совпадает с выбранной или картинка этого фото уже
-   есть: показанная здесь до смены адреса или в памяти Coil. На экране фото `placeholderKey` — адрес той же картинки из списка, а `photoKey` — id фото: в другом ответе бэкенд даёт тому же фото другие адреса
-   ([Coil recipes](https://coil-kt.github.io/coil/recipes)).
-3. Размер картинки Coil берёт у вида; `Size.ORIGINAL` и `size(...)` в запросах не задаём.
+   The Ui receives a ready model and `forQuality`, color parsing, ratios and initials it does not compute:
+   - a list card is `PhotoCardUi` (`core:presentation`, `photo.toCardUi(imageUrl, lowImageUrl, withAuthor)`): the logic
+     returns `Flow<PagingData<PhotoCardUi>>` from `cachedCards(scope, quality) { … }` (`core:presentation`), the Ui
+     draws `PhotoCard(card = card, onClick)`;
+   - an avatar is `AvatarUi` (`user.toAvatarUi(imageUrl)` with a picture of the needed size), the Ui is
+     `UserAvatar(avatar = …)`;
+   - a picture of one screen (addresses, color `colorArgb`, ratios) and strings like `@jane • Oslo` (`handle()`,
+     `profileSubtitle()`) are fields of `UiState`, which the logic rebuilds together with the data and the quality.
+   Design system components (`PhotoCard`, `UserAvatar`, `ProgressiveAsyncImage`) accept ready values
+   (`aspectRatio`, `colorArgb` / `color`, `initials`): they have no string parsing and no `remember` over data.
+2. Show a photo with `ProgressiveAsyncImage` (`ui/image`; `PhotoCard` already does this): the photo color, then the
+   smallest version (`ImageQuality.Low`), then the chosen one slowly (`durationAnim.medium`) appears on top. The lower
+   one stays opaque to the end and only then goes away: two translucent layers would flash the background color, so do
+   not use Coil's `crossfade` here. The small one is not loaded if it matches the chosen one or a picture of this photo
+   already exists: one shown here before the address changed, or one in the Coil memory. On the photo screen
+   `placeholderKey` is the address of the same picture from the list, and `photoKey` is the photo id: in another
+   response the backend gives the same photo other addresses ([Coil recipes](https://coil-kt.github.io/coil/recipes)).
+3. Coil takes the picture size from the view; do not set `Size.ORIGINAL` and `size(...)` in requests.
 
-## Блюр
+## Blur
 
-Стекло панелей и размытый фон вместо затемнения под диалогами и шторками делает библиотека Haze (`haze`, `haze-blur` и
-`haze-glass`, одна версия в каталоге). Весь её код живёт в `core:design-system/.../ui/blur`; вне этого пакета
-`hazeSource`, `hazeBlur`, `hazeGlass` и `rememberHazeState` не используем.
+The glass of panels and the blurred background instead of darkening under dialogs and sheets are done by the Haze
+library (`haze`, `haze-blur` and `haze-glass`, one version in the catalog). All its code lives in
+`core:design-system/.../ui/blur`; outside this package do not use `hazeSource`, `hazeBlur`, `hazeGlass` and
+`rememberHazeState`.
 
-| Что | Для чего |
+| What | What for |
 |---|---|
-| `BlurHost` | Состояние блюра и место для оверлеев экрана. По одному на каждый экран корневого стека (`RootGraphUi`): `ScreenOverlay` экрана рисуется здесь, над всем экраном, доком тоже. Сам хост не источник. Хост у каждого экрана свой, иначе при переходе шторка уходящего экрана размывала бы приходящий |
-| `Modifier.blurSource()` | Помечает контент экрана под панелями: список или колонку. `FloatingBarScreen` делает это сам, профиль — у своей сетки. Кладёт под контент фон экрана: промежутки между фото без него для стекла прозрачные, и сквозь панель видна резкая линия |
-| `GlassLevel.Frosted` | Стекло дока и рейла: `frostedBackdrop` или `liquidBackdrop` внутри `glassSurface`, по выбору пользователя (§ Стекло) |
-| `Modifier.blurBackdrop(level, alpha)` | Рисует размытую копию экрана под оверлеем. `alpha` 0…1 для появления и исчезновения |
-| `BlurLevel` | `Small` / `Medium` / `Large`, значения берутся из `AppTheme.blur` |
+| `BlurHost` | The blur state and the place for screen overlays. One per screen of the root stack (`RootGraphUi`): the screen's `ScreenOverlay` is drawn here, over the whole screen, the dock too. The host itself is not a source. Each screen has its own host, otherwise during a transition the sheet of the leaving screen would blur the arriving one |
+| `Modifier.blurSource()` | Marks the screen content under the panels: a list or a column. `FloatingBarScreen` does it itself, the profile on its grid. Puts the screen background under the content: without it the gaps between photos are transparent for the glass, and a sharp line shows through a panel |
+| `GlassLevel.Frosted` | The glass of the dock and the rail: `frostedBackdrop` or `liquidBackdrop` inside `glassSurface`, by the user's choice (§ Glass) |
+| `Modifier.blurBackdrop(level, alpha)` | Draws a blurred copy of the screen under an overlay. `alpha` 0…1 for appearing and disappearing |
+| `BlurLevel` | `Small` / `Medium` / `Large`, the values come from `AppTheme.blur` |
 
-Правила:
+Rules:
 
-1. Размываем то, что плавает над фото (док или кнопка меню, поиск и кнопки поверх фото), фон диалога и фон
-   шторки. Карточки списка, плашки и чипы своего блюра не имеют (§ Стекло).
-2. Источник и эффект — соседи, а не предок и потомок: эффект внутри источника его не видит (Haze рисует из
-   источников-предков только те, у кого `zIndex` ниже). Поэтому источник — контент под панелями, а не весь экран:
-   топбар — сосед контента в `FloatingBarScreen`, док — сосед экранов вкладок в `MainGraphUi`, оверлеи — в
-   `BlurHost` над всем. Оверлей экрана идёт через `ScreenOverlay { … }`, а не рисуется внутри экрана. Источник один
-   на экран; вложенный — только через `GlassBackdrop`, у него своё состояние. Контент `FloatingBarScreen` состояния
-   блюра экрана не видит, поэтому стекло в нём не пытается размыть само себя.
-   Пока одна вкладка сменяет другую, источников два. Стекло экрана берёт только свой (`LocalBlurKey`), иначе под
-   шапкой видно чужие фото; док без ключа берёт оба.
-   Источник размывается без прозрачности и трансформаций слоёв вокруг него (`graphicsLayer`, анимация перехода):
-   экраны, которые могут быть под одной панелью одновременно, не проявляем и не гасим. Поэтому вкладки под доком
-   сменяются обрезкой, а не прозрачностью (`code/navigation.md` § Анимации), иначе блюр дока показывает уходящую
-   вкладку до конца перехода ([Haze #1368](https://github.com/chrisbanes/haze/issues/1368)).
-3. Затемнение скримом `Color.Black.copy(alpha = …)` под диалогом или шторкой не пишем: используем `blurBackdrop`.
-4. Силу блюра выбираем уровнем `BlurLevel`, радиусы и цвета подкраски в экранах не пишем. Новый вид — новый уровень в
-   `ui/blur`.
-5. Без `BlurHost` (превью, тесты) и там, где платформа не умеет блюр (Android 11 и ниже), `blurBackdrop` сам рисует
-   полупрозрачный тёмный скрим.
-6. Стиль блюра задаётся только в `ui/blur` (`frostedBackdrop`, `blurBackdrop`): непрозрачная подложка цвета фона
-   (`backgroundColor`), без шума (`noiseFactor(0f)`), тон поверх. Подложка нужна, потому что источник блюра лежит
-   над фоном экрана: без неё размытая копия полупрозрачна, а резкий контент просвечивает «призраком».
-7. Производительность ([Haze performance](https://chrisbanes.github.io/haze/latest/performance/)):
-   - Значение прокрутки в композиции не читаем (§ Стекло, правило 2): перекомпоновка экрана на каждом кадре стоит
-     дороже любого блюра.
-   - Стекло панелей — `HazePerformanceMode.Performance`: панель перерисовывается на каждом кадре прокрутки, а при её
-     радиусе разницы с `Balanced` не видно. Оверлеи остаются на режиме по умолчанию: они над неподвижным экраном.
-   - Источник — `HazeInputSharing.Auto`: топбар и док читают один прокручиваемый источник, и Android рендерит его
-     один раз на оба эффекта, а не по разу на каждый. На Desktop `Auto` ведёт себя как `Never` (там общий рендер не
-     переиспользуется и стоил бы дороже). API экспериментальный (`ExperimentalHazeApi`), opt-in только в `ui/blur`.
-   - Эффект существует, только пока поверхность видна: стекло топбара создаётся, когда список сдвинулся, оверлей создаётся условно (`if (…) ScreenOverlay { … }`). Источник без эффектов слой не
-     пишет и ничего не стоит.
-   - Блюр только на нескольких небольших панелях: площадь эффекта — главный множитель цены.
-   - Прогрессивный блюр (`HazeProgressive`) только у заголовка шторки и диалога (`headerGlass`): он дороже обычного, а
-     под заголовком маленькая площадь. В остальном для затухания берём `mask` или `alpha`.
+1. Blur what floats over photos (dock or menu button, search and buttons over a photo), the background of a dialog and
+   of a sheet. List cards, labels and chips have no blur of their own (§ Glass).
+2. The source and the effect are siblings, not ancestor and descendant: an effect inside a source does not see it (of
+   the ancestor sources Haze draws only those with a lower `zIndex`). So the source is the content under the panels, not
+   the whole screen: the top bar is a sibling of the content in `FloatingBarScreen`, the dock is a sibling of the tab
+   screens in `MainGraphUi`, overlays are in the `BlurHost` over everything. A screen overlay goes through
+   `ScreenOverlay { … }` and is not drawn inside the screen. One source per screen; a nested one only through
+   `GlassBackdrop`, it has its own state. The content of `FloatingBarScreen` does not see the screen's blur state, so
+   glass in it does not try to blur itself.
+   While one tab replaces another there are two sources. The glass of a screen takes only its own (`LocalBlurKey`),
+   otherwise other screens' photos are visible under the header; the dock without a key takes both.
+   A source is blurred without the opacity and transformations of the layers around it (`graphicsLayer`, transition
+   animation): do not fade in and out screens that can be under one panel at the same time. That is why the tabs under
+   the dock are replaced by clipping, not by opacity (`code/navigation.md` § Animations), otherwise the dock blur shows
+   the leaving tab until the end of the transition ([Haze #1368](https://github.com/chrisbanes/haze/issues/1368)).
+3. Do not write darkening with a `Color.Black.copy(alpha = …)` scrim under a dialog or sheet: use `blurBackdrop`.
+4. Choose the blur strength by the `BlurLevel`, do not write radii and tint colors in screens. A new look is a new level
+   in `ui/blur`.
+5. Without `BlurHost` (previews, tests) and where the platform cannot blur (Android 11 and below) `blurBackdrop` draws a
+   translucent dark scrim itself.
+6. The blur style is set only in `ui/blur` (`frostedBackdrop`, `blurBackdrop`): an opaque backing of the background
+   color (`backgroundColor`), no noise (`noiseFactor(0f)`), a tone on top. The backing is needed because the blur source
+   lies over the screen background: without it the blurred copy is translucent, and the sharp content shows through as
+   a "ghost".
+7. Performance ([Haze performance](https://chrisbanes.github.io/haze/latest/performance/)):
+   - Do not read the scroll value in composition (§ Glass, rule 2): recomposing the screen on every frame costs more
+     than any blur.
+   - Panel glass is `HazePerformanceMode.Performance`: a panel is redrawn on every scroll frame, and at its radius the
+     difference from `Balanced` is invisible. Overlays stay in the default mode: they are over a still screen.
+   - The source is `HazeInputSharing.Auto`: the top bar and the dock read one scrolled source, and Android renders it
+     once for both effects, not once for each. On Desktop `Auto` behaves like `Never` (shared rendering is not reused
+     there and would cost more). The API is experimental (`ExperimentalHazeApi`), opt in only in `ui/blur`.
+   - An effect exists only while the surface is visible: the top bar glass is created when the list has moved, an
+     overlay is created conditionally (`if (…) ScreenOverlay { … }`). A source without effects does not record a layer
+     and costs nothing.
+   - Blur only on a few small panels: the effect area is the main multiplier of the cost.
+   - Progressive blur (`HazeProgressive`) is only on the title of a sheet and a dialog (`headerGlass`): it costs more
+     than the ordinary one, and the area under a title is small. Elsewhere use `mask` or `alpha` for fading.
 
-### Графика по мощности устройства
+### Graphics by device power
 
-Стекло и блюр рисуются заново на каждом кадре прокрутки, поэтому на слабом телефоне их нет. `SystemFeatures.deviceTier`
-(`core:platform`) относит устройство к `Low`, `Mid` или `High`; компьютер — всегда `High`. Сначала смотрим
-[класс производительности Android](https://developer.android.com/topic/performance/performance-class), без него —
-`isLowRamDevice`, память, ядра и частоту (`DeviceSpecs.tier()`). Библиотеку `core-performance` не берём: класс есть в
-`Build.VERSION`, а большинство быстрых телефонов в нём не числится и с ней.
+Glass and blur are drawn anew on every scroll frame, so a slow phone does not have them. `SystemFeatures.deviceTier`
+(`core:platform`) puts a device into `Low`, `Mid` or `High`; a computer is always `High`. First look at the
+[Android performance class](https://developer.android.com/topic/performance/performance-class), without it at
+`isLowRamDevice`, memory, cores and frequency (`DeviceSpecs.tier()`). Do not use the `core-performance` library: the
+class is in `Build.VERSION`, and most fast phones are not listed in it even with the library.
 
-| Уровень | Стекло | Движение |
+| Level | Glass | Motion |
 |---|---|---|
-| `Low` | `GlassMaterial.Plain`: плотный тон без блюра, преломления и тени; под шторкой затемнение | без каскада карточек и параллакса |
-| `Mid` | матовое, какое бы стекло ни выбрал пользователь | всё |
-| `High` | выбранное пользователем | всё |
+| `Low` | `GlassMaterial.Plain`: a dense tone without blur, refraction and shadow; darkening under a sheet | no card cascade and parallax |
+| `Mid` | matte, whatever glass the user chose | all |
+| `High` | the user's choice | all |
 
-Выбор пользователя (`GraphicsMode`) важнее устройства. Уровень считает `Logic` (`UserSettings.drawnTier`), дизайн-система
-получает готовые `GlassLook` и `AppMotion`: `if` по уровню в экранах не пишем. Новый дорогой эффект проверяет
-`GlassMaterial.Plain` или `AppMotion` и выключается там сам (образец — `Modifier.softened`).
+The user's choice (`GraphicsMode`) is more important than the device. `Logic` computes the level
+(`UserSettings.drawnTier`), the design system receives a ready `GlassLook` and `AppMotion`: do not write `if` by level
+in screens. A new expensive effect checks `GlassMaterial.Plain` or `AppMotion` and turns itself off there (reference:
+`Modifier.softened`).
 
-Пример шторки экрана:
+An example of a screen sheet:
 
 ```kotlin
 if (uiState.isFiltersVisible) {
@@ -428,22 +456,22 @@ if (uiState.isFiltersVisible) {
             isSheet = isSheet,
             title = stringResource(Res.string.feed_filters_title),
             onDismiss = { obtainEvent(UiEvent.HideFilters) },
-            footer = { close -> /* кнопки, которые всегда видны */ }
+            footer = { close -> /* buttons that are always visible */ }
         ) { close ->
-            // содержимое: прокручивается само
+            // content: scrolls by itself
         }
     }
 }
 ```
 
-## Правила
+## Rules
 
-1. В экранах нет `Color(0x…)`, `TextStyle(fontSize = …)`, `FontWeight`, голых `N.dp` и `N.sp`. Нужного значения нет в
-   токенах — добавляем токен в `design-system/.../theme/compositions` (одно место для всех экранов), а не локальную
-   константу. Скругление берём из лестницы § Стекло, суммы шагов `AppTheme.corner` не пишем.
-2. **Прямой `AppTheme.…` — только в значениях параметров по умолчанию в сигнатуре composable** (там локальных
-   переменных ещё нет): `titleStyle: TextStyle = AppTheme.typography.h5.semiBold`. В теле composable токены берём
-   полным вариантом через локальные `val` в начале функции и пишем по ним:
+1. Screens have no `Color(0x…)`, `TextStyle(fontSize = …)`, `FontWeight`, bare `N.dp` and `N.sp`. If the needed value
+   is not in the tokens, add a token in `design-system/.../theme/compositions` (one place for all screens), not a local
+   constant. Take the corner radius from the ladder in § Glass, do not write sums of `AppTheme.corner` steps.
+2. **Direct `AppTheme.…` is only in the default parameter values in a composable signature** (there are no local
+   variables there yet): `titleStyle: TextStyle = AppTheme.typography.h5.semiBold`. In the body of a composable take the
+   tokens in full form through local `val`s at the start of the function and write through them:
 
    ```kotlin
    val appColor = AppTheme.color
@@ -457,112 +485,122 @@ if (uiState.isFiltersVisible) {
    )
    ```
 
-   Имена локальных значений: `appColor`, `appTypography`, `appPadding`, `appCorner`, `appSize`, `appAlpha`,
-   `appElevation`; брать только те, что нужны. `@Preview` исключение: он не имеет других значений и может писать
-   `AppTheme.color…` напрямую. Изменение цвета стиля — `withColor`, прозрачности цвета — `withAlpha`
+   Names of the local values: `appColor`, `appTypography`, `appPadding`, `appCorner`, `appSize`, `appAlpha`,
+   `appElevation`; take only the needed ones. `@Preview` is an exception: it has no other values and may write
+   `AppTheme.color…` directly. Change a style color with `withColor`, a color's opacity with `withAlpha`
    (`AppThemeExt.kt`).
-3. Кратные отступы — расширения `Dp` (`half`, `times2`, …) из `designsystem.extensions`, а не пересчёт руками.
-4. Готовый компонент есть — используем его, а не верстаем заново (список ниже). Нет подходящего — новый компонент
-   добавляется в `design-system/.../ui/<name>/` без бизнес-логики: данные и лямбды на входе.
-5. Модификатор — первый параметр composable: `modifier: Modifier = Modifier`, применяется к корневому элементу;
-   обязательные параметры идут после него и вызываются по имени.
-6. Клики по кнопкам и карточкам — `debouncedClickable` (защита от двойных нажатий), а не `clickable`.
-   Нажимаемый элемент сообщает программе чтения с экрана роль (`role = Role.Button`, вкладка навигации — `Role.Tab`,
-   вариант выбора — `Role.RadioButton`), выбираемый — ещё и `semantics { selected = … }`. У кнопки без текста есть
-   `contentDescription` из ресурсов (`GlassIconButton` требует его параметром), у иконки рядом с текстом — `null`.
-   Область нажатия кнопки-иконки — `AppTheme.size.control.iconButton` (48 dp): меньше на телефоне не попасть, даже
-   если сам рисунок меньше. На компьютере всё, что нажимается мышью, доступно с клавиатуры, и фокус виден.
-7. Анимации включаются флагом темы (`animEnabled`); длительности — `AppTheme.durationAnim`. `label` анимации — постоянная
-   строка: подпись, которая меняется вместе со значением, останавливает анимацию. Движение ничего не должно
-   пересобирать: анимированное значение читаем в `graphicsLayer`, `layout` или при рисовании, а не в композиции, иначе
-   кадр не успевает за 8 мс экрана 120 Гц. Готовое: отклик на нажатие — внутри `debouncedClickable` (содержимое
-   сжимается, фото в карточке растёт: `PRESSED_CARD_SCALE`), своё нажатие не пишем; карточка списка — `EnteringItem`
-   (каскад при первом показе: шаг 40 мс, вся волна не дольше 320 мс; место не анимируем: при изменении окна карточки
-   отставали бы от края; на месте заглушек карточки встают сразу, иначе между ними мелькает пустой фон); блок обычного экрана — `Modifier.enteringBlock(order)`; графики растут от нуля
-   (`rememberGrowth`); загрузка сверху и снизу списка — диафрагма (`RefreshIndicator`, `AppendIndicator`).
-8. Модификаторы дизайн-системы — без `composed {}`: он добавляет каждому элементу (каждой карточке сетки) свою
-   композицию с `remember` и мешает пропуску ([Custom modifiers](https://developer.android.com/develop/ui/compose/custom-modifiers)).
-   Пишем цепочку обычных модификаторов (`debouncedClickable`: `clickable(interactionSource = null,
-   indication = PressIndication(…))`), а состояние, если нужно, держит composable-владелец. Рисование с объектами
-   (`Brush`, `Path`, контур формы) — в `drawWithCache`: объекты строятся один раз на размер, а не на каждом кадре;
-   анимированное значение читаем в `onDrawWithContent` (образцы — `ShimmerBox`, `glassSurface`). Объекты, которые
-   зависят только от темы (кисть рамки), — `remember` по токенам.
+3. Multiples of paddings are `Dp` extensions (`half`, `times2`, …) from `designsystem.extensions`, not manual math.
+4. If there is a ready component, use it instead of laying it out again (the list is below). If there is no suitable
+   one, a new component is added to `design-system/.../ui/<name>/` without business logic: data and lambdas as input.
+5. The modifier is the first parameter of a composable: `modifier: Modifier = Modifier`, applied to the root element;
+   required parameters come after it and are called by name.
+6. Clicks on buttons and cards are `debouncedClickable` (protection from double presses), not `clickable`.
+   A clickable element tells the screen reader its role (`role = Role.Button`, a navigation tab `Role.Tab`, a choice
+   option `Role.RadioButton`), a selectable one also `semantics { selected = … }`. A button without text has a
+   `contentDescription` from resources (`GlassIconButton` requires it as a parameter), an icon next to text has `null`.
+   The press area of an icon button is `AppTheme.size.control.iconButton` (48 dp): on a phone a smaller one cannot be
+   hit, even if the drawing itself is smaller. On a computer everything pressed with the mouse is reachable from the
+   keyboard, and the focus is visible.
+7. Animations are turned on by the theme flag (`animEnabled`); durations are `AppTheme.durationAnim`. The `label` of an
+   animation is a constant string: a label that changes together with the value stops the animation. Motion must not
+   recompose anything: read the animated value in `graphicsLayer`, `layout` or when drawing, not in composition,
+   otherwise a frame does not fit into the 8 ms of a 120 Hz screen. Ready: the press response is inside
+   `debouncedClickable` (the content shrinks, the photo in a card grows: `PRESSED_CARD_SCALE`), do not write your own
+   press; a list card is `EnteringItem` (a cascade on the first show: step 40 ms, the whole wave no longer than 320 ms;
+   do not animate the place: on a window change the cards would lag behind the edge; in place of placeholders cards
+   stand at once, otherwise an empty background flashes between them); a block of an ordinary screen is
+   `Modifier.enteringBlock(order)`; charts grow from zero (`rememberGrowth`); loading at the top and bottom of a list is
+   the aperture (`RefreshIndicator`, `AppendIndicator`).
+8. Design system modifiers are without `composed {}`: it adds to every element (every grid card) its own composition
+   with `remember` and hinders skipping
+   ([Custom modifiers](https://developer.android.com/develop/ui/compose/custom-modifiers)). Write a chain of ordinary
+   modifiers (`debouncedClickable`: `clickable(interactionSource = null, indication = PressIndication(…))`), and state,
+   if needed, is held by the composable owner. Drawing with objects (`Brush`, `Path`, a shape outline) is in
+   `drawWithCache`: the objects are built once per size, not on every frame; read the animated value in
+   `onDrawWithContent` (references: `ShimmerBox`, `glassSurface`). Objects that depend only on the theme (a border
+   brush) are `remember` keyed by tokens.
 
-## Готовые компоненты
+## Ready components
 
-Что искать в `core:design-system/.../ui/`, прежде чем верстать своё:
+What to look for in `core:design-system/.../ui/` before laying out your own:
 
-- блюр панелей и фона оверлеев (`blur`: `BlurHost`, `blurSource`, `blurBackdrop`; стекло панелей —
+- blur of panels and overlay backgrounds (`blur`: `BlurHost`, `blurSource`, `blurBackdrop`; panel glass is
   `GlassLevel.Frosted`);
-- стеклянные компоненты (`glass`: поверхности, кнопки, чипы, поиск, док / рейл / drawer, оверлей, `GlassStat`,
-  `ScreenPadding`), карточка фото и сетка (`photo`), аватар (`avatar`), график (`chart`);
-- кнопки (`button`), поля ввода (`edit_text`), переключатели и чекбоксы (`switch`, `checkbox`), табы (`tab_row`),
-  выбор значения (`selection`);
-- карточки (`card`), разделители (`divider`), бейдж (`badge`), нижняя панель (`bottom_bar`), верхняя панель
-  (`top_bar`: `DefaultTopBar`), диалоги (`dialog`: `DefaultDialog`, `DefaultDescriptionDialog`);
-- индикаторы и загрузчики (`indicator`, `full_screen_loader`), скелетон-заглушка (`shimmer`: `ShimmerBox`),
-  диафрагма обновления и подгрузки списка (`pull_to_refresh`: `rememberRefreshIndicator`, `AppendIndicator`);
-- изображения (`image`), иконки (`icon`: `AppIcons`, `iconContainer`), тени (`shadow`), модификаторы и анимации
-  (`modifier`, `animation`, `compose`), раскладки (`layout`: ошибка и пустое состояние на весь контент —
+- glass components (`glass`: surfaces, buttons, chips, search, dock / rail / drawer, overlay, `GlassStat`,
+  `ScreenPadding`), photo card and grid (`photo`), avatar (`avatar`), chart (`chart`);
+- buttons (`button`), input fields (`edit_text`), switches and checkboxes (`switch`, `checkbox`), tabs (`tab_row`),
+  value selection (`selection`);
+- cards (`card`), dividers (`divider`), badge (`badge`), bottom bar (`bottom_bar`), top bar (`top_bar`:
+  `DefaultTopBar`), dialogs (`dialog`: `DefaultDialog`, `DefaultDescriptionDialog`);
+- indicators and loaders (`indicator`, `full_screen_loader`), skeleton placeholder (`shimmer`: `ShimmerBox`), the
+  aperture of list refresh and append (`pull_to_refresh`: `rememberRefreshIndicator`, `AppendIndicator`);
+- images (`image`), icons (`icon`: `AppIcons`, `iconContainer`), shadows (`shadow`), modifiers and animations
+  (`modifier`, `animation`, `compose`), layouts (`layout`: error and empty state over the whole content:
   `ErrorContentLayout`, `ContentMessageLayout`);
-- снекбар (`glass`: `GlassSnackbar`, рисует только корень), текст ошибки по типу (`network`: `networkErrorTitle`,
+- snackbar (`glass`: `GlassSnackbar`, only the root draws it), error text by type (`network`: `networkErrorTitle`,
   `networkErrorDescription`);
-- клики (`click`), тексты с ссылками (`text`), информационные блоки (`info`).
+- clicks (`click`), texts with links (`text`), info blocks (`info`).
 
-## Списки
+## Lists
 
-- Постраничный список — `collectAsLazyPagingItems()` в Ui и `pagingItemsWithInsert` внутри `LazyColumn` /
-  `LazyVerticalStaggeredGrid` (`ui/paging`): ключ элемента — `paging.keyAt(index) { it.id }`, тип — `contentType`
-  (элемент и заглушка разными типами: сетка переиспользует узлы карточки для карточки), вставка баннера на
-  нужный индекс — `PagingListInsert` / `PagingStaggeredInsert`.
-- Состояния списка — расширения `LazyPagingItems`: `isRefreshing`, `isAppending`, `refreshError`, `appendError`,
-  `isEmpty`; повтор после ошибки — `paging.retry()`.
-- Фото и обложки — одна мозаика от края до края окна: промежуток `photoGrid.spacing` в обе стороны, без скруглений и
-  боковых полей. Пустого места в ней нет: неполный ряд плиток делит всю ширину. Отступы держит только текст: шапка
-  сетки — `Modifier.mosaicHeaderPadding(contentPadding)`, сетка карточек с текстом — `isEdgeToEdge = false`. Шапка из
-  фото начинается у верхнего края окна, под плавающим поиском или кнопкой: `HeaderPhotoGrid(isHeaderEdgeToEdge = true)`
-  (образцы — `FeedHome`, `ProfileHeader`). Текст поверх фото — на градиенте `gradient.blackOverlayGradient` или на
-  панели `GlassLevel.Floating`. Плитки мозаики — `TopicTile`, `CollectionTile`, `PhotoColorTile` (`core:presentation`),
-  их размеры — `size.showcase`.
-- Список фото — `PagingPhotoGrid` (все состояния внутри). Сетке с шапкой — `HeaderPhotoGrid` из `core:presentation`:
-  шапка остаётся тем же элементом, пока список под ней грузится, пуст или заменён; карточки добавляют `photoItems`,
-  `collectionItems` и `statusItems` (образцы — `feature:profile`, `feature:topics`).
-- Фильтры списка фото — чипы `PhotoFilterChips` в шапке, действуют сразу. Фильтр не кладём туда, что исчезает вместе с
-  пустым списком: выбор нельзя было бы отменить. Много фильтров (поиск) — шторка с черновиком и кнопкой «Применить».
-- Ошибка обновления списка: пока элементов нет — `ErrorContentLayout` на месте списка (`PagingPhotoGrid` делает это
-  сам); над показанными элементами список остаётся, а сбой идёт в снекбар с «Повторить»: `PagingPhotoGrid` делает это
-  сам по параметрам `refreshRetries`, `onRefreshError` и `onRefreshRetried`, свой список подключает
-  `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`, без собственного состояния) (`code/presentation.md` § Ошибка действия).
-  Текст из ресурсов (`stringResource`) вычисляем до лямбды `LazyStaggeredGridScope`: она не composable.
-- Пока список грузится, показываем `ShimmerBox`, а не пустой экран. Свет шиммера один на всё окно: заглушки берут его по
-  своему месту и времени кадра, поэтому свою анимацию загрузки рядом не заводим.
-- Состояние прокрутки сетки — `rememberPhotoGridState(keys…)`: в ключах всё, что заменяет список целиком (тема,
-  запрос и фильтры, вкладка, новый набор). Новый список открывается сверху, тот же после поворота — на прежнем месте.
-- Сетка сама никуда не прыгает. Фоновое обновление по TTL наверх не прокручивает: пользователь уже листает, а
-  pull-to-refresh и так начинается сверху.
-- Карточки сетка берёт из `rememberKnownItems(paging)` (`ui/paging`), а не из `paging` напрямую: после каждой записи в
-  базу список читается заново, и далёкие элементы на время становятся `null`. `KnownItems` помнит уже показанные,
-  иначе они сменились бы заглушками другой высоты и мозаика сдвинулась бы. `PagingPhotoGrid` делает это сам.
-- Карточка, до которой долистали, только проявляется. Подъём каскадом — для первого показа списка: на ходу он
-  выглядит как прыжок.
-- Экран из многих разделов — `LazyColumn`, а не `verticalScroll` (образец — `SettingsList`): все разделы сразу держат
-  первый кадр вкладки. Раздел, который приходит позже, стоит в списке с начала пустым, иначе он встанет выше экрана.
-- Строка, которая прокручивается вбок, идёт от края до края окна, а поля экрана — внутри прокрутки
-  (образец — `PhotoFilterChips`), иначе её содержимое обрезано посреди фона.
-- `null`-элемент списка из Room рисуем `PhotoCardPlaceholder`, а не пропускаем: элемент нулевой высоты раскладывает
-  в видимую область сотни заглушек и тянет загрузку всего списка. `PagingPhotoGrid` делает это сам.
-- Список с данными бэкенда обновляется жестом pull-to-refresh, а обновление показывает `RefreshIndicator`
-  (`ui/pull_to_refresh`): первый элемент сетки с диафрагмой объектива (`Shutter`, цвет `basic.primary`). Она
-  раскрывается и поворачивается за пальцем, на пороге «щёлкает» (можно отпускать), вращается, пока идёт любое
-  обновление (ручное или по возрасту списка), и сворачивается, когда оно закончилось. Жест — свой `NestedScrollConnection` над `PullTracker` (логика без Compose): тач отпускается флингом, у колеса и
-  трекпада Desktop нет конца жеста, поэтому там тяга отпускается, когда новая прокрутка не приходит
-  `durationAnim.smallExtra` (`isPullReleasedOnIdle`); анимации — `AppTheme.durationAnim`, для
-  экранных дикторов у неё описание `common_refreshing`. `PagingPhotoGrid` подключает её сам; в своей сетке
-  `PhotoGridLayout(refreshIndicator = rememberRefreshIndicator(isRefreshing, onRefresh))`. Это всегда первый элемент
-  сетки нулевой высоты, поэтому `PhotoGridLayout` с ним уменьшает верхний отступ на шаг сетки (пустой элемент тоже
-  получает промежуток после себя, а у ленивого элемента не бывает отрицательной высоты). На Desktop список обновляют и клавиши F5 и Cmd/Ctrl+R: окно создаёт
-  `rememberRefreshRequests()`, передаёт в `AppTheme(refreshRequests)` и на клавишах вызывает `request()`; список сам не
-  подписывается, подписку держит `rememberRefreshIndicator`. Без клавиш (Android) параметр `null`.
-- Системные отступы и клавиатура — `WindowInsets`, а не константы. Клавиатуру под оверлеем учитывает сам
-  `GlassOverlay`: содержимое сжимается до места над ней, поэтому длинная форма внутри прокручивается
-  (`weight(1f, fill = false)` и `verticalScroll`). На Android для этого у `MainActivity` стоит `adjustResize`.
+- A paged list is `collectAsLazyPagingItems()` in the Ui and `pagingItemsWithInsert` inside `LazyColumn` /
+  `LazyVerticalStaggeredGrid` (`ui/paging`): the item key is `paging.keyAt(index) { it.id }`, the type is `contentType`
+  (an item and a placeholder have different types: the grid reuses card nodes for a card), inserting a banner at the
+  needed index is `PagingListInsert` / `PagingStaggeredInsert`.
+- List states are `LazyPagingItems` extensions: `isRefreshing`, `isAppending`, `refreshError`, `appendError`,
+  `isEmpty`; a retry after an error is `paging.retry()`.
+- Photos and covers are one mosaic from edge to edge of the window: a `photoGrid.spacing` gap both ways, no rounding and
+  side margins. It has no empty space: an incomplete row of tiles divides the whole width. Only text keeps paddings: the
+  grid header is `Modifier.mosaicHeaderPadding(contentPadding)`, a grid of cards with text is `isEdgeToEdge = false`.
+  A header made of a photo starts at the top edge of the window, under the floating search or button:
+  `HeaderPhotoGrid(isHeaderEdgeToEdge = true)` (references: `FeedHome`, `ProfileHeader`). Text over a photo is on the
+  `gradient.blackOverlayGradient` gradient or on a `GlassLevel.Floating` panel. Mosaic tiles are `TopicTile`,
+  `CollectionTile`, `PhotoColorTile` (`core:presentation`), their sizes are `size.showcase`.
+- A photo list is `PagingPhotoGrid` (all states inside). For a grid with a header use `HeaderPhotoGrid` from
+  `core:presentation`: the header stays the same element while the list under it is loading, empty or replaced; cards
+  are added by `photoItems`, `collectionItems` and `statusItems` (references: `feature:profile`, `feature:topics`).
+- The filters of a photo list are `PhotoFilterChips` chips in the header, they act at once. Do not put a filter where it
+  disappears together with an empty list: the choice could not be undone. Many filters (search) are a sheet with a
+  draft and an "Apply" button.
+- A list refresh error: while there are no items, `ErrorContentLayout` in place of the list (`PagingPhotoGrid` does it
+  itself); over shown items the list stays, and the failure goes to a snackbar with "Try again": `PagingPhotoGrid` does
+  it itself by the parameters `refreshRetries`, `onRefreshError` and `onRefreshRetried`, your own list connects
+  `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`, without its own state)
+  (`code/presentation.md` § Action failure).
+  Compute a text from resources (`stringResource`) before the `LazyStaggeredGridScope` lambda: it is not composable.
+- While a list is loading, show `ShimmerBox`, not an empty screen. The shimmer light is one for the whole window:
+  placeholders take it by their place and the frame time, so do not start your own loading animation next to it.
+- The grid scroll state is `rememberPhotoGridState(keys…)`: the keys hold everything that replaces the whole list
+  (theme, query and filters, tab, a new set). A new list opens at the top, the same one after rotation at the same
+  place.
+- The grid never jumps anywhere by itself. A background refresh by TTL does not scroll to the top: the user is already
+  browsing, and pull-to-refresh starts at the top anyway.
+- The grid takes cards from `rememberKnownItems(paging)` (`ui/paging`), not from `paging` directly: after every write to
+  the database the list is read again, and far items become `null` for a while. `KnownItems` remembers those already
+  shown, otherwise they would be replaced by placeholders of another height and the mosaic would shift.
+  `PagingPhotoGrid` does it itself.
+- A card scrolled to only fades in. The cascading rise is for the first show of a list: on the go it looks like a jump.
+- A screen of many sections is a `LazyColumn`, not `verticalScroll` (reference: `SettingsList`): all sections at once
+  hold up the first frame of the tab. A section that arrives later stands in the list empty from the start, otherwise
+  it will appear above the screen.
+- A row that scrolls sideways goes from edge to edge of the window, and the screen margins are inside the scroll
+  (reference: `PhotoFilterChips`), otherwise its content is cut off in the middle of the background.
+- Draw a `null` item of a list from Room as `PhotoCardPlaceholder`, do not skip it: an item of zero height puts hundreds
+  of placeholders into the visible area and pulls the loading of the whole list. `PagingPhotoGrid` does it itself.
+- A list with backend data refreshes by the pull-to-refresh gesture, and `RefreshIndicator` (`ui/pull_to_refresh`) shows
+  the refresh: the first item of the grid with a lens aperture (`Shutter`, color `basic.primary`). It opens and turns
+  following the finger, "clicks" at the threshold (you can release), spins while any refresh is running (manual or by
+  the age of the list), and folds up when it is over. The gesture is an own `NestedScrollConnection` over `PullTracker`
+  (logic without Compose): touch is released by a fling, the wheel and trackpad of Desktop have no end of gesture, so
+  there the pull is released when no new scroll arrives within `durationAnim.smallExtra` (`isPullReleasedOnIdle`);
+  animations are `AppTheme.durationAnim`, for screen readers it has the description `common_refreshing`.
+  `PagingPhotoGrid` connects it itself; in your own grid use
+  `PhotoGridLayout(refreshIndicator = rememberRefreshIndicator(isRefreshing, onRefresh))`. It is always the first item
+  of the grid with zero height, so `PhotoGridLayout` with it reduces the top padding by the grid step (an empty item
+  also gets a gap after it, and a lazy item cannot have a negative height). On Desktop the list is also refreshed by
+  the F5 and Cmd/Ctrl+R keys: the window creates `rememberRefreshRequests()`, passes it to `AppTheme(refreshRequests)`
+  and calls `request()` on the keys; the list does not subscribe itself, `rememberRefreshIndicator` holds the
+  subscription. Without keys (Android) the parameter is `null`.
+- System paddings and the keyboard are `WindowInsets`, not constants. `GlassOverlay` takes the keyboard under an overlay
+  into account itself: the content shrinks to the room above it, so a long form inside scrolls
+  (`weight(1f, fill = false)` and `verticalScroll`). On Android `MainActivity` has `adjustResize` for this.

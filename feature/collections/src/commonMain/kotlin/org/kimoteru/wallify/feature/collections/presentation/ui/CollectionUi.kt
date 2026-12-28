@@ -68,7 +68,7 @@ object CollectionContract {
         val isDeleteVisible: Boolean = false,
         val isDeleting: Boolean = false,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Lists with a pressed «Повторить» on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
+        /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState {
 
@@ -99,7 +99,7 @@ object CollectionContract {
         /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
         data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
-        /** The failed list repeated itself after «Повторить». */
+        /** The failed list repeated itself after "Try again". */
         data class ListRefreshRetried(val list: Long) : UiEvent
     }
 }

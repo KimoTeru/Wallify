@@ -1,64 +1,65 @@
 # CLAUDE.md — Wallify
 
-Kotlin Multiplatform приложение на Compose Multiplatform для трёх платформ: Android, macOS и Windows. Архитектура, модули, паттерны и
-дизайн-система описаны в `docs/`. Индекс доков подключён в конце этого файла: по таблице «Что когда читать» найди
-строки под задачу и прочитай эти доки до того, как трогать код.
+A Kotlin Multiplatform app on Compose Multiplatform for three platforms: Android, macOS and Windows. The architecture,
+modules, patterns and design system are described in `docs/`. The index of the docs is attached at the end of this file:
+in the "What to read when" table find the rows for the task and read those docs before you touch the code.
 
-**Это обязательно для любой модели.** Перед первой правкой — `Read` доков под задачу и строка
-`Доки: <список прочитанных файлов>`. В Claude Code хук `.claude/hooks/require-docs.sh` блокирует правки, пока в
-сессии не прочитан ни один док под задачу (сам индекс не считается), а `.claude/hooks/check-rules.sh` после каждой
-правки проверяет файл на нарушения правил ниже и возвращает их — исправляй в том же ходе. Не помнишь содержимое
-доков — перечитай, а не угадывай: правило, которого нет в доках, не придумывают, а спрашивают у пользователя.
+**This is mandatory for every model.** Before the first edit: `Read` the docs for the task and write the line
+`Docs: <list of the files read>`. In Claude Code the hook `.claude/hooks/require-docs.sh` blocks edits while no doc
+for the task has been read in the session (the index itself does not count), and `.claude/hooks/check-rules.sh` checks
+the file after every edit for violations of the rules below and returns them: fix them in the same turn. If you do not
+remember what a doc says, reread it instead of guessing: a rule that is not in the docs is not made up, ask the user.
 
-## Как работать
+## How to work
 
-1. Загрузи доки под задачу: сборка и зависимости → `setup/`, где что лежит и кто кого вызывает → `architecture/`,
-   как писать код → `code/`, вёрстка и токены → `design/`.
-2. Любая правка кода идёт по `code/quality.md`: понять, предложить варианты и дождаться ответа, если решение дорого
-   менять, затем тест, код, проверка, честный отчёт. Чистая архитектура соблюдается полностью.
-3. Тесты агент запускает сам, перед сдачей — только то, что изменили или добавили (`code/testing.md` § Прогон
-   перед сдачей). Пользователь просил не собирать — не запускай и прямо напиши, что изменение не собиралось.
-4. Код пишем вручную правками файлов. Скрипты для массового переноса, генерации или замены кода (python, sed, awk,
-   циклы в shell) не используем.
-5. Сначала падающий тест, потом код — и для логики, и для поведения экрана (`code/testing.md` § TDD).
-6. Правила нет ни в доках, ни здесь — спроси, а не придумывай. Поменялось правило — в том же изменении обнови док, где
-   оно описано (`docs/**`), а не этот файл.
+1. Load the docs for the task: build and dependencies → `setup/`, where things are and who calls whom →
+   `architecture/`, how to write code → `code/`, layout and tokens → `design/`.
+2. Every code edit follows `code/quality.md`: understand, offer options and wait for the answer if the decision is
+   expensive to change, then test, code, check, honest report. Clean architecture is followed in full.
+3. The agent runs the tests itself, before handing over only the ones it changed or added (`code/testing.md` § Run
+   before handing over). If the user asked not to build, do not run them and say plainly that the change was not built.
+4. Write code by hand, editing the files. Do not use scripts (python, sed, awk, shell loops) to move, generate or
+   replace code in bulk.
+5. A failing test first, then the code, both for logic and for the behavior of a screen (`code/testing.md` § TDD).
+6. A rule is neither in the docs nor here: ask, do not make it up. A rule has changed: in the same change update the
+   doc where it is described (`docs/**`), not this file.
 
-## Правила, которые действуют всегда
+## Rules that always apply
 
-1. Общение с пользователем — на русском.
-2. Платформы: Android, macOS и Windows; две последние — один таргет Desktop (JVM). Изменение должно работать на всех
-   трёх, непроверенную платформу называем в отчёте. В `commonMain` только мультиплатформенные API: без `android.*`, `java.*`,
-   `javax.*`; платформенное — `expect`/`actual` в `core:platform` или в `androidMain`/`jvmMain` модуля
-   (`architecture/overview.md` § Платформы).
-3. Слои: feature → `presentation`, `domain`, `design-system`; в сеть, базу и хранилища feature не ходит. Данные —
-   только через интерфейсы из `core:domain`, реализации в `core:data` (`architecture/layers.md`).
-4. Результат операции данных — `Response<T>` из `core:common`, второго типа результата нет (`architecture/data.md`
-   § Response).
-5. DI — Koin Annotations: `@Factory` для логики экрана, `@Singleton` для репозиториев и менеджеров; у каждого
-   модуля свой корневой `@Module @Configuration @ComponentScan` класс (`code/di.md`).
-6. Экран — набор Component / Logic / Contract / Ui; логика не знает про Compose, Ui не знает про Logic
-   (`code/presentation.md`).
-7. Дизайн-система: цвета, шрифты, отступы и размеры только из `AppTheme`; `Color(0x…)`, `TextStyle(...)` и `N.dp` из
-   головы в экранах нет. Прямой `AppTheme.…` — только в значениях параметров по умолчанию в сигнатуре; в теле
-   composable — локальные `val appColor = AppTheme.color`, `val appTypography = AppTheme.typography` и
-   `style = appTypography.h5.semiBold` (`design/foundations.md`).
-8. Строки интерфейса не хардкодим в новых экранах: Compose Resources в `core:resources` (`code/resources.md`).
-9. Конец файла: любой файл заканчивается сразу после последнего символа, без пустых строк и отступа снизу и без
-   финального перевода строки. Стиль кода — как в соседних файлах проекта (`code/code-style.md` § Форматирование).
-10. Потоки и время: `AppDispatchers` вместо `Dispatchers.*`, `TimeProvider` или `kotlin.time.Clock` вместо
-    системных часов (`code/code-style.md`).
-11. Версии зависимостей — только в `gradle/libs.versions.toml`, конфигурация сборки — в convention-плагинах
-    `build-logic`, `repositories {}` в модулях запрещены (`setup/gradle-conventions.md`).
-12. Ключи бэкенда не коммитим: `local.properties` или переменные окружения (`setup/config-and-secrets.md`).
-    Адрес бэкенда публичный и встроен в `apiNetworkConfig`.
-13. Название бэкенда (Unsplash) и его адрес допустимы в `core:network`, README и строках атрибуции в `core:resources`.
-    Всё, что специфично для бэкенда (адрес, заголовки, имена параметров, форматы запросов и ответов), живёт в
-    `core:network`: `apiNetworkConfig`, API-классы, модели запросов и ответов. Остальной код от конкретного бэкенда не зависит
-    (`architecture/data.md` § Сеть).
+1. Talk to the user in Russian.
+2. Platforms: Android, macOS and Windows; the last two are one Desktop (JVM) target. A change must work on all three,
+   name an unchecked platform in the report. Only multiplatform APIs in `commonMain`: no `android.*`, `java.*`,
+   `javax.*`; platform code is `expect`/`actual` in `core:platform` or in the `androidMain`/`jvmMain` of the module
+   (`architecture/overview.md` § Platforms).
+3. Layers: feature → `presentation`, `domain`, `design-system`; a feature does not reach into the network, the database
+   or the storage. Data comes only through the interfaces of `core:domain`, implemented in `core:data`
+   (`architecture/layers.md`).
+4. The result of a data operation is `Response<T>` from `core:common`, there is no second result type
+   (`architecture/data.md` § Response).
+5. DI is Koin Annotations: `@Factory` for screen logic, `@Singleton` for repositories and managers; every module has
+   its own root `@Module @Configuration @ComponentScan` class (`code/di.md`).
+6. A screen is the set Component / Logic / Contract / Ui; the logic knows nothing about Compose, the Ui knows nothing
+   about the Logic (`code/presentation.md`).
+7. Design system: take colors, fonts, paddings and sizes only from `AppTheme`; screens have no `Color(0x…)`,
+   `TextStyle(...)` or `N.dp` made up on the spot. A direct `AppTheme.…` only in default parameter values in a
+   signature; in a composable body use the locals `val appColor = AppTheme.color`,
+   `val appTypography = AppTheme.typography` and `style = appTypography.h5.semiBold` (`design/foundations.md`).
+8. Do not hardcode interface strings in new screens: Compose Resources in `core:resources` (`code/resources.md`).
+9. End of file: every file ends right after its last character, with no empty lines or indent below and no final
+   newline. The code style is that of the neighboring files of the project (`code/code-style.md` § Formatting).
+10. Threads and time: `AppDispatchers` instead of `Dispatchers.*`, `TimeProvider` or `kotlin.time.Clock` instead of
+    the system clock (`code/code-style.md`).
+11. Dependency versions only in `gradle/libs.versions.toml`, build configuration in the convention plugins of
+    `build-logic`, `repositories {}` in modules is forbidden (`setup/gradle-conventions.md`).
+12. Do not commit backend keys: `local.properties` or environment variables (`setup/config-and-secrets.md`).
+    The backend address is public and built into `apiNetworkConfig`.
+13. The name of the backend (Unsplash) and its address are allowed in `core:network`, the README and the attribution
+    strings in `core:resources`. Everything specific to the backend (address, headers, parameter names, request and
+    response formats) lives in `core:network`: `apiNetworkConfig`, API classes, request and response models. The rest
+    of the code does not depend on a particular backend (`architecture/data.md` § Network).
 
-Если более конкретное правило в доке противоречит правилу выше, прав док: в нём есть обоснование.
+If a more specific rule in a doc contradicts a rule above, the doc is right: it has the reasoning.
 
-## Индекс доков
+## Index of the docs
 
 @docs/README.md

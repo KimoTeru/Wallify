@@ -107,7 +107,7 @@ class CollectionsLogic(
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** «Повторить» on a failed refresh of the list [list]: the list on screen repeats itself. */
+    /** "Try again" on a failed refresh of the list [list]: the list on screen repeats itself. */
     private fun addListRetry(list: Long) {
         uiState.update { it.copy(listRetries = withListRetry(it.listRetries, list)) }
     }

@@ -28,44 +28,44 @@ check() {
 }
 
 if [[ "$(tail -c1 "$file" | xxd -p)" == "0a" ]]; then
-  problems+=("$relative — файл заканчивается переводом строки; убери его (code/code-style.md § Форматирование)")
+  problems+=("$relative — the file ends with a newline; remove it (code/code-style.md § Formatting)")
 fi
 
 case "$relative" in
   *.kt)
     if [[ "$relative" == */commonMain/* ]]; then
-      check '^import (android|java|javax)\.' 'в commonMain только мультиплатформенные API (architecture/overview.md § Платформы)'
+      check '^import (android|java|javax)\.' 'only multiplatform APIs in commonMain (architecture/overview.md § Platforms)'
     fi
     if [[ "$relative" != */dispatcher/AppDispatchers.kt ]]; then
-      check 'Dispatchers\.(IO|Main|Default|Unconfined)' 'AppDispatchers вместо Dispatchers.* (code/code-style.md § Корутины)'
+      check 'Dispatchers\.(IO|Main|Default|Unconfined)' 'AppDispatchers instead of Dispatchers.* (code/code-style.md § Coroutines and threads)'
     fi
-    check 'System\.currentTimeMillis' 'TimeProvider или kotlin.time.Clock (code/code-style.md § Время)'
+    check 'System\.currentTimeMillis' 'TimeProvider or kotlin.time.Clock (code/code-style.md § Time)'
     if [[ "$relative" == */src/*ain/* ]]; then
-      check '^((private|internal|public|lateinit) )*var ' 'глобальных var нет: состояние живёт в экземпляре класса (code/quality.md § Читаемый и проверяемый код)'
+      check '^((private|internal|public|lateinit) )*var ' 'no global var: state lives in a class instance (code/quality.md § Readable and testable code)'
     fi
-    check '^import .*\.\*$' 'звёздочные импорты не пишем (code/code-style.md § Форматирование)'
-    check 'override fun onCreate\(\) = ' 'onCreate() пишем раскрыто: coroutineScope.launch { launch { … } } (code/presentation.md, п. 8)'
+    check '^import .*\.\*$' 'no star imports (code/code-style.md § Formatting)'
+    check 'override fun onCreate\(\) = ' 'write onCreate() out in full: coroutineScope.launch { launch { … } } (code/presentation.md, item 8)'
     if [[ "$relative" == feature/* ]]; then
-      check 'Color\(0x' 'цвета только из AppTheme (design/foundations.md)'
-      check 'TextStyle\(' 'шрифты только из AppTheme.typography (design/foundations.md)'
-      check '[^A-Za-z0-9_.][0-9]+(\.[0-9]+)?\.(dp|sp)\b' 'размеры только из AppTheme (design/foundations.md)'
-      check 'instanceKeeper\.getOrCreate' 'логику создаёт retainedLogic { … } (code/presentation.md)'
+      check 'Color\(0x' 'colors only from AppTheme (design/foundations.md)'
+      check 'TextStyle\(' 'fonts only from AppTheme.typography (design/foundations.md)'
+      check '[^A-Za-z0-9_.][0-9]+(\.[0-9]+)?\.(dp|sp)\b' 'sizes only from AppTheme (design/foundations.md)'
+      check 'instanceKeeper\.getOrCreate' 'retainedLogic { … } creates the logic (code/presentation.md)'
     fi
     while read -r number; do
       line=$(sed -n "${number}p" "$file")
       grep -Fxq -- "$line" "$head_file" && continue
-      problems+=("$relative:$number — строка длиннее 120 символов (code/code-style.md § Форматирование)")
+      problems+=("$relative:$number — line longer than 120 characters (code/code-style.md § Formatting)")
     done < <(perl -CSD -ne 'chomp; print "$.\n" if length($_) > 120' "$file")
     ;;
   */build.gradle.kts)
-    check 'repositories[[:space:]]*\{' 'repositories {} в модулях запрещены (setup/gradle-conventions.md)'
+    check 'repositories[[:space:]]*\{' 'repositories {} in modules is forbidden (setup/gradle-conventions.md)'
     ;;
 esac
 
 [[ ${#problems[@]} -eq 0 ]] && exit 0
 
 {
-  echo "Нарушены правила проекта, исправь в этом же ходе:"
+  echo "Project rules are violated, fix them in the same turn:"
   printf -- '- %s\n' "${problems[@]}"
 } >&2
 exit 2
