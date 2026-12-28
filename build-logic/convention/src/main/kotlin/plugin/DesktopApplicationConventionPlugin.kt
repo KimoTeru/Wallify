@@ -7,11 +7,18 @@ import org.gradle.api.file.RelativePath
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.JavaExec
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
+import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.desktop.DesktopExtension
 import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractCheckNativeDistributionRuntime
+import org.jetbrains.compose.desktop.application.tasks.AbstractJvmToolOperationTask
+import org.jetbrains.compose.desktop.application.tasks.AbstractProguardTask
+import org.jetbrains.compose.desktop.application.tasks.AbstractSuggestModulesTask
 import org.kimoteru.wallify.buildlogic.config.PluginIds
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
 import org.kimoteru.wallify.buildlogic.extension.afterChecks
@@ -68,6 +75,21 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
                         }
                     }
                 }
+            }
+        }
+
+        // Gradle runs on the Java of Android Studio, which has no `jpackage` and no `jmods`. A full JDK is found or
+        // downloaded only when an installer is built. Compose sets its own Java in `afterEvaluate`: ours goes after it.
+        val packagingJdk = extensions.getByType(JavaToolchainService::class.java).launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(25))
+            vendor.set(JvmVendorSpec.AZUL)
+        }.map { it.metadata.installationPath.asFile.absolutePath }
+        afterEvaluate {
+            tasks.withType(AbstractJvmToolOperationTask::class.java).configureEach { javaHome.set(packagingJdk) }
+            tasks.withType(AbstractSuggestModulesTask::class.java).configureEach { javaHome.set(packagingJdk) }
+            tasks.withType(AbstractProguardTask::class.java).configureEach { javaHome.set(packagingJdk) }
+            tasks.withType(AbstractCheckNativeDistributionRuntime::class.java).configureEach {
+                jdkHome.set(packagingJdk)
             }
         }
 

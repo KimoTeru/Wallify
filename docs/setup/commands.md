@@ -39,7 +39,7 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
 ./gradlew :desktopApp:compileKotlin     # Desktop (macOS и Windows) без запуска
 ./gradlew :desktopApp:run               # запуск Desktop
 ./gradlew :desktopApp:hotRun --auto     # Desktop с hot reload
-./gradlew checkAll                      # стиль, Lint, все тесты и снимки экранов
+./gradlew checkAll                      # стиль, Lint, тесты, снимки экранов (если записаны)
 ./gradlew buildRelease                  # то же, затем release-APK и установщик Desktop для текущей ОС
 ```
 
@@ -63,9 +63,11 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   релизной сборке он обязателен (`code/testing.md` § Прогон перед сдачей).
 - Итог берём из строки `BUILD SUCCESSFUL` / `BUILD FAILED` и кода выхода самого Gradle. После `| tail` или `; tail` код
   выхода принадлежит `tail`: сборка, которая не запустилась, выглядит успешной.
-- `Unable to locate a Java Runtime` — в `JAVA_HOME` нужен JDK; подходит встроенный в Android Studio
-  (`/Applications/Android Studio.app/Contents/jbr/Contents/Home`). Задаём его для своей команды, а не в настройках
-  системы.
+- Java берём из Android Studio (JetBrains 25): сборка, тесты и запуск идут на ней (`gradle/gradle-daemon-jvm.properties`),
+  а без `JAVA_HOME` её находят сами `gradlew` и `gradlew.bat`. Эти строки в скриптах наши: `./gradlew wrapper` их
+  стирает, после обновления Gradle возвращаем. Сменилась версия Java в Android Studio —
+  `./gradlew updateDaemonJvm --jvm-version=<версия> --jvm-vendor=jetbrains`.
+- `Unable to locate a Java Runtime` — Android Studio стоит не в обычной папке: задаём `JAVA_HOME` на её `jbr`.
 - Ошибки компиляции правим с первой: остальные часто её следствие.
 - После правок сборки нужен Gradle sync в IDE. Если после него Gradle жалуется на модуль, которого нет, проверь
   `settings.gradle.kts` и `.idea/gradle.xml` (`.idea` в git не лежит).
@@ -74,8 +76,12 @@ Related: `code/testing.md`, `setup/gradle-conventions.md`.
   convention-плагинах приложений). Стандартные выходы AGP и Compose не переносим: их ищет IDE. APK берём из Artifacts
   API (`SingleArtifact.APK`), а не по пути `build/outputs`: AGP сам свяжет копирование со сборкой. Установщик
   собирается только под ОС, на которой запущена задача: DMG на macOS, MSI на Windows, DEB на Linux.
-- Для установщика Desktop нужен JDK 19 или новее: он собирается с AppCDS (`AotMode.AppCdsAuto`), при первом закрытии
-  приложение пишет архив классов и дальше запускается быстрее. Скорость запуска меряем на втором запуске.
+- Для установщика Desktop нужен полный JDK: в Java из Android Studio нет `jpackage`. Gradle сам находит или скачивает
+  Azul 25 (`DesktopApplicationConventionPlugin`), и эта же Java попадает внутрь приложения. Больше он ни для чего
+  не нужен. Версию держим той же, что в Android Studio, и меняем вместе с ней. Установщик собирается с AppCDS (`AotMode.AppCdsAuto`), при первом закрытии приложение пишет архив классов и
+  дальше запускается быстрее. Скорость запуска меряем на втором запуске.
+- JDK проекта в Android Studio (Project Structure → SDK) — `jbr-25`, её собственный. Gradle JDK отдельно не выбираем:
+  Android Studio берёт его из `gradle/gradle-daemon-jvm.properties`.
 
 ## Статический анализ
 

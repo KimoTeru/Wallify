@@ -115,6 +115,20 @@ case "$( uname )" in                #(
 esac
 
 
+# Wallify: without JAVA_HOME take the Java of Android Studio. `gradlew wrapper` drops these lines, put them back
+# (docs/setup/commands.md).
+if [ -z "$JAVA_HOME" ] ; then
+    for studio_java in "/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+        "$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+        /opt/android-studio/jbr
+    do
+        if [ -x "$studio_java/bin/java" ] ; then
+            JAVA_HOME=$studio_java
+            export JAVA_HOME
+            break
+        fi
+    done
+fi
 
 # Determine the Java command to use to start the JVM.
 if [ -n "$JAVA_HOME" ] ; then
