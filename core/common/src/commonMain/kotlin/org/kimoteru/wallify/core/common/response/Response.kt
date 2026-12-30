@@ -22,6 +22,9 @@ data class ResponseError(
     companion object {
         const val DEBUG_ERROR_CODE = -1
         const val UNAUTHORIZED_CODE = 401
+
+        /** The sign-in cannot receive its answer: another program holds the return address of the computer. */
+        const val RETURN_ADDRESS_BUSY_CODE = -2
     }
 }
 

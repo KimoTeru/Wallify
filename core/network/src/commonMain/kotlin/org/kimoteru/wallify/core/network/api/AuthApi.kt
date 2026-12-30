@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.network.api
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.Parameters
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import org.kimoteru.wallify.core.common.extensions.Space
@@ -28,32 +29,51 @@ class AuthApi(
 ) {
 
     /** Address of the page where the user signs in and grants every permission in [OAUTH_SCOPES]. */
-    fun getAuthorizationUrl(redirectUri: String): String {
+    fun getAuthorizationUrl(
+        redirectUri: String,
+        state: String
+    ): String {
         return URLBuilder(OAUTH_BASE_URL + AUTHORIZE_PATH).apply {
             parameters.append(OAuthField.CLIENT_ID, credentials.accessKey)
             parameters.append(OAuthField.REDIRECT_URI, redirectUri)
             parameters.append(OAuthField.RESPONSE_TYPE, RESPONSE_TYPE_CODE)
             parameters.append(OAuthField.SCOPE, OAUTH_SCOPES.joinToString(String.Space))
+            parameters.append(OAuthField.STATE, state)
         }.buildString()
     }
 
     /**
-     * Reads the address the browser was redirected to. Returns `null` when it is not [redirectUri],
-     * so it is not an answer of the authorization page.
+     * Reads the address the browser was redirected to. Returns `null` when it is not [redirectUri] or does not carry
+     * the [state] of this sign-in: it is not an answer to it, and anybody could have opened it.
      */
-    fun parseRedirect(url: String, redirectUri: String): AuthorizationRedirect? {
-        if (!url.startsWith(redirectUri)) return null
+    fun parseRedirect(
+        url: String,
+        redirectUri: String,
+        state: String
+    ): AuthorizationRedirect? {
+        val isReturnAddress = url.substringBefore('#').substringBefore('?') == redirectUri
+        // A broken escape in a foreign link throws; such a link is no answer, so the failure does not matter.
+        val parameters = runCatching { Url(url).parameters }.getOrNull()
+        val isAnswer = isReturnAddress && parameters?.get(OAuthField.STATE) == state
 
-        val parameters = Url(url).parameters
-        val code = parameters[OAuthField.CODE]?.nullIfBlank()
-        if (code != null) return AuthorizationRedirect.Granted(code = code)
-
-        val reason = parameters[OAuthField.ERROR_DESCRIPTION]?.nullIfBlank()
-            ?: parameters[OAuthField.ERROR]?.nullIfBlank()
-            ?: DEFAULT_DENIED_REASON
-        return AuthorizationRedirect.Denied(reason = reason)
+        return if (isAnswer) parameters.toRedirect() else null
     }
 
+    /** The code of a granted access, otherwise the reason of the refusal. */
+    private fun Parameters.toRedirect(): AuthorizationRedirect {
+        val code = get(OAuthField.CODE)?.nullIfBlank()
+        val reason = get(OAuthField.ERROR_DESCRIPTION)?.nullIfBlank()
+            ?: get(OAuthField.ERROR)?.nullIfBlank()
+            ?: DEFAULT_DENIED_REASON
+
+        return if (code != null) {
+            AuthorizationRedirect.Granted(code = code)
+        } else {
+            AuthorizationRedirect.Denied(reason = reason)
+        }
+    }
+
+    /** Exchanges the code of a granted access for a token; the only request that carries the secret key. */
     suspend fun requestToken(code: String, redirectUri: String): Response<TokenResponse> {
         return executeRequest {
             client.post(OAUTH_BASE_URL + TOKEN_PATH) {
@@ -81,6 +101,9 @@ private object OAuthField {
     const val GRANT_TYPE = "grant_type"
     const val ERROR = "error"
     const val ERROR_DESCRIPTION = "error_description"
+
+    /** The mark of one sign-in: sent to the authorization page and returned by it with the answer. */
+    const val STATE = "state"
 }
 
 private const val AUTHORIZE_PATH = "authorize"

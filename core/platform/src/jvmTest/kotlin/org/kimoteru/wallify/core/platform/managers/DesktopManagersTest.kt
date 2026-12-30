@@ -5,6 +5,9 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import java.awt.Desktop
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.net.URI
 import java.util.Locale
 import java.util.TimeZone
@@ -21,6 +24,7 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.platform.PlatformModule
 import org.kimoteru.wallify.core.platform.managers.auth.JvmAuthBrowser
+import org.kimoteru.wallify.core.platform.managers.auth.ReturnAddressBusyException
 import org.kimoteru.wallify.core.platform.managers.files.JvmPhotoFileStore
 import org.kimoteru.wallify.core.platform.managers.image.JvmImageCacheManager
 import org.kimoteru.wallify.core.platform.managers.intent.JvmIntentNavigator
@@ -42,7 +46,7 @@ class DesktopManagersTest {
         val address = "${browser.redirectUri}?code=sample-code"
         var page = ""
 
-        val redirect = browser.awaitRedirect {
+        val redirect = browser.awaitRedirect(isAnswer = { true }) {
             thread { page = URI(address).toURL().readText() }.join()
         }
 
@@ -51,9 +55,39 @@ class DesktopManagersTest {
     }
 
     @Test
+    fun foreignAnswerGetsNoPageAndTheWaitGoesOn() = runBlocking {
+        val browser = JvmAuthBrowser(dispatchers, noDesktop)
+        val own = "${browser.redirectUri}?code=own"
+        var foreignStatus = 0
+
+        val redirect = browser.awaitRedirect(isAnswer = { it == own }) {
+            thread {
+                val foreign = URI("${browser.redirectUri}?code=foreign").toURL().openConnection()
+                foreignStatus = (foreign as HttpURLConnection).responseCode
+                URI(own).toURL().readText()
+            }.join()
+        }
+
+        assertEquals(404, foreignStatus)
+        assertEquals(own, redirect)
+    }
+
+    @Test
+    fun takenPortFailsTheSignInWithAnErrorOfItsOwn() {
+        val browser = JvmAuthBrowser(dispatchers, noDesktop)
+
+        ServerSocket(38721, 1, InetAddress.getByName("127.0.0.1")).use {
+            assertFailsWith<ReturnAddressBusyException> {
+                runBlocking { browser.awaitRedirect(isAnswer = { true }) {} }
+            }
+        }
+        assertEquals("http://127.0.0.1:38721/oauth/callback", browser.redirectUri)
+    }
+
+    @Test
     fun signInFailsWithoutABrowser() {
         assertFailsWith<IllegalStateException> {
-            runBlocking { JvmAuthBrowser(dispatchers, noDesktop).open("https://example.com/authorize") }
+            runBlocking { JvmAuthBrowser(dispatchers, noDesktop).open("https://example.com/authorize") { true } }
         }
     }
 

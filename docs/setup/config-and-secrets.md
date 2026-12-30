@@ -60,12 +60,13 @@ application on the backend's site (one per line), otherwise authorization ends w
 
 ```
 wallify://oauth/callback
-http://127.0.0.1:49721/oauth/callback
+http://127.0.0.1:38721/oauth/callback
 ```
 
 The first one is received by Android (a link to `MainActivity`), the second by Desktop (a temporary server on the
 loopback interface, the port is set in `JvmAuthBrowser`). If you change the address or port in code, change the list
-there too. No server of our own is needed for sign-in. We request only the permissions that screens use
+there too. Keep the port below 49152: from there on the system hands ports out itself, and Windows reserves whole
+blocks of them. No server of our own is needed for sign-in. We request only the permissions that screens use
 (`OAUTH_SCOPES` in `AuthApi`): a new action needs a new permission, add it together with that action, and signed-in
 users will have to sign in again.
 

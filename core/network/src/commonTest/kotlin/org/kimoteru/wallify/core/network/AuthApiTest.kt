@@ -34,7 +34,7 @@ class AuthApiTest {
 
     @Test
     fun authorizationUrlAsksForCodeWithTheScopesInUse() {
-        val url = Url(api().getAuthorizationUrl(REDIRECT_URI))
+        val url = Url(api().getAuthorizationUrl(REDIRECT_URI, STATE))
 
         assertEquals("unsplash.com", url.host)
         assertEquals("/oauth/authorize", url.encodedPath)
@@ -48,22 +48,28 @@ class AuthApiTest {
     }
 
     @Test
+    fun authorizationUrlCarriesTheStateOfTheSignIn() {
+        val url = Url(api().getAuthorizationUrl(REDIRECT_URI, STATE))
+
+        assertEquals(STATE, url.parameters["state"])
+    }
+
+    @Test
     fun authorizationUrlNeverContainsSecretKey() {
-        assertFalse("secret" in api().getAuthorizationUrl(REDIRECT_URI))
+        assertFalse("secret" in api().getAuthorizationUrl(REDIRECT_URI, STATE))
     }
 
     @Test
     fun redirectWithCodeIsGranted() {
-        val redirect = api().parseRedirect("$REDIRECT_URI?code=abc123", REDIRECT_URI)
+        val redirect = parse("$REDIRECT_URI?code=abc123&state=$STATE")
 
         assertEquals(AuthorizationRedirect.Granted(code = "abc123"), redirect)
     }
 
     @Test
     fun redirectWithErrorIsDeniedWithDescription() {
-        val redirect = api().parseRedirect(
-            url = "$REDIRECT_URI?error=access_denied&error_description=The+user+denied+the+request",
-            redirectUri = REDIRECT_URI
+        val redirect = parse(
+            "$REDIRECT_URI?error=access_denied&error_description=The+user+denied+the+request&state=$STATE"
         )
 
         assertEquals(AuthorizationRedirect.Denied(reason = "The user denied the request"), redirect)
@@ -71,27 +77,43 @@ class AuthApiTest {
 
     @Test
     fun redirectWithoutCodeOrErrorIsDenied() {
-        val redirect = api().parseRedirect(REDIRECT_URI, REDIRECT_URI)
+        val redirect = parse("$REDIRECT_URI?state=$STATE")
 
         assertEquals(AuthorizationRedirect.Denied(reason = "access_denied"), redirect)
     }
 
     @Test
-    fun redirectOfAnotherPlatformIsNotRedirect() {
-        val desktopRedirect = "http://127.0.0.1:49721/oauth/callback"
+    fun answerWithoutTheStateOfTheSignInIsForeign() {
+        assertNull(parse("$REDIRECT_URI?code=abc123"))
+        assertNull(parse("$REDIRECT_URI?code=abc123&state=other"))
+        assertNull(parse("$REDIRECT_URI?error=access_denied"))
+        assertNull(parse("$REDIRECT_URI?error=access_denied&state=other"))
+    }
 
-        assertNull(api().parseRedirect("$desktopRedirect?code=abc123", REDIRECT_URI))
+    @Test
+    fun redirectOfAnotherPlatformIsNotRedirect() {
+        val desktopRedirect = "http://127.0.0.1:38721/oauth/callback"
+        val answer = "$desktopRedirect?code=abc123&state=$STATE"
+
+        assertNull(parse(answer))
         assertEquals(
             AuthorizationRedirect.Granted(code = "abc123"),
-            api().parseRedirect("$desktopRedirect?code=abc123", desktopRedirect)
+            api().parseRedirect(answer, desktopRedirect, STATE)
         )
     }
 
     @Test
     fun otherAddressesAreNotRedirects() {
-        assertNull(api().parseRedirect("https://unsplash.com/oauth/authorize?client_id=access", REDIRECT_URI))
-        assertNull(api().parseRedirect("https://unsplash.com/login", REDIRECT_URI))
+        assertNull(parse("https://unsplash.com/oauth/authorize?client_id=access&state=$STATE"))
+        assertNull(parse("${REDIRECT_URI}evil?code=abc123&state=$STATE"))
     }
+
+    @Test
+    fun brokenAddressIsNotRedirect() {
+        assertNull(parse("$REDIRECT_URI?state=%zz"))
+    }
+
+    private fun parse(url: String) = api().parseRedirect(url, REDIRECT_URI, STATE)
 
     @Test
     fun tokenRequestPostsCodeWithBothKeys() = runBlocking {
@@ -145,6 +167,7 @@ class AuthApiTest {
 }
 
 private const val REDIRECT_URI = "wallify://oauth/callback"
+private const val STATE = "state-1"
 
 private fun client(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): HttpClient =
     HttpClientFactory(

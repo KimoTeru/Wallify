@@ -57,10 +57,13 @@ class FakeAuthBrowser(
 
     override val redirectUri: String = REDIRECT_URI
 
-    override suspend fun open(authorizationUrl: String): String? {
+    override suspend fun open(
+        authorizationUrl: String,
+        isAnswer: (String) -> Boolean
+    ): String? {
         openedUrl = authorizationUrl
         failure?.let { throw it }
-        return redirectedTo
+        return redirectedTo?.takeIf(isAnswer)
     }
 
     companion object {

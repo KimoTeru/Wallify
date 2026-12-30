@@ -81,6 +81,8 @@
     <string name="error_auth_code_rejected">The sign-in was not completed. Please try again.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the app itself (HTTP 401) -->
     <string name="error_auth_client_rejected">The photo service did not accept the app. Sign-in is not available.</string>
+    <!-- Failure snackbar of the sign-in on a computer: another program holds the port of the return address -->
+    <string name="error_auth_port_busy">Sign-in could not start: another program is using the port Wallify needs. Close it or restart the computer and try again.</string>
 
     <!-- Legal consent text; %1$s, %2$s and %3$s are the link names below, in this order -->
     <string name="legal_consent">By continuing, you accept our %1$s, %2$s and %3$s.</string>

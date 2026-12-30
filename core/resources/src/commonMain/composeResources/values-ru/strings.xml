@@ -81,6 +81,8 @@
     <string name="error_auth_code_rejected">Вход не завершён. Попробуйте ещё раз.</string>
     <!-- Failure snackbar of the sign-in: the backend did not accept the app itself (HTTP 401) -->
     <string name="error_auth_client_rejected">Фотосервис не принял приложение. Вход недоступен.</string>
+    <!-- Failure snackbar of the sign-in on a computer: another program holds the port of the return address -->
+    <string name="error_auth_port_busy">Не удалось начать вход: другая программа заняла порт, нужный Wallify. Закройте её или перезагрузите компьютер и попробуйте снова.</string>
 
     <!-- Legal consent text; %1$s, %2$s and %3$s are the link names below, in this order -->
     <string name="legal_consent">Продолжая, вы принимаете %1$s, %2$s и %3$s.</string>

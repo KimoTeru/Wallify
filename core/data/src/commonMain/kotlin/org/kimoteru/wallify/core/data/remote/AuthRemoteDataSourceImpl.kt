@@ -11,12 +11,19 @@ class AuthRemoteDataSourceImpl(
     private val authApi: AuthApi
 ) : AuthRemoteDataSource {
 
-    override fun getAuthorizationUrl(redirectUri: String): String {
-        return authApi.getAuthorizationUrl(redirectUri = redirectUri)
+    override fun getAuthorizationUrl(
+        redirectUri: String,
+        state: String
+    ): String {
+        return authApi.getAuthorizationUrl(redirectUri = redirectUri, state = state)
     }
 
-    override fun parseRedirect(url: String, redirectUri: String): AuthorizationRedirect? {
-        return authApi.parseRedirect(url = url, redirectUri = redirectUri)
+    override fun parseRedirect(
+        url: String,
+        redirectUri: String,
+        state: String
+    ): AuthorizationRedirect? {
+        return authApi.parseRedirect(url = url, redirectUri = redirectUri, state = state)
     }
 
     override suspend fun requestToken(code: String, redirectUri: String): Response<String> {

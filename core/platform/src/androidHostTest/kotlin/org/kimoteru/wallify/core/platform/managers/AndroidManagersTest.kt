@@ -20,7 +20,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.runner.RunWith
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
 import org.kimoteru.wallify.core.common.response.Response
@@ -110,12 +112,41 @@ class AndroidManagersTest {
         val bus = AuthRedirectBus()
         val browser = AndroidAuthBrowser(context, bus)
 
-        val answer = async(start = CoroutineStart.UNDISPATCHED) { browser.open("https://example.com/authorize") }
+        val answer = async(start = CoroutineStart.UNDISPATCHED) {
+            browser.open("https://example.com/authorize") { true }
+        }
         assertEquals("https://example.com/authorize", startedIntent().dataString)
         bus.publish("${browser.redirectUri}?code=sample-code")
 
         assertEquals("${browser.redirectUri}?code=sample-code", answer.await())
         assertNull(bus.pending)
+    }
+
+    @Test
+    fun foreignAnswerDoesNotEndTheWaiting() = runBlocking {
+        val bus = AuthRedirectBus()
+        val browser = AndroidAuthBrowser(context, bus)
+
+        val answer = async(start = CoroutineStart.UNDISPATCHED) {
+            browser.open("https://example.com/authorize") { url -> url.endsWith("own") }
+        }
+        bus.publish("${browser.redirectUri}?code=foreign")
+        bus.publish("${browser.redirectUri}?code=own")
+
+        assertEquals("${browser.redirectUri}?code=own", answer.await())
+    }
+
+    @Test
+    fun cancelledSignInDoesNotStopTheNextOneFromHearingItsAnswer() = runBlocking {
+        val bus = AuthRedirectBus()
+        val browser = AndroidAuthBrowser(context, bus)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { browser.open("https://example.com/1") { true } }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { browser.open("https://example.com/2") { true } }
+
+        first.cancelAndJoin()
+        bus.publish("${browser.redirectUri}?code=second")
+
+        assertEquals("${browser.redirectUri}?code=second", withTimeout(1_000) { second.await() })
     }
 
     /** The upper tenth of the photo is red, and the rest of it is blue. */

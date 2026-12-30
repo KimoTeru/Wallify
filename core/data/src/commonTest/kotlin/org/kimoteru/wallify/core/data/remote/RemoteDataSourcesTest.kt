@@ -190,8 +190,8 @@ class RemoteDataSourcesTest {
         answer = """{"access_token": "token", "token_type": "bearer", "scope": "public", "created_at": 1}"""
 
         assertEquals(Response.Success("token"), auth.requestToken(code = "code", redirectUri = REDIRECT))
-        assertTrue("access" in auth.getAuthorizationUrl(REDIRECT))
-        assertNull(auth.parseRedirect(url = "https://example.com", redirectUri = REDIRECT))
+        assertTrue("access" in auth.getAuthorizationUrl(REDIRECT, state = "state-1"))
+        assertNull(auth.parseRedirect(url = "https://example.com", redirectUri = REDIRECT, state = "state-1"))
     }
 
     @Test
