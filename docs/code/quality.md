@@ -122,7 +122,7 @@ size to aim at: a usual function here has 3–10 lines.
 | What | Limit | What to do past it |
 |---|---|---|
 | Function | 25 lines | Name the steps and make each a function; the first one becomes the list of them |
-| Composable | 40 lines, 25 is better | Extract a block with a name of its own: a header, a card, a row of buttons |
+| Composable | 60 lines | Extract a block with a name of its own: a header, a card, a row of buttons. Below the limit a small block stays in place (`code/code-style.md` § Plain code, item 7) |
 | `when` over events or screens | one line per branch | The work of a branch goes into a function (`obtainUiEvent`, `child`) |
 | Parameters of a function | 4 | Group what always goes together into a `data class`. A composable is not limited, but a block with more than 8 gets one state |
 | Dependencies in a constructor | 6 | The class does several jobs: split it: a part of a screen with a state of its own is a `BaseComponentLogic` (`code/presentation.md` § Splitting a logic) |

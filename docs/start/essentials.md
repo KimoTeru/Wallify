@@ -12,7 +12,7 @@ Related: `code/quality.md`, `start/first-half-hour.md`.
 | 3 | An operation that may fail returns `Response`, an error is shown to the user or explained | `architecture/data.md` § Response |
 | 4 | A screen is Component, Logic, Contract, Ui. The Logic decides, the Ui draws | `code/presentation.md` |
 | 5 | A condition has a name and stands next to its action, no bare `if (…) return` | `code/quality.md` § Explicit conditions |
-| 6 | A function does one thing, up to 25 lines; a composable up to 40 | `code/quality.md` § Size and complexity |
+| 6 | A function does one thing, up to 25 lines; a composable up to 60 | `code/quality.md` § Size and complexity |
 | 7 | The name tells what the code does, a comment only why; a change of state (`update { … }`) has a body in braces, not `=` | `code/code-style.md` § Plain code |
 | 8 | Colors, sizes and fonts only from `AppTheme`, texts only from resources, in both languages | `design/foundations.md`, `code/resources.md` |
 | 9 | A screen works in every window size, in both themes, with a 200 % font | `design/adaptivity.md` |

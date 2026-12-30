@@ -24,14 +24,15 @@ Reference for the layout: `feature/root`: component and logic in `presentation/c
 
 The `XxxUi.kt` file holds only the preview, the arguments of the screen (`code/navigation.md` § Screen arguments), the
 contract and the screen itself. Everything else the screen needs lives in `presentation/ui/utils/` (package
-`…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
+`…presentation.ui.utils`): layout blocks (`FeedContent`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
 helpers. Everything top-level there is `internal`, a helper used inside one file may be `private`; only `XxxUi` and
 `XxxArgs` leave the feature module. A type that is part of `UiState` or `UiEvent` (`ProfileContract.EditForm`) is part
 of the contract: it is nested in `XxxContract` and stays public, it cannot be made `internal`.
 
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
-and in what order; a title, a mapper or a constant after it gets in the way. `DownloadsTitle`, called only by
-`DownloadsUi`, still lies in `utils/DownloadsTitle.kt` and is `internal`.
+and in what order; a title, a mapper or a constant after it gets in the way. `CollectionBar`, called only by
+`CollectionUi`, still lies in `utils/CollectionBar.kt` and is `internal`. A block that is one ready component needs no
+function at all (`code/code-style.md` § Plain code, item 9).
 
 | Who uses the block | Where it lies |
 |---|---|
@@ -40,7 +41,7 @@ and in what order; a title, a mapper or a constant after it gets in the way. `Do
 | Several screens, and it knows a model of the app (`PhotoCardUi`) or has a logic of its own | `core:presentation`: the design system does not see models |
 
 - A block moves up at the second feature that needs it, not before: until then it is a guess. Move it, do not copy it.
-- On the way it loses what ties it to one screen: names (`DownloadsTitle` → `ScreenTitle`), texts and `UiEvent` become
+- On the way it loses what ties it to one screen: names (`CollectionBar` → `TitleBar`), texts and `UiEvent` become
   parameters.
 - `utils` is not a store of everything: one block, one file, and its name says what is inside. No `DownloadsUtils.kt`.
 

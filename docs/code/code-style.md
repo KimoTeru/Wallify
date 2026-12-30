@@ -134,11 +134,37 @@ The code is read like a list of actions, and the names tell what each part does.
    `override fun update(node: AnimatedIconNode) = node.update(icon, tint, isActive, isLooping)`.
 6. **States are told apart by `when { … }`** with a full set of steps in every branch, even if a step repeats: each
    case is read by itself, without looking into the neighboring one.
-7. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block becomes
-   a function when it is a part of its own (a card, a header), is used twice or the screen is past its limit
-   (`code/quality.md` § Size and complexity).
+7. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block of up
+   to 16 lines that is called once stays in place: the screen is read whole, without jumps. It becomes a function when it
+   is used twice, has a state or an effect of its own, keeps a value that changes every frame away from its caller, or
+   the caller is past its limit (`code/quality.md` § Size and complexity).
 8. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
    in a function with a plain name, so the caller stays plain.
+9. **No empty wrapper.** A function or a class that only passes a call on is deleted, the caller calls the target
+   itself: the reader opens one place less. The test: put the body in place of the call; if the line reads as well as
+   before, the wrapper is extra.
+
+   | Extra | Stays |
+   |---|---|
+   | A `private` function called once whose body is one call with the same arguments | A step with a name: several lines, a formula, a condition, a chain that has to be deciphered |
+   | A middle link: `a()` only calls `b()`, `b()` only calls `c()` | A border: an `override`, a repository of a screen, a Koin function, a mapper, a DAO |
+   | A class or an interface around one function, with no state, no second implementation and no fake | A branch of `obtainUiEvent` that takes something from the state; `updateXxx` of a state field (`code/presentation.md` § Rules, item 3) |
+   | A small composable called once: `DialogCloseButton` around one `IconClose` | The cases of item 7 |
+   | An overload that nobody calls differently | A ready utility or component kept for the next features (`code/quality.md` § Principles) |
+
+10. **No `val` for one use.** A value that is used once and is clear from its expression stands where it is used:
+    `text = stringResource(if (isLock) Res.string.wallpaper_lock else Res.string.wallpaper_home)`, not a `label` ten
+    lines above. A `val` stays when it is used twice, or when it is needed: a name for a condition of several parts or
+    for a formula, `?: return`, a smart cast, a value that must be read before something changes or outside a lambda
+    (a `@Composable` call, a state read while drawing), a line over 120 characters without it.
+11. **The default is the usual value.** A parameter gets as its default what most of the callers need, and a call names
+    only what differs: no argument equal to the default, no `isX = true` in every second call. A parameter that every
+    caller gives the same value is not a parameter, the value goes inside. A default whose silent use would be an error
+    (a request without a limit, a deletion) is not given at all.
+12. **A value is a parameter, not a lambda.** `ReportContentShown(isShown = isSettled)`, not
+    `ReportContentShown { isSettled }`, and never a lambda with a constant (`{ true }`). A lambda that returns a value
+    stays only where the value is read later than the call: on every frame while drawing (`scrolledPx`, `progress`), or
+    in a class that asks it again (`nowMillis`).
 
 Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
 a thousand lines.
