@@ -35,6 +35,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -177,7 +178,8 @@ class BrowseScreensTest {
     ) {
         press("Set")
 
-        assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
+        val event = assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
+        assertEquals(1.6f, event.placement.screenRatio)
     }
 
     @Test
@@ -397,7 +399,7 @@ class BrowseScreensTest {
     @Test
     fun userWithoutCollectionsIsToldSo() = screenTest(
         height = SHEET_IN_VIEW,
-        screen = { Photo(PhotoState.copy(collections = emptyList())) }
+        screen = { Photo(PhotoState, collections = loaded()) }
     ) {
         onNodeWithText("You have no collections yet.").performScrollTo().assertIsDisplayed()
     }
@@ -515,9 +517,17 @@ class BrowseScreensTest {
     }
 
     @Composable
-    private fun Photo(state: PhotoContract.UiState, onEvent: (PhotoContract.UiEvent) -> Unit = {}) {
+    private fun Photo(
+        state: PhotoContract.UiState,
+        collections: Flow<PagingData<PhotoCollection>> = loaded(collection("1", "Sea"), collection("2", "Sky")),
+        onEvent: (PhotoContract.UiEvent) -> Unit = {}
+    ) {
+        val shown = collections
+
         PhotoUi(
             component = object : PhotoComponent {
+                override val collections = shown
+
                 @Composable
                 override fun getUiState() = state
 
@@ -559,7 +569,6 @@ class BrowseScreensTest {
                 aspectRatio = 1.5f
             ),
             author = AvatarUi(name = "Jane Example", initials = "J", imageUrl = null),
-            collections = listOf(collection("1", "Sea"), collection("2", "Sky")),
             memberCollectionIds = setOf("1"),
             isLoading = false
         )

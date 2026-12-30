@@ -27,6 +27,7 @@ import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
 import org.kimoteru.wallify.core.data.cache.refreshableListFlow
 import org.kimoteru.wallify.core.data.remote.UserRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.data.session.CurrentUserSync
 import org.kimoteru.wallify.core.database.dao.CollectionDao
 import org.kimoteru.wallify.core.database.dao.PhotoDao
@@ -63,6 +64,7 @@ class UserRepositoryImpl(
     private val prefs: DataStorePrefs,
     private val dispatchers: AppDispatchers,
     private val scope: CoroutineScope,
+    private val changes: AccountChanges,
     headersCollector: HeadersCollectorRepository,
     session: SessionRepository,
     connectivityRepository: ConnectivityRepository
@@ -124,7 +126,7 @@ class UserRepositoryImpl(
     private fun String.sessionId(): Int = hashCode()
 
     override suspend fun updateCurrentUser(params: UpdateUserParams): Response<User> =
-        withContext(dispatchers.io) {
+        changes.await(dispatchers.io) {
             userRemoteDataSource.updateCurrentUser(params = params)
                 .onSuccess { user -> cacheLoader.saveQuietly { cacheStore.saveCurrentUser(user) } }
         }

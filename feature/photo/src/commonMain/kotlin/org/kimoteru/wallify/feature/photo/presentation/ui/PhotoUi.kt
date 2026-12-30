@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.feature.photo.presentation.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -9,23 +8,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.paging.PagingData
+import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
-import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
-import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
-import org.kimoteru.wallify.core.designsystem.ui.full_screen_loader.DefaultFullScreenLoader
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
-import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
-import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -44,18 +34,16 @@ import org.kimoteru.wallify.core.presentation.base.BaseContract.UiEvent
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_both
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_home
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBesidePanelContent
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoEditOverlay
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoSheetContent
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.WallpaperSetup
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
 object PhotoContract {
     /**
@@ -162,7 +150,6 @@ object PhotoContract {
         val image: PhotoImageUi? = null,
         /** The avatar of the author of [photo]. */
         val author: AvatarUi? = null,
-        val collections: List<PhotoCollection> = emptyList(),
         val memberCollectionIds: Set<String> = emptySet(),
         val pendingCollectionIds: Set<String> = emptySet(),
         val isLoading: Boolean = true,
@@ -226,6 +213,8 @@ fun PreviewPhotoUi() {
         PhotoUi(
             modifier = Modifier.background(AppTheme.color.basic.background),
             component = object : PhotoComponent {
+                override val collections = flowOf(PagingData.empty<PhotoCollection>())
+
                 @Composable
                 override fun getUiState(): UiState = UiState()
             }
@@ -240,8 +229,6 @@ fun PhotoUi(
     component: PhotoComponent,
     openedCard: PhotoCardUi? = null
 ) {
-    val screenPadding = rememberScreenPadding()
-
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val windowType = rememberWindowType()
@@ -257,76 +244,20 @@ fun PhotoUi(
         modifier = modifier,
         scrolledPx = { if (hasPanelBeside) panelScroll.value else sheetScroll.value },
         isBarPinned = true,
-        bar = {
-            DefaultTopBar(
-                modifier = Modifier.screenCover(),
-                paddingValues = screenPadding.startHeader,
-                actionsLeft = {
-                    GlassIconButton(
-                        icon = AppIcons.Back,
-                        contentDescription = stringResource(Res.string.common_back),
-                        level = GlassLevel.Floating,
-                        onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }
-                    )
-                }
-            )
-        }
+        bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(UiEvent.NavigateBack) }) }
     ) { _ ->
-        val image = uiState.image ?: remember(openedCard) { openedCard?.toImageUi() }
-        val isFailed = uiState.photo == null && !uiState.isLoading
-        // A short fade hides the jump when the photo takes the place of the loader and when the sheet becomes a panel.
-        val contentModifier = Modifier.fadeOnChange((image != null) to hasPanelBeside)
-
-        when {
-            isFailed -> ErrorContentLayout(
-                error = uiState.error,
-                onRetry = { obtainEvent(PhotoContract.UiEvent.Retry) }
-            )
-
-            image == null -> DefaultFullScreenLoader(modifier = Modifier.fillMaxSize())
-
-            hasPanelBeside -> PhotoBesidePanelContent(
-                modifier = contentModifier,
-                photo = uiState.photo,
-                image = image,
-                uiState = uiState,
-                scroll = panelScroll,
-                obtainEvent = obtainEvent
-            )
-
-            else -> PhotoSheetContent(
-                modifier = contentModifier,
-                photo = uiState.photo,
-                image = image,
-                uiState = uiState,
-                scroll = sheetScroll,
-                obtainEvent = obtainEvent
-            )
-        }
+        PhotoBody(
+            image = uiState.image ?: remember(openedCard) { openedCard?.toImageUi() },
+            uiState = uiState,
+            hasPanelBeside = hasPanelBeside,
+            sheetScroll = sheetScroll,
+            panelScroll = panelScroll,
+            collections = component.collections,
+            obtainEvent = obtainEvent
+        )
     }
 
-    val wallpaper = uiState.wallpaper
-    val wallpaperImage = uiState.image
-    if (wallpaper != null && wallpaperImage != null) {
-        ScreenOverlay {
-            WallpaperSetup(
-                image = wallpaperImage,
-                wallpaper = wallpaper,
-                obtainEvent = obtainEvent
-            )
-        }
-    }
-
-    uiState.editForm?.let { form ->
-        ScreenOverlay {
-            PhotoEditOverlay(
-                isSheet = windowType == WindowType.Compact,
-                form = form,
-                isSaving = uiState.isSaving,
-                obtainEvent = obtainEvent
-            )
-        }
-    }
+    PhotoOverlays(uiState = uiState, windowType = windowType, obtainEvent = obtainEvent)
 }
 
 /** The feed shows the photo of the day in its large version: from the small one it would open blurred. */

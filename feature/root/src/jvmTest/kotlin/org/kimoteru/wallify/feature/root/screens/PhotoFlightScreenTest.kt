@@ -29,6 +29,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.IRect
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlightProgress
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
@@ -111,6 +112,8 @@ class PhotoFlightScreenTest {
     }
 
     private object LoadingPhoto : PhotoComponent {
+        override val collections = loaded<PhotoCollection>()
+
         @Composable
         override fun getUiState(): UiState = UiState()
     }

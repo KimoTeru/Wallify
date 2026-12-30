@@ -1,6 +1,9 @@
 package org.kimoteru.wallify.feature.photo.presentation.components
 
+import androidx.paging.PagingData
 import com.arkivanov.decompose.ComponentContext
+import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.presentation.base.BaseDefaultComponent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
@@ -21,6 +24,8 @@ class DefaultPhotoComponent(
     PhotoComponent {
 
     override val logic: PhotoLogic = retainedLogic { get<PhotoLogic> { parametersOf(photoId) } }
+
+    override val collections: Flow<PagingData<PhotoCollection>> = logic.collections
 
     override fun obtainNavigateEvent(event: PhotoNavigationEvent) {
         when (event) {

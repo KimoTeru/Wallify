@@ -78,24 +78,8 @@ internal class ListRemoteMediator<E : Any, T : Any>(
                 is Response.Error -> MediatorResult.Error(ResponseException(response.errorData))
 
                 is Response.Success -> {
-                    val items = response.data
-                    val now = loader.now()
-                    val isEnded = items.size < pageSize
-                    saveItems(items)
-                    listDao.putEntries(
-                        listKey = listKey,
-                        itemIds = items.map(itemId),
-                        startPosition = (page - FIRST_PAGE) * pageSize,
-                        isRefresh = isRefresh,
-                        canKeepTail = !isEnded
-                    )
-                    // After the rows: a failed save must not mark the list fresh. A source reloaded by the rows may
-                    // read the old flag for a moment; nextPage() reads the new one, so no request goes out.
-                    if (isRefresh) {
-                        listDao.upsertState(ListStateEntity(listKey, updatedAtEpochMillis = now, isEnded = isEnded))
-                    } else if (isEnded) {
-                        listDao.setEnded(listKey, isEnded = true)
-                    }
+                    val isEnded = response.data.size < pageSize
+                    savePage(response.data, startPosition = (page - FIRST_PAGE) * pageSize, isRefresh, isEnded)
                     MediatorResult.Success(endOfPaginationReached = isEnded)
                 }
             }
@@ -103,6 +87,32 @@ internal class ListRemoteMediator<E : Any, T : Any>(
             throw cancellation
         } catch (exception: Exception) {
             MediatorResult.Error(exception)
+        }
+    }
+
+    /**
+     * Saves the answered page in one transaction: its items, their places, the tail after a refresh and the state of
+     * the list. A list on screen reloads once, and a failed write leaves no half of a page.
+     */
+    private suspend fun savePage(
+        items: List<T>,
+        startPosition: Int,
+        isRefresh: Boolean,
+        isEnded: Boolean
+    ) = loader.transaction.run {
+        saveItems(items)
+        listDao.putEntries(
+            listKey = listKey,
+            itemIds = items.map(itemId),
+            startPosition = startPosition,
+            isRefresh = isRefresh,
+            canKeepTail = !isEnded
+        )
+        // After the rows: putEntries reads the old state to see whether the list was made stale.
+        if (isRefresh) {
+            listDao.upsertState(ListStateEntity(listKey, updatedAtEpochMillis = loader.now(), isEnded = isEnded))
+        } else if (isEnded) {
+            listDao.setEnded(listKey, isEnded = true)
         }
     }
 

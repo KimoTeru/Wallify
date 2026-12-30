@@ -183,8 +183,8 @@ class CollectionLogicsTest {
     @Test
     fun deletedCollectionLeavesTheScreen() = runTest(dispatcher) {
         val logic = createLogic()
-        var backs = 0
-        backgroundScope.launch { logic.navigateBack.collectLatest { backs++ } }
+        val events = mutableListOf<CollectionNavigationEvent>()
+        backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
         logic.obtainUiEvent(CollectionContract.UiEvent.ShowDelete)
         logic.obtainUiEvent(CollectionContract.UiEvent.Delete)
@@ -192,27 +192,27 @@ class CollectionLogicsTest {
 
         assertEquals(listOf("7"), collectionRepository.deleted)
         assertFalse(logic.uiState.value.isDeleteVisible)
-        assertEquals(1, backs)
+        assertEquals(listOf<CollectionNavigationEvent>(CollectionNavigationEvent.Close), events)
     }
 
     @Test
     fun failedRemovalKeepsTheScreenAndIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
-        collectionRepository.deleteAnswer = Response.Error(FAILURE)
+        collectionRepository.deleteAnswer = { Response.Error(FAILURE) }
         val logic = createLogic()
-        var backs = 0
-        backgroundScope.launch { logic.navigateBack.collectLatest { backs++ } }
+        val events = mutableListOf<CollectionNavigationEvent>()
+        backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
         logic.obtainUiEvent(CollectionContract.UiEvent.Delete)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
-        assertEquals(0, backs)
+        assertTrue(events.isEmpty())
         assertFalse(logic.uiState.value.isDeleting)
 
         collectionRepository.deleteAnswer = null
         repeat()
         runCurrent()
 
-        assertEquals(1, backs)
+        assertEquals(listOf<CollectionNavigationEvent>(CollectionNavigationEvent.Close), events)
     }
 
     @Test

@@ -3,6 +3,7 @@ package org.kimoteru.wallify.feature.root.presentation.components
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.navigate
 import com.arkivanov.decompose.value.Value
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationDefaultComponentCore
@@ -87,80 +88,97 @@ class DefaultRootGraphComponent(
         componentContext: ComponentContext
     ): RootGraphComponent.Child {
         return when (config) {
-            is Config.Splash -> RootGraphComponent.Child.Splash(
-                DefaultSplashComponent(
-                    componentContext = componentContext,
-                    navigateNext = { logic.onSplashFinished() }
-                )
-            )
-
-            is Config.Main -> RootGraphComponent.Child.Main(
-                DefaultMainGraphComponent(
-                    componentContext = componentContext,
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
-                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
-                    openProfile = { username -> navigate(Config.Profile(username)) },
-                    openDownloads = { navigate(Config.Downloads) }
-                )
-            )
-
-            is Config.Search -> RootGraphComponent.Child.Search(
-                DefaultFeedComponent(
-                    componentContext = componentContext,
-                    initialQuery = config.query,
-                    navigateBack = { onBackClicked() },
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
-                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
-                    openProfile = { username -> navigate(Config.Profile(username)) }
-                )
-            )
-
-            is Config.Photo -> RootGraphComponent.Child.Photo(
-                photoId = config.photoId,
-                component = DefaultPhotoComponent(
-                    componentContext = componentContext,
-                    photoId = config.photoId,
-                    navigateBack = { onBackClicked() },
-                    openProfile = { username -> navigate(Config.Profile(username)) },
-                    openSearch = { query -> navigate(Config.Search(query)) },
-                    openDownloads = { navigate(Config.Downloads) }
-                )
-            )
-
-            is Config.Downloads -> RootGraphComponent.Child.Downloads(
-                DefaultDownloadsComponent(
-                    componentContext = componentContext,
-                    navigateBack = { onBackClicked() },
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) }
-                )
-            )
-
-            is Config.Profile -> RootGraphComponent.Child.Profile(
-                DefaultProfileComponent(
-                    componentContext = componentContext,
-                    target = ProfileTarget.Username(config.username),
-                    navigateBack = { onBackClicked() },
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
-                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) }
-                )
-            )
-
-            is Config.Collection -> RootGraphComponent.Child.Collection(
-                DefaultCollectionComponent(
-                    componentContext = componentContext,
-                    collectionId = config.collectionId,
-                    navigateBack = { onBackClicked() },
-                    openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
-                    openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
-                    openProfile = { username -> navigate(Config.Profile(username)) }
-                )
-            )
-
-            is Config.Auth -> RootGraphComponent.Child.Auth(
-                DefaultAuthComponent(componentContext = componentContext)
-            )
+            is Config.Splash -> splashChild(componentContext)
+            is Config.Main -> mainChild(componentContext)
+            is Config.Search -> searchChild(config, componentContext)
+            is Config.Photo -> photoChild(config, componentContext)
+            is Config.Downloads -> downloadsChild(componentContext)
+            is Config.Profile -> profileChild(config, componentContext)
+            is Config.Collection -> collectionChild(config, componentContext)
+            is Config.Auth -> authChild(componentContext)
         }
     }
+
+    /** The first screen, which tells the logic when it is over. */
+    private fun splashChild(context: ComponentContext) = RootGraphComponent.Child.Splash(
+        DefaultSplashComponent(componentContext = context, navigateNext = { logic.onSplashFinished() })
+    )
+
+    /** The tabs of the signed-in user. */
+    private fun mainChild(context: ComponentContext) = RootGraphComponent.Child.Main(
+        DefaultMainGraphComponent(
+            componentContext = context,
+            openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+            openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+            openProfile = { username -> navigate(Config.Profile(username)) },
+            openDownloads = { navigate(Config.Downloads) }
+        )
+    )
+
+    /** The search by a tag of a photo. */
+    private fun searchChild(config: Config.Search, context: ComponentContext) = RootGraphComponent.Child.Search(
+        DefaultFeedComponent(
+            componentContext = context,
+            initialQuery = config.query,
+            navigateBack = { onBackClicked() },
+            openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+            openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+            openProfile = { username -> navigate(Config.Profile(username)) }
+        )
+    )
+
+    /** One photo over the screen it was opened from. */
+    private fun photoChild(config: Config.Photo, context: ComponentContext) = RootGraphComponent.Child.Photo(
+        photoId = config.photoId,
+        component = DefaultPhotoComponent(
+            componentContext = context,
+            photoId = config.photoId,
+            navigateBack = { onBackClicked() },
+            openProfile = { username -> navigate(Config.Profile(username)) },
+            openSearch = { query -> navigate(Config.Search(query)) },
+            openDownloads = { navigate(Config.Downloads) }
+        )
+    )
+
+    /** The list of the downloads. */
+    private fun downloadsChild(context: ComponentContext) = RootGraphComponent.Child.Downloads(
+        DefaultDownloadsComponent(
+            componentContext = context,
+            navigateBack = { onBackClicked() },
+            openPhoto = { photoId -> navigate(Config.Photo(photoId)) }
+        )
+    )
+
+    /** The profile of a user over the screen it was opened from. */
+    private fun profileChild(config: Config.Profile, context: ComponentContext) = RootGraphComponent.Child.Profile(
+        DefaultProfileComponent(
+            componentContext = context,
+            target = ProfileTarget.Username(config.username),
+            navigateBack = { onBackClicked() },
+            openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+            openCollection = { collectionId -> navigate(Config.Collection(collectionId)) }
+        )
+    )
+
+    /** One collection over the screen it was opened from. */
+    private fun collectionChild(config: Config.Collection, context: ComponentContext) =
+        RootGraphComponent.Child.Collection(
+            DefaultCollectionComponent(
+                componentContext = context,
+                collectionId = config.collectionId,
+                navigateBack = { onBackClicked() },
+                // By its own config: "back" would close whatever was opened while the backend answered.
+                close = { navigation.navigate { configs -> configs - config } },
+                openPhoto = { photoId -> navigate(Config.Photo(photoId)) },
+                openCollection = { collectionId -> navigate(Config.Collection(collectionId)) },
+                openProfile = { username -> navigate(Config.Profile(username)) }
+            )
+        )
+
+    /** The sign-in, shown while there is no session. */
+    private fun authChild(context: ComponentContext) = RootGraphComponent.Child.Auth(
+        DefaultAuthComponent(componentContext = context)
+    )
 
     @Serializable
     sealed interface Config : BaseNavigationConfig {

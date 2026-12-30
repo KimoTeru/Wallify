@@ -290,6 +290,7 @@ Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions
   uses the shared `CoroutineScope` from Koin.
 - A change on the backend together with its write to the database runs in the scope of the app, the screen only waits
   for it: a screen closed in between would cancel the write, and the database would keep what the backend no longer has.
+  In `core:data` this is `AccountChanges.await`: the end of the session cancels such changes before the data is erased.
 - In `catch (error: Exception)` inside `suspend` code, rethrow `CancellationException` (`responseOf`, `executeRequest`
   already do this).
 - Public state is a `StateFlow` (read-only), the `MutableStateFlow` is hidden. Do not write the pair "private

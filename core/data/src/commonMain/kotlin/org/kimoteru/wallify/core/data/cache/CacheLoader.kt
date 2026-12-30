@@ -19,7 +19,9 @@ import kotlin.time.Duration
 class CacheLoader(
     internal val listDao: ListDao,
     private val budget: RequestBudget,
-    private val time: TimeProvider
+    private val time: TimeProvider,
+    /** Joins the writes of one page of a list. */
+    internal val transaction: CacheTransaction
 ) {
 
     fun now(): Long = time.nowEpochMillis()
@@ -98,7 +100,8 @@ internal suspend fun ignoringFailure(block: suspend () -> Unit) {
  * the list is dropped, but the first rows are replaced in place, so the list on screen is never empty in between.
  * Rows that already hold the same ids are not written: any write invalidates every list on screen, and a list that
  * reloads loses its scroll position. A refresh that brings the same whole page ([canKeepTail]: a short one is the end
- * of the list) found nothing new, so the tail stays: its pages cost a request each.
+ * of the list) found nothing new, so the tail stays: its pages cost a request each. Not so for a list made stale (it
+ * has no state row): something changed in it, maybe further than the first page.
  */
 internal suspend fun ListDao.putEntries(
     listKey: String,
@@ -115,6 +118,8 @@ internal suspend fun ListDao.putEntries(
             }
         )
     }
-    val isTailOld = isNew || !canKeepTail
-    if (isRefresh && isTailOld) deleteEntriesFrom(listKey = listKey, fromPosition = startPosition + itemIds.size)
+    if (isRefresh) {
+        val isTailKept = !isNew && canKeepTail && getUpdatedAt(listKey) != null
+        if (!isTailKept) deleteEntriesFrom(listKey = listKey, fromPosition = startPosition + itemIds.size)
+    }
 }

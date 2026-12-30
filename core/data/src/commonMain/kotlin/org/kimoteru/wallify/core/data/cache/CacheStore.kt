@@ -169,19 +169,19 @@ class CacheStore(
     /** Saves a short list loaded in one request under [listKey], replacing what that list held. */
     suspend fun saveCollectionList(listKey: String, collections: List<PhotoCollection>) {
         saveCollections(collections)
+        // Like ListRemoteMediator: a short list is the whole list, a full one may continue on the next page, and the
+        // pages after it that the profile has saved stay while the first one is the same.
+        val isEnded = collections.size < DEFAULT_PAGE_SIZE
+
         listDao.putEntries(
             listKey = listKey,
             itemIds = collections.map { it.id },
             startPosition = 0,
-            isRefresh = true
+            isRefresh = true,
+            canKeepTail = !isEnded
         )
-        // Like ListRemoteMediator: a short list is the whole list, a full one may continue on the next page.
         listDao.upsertState(
-            ListStateEntity(
-                listKey = listKey,
-                updatedAtEpochMillis = time.nowEpochMillis(),
-                isEnded = collections.size < DEFAULT_PAGE_SIZE
-            )
+            ListStateEntity(listKey = listKey, updatedAtEpochMillis = time.nowEpochMillis(), isEnded = isEnded)
         )
     }
 

@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.data.cache.CacheLoader
 import org.kimoteru.wallify.core.data.cache.CacheStore
 import org.kimoteru.wallify.core.data.cache.RequestBudget
+import org.kimoteru.wallify.core.data.cache.RoomCacheTransaction
 import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
 import org.kimoteru.wallify.core.database.AppDatabase
 import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
@@ -33,7 +34,12 @@ internal class CacheTestEnvironment(dispatcher: CoroutineDispatcher? = null) {
         .build()
     val time = FakeTimeProvider(now = 1_000_000L)
     val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
-    val loader = CacheLoader(listDao = database.listDao(), budget = budget, time = time)
+    val loader = CacheLoader(
+        listDao = database.listDao(),
+        budget = budget,
+        time = time,
+        transaction = RoomCacheTransaction(database)
+    )
     val store = CacheStore(
         photoDao = database.photoDao(),
         userDao = database.userDao(),

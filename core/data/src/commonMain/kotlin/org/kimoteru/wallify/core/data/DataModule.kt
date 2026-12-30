@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.data.cache.CacheDatabaseCleaner
 import org.kimoteru.wallify.core.data.download.FileDownloader
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.data.session.SessionDataCleaner
 import org.kimoteru.wallify.core.data.session.SessionExpiryHandler
 import org.kimoteru.wallify.core.data.session.SessionHeadersSynchronizer
@@ -74,6 +75,7 @@ class DataModule {
         userRepository: UserRepository,
         requestStatsRepository: RequestStatsRepository,
         imageCacheManager: ImageCacheManager,
+        changes: AccountChanges,
         scope: CoroutineScope
     ): SessionDataCleaner = SessionDataCleaner(
         session = session,
@@ -83,6 +85,7 @@ class DataModule {
         userRepository = userRepository,
         requestStatsRepository = requestStatsRepository,
         imageCacheManager = imageCacheManager,
+        changes = changes,
         scope = scope
     ).also { it.start() }
 

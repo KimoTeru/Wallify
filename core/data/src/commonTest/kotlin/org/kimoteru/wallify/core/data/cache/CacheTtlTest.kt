@@ -21,7 +21,8 @@ class CacheTtlTest {
     private val cacheLoader = CacheLoader(
         listDao = listDao,
         budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time),
-        time = time
+        time = time,
+        transaction = { it() }
     )
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())

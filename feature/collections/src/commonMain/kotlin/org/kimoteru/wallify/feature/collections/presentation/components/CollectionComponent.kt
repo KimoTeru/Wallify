@@ -179,16 +179,22 @@ class CollectionLogic(
         }
     }
 
+    /** Asks to remove the collection, unless it is already being removed. */
     private fun delete() {
         updateIsDeleteVisible(false)
-        if (uiState.value.isDeleting) return
+        val isIdle = !uiState.value.isDeleting
 
+        if (isIdle) sendDelete()
+    }
+
+    /** Removes the collection and closes exactly its screen: another one may lie over it by the time of the answer. */
+    private fun sendDelete() {
         coroutineScope.launch {
             updateIsDeleting(true)
 
             handleResponse<Unit, CollectionApiError>(
                 request = { collectionRepository.deleteCollection(collectionId) },
-                onSuccess = { navigateBack() },
+                onSuccess = { navigate(CollectionNavigationEvent.Close) },
                 onRetry = { delete() }
             )
 
@@ -269,6 +275,9 @@ class CollectionLogic(
 }
 
 sealed interface CollectionNavigationEvent : BaseNavigationEvent {
+    /** The collection is gone: its screen leaves, wherever it lies in the stack. */
+    data object Close : CollectionNavigationEvent
+
     data class OpenPhoto(val photoId: String) : CollectionNavigationEvent
     data class OpenCollection(val collectionId: String) : CollectionNavigationEvent
     data class OpenProfile(val username: String) : CollectionNavigationEvent

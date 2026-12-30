@@ -43,7 +43,9 @@ class FakeCollectionRepository(
     val collection = MutableStateFlow<Resource<PhotoCollection>?>(null)
     val related = MutableStateFlow<Resource<List<PhotoCollection>>?>(null)
     var saveAnswer: (suspend () -> Response<PhotoCollection>)? = null
-    var deleteAnswer: Response<Unit>? = null
+
+    /** Answers a removal instead of the fake: a failure, or an answer the test holds back. */
+    var deleteAnswer: (suspend () -> Response<Unit>)? = null
     var response: (suspend () -> Response<CollectionPhotoChange>)? = null
 
     var relatedRequests = 0
@@ -121,7 +123,7 @@ class FakeCollectionRepository(
 
     override suspend fun deleteCollection(id: String): Response<Unit> {
         deleted += id
-        deleteAnswer?.let { return it }
+        deleteAnswer?.let { return it() }
 
         stored.update { collections -> collections.filter { it.id != id } }
         return Response.Success(Unit)

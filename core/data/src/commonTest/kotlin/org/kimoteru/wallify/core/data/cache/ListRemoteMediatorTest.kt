@@ -23,7 +23,7 @@ class ListRemoteMediatorTest {
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000L)
     private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
-    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time)
+    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time, transaction = { it() })
     private val savedItems = mutableListOf<String>()
     private val requestedPages = mutableListOf<Int>()
     private var backend: List<String> = emptyList()
@@ -138,6 +138,19 @@ class ListRemoteMediatorTest {
         mediator.load(LoadType.REFRESH, state)
 
         assertEquals(listOf("new", "a"), listDao.itemIds(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh of an invalidated list drops the old tail behind the same first page`() = runTest {
+        backend = listOf("a", "b", "c", "d")
+        mediator.load(LoadType.REFRESH, state)
+        append()
+        backend = listOf("a", "b", "d")
+        listDao.deleteStatesByPrefix(LIST_KEY)
+
+        mediator.load(LoadType.REFRESH, state)
+
+        assertEquals(listOf("a", "b"), listDao.itemIds(LIST_KEY))
     }
 
     @Test

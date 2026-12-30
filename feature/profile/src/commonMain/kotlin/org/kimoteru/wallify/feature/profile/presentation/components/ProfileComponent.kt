@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -24,6 +25,7 @@ import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.stats.Statistics
+import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
@@ -76,9 +78,10 @@ class ProfileLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
+    /** The login the profile is asked for: the own one follows a change of it. */
     private val username: Flow<String> = when (target) {
         is ProfileTarget.CurrentUser -> userRepository.currentUser.filterNotNull().mapDistinctBy { it.username }
-        is ProfileTarget.Username -> flowOf(target.username)
+        is ProfileTarget.Username -> followedUsername(target.username)
     }
 
     /** Every change builds the photo list again, which loads it from the backend if it was made stale. */
@@ -166,6 +169,17 @@ class ProfileLogic(
         }
     }
 
+    /**
+     * [openedAs], until the shown user turns out to be the signed-in one: then their current login, so the own profile
+     * opened from a photo survives a new one.
+     */
+    private fun followedUsername(openedAs: String): Flow<String> = combine(
+        userRepository.currentUser,
+        uiState.mapDistinctBy { state -> state.user?.id }
+    ) { current, shownId ->
+        current?.username?.takeIf { current.id == shownId } ?: openedAs
+    }.distinctUntilChanged()
+
     /** The own profile opens with the saved signed-in user, so it is never empty while the backend answers. */
     private fun showSavedUser() {
         val saved = userRepository.currentUser.value.takeIf { target is ProfileTarget.CurrentUser } ?: return
@@ -204,8 +218,18 @@ class ProfileLogic(
         val state = uiState.value
         val form = state.editForm ?: return
         val user = state.user ?: return
-        if (state.isSaving || !form.isValid) return
+        val isBlocked = state.isSaving || !form.isValid
 
+        when {
+            isBlocked -> Unit
+            // Nothing to save: the request would cost one of the few of the hour.
+            form.changesTo(user) == UpdateUserParams() -> updateEditForm(null)
+            else -> sendEdit(form, user)
+        }
+    }
+
+    /** Sends what the form has changed in [user] and closes the form on success. */
+    private fun sendEdit(form: EditForm, user: User) {
         coroutineScope.launch {
             updateIsSaving(true)
 

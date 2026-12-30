@@ -1,5 +1,7 @@
 package org.kimoteru.wallify.feature.photo.presentation.components
 
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -10,8 +12,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
@@ -20,6 +25,7 @@ import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.collection.CollectionPhotoChange
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoExif
@@ -67,7 +73,10 @@ class PhotoLogicTest {
     private val intentNavigator = FakeIntentNavigator()
     private val notifierManager = FakeNotifierManager()
     private val photoRepository = FakePhotoRepository(photos = listOf(photo()))
-    private val userRepository = FakeUserRepository()
+
+    /** The collections of the signed-in user, as the backend has them. */
+    private val ownCollections = MutableStateFlow<List<PhotoCollection>>(emptyList())
+    private val userRepository = FakeUserRepository(savedCollections = ownCollections)
     private val collectionRepository = FakeCollectionRepository(
         collections = listOf(collection(id = "1"), collection(id = "7")),
         photos = listOf(photo())
@@ -136,24 +145,34 @@ class PhotoLogicTest {
 
     @Test
     fun collectionsAppearWhenTheUserIsReadAfterTheScreenOpened() = runTest(dispatcher) {
-        userRepository.collections.value = Resource.Success(listOf(collection(id = "1")))
-        val logic = createLogic()
-        assertTrue(logic.uiState.value.collections.isEmpty())
+        ownCollections.value = listOf(collection(id = "1", user = user()))
+        val shown = shownCollections(createLogic())
+        assertTrue(shown().isEmpty())
 
         userRepository.currentUser.value = user()
 
-        assertEquals(listOf("1"), logic.uiState.value.collections.map { it.id })
+        assertEquals(listOf("1"), shown())
     }
 
     @Test
     fun collectionsAreGoneWithTheUser() = runTest(dispatcher) {
-        userRepository.collections.value = Resource.Success(listOf(collection(id = "1")))
+        ownCollections.value = listOf(collection(id = "1", user = user()))
         userRepository.currentUser.value = user()
-        val logic = createLogic()
+        val shown = shownCollections(createLogic())
 
         userRepository.currentUser.value = null
 
-        assertTrue(logic.uiState.value.collections.isEmpty())
+        assertTrue(shown().isEmpty())
+    }
+
+    /** The ids of the collections the panel lists, the way Compose would get them. */
+    private fun TestScope.shownCollections(logic: PhotoLogic): () -> List<String> {
+        val presenter = object : PagingDataPresenter<PhotoCollection>(mainContext = dispatcher) {
+            override suspend fun presentPagingDataEvent(event: PagingDataEvent<PhotoCollection>) = Unit
+        }
+        backgroundScope.launch { logic.collections.collectLatest { data -> presenter.collectFrom(data) } }
+
+        return { presenter.snapshot().items.map { collection -> collection.id } }
     }
 
     @Test
@@ -529,7 +548,8 @@ class PhotoLogicTest {
     private companion object {
         const val MINUTE_MILLIS = 60_000L
         val OnLock = WallpaperPlacement(
-            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.25f, top = 0f, right = 0.5f, bottom = 1f))
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.25f, top = 0f, right = 0.5f, bottom = 1f)),
+            screenRatio = 0.5f
         )
 
         val FAILURE = ResponseError(message = "down", code = 500)

@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.data.cache.CacheDatabaseCleaner
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
@@ -94,6 +95,7 @@ class DataModuleTest {
             userRepository = FakeUserRepository(currentUser = SampleData.currentUser),
             requestStatsRepository = FakeRequestStatsRepository(SampleData.requestStats),
             imageCacheManager = images,
+            changes = AccountChanges(backgroundScope),
             scope = backgroundScope
         )
 

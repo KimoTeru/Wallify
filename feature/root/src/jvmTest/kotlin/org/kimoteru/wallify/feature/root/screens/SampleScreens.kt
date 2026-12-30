@@ -97,12 +97,13 @@ internal object SampleScreens {
     @Composable
     fun Photo(wallpaper: PhotoContract.WallpaperUi? = null) = PhotoUi(
         component = object : PhotoComponent {
+            override val collections = loaded(collection("1", LONG_NAME), collection("2", "Sky"))
+
             @Composable
             override fun getUiState() = PhotoContract.UiState(
                 photo = photo(),
                 image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
                 author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
-                collections = listOf(collection("1", LONG_NAME), collection("2", "Sky")),
                 wallpaper = wallpaper,
                 isLoading = false
             )

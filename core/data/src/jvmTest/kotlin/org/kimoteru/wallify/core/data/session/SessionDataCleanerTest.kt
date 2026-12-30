@@ -9,9 +9,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -132,6 +134,27 @@ class SessionDataCleanerTest {
         assertWiped()
     }
 
+    @Test
+    fun changeAnsweredAfterSignOutIsNotSaved() = runTest(dispatcher) {
+        val changes = AccountChanges(backgroundScope)
+        val answer = CompletableDeferred<Unit>()
+        cleaner(backgroundScope, changes = changes).start()
+        val screen = launch {
+            changes.await(dispatcher) {
+                answer.await()
+                cache.store.savePhoto(photo("lake"))
+            }
+        }
+
+        session.clear()
+        runCurrent()
+        answer.complete(Unit)
+        runCurrent()
+
+        assertNull(cache.database.photoDao().get("lake"))
+        assertTrue(screen.isCancelled)
+    }
+
     /** The list keeps the photo from being pruned at the start as one that nothing shows. */
     private suspend fun saveData() {
         cache.store.savePhotoList(listKey = "photos:test", photos = listOf(photo("lake")))
@@ -148,7 +171,11 @@ class SessionDataCleanerTest {
         assertEquals(RequestStats(rateLimit = SampleData.requestStats.rateLimit), requestStatsRepository.stats.value)
     }
 
-    private fun cleaner(scope: CoroutineScope, images: ImageCacheManager = imageCacheManager) = SessionDataCleaner(
+    private fun cleaner(
+        scope: CoroutineScope,
+        images: ImageCacheManager = imageCacheManager,
+        changes: AccountChanges = AccountChanges(scope)
+    ) = SessionDataCleaner(
         session = session,
         databaseCleaner = CacheDatabaseCleaner(
             listDao = cache.database.listDao(),
@@ -164,6 +191,7 @@ class SessionDataCleanerTest {
         userRepository = userRepository,
         requestStatsRepository = requestStatsRepository,
         imageCacheManager = images,
+        changes = changes,
         scope = scope
     )
 }

@@ -1,6 +1,8 @@
 package org.kimoteru.wallify.feature.photo.presentation.components
 
+import androidx.paging.PagingData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -21,7 +23,6 @@ import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.getOrNull
 import org.kimoteru.wallify.core.common.response.onError
-import org.kimoteru.wallify.core.common.response.successData
 import org.kimoteru.wallify.core.domain.repository.CollectionRepository
 import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.PhotoRepository
@@ -46,6 +47,7 @@ import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.errors.CollectionApiError
 import org.kimoteru.wallify.core.presentation.errors.PhotoApiError
+import org.kimoteru.wallify.core.presentation.paging.cachedForScreen
 import org.kimoteru.wallify.core.presentation.photo.aspectRatioOrNull
 import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.forScreen
@@ -66,7 +68,11 @@ import org.koin.core.annotation.InjectedParam
 /** Proportions of a photo the backend sent no size for. */
 private const val SQUARE_RATIO = 1f
 
-interface PhotoComponent : BaseComponent<UiState, UiEvent>
+/** What the photo screen asks of its component. */
+interface PhotoComponent : BaseComponent<UiState, UiEvent> {
+    /** The collections of the signed-in user, page by page: the panel puts the photo into them. */
+    val collections: Flow<PagingData<PhotoCollection>>
+}
 
 /**
  * Loads the whole photo and the signed-in user's collections independently, so a failing extra never hides the photo.
@@ -94,6 +100,21 @@ class PhotoLogic(
 
     /** Every change follows the photo in the database again, and the backend is asked again (a retry). */
     private val photoReloadKey = MutableStateFlow(0)
+
+    /**
+     * The same paged list the profile shows, asked for only while the panel is on screen. The user may still be read
+     * from the database when the screen opens (the app restored on a photo), so the list follows it.
+     */
+    val collections: Flow<PagingData<PhotoCollection>> = userRepository.currentUser
+        .mapDistinctBy { user -> user?.username }
+        .flatMapLatest { username ->
+            if (username == null) {
+                flowOf(PagingData.empty<PhotoCollection>())
+            } else {
+                userRepository.getUserCollectionsFlow(username)
+            }
+        }
+        .cachedForScreen(coroutineScope)
 
     override fun onCreate() {
         coroutineScope.launch {
@@ -145,20 +166,6 @@ class PhotoLogic(
                     .mapNotNull { state -> state.photo }
                     .distinctUntilChangedBy { photo -> photo.urls.raw }
                     .collectLatest { photo -> updateOriginalSize(photoRepository.getOriginalSize(photo).getOrNull()) }
-            }
-
-            // The user may still be read from the database when the screen opens (the app restored on a photo).
-            launch {
-                userRepository.currentUser
-                    .mapDistinctBy { user -> user?.username }
-                    .flatMapLatest { username ->
-                        if (username == null) {
-                            flowOf(emptyList<PhotoCollection>())
-                        } else {
-                            userRepository.getUserCollectionListFlow(username).successData()
-                        }
-                    }
-                    .collect { collections -> updateCollections(collections) }
             }
 
             launch {
@@ -353,10 +360,6 @@ class PhotoLogic(
                 memberCollectionIds = photo.currentUserCollectionIds.toSet()
             )
         }
-    }
-
-    private fun updateCollections(collections: List<PhotoCollection>) {
-        uiState.update { it.copy(collections = collections) }
     }
 
     private fun updateCurrentUserId(userId: String?) {

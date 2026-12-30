@@ -56,6 +56,37 @@ class CacheStoreCollectionListTest {
         assertEquals(DEFAULT_PAGE_SIZE, listDao.countEntries(LIST_KEY))
     }
 
+    @Test
+    fun `refresh with the same first page keeps the pages saved after it`() = runTest {
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+        saveNextPage()
+
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+
+        assertEquals(DEFAULT_PAGE_SIZE + 1, listDao.countEntries(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh of an invalidated list drops the pages saved after the first`() = runTest {
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+        saveNextPage()
+        listDao.deleteStatesByPrefix(LIST_KEY)
+
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+
+        assertEquals(DEFAULT_PAGE_SIZE, listDao.countEntries(LIST_KEY))
+    }
+
+    /** A second page of one collection, as the profile saves it while the user scrolls. */
+    private suspend fun saveNextPage() {
+        listDao.putEntries(
+            listKey = LIST_KEY,
+            itemIds = listOf("next"),
+            startPosition = DEFAULT_PAGE_SIZE,
+            isRefresh = false
+        )
+    }
+
     private fun collections(count: Int) = List(count) { id ->
         PhotoCollection(
             id = "$id",

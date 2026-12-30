@@ -237,6 +237,7 @@ class ProfileLogicTest {
         val answer = CompletableDeferred<Response<User>>()
         userRepository.updateAnswer = { answer.await() }
         logic.obtainUiEvent(UiEvent.ShowEdit)
+        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Bio, "Hello"))
 
         logic.obtainUiEvent(UiEvent.SaveEdit)
         runCurrent()
@@ -265,6 +266,50 @@ class ProfileLogicTest {
 
         assertEquals(listOf("One", "Two"), userRepository.updates.map { it.bio })
         assertNull(logic.uiState.value.editForm)
+    }
+
+    @Test
+    fun unchangedFormClosesWithoutARequest() = runTest(dispatcher) {
+        val logic = createOwnLogic()
+        logic.obtainUiEvent(UiEvent.ShowEdit)
+
+        logic.obtainUiEvent(UiEvent.SaveEdit)
+        runCurrent()
+
+        assertTrue(userRepository.updates.isEmpty())
+        assertNull(logic.uiState.value.editForm)
+    }
+
+    @Test
+    fun ownProfileOpenedFromAPhotoFollowsANewUsername() = runTest(dispatcher) {
+        userRepository.currentUser.value = user()
+        userRepository.user.value = Resource.Success(user())
+        val logic = createLogic(ProfileTarget.Username("jane"))
+        backgroundScope.launch { logic.photos.collect {} }
+        runCurrent()
+
+        userRepository.user.value = Resource.Success(user(username = "janet"))
+        userRepository.currentUser.value = user(username = "janet")
+        runCurrent()
+        logic.obtainUiEvent(UiEvent.Retry)
+        runCurrent()
+
+        assertEquals("janet", logic.uiState.value.user?.username)
+        assertEquals(listOf("jane", "janet", "janet"), userRepository.userRequests)
+        assertEquals(listOf("jane", "janet"), userRepository.photoRequests)
+    }
+
+    @Test
+    fun anotherProfileKeepsItsNameWhenTheOwnOneChanges() = runTest(dispatcher) {
+        userRepository.currentUser.value = user()
+        userRepository.user.value = Resource.Success(user(id = "u2", username = "kim"))
+        createLogic(ProfileTarget.Username("kim"))
+        runCurrent()
+
+        userRepository.currentUser.value = user(username = "janet")
+        runCurrent()
+
+        assertEquals(listOf("kim"), userRepository.userRequests)
     }
 
     @Test

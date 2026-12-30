@@ -10,6 +10,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -22,6 +24,7 @@ import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.remote.PhotoRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoCoordinates
@@ -55,7 +58,8 @@ class PhotoRepositoryImplTest {
             directoryProvider = CacheDirectoryProvider(),
             dispatchers = FakeAppDispatchers()
         ),
-        dispatchers = FakeAppDispatchers()
+        dispatchers = FakeAppDispatchers(),
+        changes = AccountChanges(CoroutineScope(SupervisorJob()))
     )
 
     @AfterTest

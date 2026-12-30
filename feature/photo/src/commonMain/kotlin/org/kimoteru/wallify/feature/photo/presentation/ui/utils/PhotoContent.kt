@@ -35,7 +35,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.paging.PagingData
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
@@ -51,6 +54,7 @@ import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomContent
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomGestures
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomViewport
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.presentation.photo.aroundPhotoFlight
 import org.kimoteru.wallify.core.presentation.photo.photoFlight
@@ -79,12 +83,9 @@ internal fun PhotoSheetContent(
     image: PhotoImageUi,
     uiState: UiState,
     scroll: ScrollState,
+    collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
-
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val sheetTop = windowHeight * SHEET_TOP_SHARE
     val zoomState = remember { ZoomState() }
@@ -94,31 +95,7 @@ internal fun PhotoSheetContent(
     GlassBackdrop(
         modifier = modifier.fillMaxSize(),
         backdrop = {
-            if (image.aspectRatio < 1f) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clipToBounds()
-                        .zoomViewport(zoomState)
-                ) {
-                    PhotoImage(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zoomContent(zoomState)
-                            .covering(image.aspectRatio)
-                            .photoFlight(),
-                        image = image,
-                        zoomState = zoomState,
-                        contentScale = ContentScale.Crop
-                    )
-                }
-            } else {
-                WholePhoto(
-                    image = image,
-                    zoomState = zoomState,
-                    photoPadding = PaddingValues(bottom = windowHeight - sheetTop)
-                )
-            }
+            SheetBackdrop(image = image, zoomState = zoomState, sheetHeight = windowHeight - sheetTop)
         }
     ) {
         Column(
@@ -136,25 +113,65 @@ internal fun PhotoSheetContent(
             )
 
             PhotoPanel(
-                modifier = Modifier
-                    .widthIn(max = appSize.panel.sheetMaxWidth)
-                    .fillMaxWidth()
-                    .heightIn(min = windowHeight - sheetTop)
-                    .aroundPhotoFlight()
-                    .glassSurface(
-                        level = GlassLevel.Panel,
-                        shape = RoundedCornerShape(topStart = appCorner.panel, topEnd = appCorner.panel)
-                    )
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-                    )
-                    .padding(appPadding.mediumSpecial),
+                modifier = Modifier.asSheet(minHeight = windowHeight - sheetTop),
                 photo = photo,
                 uiState = uiState,
+                collections = collections,
                 obtainEvent = obtainEvent
             )
         }
     }
+}
+
+/** What lies behind the sheet: an upright photo fills the window, a wide one is whole above [sheetHeight]. */
+@Composable
+private fun SheetBackdrop(
+    image: PhotoImageUi,
+    zoomState: ZoomState,
+    sheetHeight: Dp
+) {
+    if (image.aspectRatio < 1f) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clipToBounds()
+                .zoomViewport(zoomState)
+        ) {
+            PhotoImage(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .covering(image.aspectRatio)
+                    .zoomContent(zoomState)
+                    .photoFlight(),
+                image = image,
+                zoomState = zoomState,
+                contentScale = ContentScale.Crop
+            )
+        }
+    } else {
+        WholePhoto(image = image, zoomState = zoomState, photoPadding = PaddingValues(bottom = sheetHeight))
+    }
+}
+
+/** The glass sheet the facts lie on, at least [minHeight] high and clear of the system bars. */
+@Composable
+private fun Modifier.asSheet(minHeight: Dp): Modifier {
+    val appCorner = AppTheme.corner
+    val appPadding = AppTheme.padding
+    val appSize = AppTheme.size
+
+    return widthIn(max = appSize.panel.sheetMaxWidth)
+        .fillMaxWidth()
+        .heightIn(min = minHeight)
+        .aroundPhotoFlight()
+        .glassSurface(
+            level = GlassLevel.Panel,
+            shape = RoundedCornerShape(topStart = appCorner.panel, topEnd = appCorner.panel)
+        )
+        .windowInsetsPadding(
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+        )
+        .padding(appPadding.mediumSpecial)
 }
 
 /** A window wider than high: the whole photo beside a floating panel with its own scroll. */
@@ -165,6 +182,7 @@ internal fun PhotoBesidePanelContent(
     image: PhotoImageUi,
     uiState: UiState,
     scroll: ScrollState,
+    collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appCorner = AppTheme.corner
@@ -193,15 +211,7 @@ internal fun PhotoBesidePanelContent(
             )
         }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(photoPadding)
-                .padding(bottom = screenPadding.bottom),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            ZoomControls(modifier = Modifier.aroundPhotoFlight(), state = zoomState)
-        }
+        ZoomControlsUnderPhoto(padding = photoPadding, bottomPadding = screenPadding.bottom, zoomState = zoomState)
 
         PhotoPanel(
             modifier = Modifier
@@ -214,8 +224,27 @@ internal fun PhotoBesidePanelContent(
                 .padding(appPadding.mediumSpecial),
             photo = photo,
             uiState = uiState,
+            collections = collections,
             obtainEvent = obtainEvent
         )
+    }
+}
+
+/** The zoom buttons at the bottom of the place the photo has beside the panel. */
+@Composable
+private fun ZoomControlsUnderPhoto(
+    padding: PaddingValues,
+    bottomPadding: Dp,
+    zoomState: ZoomState
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(bottom = bottomPadding),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        ZoomControls(modifier = Modifier.aroundPhotoFlight(), state = zoomState)
     }
 }
 
@@ -225,6 +254,7 @@ private fun PhotoPanel(
     modifier: Modifier = Modifier,
     photo: Photo?,
     uiState: UiState,
+    collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appCorner = AppTheme.corner
@@ -247,7 +277,7 @@ private fun PhotoPanel(
         } else {
             PhotoSummary(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
 
-            PhotoDetails(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
+            PhotoDetails(photo = photo, uiState = uiState, collections = collections, obtainEvent = obtainEvent)
         }
     }
 }

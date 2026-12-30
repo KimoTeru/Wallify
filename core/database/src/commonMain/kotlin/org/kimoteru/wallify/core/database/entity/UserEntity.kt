@@ -1,5 +1,6 @@
 package org.kimoteru.wallify.core.database.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -12,11 +13,14 @@ import org.kimoteru.wallify.core.model.user.User
  */
 @Entity(
     tableName = "user",
-    indices = [Index("username"), Index("isCurrent")]
+    // Room leaves the collation out of the hash of the tables, so a saved database would keep the old column and its
+    // index. The explicit order changes nothing in SQLite's eyes and does change the hash: the cache is made anew.
+    indices = [Index("username", orders = [Index.Order.ASC]), Index("isCurrent")]
 )
 data class UserEntity(
     @PrimaryKey val id: String,
-    val username: String,
+    /** A login is one whatever its case; the column carries that rule, so the search by it can use the index. */
+    @ColumnInfo(collate = ColumnInfo.NOCASE) val username: String,
     val name: String,
     val firstName: String?,
     val lastName: String?,

@@ -20,6 +20,7 @@ import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
 import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.remote.PhotoRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.database.dao.PhotoDao
 import org.kimoteru.wallify.core.database.entity.toDomain
 import org.kimoteru.wallify.core.domain.repository.PhotoRepository
@@ -36,7 +37,8 @@ class PhotoRepositoryImpl(
     private val cacheLoader: CacheLoader,
     private val cacheStore: CacheStore,
     private val fileDownloader: FileDownloader,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val changes: AccountChanges
 ) : PhotoRepository {
 
     override fun getPhotosFlow(): Flow<PagingData<Photo>> {
@@ -128,7 +130,7 @@ class PhotoRepositoryImpl(
     override suspend fun getOriginalSize(photo: Photo): Response<Long> = fileDownloader.sizeOf(photo.urls.raw)
 
     override suspend fun updatePhoto(id: String, params: UpdatePhotoParams): Response<Photo> =
-        withContext(dispatchers.io) {
+        changes.await(dispatchers.io) {
             photoRemoteDataSource.updatePhoto(id = id, params = params)
                 .onSuccess { photo -> cacheLoader.saveQuietly { cacheStore.savePhoto(photo) } }
         }

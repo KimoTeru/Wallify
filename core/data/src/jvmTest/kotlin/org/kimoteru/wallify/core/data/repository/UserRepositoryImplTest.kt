@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
 import org.kimoteru.wallify.core.data.remote.UserRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
@@ -215,6 +216,7 @@ class UserRepositoryImplTest {
         prefs = prefs,
         dispatchers = FakeAppDispatchers(dispatcher),
         scope = backgroundScope,
+        changes = AccountChanges(backgroundScope),
         headersCollector = headers,
         session = session,
         connectivityRepository = FakeConnectivityRepository()

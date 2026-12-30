@@ -23,6 +23,8 @@ import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
  * wipe that an earlier run was stopped in. At the start it also drops what was not loaded for a long time
  * ([CacheDatabaseCleaner.pruneStale]). The settings of the app (theme, layouts, language) are not user data and
  * stay. The cached images (memory and disk of the image loader) go too, through [ImageCacheManager].
+ *
+ * The changes still on their way are stopped first ([AccountChanges]): an answer that arrives later is not written.
  */
 class SessionDataCleaner(
     private val session: SessionRepository,
@@ -32,6 +34,7 @@ class SessionDataCleaner(
     private val userRepository: UserRepository,
     private val requestStatsRepository: RequestStatsRepository,
     private val imageCacheManager: ImageCacheManager,
+    private val changes: AccountChanges,
     private val scope: CoroutineScope
 ) {
 
@@ -55,6 +58,7 @@ class SessionDataCleaner(
     }
 
     suspend fun clearAll() {
+        changes.cancel()
         userRepository.clearCurrentUser()
         attempt { databaseCleaner.clearAll() }
         attempt { downloadRepository.clear() }

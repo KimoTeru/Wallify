@@ -19,7 +19,7 @@ class RefreshableFlowTest {
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000_000L)
     private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
-    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time)
+    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time, transaction = { it() })
     private val dispatchers = FakeAppDispatchers()
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())

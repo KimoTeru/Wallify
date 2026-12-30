@@ -86,16 +86,17 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
 - `UserRepository.currentUser` is a `StateFlow` built from the `user` table (the row with `isCurrent`), so the app
   starts with the saved user while the backend has not answered.
 - Cleanup. When the session has ended (sign-out, 401 or the token removed in another way), `SessionDataCleaner` erases
-  everything of the user: every table (`CacheDatabaseCleaner`), downloaded files (`FileDownloader.clear()`), the
+  everything of the user. The changes still on their way are cancelled first (`AccountChanges`), so a late answer is not
+  written back. It erases every table (`CacheDatabaseCleaner`), downloaded files (`FileDownloader.clear()`), the
   signed-in user, request counters (`RequestStatsRepository.reset()`) and the picture cache, memory and disk of Coil
   (`ImageCacheManager` in `core:platform`). App settings (theme, layout, language) stay. Room KMP cannot do
   `clearAllTables`, so a new table must be added to `CacheDatabaseCleaner.clearAll()`.
 - Database growth. At app start `CacheDatabaseCleaner.pruneStale()` deletes what has not been loaded for longer than
   `CacheTtl.Retention`, and rows that no list refers to any more. A new table is also added to `pruneStale()`,
   otherwise it grows without limit.
-- There are no transactions around writes (Room KMP has no common `withTransaction`): the writes are arranged so that
-  an intermediate state is safe: first the elements, then the order; the start of a list is replaced in place, not
-  deleted.
+- All writes of one page of a paged list (elements, order, tail, age) are one transaction (`CacheTransaction`), so
+  the open lists reload once; the request stays outside it. Other writes have none: an intermediate state must be safe,
+  first the elements, then the order; the start of a list is replaced in place, not deleted.
 
 ## Pagination
 
@@ -116,7 +117,8 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
   `prefetchDistance`, bring back an extra request: a wide window shows almost the whole page at once, and the second
   one would go out without scrolling.
   A refresh that brought the same first page does not throw away the saved pages after it (`putEntries`): each of them
-  has already been paid for with a request.
+  has already been paid for with a request. A list marked stale (no `list_state` row) is the exception: something
+  changed in it, maybe further than the first page, so its tail goes.
 - Stale APPEND. Paging queues an APPEND even for an empty source while a REFRESH is running (after success the queue
   is executed: `RemoteMediatorAccessor`), and for a source reread between the writes of a page. It does not check that
   the request is stale, so `ListRemoteMediator` itself answers an APPEND without a request if the database has more
