@@ -45,10 +45,10 @@ fun GlassOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     val shape = RoundedCornerShape(appCorner.medium)
@@ -122,10 +122,10 @@ fun ColorSwatch(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val appBorderWidth = AppTheme.borderWidth
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
+    val appBorderWidth = AppTheme.borderWidth
 
     // The ring of the chosen one goes around the sample with a gap, and the size of the control stays the same.
     val ringColor = animateColor(if (selected) appColor.text.title else appColor.basic.transparent)

@@ -37,6 +37,7 @@ import org.kimoteru.wallify.core.model.window.WindowGeometry
  */
 object SampleData {
 
+    /** A token of a signed-in session, not a real one. */
     const val AUTH_TOKEN: String = "sample-token"
 
     /** The signed-in user: the only one whose email the service tells. */
@@ -57,6 +58,7 @@ object SampleData {
         profileUrl = "https://example.com/@jane"
     )
 
+    /** Every user the service knows, the signed-in one first. */
     val users: List<User> = listOf(
         currentUser,
         user(id = "u2", username = "kim", name = "Kim Sample", profileImage = profileImage("u2")),
@@ -64,6 +66,7 @@ object SampleData {
         user(id = "u4", username = "nobody", name = "No Body")
     )
 
+    /** Photos of every shape, the last one without anything optional. */
     val photos: List<Photo> = listOf(
         photo(
             id = "lake",
@@ -100,6 +103,7 @@ object SampleData {
         photo(id = "bare")
     )
 
+    /** Collections: a full one, a private one, one of another user and an empty one. */
     val collections: List<PhotoCollection> = listOf(
         collection(
             id = "7",
@@ -114,17 +118,20 @@ object SampleData {
         collection(id = "Y2TLaTf4YAs", title = "Empty")
     )
 
+    /** Topics of photos and one of drawings. */
     val topics: List<Topic> = listOf(
         topic("nature", title = "Nature", description = "Forests and lakes", totalPhotos = 3, coverPhoto = photos[0]),
         topic("travel", title = "Travel", totalPhotos = 2, coverPhoto = photos[4]),
         topic("drawings", title = "Drawings", isIllustration = true)
     )
 
+    /** Downloads and views of a photo or a user over a month. */
     val statistics: Statistics = Statistics(
         downloads = series(total = 1_234_567, perDay = 10),
         views = series(total = 98_765_432, perDay = 1_000)
     )
 
+    /** Requests the app has made: by endpoint, by day and against the limit. */
     val requestStats: RequestStats = RequestStats(
         total = 13,
         endpoints = listOf(
@@ -144,8 +151,13 @@ object SampleData {
         glassMode = GlassMode.Frosted,
         glass = GlassSettings(transparency = 80, blur = 20, refraction = 65, highlight = 0),
         animationSpeed = AnimationSpeed.Fast,
-        motion = MotionSettings(transitions = false, entrances = false, presses = false, parallax = false),
-        haptics = HapticSettings(strength = HapticStrength.Strong, presses = false),
+        motion = MotionSettings(
+            isEnabledTransitions = false,
+            isEnabledEntrances = false,
+            isEnabledPresses = false,
+            isEnabledParallax = false
+        ),
+        haptics = HapticSettings(strength = HapticStrength.Strong, isEnabledPresses = false),
         photoLayout = PhotoLayout.Grid,
         photoColumns = 3,
         screenLayout = ScreenLayout.Expanded,
@@ -154,14 +166,17 @@ object SampleData {
         downloadImageQuality = ImageQuality.High
     )
 
+    /** A desktop window the user has moved and resized. */
     val windowGeometry: WindowGeometry = WindowGeometry(width = 1_100f, height = 800f, x = 40f, y = 60f)
 
+    /** Avatar addresses of a sample user. */
     private fun profileImage(id: String): ProfileImage = ProfileImage(
         small = "https://images.example.com/$id/small",
         medium = "https://images.example.com/$id/medium",
         large = "https://images.example.com/$id/large"
     )
 
+    /** Thirty days of statistics with the same number each day. */
     private fun series(total: Long, perDay: Long): StatSeries {
         val values = List(30) { index ->
             val day = (index + 1).toString().padStart(2, '0')

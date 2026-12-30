@@ -30,10 +30,19 @@ enum class ResponseErrorType {
     Unknown;
 
     companion object {
+        /** HTTP status of a request the backend cannot read. */
         private const val BAD_REQUEST_CODE = 400
+
+        /** HTTP status of an action the user may not do; some backends also use it for the request limit. */
         private const val FORBIDDEN_CODE = 403
+
+        /** HTTP status of an item that does not exist. */
         private const val NOT_FOUND_CODE = 404
+
+        /** HTTP status of the exhausted request limit. */
         private const val TOO_MANY_REQUESTS_CODE = 429
+
+        /** The first status of a failure on the side of the backend. */
         private const val SERVER_ERROR_CODE = 500
 
         /** Type of an error with the HTTP status [code]; [isRateLimited] marks a 403 that means the request limit. */

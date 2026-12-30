@@ -24,9 +24,9 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `core:data` | Repository implementations, session, file downloading |
 | `core:model` | Pure `@Serializable` models |
 | `core:network` | Ktor client, `Response` wrapper of requests, API classes, request and response models with mappers into domain models, network monitoring |
-| `core:database`, `core:datastore`, `core:storage` | Room (data cache), DataStore, directory for downloaded files |
+| `core:database`, `core:datastore` | Room (data cache), DataStore |
 | `core:testing` | Repository fakes and ready data: for tests and the demo builds `benchmark` and `profile` in `androidApp`, does not get into the release (`code/testing.md` § Shared fakes and data) |
-| `core:platform` | `expect`/`actual`: dispatchers, time, language, clipboard, system link navigation, the "Share" menu (`ShareManager`), picture cache, wallpaper, saving downloaded photos, system capabilities for the window (`SystemFeatures`) |
+| `core:platform` | `expect`/`actual`: dispatchers, time, language, clipboard, system link navigation, the "Share" menu (`ShareManager`), picture cache, wallpaper, directory for downloaded files, saving downloaded photos, system capabilities for the window (`SystemFeatures`) |
 | `core:common` | No dependencies on other `core`: `Response`, `AppDispatchers`, pagination, extensions, flow utilities |
 
 ## Dependency graph
@@ -70,7 +70,6 @@ flowchart TB
         network["core:network"]
         database["core:database"]
         datastore["core:datastore"]
-        storage["core:storage"]
         platform["core:platform"]
     end
 
@@ -108,7 +107,6 @@ flowchart TB
     database --> model
     data --> database
     data --> datastore
-    data --> storage
     data --> platform
     platform --> model
     infra -.-> common
@@ -155,7 +153,7 @@ flowchart TB
 - In `commonMain` only multiplatform APIs: `kotlin.*`, `kotlinx.*`, Compose Multiplatform, Ktor, Room KMP, Koin. No
   `android.*`, `java.*`, `javax.*`.
 - A platform implementation is `expect`/`actual` in one module: the interface or `expect` in `commonMain`, the
-  implementations in `androidMain` and `jvmMain`. Such code is in `core:platform`, `core:storage`, `core:datastore`,
+  implementations in `androidMain` and `jvmMain`. Such code is in `core:platform`, `core:datastore`,
   `core:database`, `core:network`, `core:design-system` (app language, wide layout flag) and `core:presentation`
   (`PlatformBackHandler`). `core:common` has only `jvmMain`: the directory of the Desktop app (`appDirectory`), shared
   by the database, DataStore and downloaded files. A new platform part in another module is allowed if the module

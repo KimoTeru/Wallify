@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
+/** The sizes of icons and of particular components, a group per component. */
 data class AppSizes(
     val icon: IconSize = IconSize(),
     val bottomSheet: BottomSheetSizeSize = BottomSheetSizeSize(),
@@ -26,6 +27,7 @@ data class AppSizes(
     val window: WindowSizes = WindowSizes()
 )
 
+/** The scale of icon sizes. */
 data class IconSize(
     val smallExtra: Dp = 8.dp,
     val smallSpecial: Dp = 12.dp,
@@ -36,10 +38,12 @@ data class IconSize(
     val large: Dp = 44.dp
 )
 
+/** The handle a bottom sheet is dragged by. */
 data class BottomSheetSizeSize(
     val drag: DpSize = DpSize(36.dp, 4.dp)
 )
 
+/** The track and the thumb of a switch. */
 data class SwitchSize(
     val trackWidth: Dp = 52.dp,
     val trackHeight: Dp = 32.dp,
@@ -52,6 +56,7 @@ data class SliderSize(
     val track: Dp = 6.dp
 )
 
+/** The two sizes of a spinner and of its line. */
 data class ProgressIndicatorSize(
     val sizeMedium: Dp = 24.dp,
     val sizeLarge: Dp = 48.dp,
@@ -59,18 +64,21 @@ data class ProgressIndicatorSize(
     val strokeWidthLarge: Dp = 4.dp
 )
 
+/** The thickness of a divider and the dashes of a dashed one. */
 data class DividerSize(
     val thickness: Dp = 1.dp,
     val dashLength: Dp = 6.dp,
     val gapLength: Dp = 4.dp
 )
 
+/** The round checkbox: its size, its ring and the gap to the mark inside. */
 data class CheckboxSize(
     val size: Dp = 24.dp,
     val borderWidth: Dp = 2.dp,
     val innerPadding: Dp = borderWidth * 2
 )
 
+/** The dots of a page indicator; the current page is a longer one. */
 data class PageIndicatorSize(
     val defaultRadius: Dp = 6.dp,
     val selectedLength: Dp = defaultRadius * 2
@@ -95,6 +103,7 @@ data class SplashSize(
     val mark: DpSize = DpSize(140.dp, 94.dp)
 )
 
+/** The diameters of a user's avatar, from a pill over a photo to the profile. */
 data class AvatarSize(
     val small: Dp = 24.dp,
     val medium: Dp = 32.dp,
@@ -212,4 +221,5 @@ data class ChartSize(
     val barChartMinBarHeight: Dp = 2.dp
 )
 
+/** Sizes of the theme in the composition, read through `AppTheme.size`. */
 val LocalSizes = staticCompositionLocalOf { AppSizes() }

@@ -17,9 +17,10 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.Shader
-import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import java.io.InputStream
 import kotlin.math.roundToInt
 import kotlinx.coroutines.withContext
@@ -36,6 +37,7 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.koin.core.annotation.Singleton
 
+/** Sets the home and lock screen wallpaper through `WallpaperManager`, reading only the framed part of the photo. */
 @Singleton
 class AndroidWallpaperSetter(
     private val context: Context,
@@ -75,26 +77,27 @@ class AndroidWallpaperSetter(
 
     /** The original may have fifty megapixels: only the framed part is read, and not larger than the screen needs. */
     private fun readPart(location: String, crop: WallpaperCrop, screenRatio: Float): Bitmap =
-        checkNotNull(context.contentResolver.openInputStream(Uri.parse(location))).use { file ->
+        checkNotNull(context.contentResolver.openInputStream(location.toUri())).use { file ->
             val decoder = checkNotNull(regionDecoder(file)) { "The photo cannot be read" }
             try {
                 val screen = framedScreenSize(screenRatio)
                 val area = crop.toPixels(decoder.width, decoder.height)
                 val part = decoder.read(area, sample = crop.sampleOfPart(area, screen.x, screen.y))
-                if (crop.isPastEdge) decoder.surround(part, crop, screen) else part
+                if (crop.isPastEdge) decoder.fillAroundPart(part, crop, screen) else part
             } finally {
                 decoder.recycle()
             }
         }
 
+    /** Decodes only [area] of the photo, [sample] times smaller. */
     private fun BitmapRegionDecoder.read(area: PixelArea, sample: Int): Bitmap {
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
 
         return checkNotNull(decodeRegion(area.toRect(), options)) { "The photo cannot be read" }
     }
 
-    /** The [part] of the photo on its place, melting into the colors of its edge ([WallpaperLayer]). */
-    private fun BitmapRegionDecoder.surround(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
+    /** The [part] of the photo on its place, fading into the colors of its edge ([WallpaperLayer]). */
+    private fun BitmapRegionDecoder.fillAroundPart(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
         val width = screen.x / SURROUND_SHRINK
         val height = screen.y / SURROUND_SHRINK
         val photo = PixelArea(left = 0, top = 0, width = this.width, height = this.height)
@@ -102,34 +105,36 @@ class AndroidWallpaperSetter(
 
         val pixels = whole.pixels()
 
-        return Bitmap.createBitmap(screen.x, screen.y, Bitmap.Config.ARGB_8888).also { wallpaper ->
+        return createBitmap(screen.x, screen.y).also { wallpaper ->
             val canvas = Canvas(wallpaper)
             listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
                 val colors = pixels.layer(layer, whole.width, crop, width, height)
                 val blurred = Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
                 val fades = crop.fades(layer, screen.ratio)
-                canvas.drawMelting(blurred, Rect(0, 0, screen.x, screen.y), fades, screen)
+                canvas.drawFaded(blurred, Rect(0, 0, screen.x, screen.y), fades, screen)
             }
             val specks = Bitmap.createBitmap(grain(), GRAIN_SIDE, GRAIN_SIDE, Bitmap.Config.ARGB_8888)
             canvas.drawPaint(
                 Paint().apply { shader = BitmapShader(specks, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
             )
             val place = crop.photoPlace(screen.x, screen.y).toRect()
-            canvas.drawMelting(part, place, crop.fades(WallpaperLayer.Photo, screen.ratio), screen)
+            canvas.drawFaded(part, place, crop.fades(WallpaperLayer.Photo, screen.ratio), screen)
         }
     }
 
     /** In a layer of its own: the [fades] take away only this picture and not what is under it. */
-    private fun Canvas.drawMelting(picture: Bitmap, place: Rect, fades: List<WallpaperFade>, screen: Point) {
+    private fun Canvas.drawFaded(picture: Bitmap, place: Rect, fades: List<WallpaperFade>, screen: Point) {
         saveLayer(null, null)
         drawBitmap(picture, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         fades.forEach { fade -> drawPaint(fade.mask(screen)) }
         restore()
     }
 
+    /** The colors of the bitmap row after row, as the surround is counted on. */
     private fun Bitmap.pixels(): IntArray =
         IntArray(width * height).also { pixels -> getPixels(pixels, 0, width, 0, 0, width, height) }
 
+    /** The paint that keeps a layer where this fade leaves it and takes it away where the fade ends. */
     private fun WallpaperFade.mask(screen: Point): Paint {
         val across = if (isVertical) 0f else screen.x.toFloat()
         val along = if (isVertical) screen.y.toFloat() else 0f
@@ -143,8 +148,10 @@ class AndroidWallpaperSetter(
         }
     }
 
+    /** The same area as a rectangle of Android. */
     private fun PixelArea.toRect() = Rect(left, top, left + width, top + height)
 
+    /** A decoder of parts of the picture, `null` when the format cannot be read by parts. */
     private fun regionDecoder(file: InputStream): BitmapRegionDecoder? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             BitmapRegionDecoder.newInstance(file)
@@ -175,6 +182,7 @@ class AndroidWallpaperSetter(
         context.resources.displayMetrics.run { Point(widthPixels, heightPixels) }
     }
 
+    /** The flags `WallpaperManager` takes for these screens. */
     private fun List<WallpaperScreen>.flags(): Int = fold(0) { flags, screen ->
         flags or when (screen) {
             WallpaperScreen.Home -> WallpaperManager.FLAG_SYSTEM

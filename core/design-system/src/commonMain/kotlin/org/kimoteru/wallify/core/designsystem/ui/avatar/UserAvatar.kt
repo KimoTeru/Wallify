@@ -19,7 +19,11 @@ import org.kimoteru.wallify.core.designsystem.ui.image.CachedAsyncImage
 
 /** Shares of the avatar: the letters are half of it, and a wide pair (`WM`) gets smaller to stay inside the circle. */
 private const val LETTERS = 0.5f
+
+/** The letters are never smaller than this share of the circle. */
 private const val SMALLEST_LETTERS = 0.25f
+
+/** The share of the circle the initials may take in width. */
 private const val WIDEST_INITIALS = 0.7f
 
 /**

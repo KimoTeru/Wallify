@@ -37,14 +37,14 @@ class ListPageTransactionTest {
     }
 
     private fun mediator(itemId: (Photo) -> String) = ListRemoteMediator<Int, Photo>(
-        listKey = "test:list",
-        ttl = 5.minutes,
+        entry = CacheEntry("test:list", 5.minutes),
         loader = environment.loader,
         dispatchers = FakeAppDispatchers(),
-        listDao = environment.database.listDao(),
-        fetch = { _, _ -> Response.Success(listOf(photo())) },
-        itemId = itemId,
-        saveItems = environment.store::savePhotoSummaries
+        source = PageSource(
+            fetch = { _, _ -> Response.Success(listOf(photo())) },
+            itemId = itemId,
+            save = environment.store::savePhotoSummaries
+        )
     )
 
     private fun emptyState() = PagingState<Int, Int>(

@@ -11,6 +11,7 @@ import org.kimoteru.wallify.core.database.entity.ListStateEntity
 /** Order and freshness of the saved lists; the items themselves live in their own tables. */
 @Dao
 interface ListDao {
+    /** Writes places of a list, over whatever held them. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEntries(entries: List<ListEntryEntity>)
 
@@ -43,6 +44,7 @@ interface ListDao {
     @Upsert
     suspend fun upsertState(state: ListStateEntity)
 
+    /** When the list or item was loaded, `null` when it has no state row. */
     @Query("SELECT updatedAtEpochMillis FROM list_state WHERE listKey = :listKey")
     suspend fun getUpdatedAt(listKey: String): Long?
 
@@ -69,12 +71,15 @@ interface ListDao {
     )
     suspend fun deleteEntriesOfStatesBefore(threshold: Long)
 
+    /** Forgets the lists and items last loaded before [threshold]. */
     @Query("DELETE FROM list_state WHERE updatedAtEpochMillis < :threshold")
     suspend fun deleteStatesBefore(threshold: Long)
 
+    /** Forgets the order of every list when the session ends. */
     @Query("DELETE FROM list_entry")
     suspend fun deleteAllEntries()
 
+    /** Forgets the age of everything when the session ends. */
     @Query("DELETE FROM list_state")
     suspend fun deleteAllStates()
 }

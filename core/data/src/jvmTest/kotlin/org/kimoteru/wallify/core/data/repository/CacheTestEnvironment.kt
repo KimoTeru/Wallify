@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
+import org.kimoteru.wallify.core.data.cache.BackendCache
 import org.kimoteru.wallify.core.data.cache.CacheLoader
 import org.kimoteru.wallify.core.data.cache.CacheStore
 import org.kimoteru.wallify.core.data.cache.RequestBudget
@@ -33,7 +35,7 @@ internal class CacheTestEnvironment(dispatcher: CoroutineDispatcher? = null) {
         .apply { dispatcher?.let(::setQueryCoroutineContext) }
         .build()
     val time = FakeTimeProvider(now = 1_000_000L)
-    val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
+    val budget = RequestBudget(preferences = FakeDataStorePrefs(), time = time)
     val loader = CacheLoader(
         listDao = database.listDao(),
         budget = budget,
@@ -49,6 +51,9 @@ internal class CacheTestEnvironment(dispatcher: CoroutineDispatcher? = null) {
         listDao = database.listDao(),
         time = time
     )
+
+    /** The cache as a repository takes it. */
+    fun backend(dispatchers: AppDispatchers) = BackendCache(loader = loader, store = store, dispatchers = dispatchers)
 }
 
 /** The items a screen gets once the list has any: Paging gives them only to a presenter, like the one of Compose. */

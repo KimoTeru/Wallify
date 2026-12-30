@@ -59,10 +59,10 @@ class MainGraphLogicTest {
         val logic = createLogic()
         assertFalse(logic.uiState.value.isRailExpanded)
 
-        logic.obtainUiEvent(UiEvent.ChangeRailExpansion(isExpanded = true))
+        logic.obtainUiEvent(UiEvent.UpdateIsRailExpanded(isExpanded = true))
         assertTrue(logic.uiState.value.isRailExpanded)
 
-        logic.obtainUiEvent(UiEvent.ChangeRailExpansion(isExpanded = false))
+        logic.obtainUiEvent(UiEvent.UpdateIsRailExpanded(isExpanded = false))
         assertFalse(logic.uiState.value.isRailExpanded)
     }
 
@@ -70,12 +70,12 @@ class MainGraphLogicTest {
     fun railFoldsOnceATabIsChosenOrShown() {
         val logic = createLogic()
 
-        logic.obtainUiEvent(UiEvent.ChangeRailExpansion(isExpanded = true))
+        logic.obtainUiEvent(UiEvent.UpdateIsRailExpanded(isExpanded = true))
         logic.obtainUiEvent(UiEvent.SelectTab(Tab.Feed))
         assertFalse(logic.uiState.value.isRailExpanded)
 
-        logic.obtainUiEvent(UiEvent.ChangeRailExpansion(isExpanded = true))
-        logic.onTabShown(Tab.Topics)
+        logic.obtainUiEvent(UiEvent.UpdateIsRailExpanded(isExpanded = true))
+        logic.updateShownTab(Tab.Topics)
         assertFalse(logic.uiState.value.isRailExpanded)
     }
 

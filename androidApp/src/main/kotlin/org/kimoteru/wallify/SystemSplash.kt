@@ -14,7 +14,11 @@ import org.kimoteru.wallify.core.presentation.ui.CONTENT_WAIT_MILLIS
 
 /** The feed comes out from under the splash, the way screens replace each other in the app. */
 private const val EXIT_MILLIS = 300L
+
+/** The icon leaves a little faster than the background. */
 private const val ICON_EXIT_MILLIS = 200L
+
+/** The icon grows to this size while it fades. */
 private const val ICON_EXIT_SCALE = 1.25f
 
 /** The written mark is seen whole for a moment, however fast the feed is. */
@@ -34,7 +38,9 @@ internal fun ComponentActivity.keepSplashUntilContent() = splashScreen.setOnExit
             val waited = SystemClock.uptimeMillis() - writtenAt
             val isReady = fullyDrawnReporter.isFullyDrawnReported || waited >= CONTENT_WAIT_MILLIS
 
-            if (waited >= 0 && isReady) splash.leave() else splash.postOnAnimation(this)
+            val canLeave = waited >= 0 && isReady
+
+            if (canLeave) splash.leave() else splash.postOnAnimation(this)
         }
     }
     leaveWhenReady.run()
@@ -53,6 +59,7 @@ internal fun ComponentActivity.keepSplashTheme(themeMode: ThemeModeUi) = splashS
     }
 )
 
+/** How long the animation of the splash icon still runs, so that it is not cut off; 0 without an animation. */
 @RequiresApi(Build.VERSION_CODES.S)
 private fun SplashScreenView.remainingAnimationMillis(): Long {
     val start = iconAnimationStart ?: return 0L
@@ -61,6 +68,7 @@ private fun SplashScreenView.remainingAnimationMillis(): Long {
     return (duration - Duration.between(start, Instant.now())).toMillis().coerceIn(0L, duration.toMillis())
 }
 
+/** Fades the splash away over the first screen and removes it. */
 @RequiresApi(Build.VERSION_CODES.S)
 private fun SplashScreenView.leave() {
     // The animated icon has a surface of its own over the view: it does not fade with the view and would be cut off.

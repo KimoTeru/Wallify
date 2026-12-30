@@ -12,6 +12,7 @@ data class UpdatePhotoParams(
     val exif: UpdatePhotoExif? = null
 )
 
+/** Where the photo was taken, as the author corrects it. */
 data class UpdatePhotoLocation(
     val latitude: Double? = null,
     val longitude: Double? = null,
@@ -20,6 +21,7 @@ data class UpdatePhotoLocation(
     val country: String? = null
 )
 
+/** Camera and shooting settings of the photo, as the author corrects them. */
 data class UpdatePhotoExif(
     val make: String? = null,
     val model: String? = null,

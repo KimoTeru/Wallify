@@ -7,17 +7,22 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.database.entity.PhotoEntity
 
+/** The saved photos; their order in a list is kept by [ListDao]. */
 @Dao
 interface PhotoDao {
+    /** Saves photos over their old rows. */
     @Upsert
     suspend fun upsertAll(photos: List<PhotoEntity>)
 
+    /** The photo for its screen, emitted again on every change; `null` while it is not saved. */
     @Query("SELECT * FROM photo WHERE id = :id")
     fun observe(id: String): Flow<PhotoEntity?>
 
+    /** The saved row of one photo, to change a part of it. */
     @Query("SELECT * FROM photo WHERE id = :id")
     suspend fun get(id: String): PhotoEntity?
 
+    /** The saved rows of [ids], to compare a new answer with them. */
     @Query("SELECT * FROM photo WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<PhotoEntity>
 
@@ -35,6 +40,7 @@ interface PhotoDao {
     )
     fun pagingSource(listKey: String): PagingSource<Int, PhotoEntity>
 
+    /** Changes which collections of the user hold the photo, leaving the rest of the row. */
     @Query("UPDATE photo SET currentUserCollectionIds = :collectionIds WHERE id = :id")
     suspend fun updateCollectionIds(id: String, collectionIds: List<String>)
 
@@ -42,6 +48,7 @@ interface PhotoDao {
     @Query("DELETE FROM photo WHERE id NOT IN (SELECT itemId FROM list_entry)")
     suspend fun deleteUnlisted()
 
+    /** Empties the table when the session ends. */
     @Query("DELETE FROM photo")
     suspend fun deleteAll()
 }

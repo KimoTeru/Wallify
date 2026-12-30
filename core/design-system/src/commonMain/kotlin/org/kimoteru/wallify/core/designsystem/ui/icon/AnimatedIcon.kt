@@ -34,6 +34,7 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalMotion
 /** The moment at which an icon looks as it is drawn. */
 private const val REST = 1f
 
+/** Under this key the icons and the borders of controls are found in the tree of modifiers. */
 private object IconMotionKey
 
 /** Draws [icon] and plays its motion; the moment is read only while drawing, so nothing is composed for it. */
@@ -57,6 +58,7 @@ internal fun DelegatableNode.playIcons() = traverseDescendants(IconMotionKey) { 
 internal fun ImageVector.toParts(): List<Path> =
     root.filterIsInstance<VectorPath>().map { part -> part.pathData.toPath().apply { fillType = part.pathFillType } }
 
+/** Draws the parts of an icon at a [moment] of its [motion], scaled to the size of the canvas. */
 internal fun DrawScope.drawIcon(parts: List<Path>, motion: IconMotion, moment: Float, tint: Color) {
     val scale = size.minDimension / ICON_VIEWPORT
 
@@ -67,6 +69,7 @@ internal fun DrawScope.drawIcon(parts: List<Path>, motion: IconMotion, moment: F
     }
 }
 
+/** Puts the border of a control on an element. */
 private data object IconMotionScopeElement : ModifierNodeElement<IconMotionScopeNode>() {
 
     override fun create() = IconMotionScopeNode()
@@ -78,10 +81,12 @@ private data object IconMotionScopeElement : ModifierNodeElement<IconMotionScope
     }
 }
 
+/** The border of a control: the search for icons to play does not go past it. */
 private class IconMotionScopeNode : Modifier.Node(), TraversableNode {
     override val traverseKey: Any = IconMotionKey
 }
 
+/** Puts a drawn and animated icon on an element. */
 private data class AnimatedIconElement(
     private val icon: ImageVector,
     private val tint: Color,
@@ -99,6 +104,7 @@ private data class AnimatedIconElement(
     }
 }
 
+/** Draws the icon and keeps the state of its motion. */
 private class AnimatedIconNode(
     private var icon: ImageVector,
     private var tint: Color,
@@ -108,11 +114,19 @@ private class AnimatedIconNode(
 
     override val traverseKey: Any = IconMotionKey
 
+    /** The paths of the icon. */
     private var parts = icon.toParts()
+
+    /** How this icon moves. */
     private var motion = iconMotion(icon.name)
+
+    /** The moment of the motion that is drawn. */
     private var moment: Animatable<Float, AnimationVector1D> = Animatable(REST)
+
+    /** The motion that runs. */
     private var job: Job? = null
 
+    /** Whether the icon has been on screen, so it is not drawn in twice. */
     private var wasShown = false
 
     /**
@@ -143,6 +157,7 @@ private class AnimatedIconNode(
         drawIcon(parts = parts, motion = motion, moment = moment.value, tint = tint.takeOrElse { Color.Black })
     }
 
+    /** Takes new parameters and starts the motion the change calls for. */
     fun update(icon: ImageVector, tint: Color, isActive: Boolean, isLooping: Boolean) {
         val isReplaced = icon != this.icon
         val isActivated = isActive && !this.isActive
@@ -169,20 +184,31 @@ private class AnimatedIconNode(
     /** A motion that runs is not started over: the pointer comes to a control right before it is pressed. */
     fun play() {
         val duration = currentValueOf(LocalDurationAnim).medium
-        if (job?.isActive == true) return
-        if (!currentValueOf(LocalMotion).presses || duration == 0) {
-            moment = Animatable(REST)
-            return
-        }
+        val isRunning = job?.isActive == true
 
-        start { animateTo(REST, tween(duration, easing = LinearEasing)) }
+        if (!isRunning) startOnce(duration)
+    }
+
+    /** One pass of the motion; without motion the icon stands at its rest at once. */
+    private fun startOnce(duration: Int) {
+        val isAnimated = currentValueOf(LocalMotion).isEnabledPresses && duration != 0
+
+        if (isAnimated) {
+            start { animateTo(REST, tween(duration, easing = LinearEasing)) }
+        } else {
+            moment = Animatable(REST)
+        }
     }
 
     /** The press that has started the work moves the icon already: the loop goes on from there, not from the start. */
     private fun loop() {
         val duration = currentValueOf(LocalDurationAnim).large
-        if (!currentValueOf(LocalMotion).presses) return
 
+        if (currentValueOf(LocalMotion).isEnabledPresses) repeatAfterCurrent(duration)
+    }
+
+    /** Repeats the motion, after the pass that runs now if there is one. */
+    private fun repeatAfterCurrent(duration: Int) {
         val played = job?.takeIf { it.isActive }
         if (played == null) {
             start { repeat(duration) }
@@ -196,6 +222,7 @@ private class AnimatedIconNode(
         }
     }
 
+    /** Plays the motion again and again until the job is cancelled. */
     private suspend fun Animatable<Float, AnimationVector1D>.repeat(duration: Int) {
         animateTo(REST, infiniteRepeatable(tween(duration, easing = LinearEasing)))
     }

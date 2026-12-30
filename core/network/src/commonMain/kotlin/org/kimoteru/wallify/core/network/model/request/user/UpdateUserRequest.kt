@@ -14,6 +14,7 @@ data class UpdateUserRequest(
     val instagramUsername: String? = null
 )
 
+/** The changes of the profile as the backend takes them: the portfolio is its `url`. */
 fun UpdateUserParams.toRequest(): UpdateUserRequest = UpdateUserRequest(
     username = username,
     firstName = firstName,

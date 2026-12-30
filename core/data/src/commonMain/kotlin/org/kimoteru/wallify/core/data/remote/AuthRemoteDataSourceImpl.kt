@@ -6,6 +6,7 @@ import org.kimoteru.wallify.core.model.auth.AuthorizationRedirect
 import org.kimoteru.wallify.core.network.api.AuthApi
 import org.koin.core.annotation.Singleton
 
+/** [AuthRemoteDataSource] over `AuthApi`. */
 @Singleton
 class AuthRemoteDataSourceImpl(
     private val authApi: AuthApi

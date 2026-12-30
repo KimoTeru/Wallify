@@ -6,6 +6,7 @@ import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.user.User
 
+/** A saved collection with its cover and owner. */
 @Entity(tableName = "collection")
 data class CollectionEntity(
     @PrimaryKey val id: String,
@@ -17,6 +18,7 @@ data class CollectionEntity(
     val user: User?
 )
 
+/** The row that saves this collection. */
 fun PhotoCollection.toEntity(): CollectionEntity = CollectionEntity(
     id = id,
     title = title,
@@ -27,6 +29,7 @@ fun PhotoCollection.toEntity(): CollectionEntity = CollectionEntity(
     user = user
 )
 
+/** The saved collection as the layers above read it. */
 fun CollectionEntity.toDomain(): PhotoCollection = PhotoCollection(
     id = id,
     title = title,

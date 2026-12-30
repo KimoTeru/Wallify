@@ -8,7 +8,10 @@ import org.jetbrains.compose.resources.StringResource
  * status gets the common handling. [message] is the snackbar text; `null` means the screen shows the failure itself.
  */
 interface ApiError {
+    /** The HTTP status the screen knows. */
     val code: Int
+
+    /** What the snackbar says about it, if the common handling is to say anything. */
     val message: StringResource?
 }
 

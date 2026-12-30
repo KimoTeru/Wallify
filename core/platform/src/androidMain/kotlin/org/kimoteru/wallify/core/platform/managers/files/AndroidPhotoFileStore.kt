@@ -11,6 +11,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import java.io.File
 import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
@@ -50,13 +51,13 @@ class AndroidPhotoFileStore(
     }
 
     override suspend fun exists(location: String): Boolean = withContext(dispatchers.io) {
-        runCatching { context.contentResolver.openFileDescriptor(Uri.parse(location), "r")?.use { true } }
+        runCatching { context.contentResolver.openFileDescriptor(location.toUri(), "r")?.use { true } }
             .getOrNull() == true
     }
 
     override suspend fun open(location: String): Response<Unit> = responseOf {
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(location), JPEG)
+            setDataAndType(location.toUri(), JPEG)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(intent)
@@ -141,7 +142,10 @@ class AndroidPhotoFileStore(
     }
 
     private companion object {
+        /** Folder of the pictures where the photos of the app are found by the user. */
         const val ALBUM = "Wallify"
+
+        /** Type of the saved files, told to the gallery and to the app that opens one. */
         const val JPEG = "image/jpeg"
     }
 }

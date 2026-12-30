@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 /** Puts photos on the desktop and on the lock screen. The work goes on when the screen of the photo is closed. */
 interface WallpaperRepository {
 
+    /** What this system allows with the lock screen, to decide which choices to offer. */
     val lockScreen: LockScreenWallpaper
 
     /** Width / height of the screen the photo will fill. */
@@ -36,12 +37,15 @@ interface WallpaperRepository {
     suspend fun openLockScreenSettings(): Response<Unit>
 }
 
+/** How one change of the wallpaper ended, to tell the user once. */
 sealed interface WallpaperResult {
+    /** The photo that was being set. */
     val photo: Photo
 
+    /** The photo is on the screens. */
     data class Changed(override val photo: Photo) : WallpaperResult
 
-    /** [placement] is what was asked for, so the change can be repeated. */
+    /** The change failed; [placement] is what was asked for, so it can be repeated. */
     data class Failed(
         override val photo: Photo,
         val placement: WallpaperPlacement,

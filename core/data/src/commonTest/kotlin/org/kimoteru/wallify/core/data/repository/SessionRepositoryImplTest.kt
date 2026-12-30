@@ -10,14 +10,14 @@ import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
 
 class SessionRepositoryImplTest {
 
-    private val prefs = FakeDataStorePrefs()
-    private val repository = SessionRepositoryImpl(prefs, FakeAppDispatchers())
+    private val preferences = FakeDataStorePrefs()
+    private val repository = SessionRepositoryImpl(preferences, FakeAppDispatchers())
 
     @Test
     fun savedTokenIsThereForTheNextStart() = runTest {
         repository.updateAuthToken("token")
 
-        assertEquals("token", SessionRepositoryImpl(prefs, FakeAppDispatchers()).authToken.first())
+        assertEquals("token", SessionRepositoryImpl(preferences, FakeAppDispatchers()).authToken.first())
     }
 
     @Test

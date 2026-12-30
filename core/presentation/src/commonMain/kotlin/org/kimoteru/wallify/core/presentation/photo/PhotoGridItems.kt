@@ -16,15 +16,18 @@ import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.photo.EnteringItem
+import org.kimoteru.wallify.core.designsystem.ui.photo.PLACEHOLDER_CONTENT_TYPE
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCardPlaceholder
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.appendStatusItem
 import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 
+/** Content type of a photo card: the grid reuses its nodes for another one. */
 private const val PHOTO_CONTENT_TYPE = "photo"
+
+/** Content type of a collection card: the grid reuses its nodes for another one. */
 private const val COLLECTION_CONTENT_TYPE = "collection"
-private const val PLACEHOLDER_CONTENT_TYPE = "placeholder"
 
 /** Enough to fill the first screen of a wide window. */
 private const val PLACEHOLDER_COUNT = 12
@@ -110,14 +113,16 @@ fun LazyStaggeredGridScope.statusItems(
     mode: PhotoGridMode = PhotoGridMode.Grid,
     onRetry: (() -> Unit)? = null
 ) {
-    if (paging.isRefreshing && paging.itemCount == 0) placeholderItems(mode)
+    val isFirstPageLoading = paging.isRefreshing && paging.itemCount == 0
+    if (isFirstPageLoading) placeholderItems(mode)
 
     appendStatusItem(paging = paging)
 
     if (paging.isEmpty) emptyItem(emptyText)
 
     val refreshError = paging.refreshError
-    if (onRetry != null && refreshError != null && paging.itemCount == 0) {
+    val isFirstPageFailed = onRetry != null && refreshError != null && paging.itemCount == 0
+    if (isFirstPageFailed) {
         item(span = StaggeredGridItemSpan.FullLine) {
             ErrorContentLayout(
                 error = refreshError.responseError,

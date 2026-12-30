@@ -8,6 +8,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+/*
+ * `combineState` turns several flows into one state of a screen: `initialValue` until every flow has spoken, then
+ * `mapper` of their latest values, collected in `scope`. Overloads by the number of flows are an exception to the
+ * limits of size (code/quality.md § Size and complexity).
+ */
+
+/** The state from one flow; the overloads below take more. */
 fun <T1, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -19,6 +26,7 @@ fun <T1, R> combineState(
         .map(mapper)
         .stateIn(scope, started, initialValue)
 
+/** The state from two flows. */
 fun <T1, T2, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -30,6 +38,7 @@ fun <T1, T2, R> combineState(
     combine(f1, f2) { t1, t2 -> mapper(t1, t2) }
         .stateIn(scope, started, initialValue)
 
+/** The state from three flows. */
 fun <T1, T2, T3, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -42,6 +51,7 @@ fun <T1, T2, T3, R> combineState(
     combine(f1, f2, f3) { t1, t2, t3 -> mapper(t1, t2, t3) }
         .stateIn(scope, started, initialValue)
 
+/** The state from four flows. */
 fun <T1, T2, T3, T4, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -55,6 +65,7 @@ fun <T1, T2, T3, T4, R> combineState(
     combine(f1, f2, f3, f4) { t1, t2, t3, t4 -> mapper(t1, t2, t3, t4) }
         .stateIn(scope, started, initialValue)
 
+/** The state from five flows. */
 fun <T1, T2, T3, T4, T5, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -69,6 +80,7 @@ fun <T1, T2, T3, T4, T5, R> combineState(
     combine(f1, f2, f3, f4, f5) { t1, t2, t3, t4, t5 -> mapper(t1, t2, t3, t4, t5) }
         .stateIn(scope, started, initialValue)
 
+/** The state from six flows. */
 fun <T1, T2, T3, T4, T5, T6, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -84,6 +96,7 @@ fun <T1, T2, T3, T4, T5, T6, R> combineState(
     combine(f1, f2, f3, f4, f5, f6) { t1, t2, t3, t4, t5, t6 -> mapper(t1, t2, t3, t4, t5, t6) }
         .stateIn(scope, started, initialValue)
 
+/** The state from seven flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -101,6 +114,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, R> combineState(
         mapper(t1, t2, t3, t4, t5, t6, t7)
     }.stateIn(scope, started, initialValue)
 
+/** The state from eight flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -119,6 +133,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, R> combineState(
         mapper(t1, t2, t3, t4, t5, t6, t7, t8)
     }.stateIn(scope, started, initialValue)
 
+/** The state from nine flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,
@@ -138,6 +153,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, R> combineState(
         mapper(t1, t2, t3, t4, t5, t6, t7, t8, t9)
     }.stateIn(scope, started, initialValue)
 
+/** The state from ten flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,

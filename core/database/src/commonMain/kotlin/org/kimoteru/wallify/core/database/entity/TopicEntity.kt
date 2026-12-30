@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.topic.Topic
 
+/** A saved topic, found by id or slug. */
 @Entity(
     tableName = "topic",
     indices = [Index("slug")]
@@ -20,6 +21,7 @@ data class TopicEntity(
     val isIllustration: Boolean
 )
 
+/** The row that saves this topic. */
 fun Topic.toEntity(): TopicEntity = TopicEntity(
     id = id,
     slug = slug,
@@ -30,6 +32,7 @@ fun Topic.toEntity(): TopicEntity = TopicEntity(
     isIllustration = isIllustration
 )
 
+/** The saved topic as the layers above read it. */
 fun TopicEntity.toDomain(): Topic = Topic(
     id = id,
     slug = slug,

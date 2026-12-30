@@ -25,8 +25,10 @@ import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.fadingEdge
 
 /*
@@ -34,8 +36,13 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.fadingEdge
  * faint at the top and lets the title be read, then the sharp content takes over from it. The two are never strong at
  * the same place: both are translucent and would add up into a brighter band.
  */
+/** How much of the blurred copy is seen at the top of the header. */
 private const val COPY_AT_TOP = 0.2f
+
+/** How much of the blurred copy is seen where the sharp content starts to take over. */
 private const val COPY_AT_TITLE = 0.55f
+
+/** The share of the header height from which the sharp content starts to show. */
 private const val SHARP_FROM = 0.7f
 
 /**
@@ -47,25 +54,45 @@ internal fun Modifier.underHeader(
     state: HazeState,
     headerHeight: Int,
     bottomFade: Dp
-): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithCache {
-        val header = (headerHeight / size.height).coerceIn(0f, 1f)
-        val bottom = (1f - bottomFade.toPx() / size.height).coerceIn(header, 1f)
-        val fade = Brush.verticalGradient(
-            0f to if (headerHeight == 0) Color.Black else Color.Transparent,
-            header * SHARP_FROM to if (headerHeight == 0) Color.Black else Color.Transparent,
-            header to Color.Black,
-            bottom to Color.Black,
-            1f to if (bottomFade > Dp.Hairline) Color.Transparent else Color.Black
-        )
+): Modifier {
+    val layered = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
 
-        onDrawWithContent {
-            drawContent()
-            drawRect(brush = fade, blendMode = BlendMode.DstIn)
-        }
+    return layered
+        .maskedUnderHeader(headerHeight = headerHeight, bottomFade = bottomFade)
+        .hazeSource(state)
+}
+
+/** Hides the content under the header and lets it melt away at the bottom. */
+private fun Modifier.maskedUnderHeader(headerHeight: Int, bottomFade: Dp): Modifier = drawWithCache {
+    val header = (headerHeight / size.height).coerceIn(0f, 1f)
+    val bottom = (1f - bottomFade.toPx() / size.height).coerceIn(header, 1f)
+    val fade = contentFade(
+        header = header,
+        bottom = bottom,
+        // Without a header nothing covers the top, and without a footer the content is not melted at the bottom.
+        atTop = if (headerHeight == 0) Color.Black else Color.Transparent,
+        atBottom = if (bottomFade > Dp.Hairline) Color.Transparent else Color.Black
+    )
+
+    onDrawWithContent {
+        drawContent()
+        drawRect(brush = fade, blendMode = BlendMode.DstIn)
     }
-    .hazeSource(state)
+}
+
+/** The mask of the sharp content: how much of it is seen at each share of its height. */
+private fun contentFade(
+    header: Float,
+    bottom: Float,
+    atTop: Color,
+    atBottom: Color
+): Brush = Brush.verticalGradient(
+    0f to atTop,
+    header * SHARP_FROM to atTop,
+    header to Color.Black,
+    bottom to Color.Black,
+    1f to atBottom
+)
 
 /**
  * A header without an edge: what scrolls under it ([underHeader]) is blurred the more, the higher it is, and melts into
@@ -73,12 +100,18 @@ internal fun Modifier.underHeader(
  */
 @Composable
 internal fun Modifier.headerGlass(state: HazeState): Modifier {
+    val look = LocalGlassLook.current
+    val isPlain = look.material == GlassMaterial.Plain
+
+    return if (isPlain) this else blurredHeader(state, look)
+}
+
+/** The blurred copy of the content, faint at the top and gone at the bottom of the header. */
+@Composable
+private fun Modifier.blurredHeader(state: HazeState, look: GlassLook): Modifier {
     val appBlur = AppTheme.blur
 
-    val look = LocalGlassLook.current
-    if (look.material == GlassMaterial.Plain) return this
-
-    val melt = remember {
+    val fade = remember {
         Brush.verticalGradient(
             0f to Color.Black.withAlpha(COPY_AT_TOP),
             SHARP_FROM to Color.Black.withAlpha(COPY_AT_TITLE),
@@ -88,11 +121,12 @@ internal fun Modifier.headerGlass(state: HazeState): Modifier {
     val isLiquid = look.material == GlassMaterial.Liquid
     val radius = look.blurRadius(if (isLiquid) appBlur.small else appBlur.medium)
 
-    return this
-        .fadingEdge(melt)
-        .then(if (isLiquid) Modifier.liquidHeader(state, radius) else Modifier.frostedHeader(state, radius))
+    return fadingEdge(fade).applyIf(isLiquid) { liquid ->
+        if (liquid) liquidHeader(state, radius) else frostedHeader(state, radius)
+    }
 }
 
+/** The matte header: a blur of the content, stronger towards the top. */
 @Composable
 private fun Modifier.frostedHeader(state: HazeState, radius: Dp): Modifier {
     val style = remember(radius) {
@@ -107,6 +141,7 @@ private fun Modifier.frostedHeader(state: HazeState, radius: Dp): Modifier {
     return this.hazeBlur(input = HazeInput.Backdrop(state), style = style)
 }
 
+/** The liquid header: it also bends the content at its rounded top, with no tone and no glints. */
 @Composable
 private fun Modifier.liquidHeader(state: HazeState, radius: Dp): Modifier {
     val appCorner = AppTheme.corner

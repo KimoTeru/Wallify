@@ -16,6 +16,7 @@ import org.kimoteru.wallify.core.common.response.getOrNull
 import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.network.json.networkJson
 import org.kimoteru.wallify.core.network.model.ApiErrorBody
+import org.kimoteru.wallify.core.network.plugin.RATE_LIMIT_REMAINING_HEADER
 
 /**
  * Runs [request] and maps the HTTP result to [Response].
@@ -52,6 +53,7 @@ suspend inline fun <reified T> executeRequestWithErrorCode(
     DetailedResponse.ErrorMessage(exception.message.toString())
 }
 
+/** The HTTP answer as a result of the app, with the most telling error text the body has. */
 suspend inline fun <reified T> HttpResponse.toResponse(): Response<T> {
     if (status.isSuccess()) {
         return Response.Success(bodyOrUnit<T>())
@@ -81,10 +83,13 @@ internal fun HttpResponse.isRateLimited(message: String): Boolean =
             message.contains(RATE_LIMIT_EXCEEDED_MESSAGE, ignoreCase = true)
         )
 
-private const val RATE_LIMIT_REMAINING_HEADER = "X-Ratelimit-Remaining"
+/** The value of the remaining-requests header when the hour is used up. */
 private const val RATE_LIMIT_EXHAUSTED = "0"
+
+/** The text of the error body that means the limit, for answers without the header. */
 private const val RATE_LIMIT_EXCEEDED_MESSAGE = "Rate Limit Exceeded"
 
+/** The decoded body; a `Unit` request does not read it, the backend may send none. */
 @PublishedApi
 internal suspend inline fun <reified T> HttpResponse.bodyOrUnit(): T {
     if (T::class == Unit::class) {
@@ -94,6 +99,7 @@ internal suspend inline fun <reified T> HttpResponse.bodyOrUnit(): T {
     return body<T>()
 }
 
+/** The error body of the backend, `null` when the answer is not one of its shapes. */
 @PublishedApi
 internal fun decodeErrorBody(raw: String): ApiErrorBody? = try {
     networkJson.decodeFromString<ApiErrorBody>(raw)

@@ -50,13 +50,11 @@ fun GlassSearchField(
     focusRequester: FocusRequester = remember { FocusRequester() },
     trailing: (@Composable () -> Unit)? = null
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
 
     var isFocused by remember { mutableStateOf(false) }
-    val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)
 
     Row(
         modifier = modifier
@@ -73,48 +71,82 @@ fun GlassSearchField(
             isActive = isFocused
         )
 
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+        SearchInput(
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester)
                 .onFocusChanged { state -> isFocused = state.isFocused },
-            singleLine = true,
-            textStyle = textStyle,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-            cursorBrush = SolidColor(appColor.text.title)
-        ) { innerTextField ->
-            // Inside the field, so a screen reader names the empty field by the hint.
-            Box(modifier = Modifier.fillMaxWidth()) {
-                if (value.isEmpty()) {
-                    Text(
-                        text = hint,
-                        style = textStyle,
-                        // The usual hint is too pale for a translucent field over a light photo.
-                        color = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.fieldHint,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                innerTextField()
-            }
-        }
+            value = value,
+            onValueChange = onValueChange,
+            hint = hint,
+            level = level,
+            onSearch = onSearch
+        )
 
         if (value.isNotEmpty()) {
-            AppIcon(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .debouncedClickable(role = Role.Button, onClick = onClear),
-                icon = AppIcons.Close,
-                contentDescription = stringResource(Res.string.common_clear),
-                tint = appColor.text.subtitle,
-                size = appSize.icon.mediumSpecial
-            )
+            ClearButton(onClear = onClear)
         }
 
         trailing?.invoke()
     }
+}
+
+/** The line of text of the search, with the [hint] while it is empty. */
+@Composable
+private fun SearchInput(
+    modifier: Modifier = Modifier,
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    level: GlassLevel,
+    onSearch: () -> Unit
+) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
+    val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)
+
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        singleLine = true,
+        textStyle = textStyle,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        cursorBrush = SolidColor(appColor.text.title)
+    ) { innerTextField ->
+        // Inside the field, so a screen reader names the empty field by the hint.
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (value.isEmpty()) {
+                Text(
+                    text = hint,
+                    style = textStyle,
+                    // The usual hint is too pale for a translucent field over a light photo.
+                    color = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.fieldHint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            innerTextField()
+        }
+    }
+}
+
+/** The cross that empties the field. */
+@Composable
+private fun ClearButton(onClear: () -> Unit) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
+
+    AppIcon(
+        modifier = Modifier
+            .clip(CircleShape)
+            .debouncedClickable(role = Role.Button, onClick = onClear),
+        icon = AppIcons.Close,
+        contentDescription = stringResource(Res.string.common_clear),
+        tint = appColor.text.subtitle,
+        size = appSize.icon.mediumSpecial
+    )
 }

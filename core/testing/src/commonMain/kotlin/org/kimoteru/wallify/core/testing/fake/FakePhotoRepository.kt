@@ -21,6 +21,7 @@ import org.kimoteru.wallify.core.testing.data.with
 
 /** Photos in memory: a saved change reaches the flow of the photo, like it does through the database. */
 class FakePhotoRepository(photos: List<Photo> = SampleData.photos) : PhotoRepository {
+    /** The photos as they are now, changed by the calls. */
     private val saved = MutableStateFlow(photos)
 
     /** Answer for any single photo instead of the saved ones: loading, a failure, a photo of the test. */
@@ -31,7 +32,11 @@ class FakePhotoRepository(photos: List<Photo> = SampleData.photos) : PhotoReposi
 
     /** Answers instead of an immediate success of the download and of a change. */
     var downloadAnswer: (suspend () -> Response<String>)? = null
+
+    /** Answer about the weight of an original file, in bytes. */
     var originalSize: Response<Long> = Response.Success(4_600_000L)
+
+    /** Answers a change of a photo instead of an immediate success. */
     var updateAnswer: (suspend () -> Response<Photo>)? = null
 
     /** How many times the editorial feed was built. */
@@ -40,12 +45,19 @@ class FakePhotoRepository(photos: List<Photo> = SampleData.photos) : PhotoReposi
     /** How many times a photo was asked for. */
     var photoRequests = 0
 
-    /** `forceRefresh` of every request for a random set, in order, and the filters of the same requests. */
+    /** `forceRefresh` of every request for a random set, in order. */
     val requests = mutableListOf<Boolean>()
+
+    /** Filters of each of [requests]. */
     val queries = mutableListOf<RandomPhotoQuery>()
 
+    /** The quality of the last download, `null` before the first. */
     var downloadQuality: ImageQuality? = null
+
+    /** Ids of the photos whose weight was asked for, in order. */
     val sizeRequests = mutableListOf<String>()
+
+    /** The changes of photos that were asked for, in order. */
     val updates = mutableListOf<UpdatePhotoParams>()
 
     override fun getPhotosFlow(): Flow<PagingData<Photo>> {

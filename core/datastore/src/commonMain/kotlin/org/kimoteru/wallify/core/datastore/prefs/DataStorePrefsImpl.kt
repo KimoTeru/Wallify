@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.koin.core.annotation.Singleton
 
+/** [DataStorePrefs] over the preferences file of the app. */
 @Singleton
 class DataStorePrefsImpl(
     private val dataStore: DataStore<Preferences>

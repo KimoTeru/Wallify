@@ -25,6 +25,7 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
+/** An on and off switch with a sliding thumb. */
 @Composable
 fun DefaultSwitch(
     modifier: Modifier = Modifier,

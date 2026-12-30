@@ -27,12 +27,15 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiState
 import org.kimoteru.wallify.core.presentation.extensions.toSnackbarDuration
 
+/** State and events of the snackbar of the root. */
 interface NotifierManagerContract {
+    /** The snackbar on screen, `null` for none. */
     @Immutable
     data class UiState(
         val notifierModel: NotifierModel? = null
     ) : BaseContract.UiState
 
+    /** What the user did with the snackbar. */
     sealed interface UiEvent : BaseContract.UiEvent {
         /** The button of the snackbar was pressed. */
         data object PerformAction : UiEvent
@@ -56,21 +59,22 @@ fun NotifierManagerUi(
 ) {
     val hostState = remember { SnackbarHostState() }
 
-    val appPadding = AppTheme.padding
     val appZIndex = AppTheme.zIndex
+    val appPadding = AppTheme.padding
 
     val haptics by rememberUpdatedState(LocalHaptics.current)
 
     LaunchedEffect(uiState.notifierModel) {
         val event = uiState.notifierModel
         hostState.currentSnackbarData?.dismiss()
-        if (event == null || event.message.isBlank()) return@LaunchedEffect
 
-        when {
-            event.imageUrl != null -> haptics.play(Haptic.Success)
-            event.actionLabel != null -> haptics.play(Haptic.Failure)
+        if (event != null && event.message.isNotBlank()) {
+            when {
+                event.imageUrl != null -> haptics.play(Haptic.Success)
+                event.actionLabel != null -> haptics.play(Haptic.Failure)
+            }
+            hostState.showSnackbar(NotifierVisuals(event))
         }
-        hostState.showSnackbar(NotifierVisuals(event))
     }
 
     Box(

@@ -22,8 +22,10 @@ enum class GraphicsModeUi(
     Full(GraphicsMode.Full, Res.string.settings_graphics_full, DeviceTier.High)
 }
 
+/** The graphics as the settings keep them, for saving a choice. */
 fun GraphicsModeUi.toDomain(): GraphicsMode = domain
 
+/** The saved graphics with their label, for the screen. */
 fun GraphicsMode.toPresentation(): GraphicsModeUi = GraphicsModeUi.entries.first { it.domain == this }
 
 /** The graphics the app takes by itself on such a device. */

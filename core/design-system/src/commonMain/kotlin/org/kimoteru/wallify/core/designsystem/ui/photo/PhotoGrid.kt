@@ -29,6 +29,7 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
 import org.kimoteru.wallify.core.designsystem.ui.layout.ContentMessageLayout
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
+import org.kimoteru.wallify.core.designsystem.ui.paging.KnownItems
 import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
@@ -39,8 +40,11 @@ import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.refreshIndicato
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 
+/** Content type of a loaded card of [PagingPhotoGrid]. */
 private const val ITEM_CONTENT_TYPE = "item"
-private const val PLACEHOLDER_CONTENT_TYPE = "placeholder"
+
+/** Content type of a placeholder in a lazy grid, so the grid reuses the nodes of one for another. */
+const val PLACEHOLDER_CONTENT_TYPE = "placeholder"
 
 /**
  * Scroll state of a grid that shows one list at a time. It survives a rotation and the screen leaving the stack, and
@@ -97,7 +101,7 @@ fun PhotoGridLayout(
     ) {
         LazyVerticalStaggeredGrid(
             modifier = modifier
-                .then(bringIntoView.modifier)
+                .applyIfNotNull { bringIntoView.modifier }
                 .applyIfNotNull { refreshIndicator?.modifier }
                 .fadeOnChange(columns),
             state = state,
@@ -164,8 +168,8 @@ fun <T : Any> PagingPhotoGrid(
     itemKey: (T) -> Any,
     emptyText: String,
     refreshRetries: Set<Long>,
-    onRefreshError: (list: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRefreshRetried: (list: Long) -> Unit,
+    onRefreshError: (listKey: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
+    onRefreshRetried: (listKey: Long) -> Unit,
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(),
@@ -214,22 +218,30 @@ fun <T : Any> PagingPhotoGrid(
                 onRefresh = { paging.refresh() }
             )
         ) {
-            // A type per kind of item lets the grid reuse the nodes of a card for another card, not a placeholder.
-            items(
-                count = knownItems.count,
-                key = knownItems::keyAt,
-                contentType = { index ->
-                    if (knownItems.peek(index) != null) ITEM_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
-                }
-            ) { index ->
-                val item = knownItems[index]
-
-                EnteringItem(index = index.takeIf { item != null }) {
-                    if (item != null) itemContent(item) else PhotoCardPlaceholder(mode = mode)
-                }
-            }
-
+            cardItems(knownItems, mode, itemContent)
             appendStatusItem(paging = paging)
+        }
+    }
+}
+
+/** The cards of [knownItems]; a place whose item is not loaded holds a placeholder. */
+private fun <T : Any> LazyStaggeredGridScope.cardItems(
+    knownItems: KnownItems<T>,
+    mode: PhotoGridMode,
+    itemContent: @Composable (T) -> Unit
+) {
+    // A type per kind of item lets the grid reuse the nodes of a card for another card, not a placeholder.
+    items(
+        count = knownItems.count,
+        key = knownItems::keyAt,
+        contentType = { index ->
+            if (knownItems.peek(index) != null) ITEM_CONTENT_TYPE else PLACEHOLDER_CONTENT_TYPE
+        }
+    ) { index ->
+        val item = knownItems[index]
+
+        EnteringItem(index = index.takeIf { item != null }) {
+            if (item != null) itemContent(item) else PhotoCardPlaceholder(mode = mode)
         }
     }
 }

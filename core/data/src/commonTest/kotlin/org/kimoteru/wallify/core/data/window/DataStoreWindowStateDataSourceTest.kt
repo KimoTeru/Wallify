@@ -12,8 +12,8 @@ import org.kimoteru.wallify.core.model.window.WindowPlacementMode
 
 class DataStoreWindowStateDataSourceTest {
 
-    private val prefs = FakeDataStorePrefs()
-    private val source = DataStoreWindowStateDataSource(prefs, Json)
+    private val preferences = FakeDataStorePrefs()
+    private val source = DataStoreWindowStateDataSource(preferences, Json)
 
     @Test
     fun nothingSavedReadsAsNull() = runTest {
@@ -49,7 +49,7 @@ class DataStoreWindowStateDataSourceTest {
 
     @Test
     fun brokenValueReadsAsNull() = runTest {
-        prefs.save(stringPreferencesKey("window_geometry"), "{not json")
+        preferences.save(stringPreferencesKey("window_geometry"), "{not json")
 
         assertNull(source.read())
     }

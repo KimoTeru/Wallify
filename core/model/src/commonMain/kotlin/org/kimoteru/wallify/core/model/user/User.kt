@@ -24,6 +24,7 @@ data class User(
     val profileUrl: String?
 )
 
+/** Addresses of the user's avatar in three sizes. */
 @Serializable
 data class ProfileImage(
     val small: String,

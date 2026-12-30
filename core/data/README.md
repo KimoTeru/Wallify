@@ -13,7 +13,6 @@ flowchart LR
     data --> network["core:network"]
     data --> database["core:database"]
     data --> datastore["core:datastore"]
-    data --> storage["core:storage"]
     data --> platform["core:platform"]
     data --> common["core:common"]
 
@@ -46,6 +45,8 @@ flowchart TB
     files["FileDownloader"]
     session["SessionDataCleaner"]
     cleaner["CacheDatabaseCleaner"]
+    changes["AccountChanges"]
+    saved["SavedUserData"]
 
     repo -->|"pager"| loader
     loader --> mediator
@@ -57,7 +58,10 @@ flowchart TB
     repo -->|"reads Flow"| dao
     download --> remote
     download --> files
-    session -->|"sign-out"| cleaner
+    repo -->|"change"| changes
+    session -->|"sign-out: cancel"| changes
+    session -->|"then wipe"| saved
+    saved --> cleaner
     cleaner --> dao
 
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
@@ -65,7 +69,7 @@ flowchart TB
     classDef data fill:#3a1a30,stroke:#ff6b9d,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     classDef base fill:#1f2328,stroke:#8b949e,color:#fff
-    class repo,loader,mediator,remote,store,download,files,session,cleaner self
+    class repo,loader,mediator,remote,store,download,files,session,cleaner,changes,saved self
     class api,dao data
 ```
 

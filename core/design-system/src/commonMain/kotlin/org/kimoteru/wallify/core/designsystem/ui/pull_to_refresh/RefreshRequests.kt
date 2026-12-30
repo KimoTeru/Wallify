@@ -25,24 +25,29 @@ private val KEY_PAUSE = 1.seconds
 @Stable
 class RefreshRequests internal constructor(private val timeSource: TimeSource) {
 
+    /** When a refresh was last asked for, to tell a held key. */
     private var lastAsked: TimeMark? = null
 
+    /** Carries the requests to the lists on screen. */
     private val flow = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** What the lists listen to. */
     internal val requests: Flow<Unit> = flow
 
     /** Asks the lists on screen to refresh. A request that nobody listens to at the moment is dropped. */
     fun request() {
-        if (flow.subscriptionCount.value == 0) return
+        val hasListeners = flow.subscriptionCount.value > 0
 
-        val isHeld = lastAsked?.let { mark -> mark.elapsedNow() < KEY_PAUSE } == true
-        lastAsked = timeSource.markNow()
-        if (isHeld) return
+        if (hasListeners) {
+            val isHeld = lastAsked?.let { mark -> mark.elapsedNow() < KEY_PAUSE } == true
+            lastAsked = timeSource.markNow()
 
-        flow.tryEmit(Unit)
+            if (!isHeld) flow.tryEmit(Unit)
+        }
     }
 }
 
+/** The requests of one window. */
 @Composable
 fun rememberRefreshRequests(): RefreshRequests = remember { RefreshRequests(TimeSource.Monotonic) }
 

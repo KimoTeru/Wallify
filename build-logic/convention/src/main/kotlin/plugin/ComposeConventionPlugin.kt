@@ -14,6 +14,7 @@ import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 
+/** The Compose libraries every module with a screen or a component gets. */
 private val composeLibraries = listOf(
     "compose-runtime",
     "compose-foundation",
@@ -23,9 +24,11 @@ private val composeLibraries = listOf(
     "compose-uiToolingPreview"
 )
 
+/** The `compose.resources` block, which a compiled plugin reaches through the extensions. */
 private fun ComposeExtension.resourcesExtension(): ResourcesExtension =
     (this as ExtensionAware).extensions.getByType<ResourcesExtension>()
 
+/** Adds Compose to a module, multiplatform or JVM, with its libraries and the package of its resources. */
 class ComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("composeMultiplatform"))

@@ -27,6 +27,7 @@ class PhotosApi(
         }
     }
 
+    /** One photo with all its fields. */
     suspend fun getPhoto(id: String): Response<PhotoResponse> {
         return executeRequest {
             client.get("photos/$id")
@@ -83,6 +84,7 @@ class PhotosApi(
         }
     }
 
+    /** Query parameters that narrow the pool of random photos. */
     private fun HttpRequestBuilder.randomFilters(query: RandomPhotoQuery) {
         parameter(QueryParam.COLLECTIONS, query.collectionIds.toQueryList())
         parameter(QueryParam.TOPICS, query.topics.toQueryList())

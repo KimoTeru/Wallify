@@ -56,7 +56,7 @@ calls it itself on creation.
 
 ## Nested graph of tabs
 
-The main navigation of a signed-in user is a separate graph `feature:main` (`DefaultMainGraphComponent`) with its own
+The main navigation of a signed-in user is a separate graph `feature:main` (`MainGraphDefaultComponent`) with its own
 stack of tabs. The root depends on it and puts the tabs as one child of the stack; the tabs themselves do not depend
 on the root.
 
@@ -100,19 +100,19 @@ platform.
 
 The root stack transition is `screenTransition` (`feature:root`): the new screen slides in from the right and fades
 in, "back" goes the other way. Only the layers of the two screens change (`graphicsLayer`). Durations come from
-`AppTheme.durationAnim`, disabled transitions (`AppTheme.motion.transitions`) are a duration of 0, not another
+`AppTheme.durationAnim`, disabled transitions (`AppTheme.motion.isEnabledTransitions`) are a duration of 0, not another
 animation: otherwise the screen is built anew.
 
 The photo screen opens with a flight (`photoTransition`, `PhotoFlight` in `core:presentation`): the photo grows out
 of the tapped card and returns into it, the rest fades in around it. A screen with a list grows around this card
-together with the photo, and the neighboring cards move off past the edges (`aroundCardFlight`): one layer moves, the
+together with the photo, and the neighboring cards move off past the edges (`growListAroundCard`): one layer moves, the
 list is not laid out again. We do not use Compose shared elements: they lay out both screens twice on every pass,
 together with the list.
 
 - The card a photo opens from is `PhotoCard(card)`; custom layout takes `rememberPhotoFlightStart(card)`: `modifier`
   on the card, `begin()` before `onClick`. Without this the photo opens with the usual transition.
 - On the photo screen the picture is marked with `photoFlight()`, the panel and the buttons under it with
-  `aroundPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the
+  `showAfterPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the
   window. A photo cropped by its own `ContentScale.Crop` would not match the card at the start of the flight, and the
   picture would be swapped before your eyes.
 - Do not draw the background of such a screen yourself: `blurSource()` puts it and fades it in by `LocalScreenCover`;

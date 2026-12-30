@@ -76,6 +76,7 @@ data class TopicResponse(
     val previewPhotos: List<PhotoResponse> = emptyList()
 )
 
+/** Addresses of a topic as the backend sends them. */
 @Serializable
 data class TopicLinksResponse(
     @SerialName("self")
@@ -88,6 +89,7 @@ data class TopicLinksResponse(
     val photos: String? = null
 )
 
+/** The topic of the app, with the mark of a topic of drawings. */
 fun TopicResponse.toDomain(): Topic = Topic(
     id = id,
     slug = slug,

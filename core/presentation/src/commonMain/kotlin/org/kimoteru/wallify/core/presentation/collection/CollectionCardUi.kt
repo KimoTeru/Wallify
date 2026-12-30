@@ -14,6 +14,7 @@ data class CollectionCardUi(
     val coverUrl: String?
 )
 
+/** The card of the collection with the cover of [quality]. */
 fun PhotoCollection.toCardUi(quality: ImageQuality): CollectionCardUi = CollectionCardUi(
     id = id,
     title = title,

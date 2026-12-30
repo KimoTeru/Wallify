@@ -23,7 +23,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassRail
 @Composable
 internal fun MainRail(
     modifier: Modifier = Modifier,
-    visible: Boolean,
+    isVisible: Boolean,
     isExpanded: Boolean,
     items: List<GlassNavItem>,
     selectedIndex: Int,
@@ -34,7 +34,7 @@ internal fun MainRail(
 
     AnimatedVisibility(
         modifier = modifier,
-        visible = visible,
+        visible = isVisible,
         enter = slideInHorizontally { -it } + fadeIn(),
         exit = ExitTransition.None
     ) {

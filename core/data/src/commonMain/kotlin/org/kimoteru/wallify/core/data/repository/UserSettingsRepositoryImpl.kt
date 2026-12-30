@@ -13,12 +13,14 @@ import org.kimoteru.wallify.core.domain.repository.UserSettingsRepository
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.koin.core.annotation.Singleton
 
+/** [UserSettingsRepository] over the saved settings; changes are applied one after another. */
 @Singleton
 class UserSettingsRepositoryImpl(
     private val local: UserSettingsLocalDataSource,
     private val dispatchers: AppDispatchers
 ) : UserSettingsRepository {
 
+    /** Keeps two changes from reading the same old value. */
     private val updateMutex = Mutex()
 
     override fun observe(): Flow<UserSettings> = local.observe().flowOn(dispatchers.io)

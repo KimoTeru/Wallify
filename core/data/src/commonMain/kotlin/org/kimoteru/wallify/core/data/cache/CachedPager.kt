@@ -8,14 +8,12 @@ import androidx.paging.PagingSource
 import androidx.paging.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.paging.DEFAULT_PAGE_SIZE
 import org.kimoteru.wallify.core.common.response.Response
-import kotlin.time.Duration
 
 /**
- * Paged list that the screen reads from Room: [pagingSource] reads the saved rows ([E]) in the order of the list
- * [listKey], [ListRemoteMediator] fills them from [fetch], and [toDomain] gives the rows to the layers above.
+ * Paged list that the screen reads from Room: [rows] reads the saved rows ([E]) in the order of the list
+ * [CacheEntry.key], [ListRemoteMediator] fills them from [fetch], and the layers above get them as [T].
  * Collect it in the presentation layer with `cachedIn(scope)`. The mediator loads, decodes and saves the pages on
  * `dispatchers.io` of the repository, not on the main thread that collects the list.
  *
@@ -31,39 +29,36 @@ import kotlin.time.Duration
  * offset and the list would jump. With them the indexes of the list are the offsets, and the scroll position stays.
  */
 @OptIn(ExperimentalPagingApi::class)
-internal fun <E : Any, T : Any> CacheLoader.pager(
-    listKey: String,
-    ttl: Duration,
-    dispatchers: AppDispatchers,
-    pagingSource: () -> PagingSource<Int, E>,
-    toDomain: (E) -> T,
-    itemId: (T) -> String,
-    fetch: suspend (page: Int, size: Int) -> Response<List<T>>,
-    saveItems: suspend (items: List<T>) -> Unit
+internal fun <E : Any, T : Any> BackendCache.pager(
+    entry: CacheEntry,
+    rows: ListRows<E, T>,
+    fetch: suspend (page: Int, size: Int) -> Response<List<T>>
 ): Flow<PagingData<T>> = Pager(
-    config = PagingConfig(
-        pageSize = DEFAULT_PAGE_SIZE,
-        prefetchDistance = PREFETCH_DISTANCE,
-        initialLoadSize = DEFAULT_PAGE_SIZE,
-        enablePlaceholders = true
-    ),
+    config = pagingConfig,
     remoteMediator = ListRemoteMediator<E, T>(
-        listKey = listKey,
-        ttl = ttl,
-        loader = this,
+        entry = entry,
+        loader = loader,
         dispatchers = dispatchers,
-        listDao = listDao,
-        fetch = fetch,
-        itemId = itemId,
-        saveItems = saveItems
+        source = PageSource(fetch = fetch, itemId = rows.itemId, save = rows.save)
     ),
-    pagingSourceFactory = {
-        OpenEndPagingSource(
-            source = pagingSource(),
-            savedIds = { listDao.getItemIds(listKey, fromPosition = 0, toPosition = Int.MAX_VALUE) },
-            isEnded = { listDao.isEnded(listKey) == true }
-        )
-    }
-).flow.map { data -> data.map(toDomain) }
+    pagingSourceFactory = { openEndSource(entry.key, rows) }
+).flow.map { data -> data.map(rows.toDomain) }
 
+/** The saved rows of the list [listKey], with their end hidden while the backend has more pages. */
+private fun <E : Any, T : Any> BackendCache.openEndSource(listKey: String, rows: ListRows<E, T>): PagingSource<Int, E> =
+    OpenEndPagingSource(
+        source = rows.pagingSource(listKey),
+        savedIds = { loader.listDao.getItemIds(listKey, fromPosition = 0, toPosition = Int.MAX_VALUE) },
+        isEnded = { loader.listDao.isEnded(listKey) == true }
+    )
+
+/** The next page is asked for this many items before the end of the saved ones. */
 private const val PREFETCH_DISTANCE = 3
+
+/** Pages of the size of the backend's, with placeholders (see [pager]). */
+private val pagingConfig = PagingConfig(
+    pageSize = DEFAULT_PAGE_SIZE,
+    prefetchDistance = PREFETCH_DISTANCE,
+    initialLoadSize = DEFAULT_PAGE_SIZE,
+    enablePlaceholders = true
+)

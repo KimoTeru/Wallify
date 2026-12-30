@@ -40,15 +40,16 @@ fun <T : Any> Flow<PagingData<T>>.cachedForScreen(scope: CoroutineScope): Flow<P
 
     scope.launch {
         shown.awaitScreen()
-        cachedIn(scope).collectLatest { list ->
+        cachedIn(scope).collectLatest { pagingData ->
             shown.awaitScreen()
-            shown.emit(list)
+            shown.emit(pagingData)
         }
     }
 
     return shown
 }
 
+/** Waits until a screen collects the flow. */
 private suspend fun MutableSharedFlow<*>.awaitScreen() {
     subscriptionCount.first { count -> count > 0 }
 }

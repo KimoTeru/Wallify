@@ -15,6 +15,8 @@ enum class SearchOrderUi(
     Latest(SearchOrder.Latest, Res.string.order_latest)
 }
 
+/** The order as a request takes it. */
 fun SearchOrderUi.toDomain(): SearchOrder = domain
 
+/** The order with its label, for the screen. */
 fun SearchOrder.toPresentation(): SearchOrderUi = SearchOrderUi.entries.first { it.domain == this }

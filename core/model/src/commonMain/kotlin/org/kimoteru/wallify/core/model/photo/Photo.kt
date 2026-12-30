@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.model.user.User
  * [htmlUrl] is the photo page that attribution links to. [downloadLocation] is the address that must be requested
  * whenever the app downloads the photo (`PhotoRepository.trackDownload`).
  * [currentUserCollectionIds] are the collections of the signed-in user that already hold the photo.
+ * [color] (`#RRGGBB`) and [blurHash] stand in for the picture while it loads.
  */
 @Serializable
 data class Photo(
@@ -59,6 +60,7 @@ data class PhotoExif(
 /**
  * Hotlinked image URLs. Use them as they are; build other sizes from [raw] and keep its `ixid` parameter. [large] is
  * such a size, for a photo that fills a window: [regular] is stretched there and [full] is many times heavier.
+ * [small] and [thumb] are for cards and tiny previews.
  */
 @Serializable
 data class PhotoUrls(

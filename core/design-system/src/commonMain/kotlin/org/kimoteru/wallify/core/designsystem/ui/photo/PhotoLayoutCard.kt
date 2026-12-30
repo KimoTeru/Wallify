@@ -29,8 +29,13 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
+/** The gap between the cards of the small picture, as a share of its width. */
 private const val GAP_FRACTION = 0.07f
+
+/** The corner of a card of the small picture, as a share of its width. */
 private const val CORNER_FRACTION = 0.06f
+
+/** The share of one of three equal cards in a column. */
 private const val THIRD = 1f / 3f
 
 /**
@@ -46,12 +51,11 @@ fun PhotoLayoutCard(
     onClick: () -> Unit
 ) {
     val appAlpha = AppTheme.alpha
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
+    val appRatio = AppTheme.ratio
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appRatio = AppTheme.ratio
-    val appTypography = AppTheme.typography
+    val appBorderWidth = AppTheme.borderWidth
 
     val shape = RoundedCornerShape(appCorner.small)
     val background = animateColor(if (selected) appColor.glass.elevated else appColor.glass.sub)
@@ -79,16 +83,27 @@ fun PhotoLayoutCard(
             color = contentColor
         )
 
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = label,
-            style = appTypography.h7.semiBold,
-            color = contentColor,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        PhotoLayoutLabel(label = label, color = contentColor)
     }
+}
+
+/** The name of a layout under its picture, in one line. */
+@Composable
+private fun PhotoLayoutLabel(
+    label: String,
+    color: Color
+) {
+    val appTypography = AppTheme.typography
+
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = label,
+        style = appTypography.h7.semiBold,
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 /** Columns of cards, every card given as its share of the column height; the shares of a column sum to 1. */
@@ -109,6 +124,7 @@ private fun PhotoLayoutPreview(
     }
 }
 
+/** Draws the columns of [PhotoLayoutPreview] over the whole canvas. */
 private fun DrawScope.drawColumns(columns: List<List<Float>>, color: Color) {
     val gap = size.width * GAP_FRACTION
     val columnWidth = (size.width - gap * (columns.size - 1)) / columns.size

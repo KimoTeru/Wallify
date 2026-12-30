@@ -11,7 +11,8 @@ class AppHapticsTest {
 
     @Test
     fun onlyTheKindsLeftOnArePlayedWithTheChosenStrength() {
-        val haptics = AppHaptics(player, HapticLook(strength = 0.4f, presses = false, results = false))
+        val look = HapticLook(strength = 0.4f, isEnabledPresses = false, isEnabledResults = false)
+        val haptics = AppHaptics(player, look)
 
         Haptic.entries.forEach(haptics::play)
 

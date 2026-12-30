@@ -13,9 +13,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.withTransform
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/*
- * The letter of the app icon in the units of `ic_launcher_foreground.xml`: the ends of its strokes, their width, and
- * the place the letter takes there.
+/**
+ * The ends of the strokes of the letter of the app icon. They and the sizes below are in the units of
+ * `ic_launcher_foreground.xml`.
  */
 private val LetterPoints = listOf(
     Offset(32.4f, 41.04f),
@@ -24,10 +24,20 @@ private val LetterPoints = listOf(
     Offset(64.08f, 66.96f),
     Offset(75.6f, 41.04f)
 )
+
+/** How thick a stroke of the letter is. */
 private const val STROKE_WIDTH = 9.36f
+
+/** Where the letter begins from the left in the icon. */
 private const val LETTER_LEFT = 27.72f
+
+/** Where the letter begins from the top in the icon. */
 private const val LETTER_TOP = 36.36f
+
+/** How wide the letter is in the icon. */
 private const val LETTER_WIDTH = 52.56f
+
+/** How tall the letter is in the icon. */
 private const val LETTER_HEIGHT = 35.28f
 
 /** The strokes that go up lie under the ones that go down. */
@@ -35,6 +45,8 @@ private val DrawingOrder = listOf(1, 3, 0, 2)
 
 /** A stroke takes a third of the time, and the next one starts a little before it ends: the hand does not stop. */
 private const val STROKE_SHARE = 1f / 3f
+
+/** How long after the previous stroke the next one starts, as a share of the whole time. */
 private const val STROKE_STEP = 2f / 9f
 
 /**
@@ -46,8 +58,8 @@ internal fun SplashMark(
     modifier: Modifier = Modifier,
     progress: () -> Float
 ) {
-    val appGradient = AppTheme.gradient
     val appSize = AppTheme.size
+    val appGradient = AppTheme.gradient
 
     val brushes = remember(appGradient) {
         appGradient.mark.map { colors ->

@@ -27,6 +27,7 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateFloat
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
+/** The body every button here is built on: the shape, the fill, the border, the press and the disabled look. */
 @Composable
 fun DefaultButtonContainer(
     modifier: Modifier = Modifier,
@@ -74,6 +75,7 @@ fun DefaultButtonContainer(
     }
 }
 
+/** A filled button with a text, for the main action. */
 @Composable
 fun DefaultTextButton(
     modifier: Modifier = Modifier,
@@ -101,6 +103,7 @@ fun DefaultTextButton(
     }
 }
 
+/** A filled button with an optional icon before its text. */
 @Composable
 fun DefaultTextIconButton(
     modifier: Modifier = Modifier,
@@ -137,6 +140,7 @@ fun DefaultTextIconButton(
     }
 }
 
+/** A button with a border and no fill, for a lesser action. */
 @Composable
 fun DefaultOutlineButton(
     modifier: Modifier = Modifier,
@@ -166,6 +170,7 @@ fun DefaultOutlineButton(
     }
 }
 
+/** An outlined button with icons at the sides of its text. */
 @Composable
 fun DefaultOutlineButton(
     modifier: Modifier = Modifier,

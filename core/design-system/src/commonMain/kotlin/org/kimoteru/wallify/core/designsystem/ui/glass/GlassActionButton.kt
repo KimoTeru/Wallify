@@ -34,8 +34,8 @@ fun GlassActionButton(
     isBusy: Boolean = false,
     onClick: () -> Unit
 ) {
-    val appAlpha = AppTheme.alpha
     val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
 
     val squeeze = LocalDockSqueeze.current
     val side = { lerp(appSize.control.actionButton, appSize.navigation.dockSqueezedHeight, squeeze()) }

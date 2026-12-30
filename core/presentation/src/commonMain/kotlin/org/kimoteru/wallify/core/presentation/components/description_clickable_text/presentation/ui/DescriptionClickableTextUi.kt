@@ -14,32 +14,41 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.description_clickable_text.presentation.ui.DescriptionClickableTextContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.description_clickable_text.presentation.ui.DescriptionClickableTextContract.UiState
+import org.kimoteru.wallify.core.presentation.components.description_clickable_text.presentation.ui.utils.linkedText
+import org.kimoteru.wallify.core.presentation.components.description_clickable_text.presentation.ui.utils.runLinkAt
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.legal_consent
 import org.kimoteru.wallify.core.resources.generated.resources.legal_privacy_policy
 import org.kimoteru.wallify.core.resources.generated.resources.legal_subscription_terms
 import org.kimoteru.wallify.core.resources.generated.resources.legal_terms_of_service
 
+/** State and events of the line about the legal documents. */
 interface DescriptionClickableTextContract : BaseContract {
+    /** The line has nothing to change. */
     @Immutable
     class UiState : BaseContract.UiState
 
+    /** A press on one of the links. */
     sealed interface UiEvent : BaseContract.UiEvent {
+        /** Opens the page about personal data. */
         data object NavigateOnPrivacyPolicy : UiEvent
+
+        /** Opens the rules of use of the app. */
         data object NavigateOnTermsOfService : UiEvent
+
+        /** Opens the conditions of the paid subscription. */
         data object NavigateOnSubscriptionPolicy : UiEvent
     }
 }
 
+/** The consent line of a sign-in, with the legal documents as links. */
 @Composable
 fun DescriptionClickableText(
     modifier: Modifier = Modifier,
@@ -67,24 +76,12 @@ fun DescriptionClickableText(
         subscriptionPolicyText to { obtainEvent(UiEvent.NavigateOnSubscriptionPolicy) }
     )
 
-    val annotatedString = buildAnnotatedString {
-        withStyle(SpanStyle(color = textColor)) {
-            append(fullText)
-        }
-        clickableLinks.keys.forEach { link ->
-            val start = fullText.indexOf(link)
-            if (start >= 0) {
-                addStyle(
-                    style = SpanStyle(
-                        color = appColor.basic.primary,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    start = start,
-                    end = start + link.length
-                )
-            }
-        }
-    }
+    val annotatedString = linkedText(
+        text = fullText,
+        links = clickableLinks.keys,
+        textStyle = SpanStyle(color = textColor),
+        linkStyle = SpanStyle(color = appColor.basic.primary, fontWeight = FontWeight.SemiBold)
+    )
 
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
@@ -94,13 +91,7 @@ fun DescriptionClickableText(
             .pointerInput(clickableLinks) {
                 detectTapGestures { offset ->
                     val layout = textLayoutResult ?: return@detectTapGestures
-                    val position = layout.getOffsetForPosition(offset)
-                    clickableLinks.forEach { (link, action) ->
-                        val start = fullText.indexOf(link)
-                        if (start >= 0 && position in start until start + link.length) {
-                            action()
-                        }
-                    }
+                    clickableLinks.runLinkAt(text = fullText, position = layout.getOffsetForPosition(offset))
                 }
             },
         text = annotatedString,

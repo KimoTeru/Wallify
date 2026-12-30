@@ -28,6 +28,7 @@ enum class Haptic(vararg pulses: HapticPulse) {
         HapticPulse(pauseMillis = 60L, lengthMillis = 36L, force = 1f)
     );
 
+    /** The pushes of the motor in order, for the player of the platform. */
     val pulses: List<HapticPulse> = pulses.toList()
 }
 
@@ -35,14 +36,15 @@ enum class Haptic(vararg pulses: HapticPulse) {
 @Immutable
 data class HapticLook(
     val strength: Float = 0.7f,
-    val presses: Boolean = true,
-    val choices: Boolean = true,
-    val gestures: Boolean = true,
-    val results: Boolean = true
+    val isEnabledPresses: Boolean = true,
+    val isEnabledChoices: Boolean = true,
+    val isEnabledGestures: Boolean = true,
+    val isEnabledResults: Boolean = true
 )
 
 /** The motor of the device. */
 fun interface HapticPlayer {
+    /** Vibrates as [haptic] asks, scaled by [strength]. */
     fun play(haptic: Haptic, strength: Float)
 }
 
@@ -55,12 +57,13 @@ class AppHaptics(
     /** There is something to set up: a computer has no motor. */
     val isAvailable: Boolean = player != null
 
+    /** Vibrates if the user has left this kind of vibration on. */
     fun play(haptic: Haptic) {
         val isOn = when (haptic) {
-            Haptic.Press -> look.presses
-            Haptic.Choice -> look.choices
-            Haptic.Threshold -> look.gestures
-            Haptic.Success, Haptic.Failure -> look.results
+            Haptic.Press -> look.isEnabledPresses
+            Haptic.Choice -> look.isEnabledChoices
+            Haptic.Threshold -> look.isEnabledGestures
+            Haptic.Success, Haptic.Failure -> look.isEnabledResults
         }
 
         if (isOn) preview(haptic = haptic, strength = look.strength)
@@ -72,6 +75,7 @@ class AppHaptics(
     }
 }
 
+/** Vibration in the composition, for a press to be felt without passing it down; silent until the theme sets it. */
 val LocalHaptics = staticCompositionLocalOf { AppHaptics(player = null, look = HapticLook()) }
 
 /** The motor of this device, `null` where there is none. */

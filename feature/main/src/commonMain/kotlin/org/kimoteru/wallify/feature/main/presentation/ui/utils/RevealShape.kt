@@ -16,6 +16,7 @@ import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 /** On a screen of 4K a side of the outline is still too short to be seen as a straight one. */
 private const val OUTLINE_POINTS = 180
 
+/** A whole circle in radians, for walking around the outline. */
 private const val FULL_TURN = 2 * PI.toFloat()
 
 /**
@@ -24,8 +25,11 @@ private const val FULL_TURN = 2 * PI.toFloat()
  */
 @Immutable
 internal data class RevealShape(
+    /** How many waves the outline has. */
     private val lobes: Int,
+    /** The height of a wave as a share of the radius. */
     private val depth: Float,
+    /** How far the outline turns while it grows, in radians. */
     private val turn: Float
 ) {
     /** Distance from [origin] to the outline in the direction of [angle]; [progress] is 0…1. */

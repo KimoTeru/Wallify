@@ -31,7 +31,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     main["main()"] -->|startKoin| koin["DesktopApp: Koin graph"]
-    main -->|creates| root["DefaultRootGraphComponent"]
+    main -->|creates| root["RootGraphDefaultComponent"]
     main -->|reads geometry| repo["WindowStateRepository"]
     main --> window["AppWindow"]
     window --> ui["RootGraphUi"]

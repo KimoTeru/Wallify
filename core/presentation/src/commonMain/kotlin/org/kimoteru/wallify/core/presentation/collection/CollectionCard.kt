@@ -52,8 +52,8 @@ fun CollectionTile(
     onClick: () -> Unit
 ) {
     val appColor = AppTheme.color
-    val appGradient = AppTheme.gradient
     val appPadding = AppTheme.padding
+    val appGradient = AppTheme.gradient
     val appTypography = AppTheme.typography
 
     Box(

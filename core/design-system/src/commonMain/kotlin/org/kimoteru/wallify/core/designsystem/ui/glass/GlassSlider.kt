@@ -36,6 +36,8 @@ import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
 
 /** A drag stops at every fifth percent: finer steps are not seen and each of them is saved. */
 private const val PERCENT_STEP = 5
+
+/** The right end of the slider. */
 private const val MAX_PERCENT = 100
 
 /** The saved value follows a released slider within this time; until then the slider keeps its own. */
@@ -55,42 +57,19 @@ fun GlassSlider(
     percentText: @Composable (Int) -> String,
     onChange: (Int) -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
     val haptics = LocalHaptics.current
     val state = remember { SliderState(percent.toFloat(), MAX_PERCENT / PERCENT_STEP - 1, 0f..MAX_PERCENT.toFloat()) }
     val shown = state.value.roundToInt()
 
     LaunchedEffect(percent, state.isDragging) {
-        if (state.isDragging) return@LaunchedEffect
-        delay(SaveTime)
-        state.value = percent.toFloat()
+        if (!state.isDragging) {
+            delay(SaveTime)
+            state.value = percent.toFloat()
+        }
     }
 
     Column(modifier = modifier) {
-        // The slider itself is named by the label, a screen reader needs no separate text.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clearAndSetSemantics { },
-            horizontalArrangement = Arrangement.spacedBy(appPadding.small)
-        ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = label,
-                style = appTypography.h6.medium,
-                color = appColor.text.title
-            )
-
-            RollingNumber(
-                text = percentText(shown),
-                value = shown.toLong(),
-                style = appTypography.h6.medium,
-                color = appColor.text.subtitle
-            )
-        }
+        SliderLabel(label = label, valueText = percentText(shown), value = shown)
 
         Slider(
             modifier = Modifier
@@ -112,13 +91,48 @@ fun GlassSlider(
     }
 }
 
+/** The name of the slider and the value it shows, over it. */
+@Composable
+private fun SliderLabel(
+    label: String,
+    valueText: String,
+    value: Int
+) {
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    // The slider itself is named by the label, a screen reader needs no separate text.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { },
+        horizontalArrangement = Arrangement.spacedBy(appPadding.small)
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = label,
+            style = appTypography.h6.medium,
+            color = appColor.text.title
+        )
+
+        RollingNumber(
+            text = valueText,
+            value = value.toLong(),
+            style = appTypography.h6.medium,
+            color = appColor.text.subtitle
+        )
+    }
+}
+
+/** The round handle of the slider. */
 @Composable
 private fun SliderThumb(isDragging: Boolean) {
-    val appBorderWidth = AppTheme.borderWidth
-    val appColor = AppTheme.color
-    val appDurationAnim = AppTheme.durationAnim
-    val appScale = AppTheme.scale
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
+    val appScale = AppTheme.scale
+    val appBorderWidth = AppTheme.borderWidth
+    val appDurationAnim = AppTheme.durationAnim
 
     // The finger covers the thumb, so it grows from under it.
     val scale = animateFloatAsState(
@@ -139,10 +153,11 @@ private fun SliderThumb(isDragging: Boolean) {
     )
 }
 
+/** The line of the slider, filled up to the [fraction] of its value. */
 @Composable
 private fun SliderTrack(fraction: Float) {
-    val appColor = AppTheme.color
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
 
     Box(
         modifier = Modifier

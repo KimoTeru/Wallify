@@ -4,6 +4,7 @@ import java.awt.Desktop
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
 
+/** What the platform managers of a computer take from the system. */
 @Module
 actual class PlatformSystemModule {
     /**

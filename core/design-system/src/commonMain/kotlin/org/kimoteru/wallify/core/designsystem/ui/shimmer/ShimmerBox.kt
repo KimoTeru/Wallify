@@ -37,6 +37,8 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
 /** One pass of the light and the rest after it: without a rest the light looks nervous. */
 private const val PERIOD_MILLIS = 2600L
+
+/** The share of a period the light is on its way; the rest is the pause. */
 private const val PASS_SHARE = 0.9f
 
 /** Width of the light as a share of its whole way over the window. */
@@ -45,6 +47,7 @@ private const val LIGHT_SHARE = 1.1f
 /** The light goes from the top start corner down, more sideways than down. */
 private val Direction = Offset(x = 0.88f, y = 0.47f)
 
+/** The strength of the light at its middle. */
 private const val LIGHT_ALPHA = 0.28f
 
 /** So many colors make the edges of the light melt: with three of them the middle of a gradient is seen as a line. */
@@ -68,8 +71,8 @@ fun ShimmerBox(
     shape: Shape = RoundedCornerShape(AppTheme.corner.small),
     content: (@Composable BoxScope.() -> Unit)? = null
 ) {
-    val appDurationAnim = AppTheme.durationAnim
     val appGradient = AppTheme.gradient
+    val appDurationAnim = AppTheme.durationAnim
 
     Box(
         modifier = modifier
@@ -93,6 +96,7 @@ internal fun lightColors(colors: List<Color>): List<Color> = List(LIGHT_STEPS + 
     lerp(colors[index], colors[index + 1], along - index).copy(alpha = LIGHT_ALPHA * seen)
 }
 
+/** Puts the light of [colors] on an element. */
 private data class ShimmerElement(private val colors: List<Color>) : ModifierNodeElement<ShimmerNode>() {
 
     override fun create() = ShimmerNode(colors)
@@ -104,13 +108,19 @@ private data class ShimmerElement(private val colors: List<Color>) : ModifierNod
     }
 }
 
+/** Moves the light by the clock of the frames and draws it. */
 private class ShimmerNode(private var colors: List<Color>) :
     Modifier.Node(),
     DrawModifierNode,
     CompositionLocalConsumerModifierNode {
 
+    /** How far the light has got over the window, from 0 to 1. */
     private var way by mutableFloatStateOf(0f)
+
+    /** The gradient of the light, made once. */
     private var light: Brush? = null
+
+    /** The width [light] was made for. */
     private var lightWidth = 0f
 
     override fun onAttach() {
@@ -123,6 +133,7 @@ private class ShimmerNode(private var colors: List<Color>) :
         }
     }
 
+    /** Takes the colors of a changed theme. */
     fun update(colors: List<Color>) {
         this.colors = colors
         light = null
@@ -130,23 +141,31 @@ private class ShimmerNode(private var colors: List<Color>) :
 
     override fun ContentDrawScope.draw() {
         drawContent()
-        if (way <= 0f || way >= 1f) return
+        val isLightOnWay = way > 0f && way < 1f
 
+        if (isLightOnWay) drawLight()
+    }
+
+    /** Draws the part of the light of the window that falls on this box. */
+    private fun ContentDrawScope.drawLight() {
         val window = currentValueOf(LocalWindowInfo).containerSize.toSize()
         val distance = window.width * Direction.x + window.height * Direction.y
         val width = distance * LIGHT_SHARE
         val place = requireLayoutCoordinates().positionInRoot()
         // Where the light begins along its way, seen from this box.
         val start = (distance + width) * way - width - (place.x * Direction.x + place.y * Direction.y)
-        if (start >= size.width * Direction.x + size.height * Direction.y || start + width <= 0f) return
+        val isLightOnBox = start < size.width * Direction.x + size.height * Direction.y && start + width > 0f
 
-        val shift = Direction * start
-        // The brush moves with the canvas, the rectangle stays on the box: the gradient is made only once.
-        translate(left = shift.x, top = shift.y) {
-            drawRect(brush = lightOf(width), topLeft = -shift, size = size)
+        if (isLightOnBox) {
+            val shift = Direction * start
+            // The brush moves with the canvas, the rectangle stays on the box: the gradient is made only once.
+            translate(left = shift.x, top = shift.y) {
+                drawRect(brush = lightOf(width), topLeft = -shift, size = size)
+            }
         }
     }
 
+    /** The gradient of the given [width]. */
     private fun lightOf(width: Float): Brush = light?.takeIf { lightWidth == width }
         ?: Brush.linearGradient(colors = lightColors(colors), start = Offset.Zero, end = Direction * width)
             .also { made ->

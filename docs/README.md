@@ -43,8 +43,7 @@ docs/
 ├── writing-docs.md               ← how to write the docs
 ├── start/
 │   ├── first-half-hour.md        ← route for a newcomer: run, read, open the code
-│   ├── essentials.md             ← ten rules on one page, always loaded
-│   └── old-code.md               ← what the old code does differently and must not be copied, always loaded
+│   └── essentials.md             ← ten rules on one page, always loaded
 ├── setup/
 │   ├── commands.md               ← who runs what, commands, how to read the result of a build
 │   ├── gradle-conventions.md     ← build-logic, version catalog, api/implementation, new module
@@ -133,8 +132,8 @@ described is updated in the same change.
 
 The agent reads the docs not by choice but by force.
 
-1. `CLAUDE.md` is loaded by itself and attaches this index, the ten main rules (`start/essentials.md`) and the list of
-   what not to copy from the old code (`start/old-code.md`), so they are always in context, including for subagents.
+1. `CLAUDE.md` is loaded by itself and attaches this index and the ten main rules (`start/essentials.md`), so they are
+   always in context, including for subagents.
 2. The hook `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) blocks `Write`, `Edit` and other
    edits of project files until `Read` has been called in the session on at least one doc from `docs/` other than this
    index, and for a `.kt` file on `code/quality.md` too. Every subagent has its own marker, it reads the docs itself.

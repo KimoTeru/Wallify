@@ -41,6 +41,7 @@ class SearchApi(
         }
     }
 
+    /** One page of the collections that match [query]. */
     suspend fun searchCollections(query: String, page: Int, perPage: Int): Response<SearchCollectionsResponse> {
         return executeRequest {
             client.get("search/collections") {
@@ -50,6 +51,7 @@ class SearchApi(
         }
     }
 
+    /** One page of the users that match [query]. */
     suspend fun searchUsers(query: String, page: Int, perPage: Int): Response<SearchUsersResponse> {
         return executeRequest {
             client.get("search/users") {

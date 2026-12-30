@@ -16,9 +16,13 @@ import org.kimoteru.wallify.core.common.extensions.Empty
 @Stable
 class AppCommands(private val modifierName: String, private val shiftName: String) {
 
+    /** The commands on screen now, the last added one last. */
     private val handlers = mutableStateListOf<Handler>()
+
+    /** The command to run as soon as a screen brings it. */
     private var awaited: AppCommand? = null
 
+    /** Whether anything on screen can do [command]: the menu dims the item without it. */
     fun isAvailable(command: AppCommand): Boolean = handlers.any { it.command == command }
 
     /** `false` if nothing on screen has [command]. */
@@ -40,19 +44,23 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
     fun shortcutOf(command: AppCommand): String =
         modifierName + (if (command.isShift) shiftName else String.Empty) + command.keyName
 
+    /** Takes the command of a screen that is shown; an awaited one runs at once. */
     internal fun add(handler: Handler) {
         handlers += handler
 
-        if (handler.command == awaited && !handler.isFallback) {
+        val isAwaited = handler.command == awaited && !handler.isFallback
+        if (isAwaited) {
             awaited = null
             handler.onRun()
         }
     }
 
+    /** Drops the command of a screen that has left. */
     internal fun remove(handler: Handler) {
         handlers -= handler
     }
 
+    /** One command as a screen does it. */
     internal class Handler(val command: AppCommand, val isFallback: Boolean, val onRun: () -> Unit)
 }
 

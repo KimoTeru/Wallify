@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -39,7 +40,7 @@ private const val AROUND_START = 0.4f
  * The way of a photo from its card in a list to its own screen and back. The card says where it stands when it is
  * pressed ([rememberPhotoFlightStart]), the screen draws its photo there first and moves it to its place
  * ([photoFlight]). The whole list grows with its card, and the cards around it go out of the window
- * ([aroundCardFlight]). Only the layers of the photo and of the list change on a frame. The shared elements of
+ * ([growListAroundCard]). Only the layers of the photo and of the list change on a frame. The shared elements of
  * Compose would do the same by laying out both screens twice on every pass, the scrolling list included, so they are
  * not used.
  *
@@ -48,20 +49,27 @@ private const val AROUND_START = 0.4f
 @Stable
 class PhotoFlight {
 
+    /** The card the last flight started from. */
     var card by mutableStateOf<PhotoCardUi?>(null)
         private set
 
+    /** Where that card stood in the window. */
     private var start = Rect.Zero
+
+    /** How far the picture was moved inside the card. */
     private var pictureShift = Offset.Zero
 
     /** Where the whole photo stands on its own screen: what does not fit goes past the edges of the window. */
     internal var place = Rect.Zero
+
+    /** Size of the window at the press. */
     private var window = IntSize.Zero
 
     /** The card of the photo [photoId] was pressed last, and in a window of the same size: it is where it was. */
     fun hasStart(photoId: String, window: IntSize): Boolean =
         card?.id == photoId && !start.isEmpty && window == this.window
 
+    /** Keeps where the pressed card stands, for the flight out of it. */
     fun begin(card: PhotoCardUi, start: Rect, window: IntSize, pictureShift: Offset = Offset.Zero) {
         this.card = card
         this.start = start
@@ -110,9 +118,11 @@ class PhotoFlight {
         return lerp(start.size, landed, progress)
     }
 
+    /** Whether both ends of the flight are measured. */
     internal val hasPlaces: Boolean
         get() = !start.isEmpty && !place.isEmpty
 
+    /** How the layer of the list is drawn: scaled around [pivot] and moved by [shift]. */
     internal data class ListPosition(val pivot: Offset, val scale: Float, val shift: Offset)
 
     /** [visible] is the seen part of the photo, [visibleShift] is how far it is from the middle of the photo. */
@@ -134,8 +144,10 @@ class PhotoFlightStart internal constructor(
     private val card: PhotoCardUi,
     private val window: IntSize
 ) {
+    /** Where the card is laid out now. */
     private var coordinates: LayoutCoordinates? = null
 
+    /** Follows the place of the card. */
     val modifier: Modifier = if (flight == null) Modifier else Modifier.onPlaced { coordinates = it }
 
     /** [pictureShift] is how far the picture is moved inside its card. */
@@ -150,6 +162,7 @@ class PhotoFlightStart internal constructor(
     }
 }
 
+/** The start of a flight out of the card of [card], kept while the card and the window stay the same. */
 @Composable
 fun rememberPhotoFlightStart(card: PhotoCardUi): PhotoFlightStart {
     val flight = LocalPhotoFlight.current
@@ -171,25 +184,35 @@ fun Modifier.photoFlight(): Modifier {
     return onPlaced { placed -> flight?.place = Rect(placed.positionInRoot(), placed.size.toSize()) }
         .graphicsLayer {
             val flown = progress?.value ?: 1f
-            if (flight == null || flown >= 1f || flight.place.isEmpty) return@graphicsLayer
-
-            val position = flight.at(progress = flown, place = flight.place)
-            alpha = (flown / LANDING_SHARE).coerceIn(0f, 1f)
-            scaleX = position.scale
-            scaleY = position.scale
-            translationX = position.shift.x
-            translationY = position.shift.y
-            clip = true
-            shape = VisibleShape(position.visible, position.visibleShift)
+            val isFlying = flight != null && flown < 1f && !flight.place.isEmpty
+            if (isFlying) drawOnTheWay(flight, flown)
         }
 }
 
-/** The screen with the list a photo flies out of: 0 is the list at rest, 1 is the photo on its screen. */
-fun Modifier.aroundCardFlight(flight: PhotoFlight, progress: State<Float>): Modifier = graphicsLayer {
-    val flown = progress.value
-    if (flown <= 0f || !flight.hasPlaces) return@graphicsLayer
+/** Puts the layer of the photo where [flight] has it at [progress] and cuts it to the seen part. */
+private fun GraphicsLayerScope.drawOnTheWay(flight: PhotoFlight, progress: Float) {
+    val position = flight.at(progress = progress, place = flight.place)
 
-    val position = flight.listAt(flown)
+    alpha = (progress / LANDING_SHARE).coerceIn(0f, 1f)
+    scaleX = position.scale
+    scaleY = position.scale
+    translationX = position.shift.x
+    translationY = position.shift.y
+    clip = true
+    shape = VisibleShape(position.visible, position.visibleShift)
+}
+
+/** The screen with the list a photo flies out of: 0 is the list at rest, 1 is the photo on its screen. */
+fun Modifier.growListAroundCard(flight: PhotoFlight, progress: State<Float>): Modifier = graphicsLayer {
+    val flown = progress.value
+    val isGrowing = flown > 0f && flight.hasPlaces
+    if (isGrowing) growList(flight, flown)
+}
+
+/** Scales and moves the layer of the list so that the pressed card stays under the photo. */
+private fun GraphicsLayerScope.growList(flight: PhotoFlight, progress: Float) {
+    val position = flight.listAt(progress)
+
     transformOrigin = TransformOrigin(
         pivotFractionX = position.pivot.x / size.width,
         pivotFractionY = position.pivot.y / size.height
@@ -202,7 +225,7 @@ fun Modifier.aroundCardFlight(flight: PhotoFlight, progress: State<Float>): Modi
 
 /** What lies around the photo: it comes in from below when the photo is almost in its place. */
 @Composable
-fun Modifier.aroundPhotoFlight(): Modifier {
+fun Modifier.showAfterPhotoFlight(): Modifier {
     val appPadding = AppTheme.padding
 
     val progress = LocalPhotoFlightProgress.current

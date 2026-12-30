@@ -11,6 +11,7 @@ data class UpdatePhotoRequest(
     val exif: UpdatePhotoExifRequest? = null
 )
 
+/** The place fields of the photo update form. */
 data class UpdatePhotoLocationRequest(
     val latitude: Double? = null,
     val longitude: Double? = null,
@@ -19,6 +20,7 @@ data class UpdatePhotoLocationRequest(
     val country: String? = null
 )
 
+/** The camera fields of the photo update form. */
 data class UpdatePhotoExifRequest(
     val make: String? = null,
     val model: String? = null,
@@ -28,6 +30,7 @@ data class UpdatePhotoExifRequest(
     val isoSpeedRatings: Int? = null
 )
 
+/** The changes of a photo as the backend takes them. */
 fun UpdatePhotoParams.toRequest(): UpdatePhotoRequest = UpdatePhotoRequest(
     description = description,
     showOnProfile = showOnProfile,

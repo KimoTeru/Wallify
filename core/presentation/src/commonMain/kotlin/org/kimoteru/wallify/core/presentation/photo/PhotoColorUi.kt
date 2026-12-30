@@ -41,8 +41,10 @@ enum class PhotoColorUi(
     Blue(PhotoColor.Blue, Res.string.color_blue)
 }
 
+/** The color as a request takes it. */
 fun PhotoColorUi.toDomain(): PhotoColor = domain
 
+/** The paint of the theme that shows this color. */
 private fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
     PhotoColorUi.BlackAndWhite, PhotoColorUi.Black -> colors.black
     PhotoColorUi.White -> colors.white
@@ -98,4 +100,5 @@ fun PhotoColorTile(
     )
 }
 
+/** The color with its label, for the screen. */
 fun PhotoColor.toPresentation(): PhotoColorUi = PhotoColorUi.entries.first { it.domain == this }

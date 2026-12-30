@@ -91,25 +91,52 @@ class AuthApi(
     }
 }
 
+/** Names of the fields of the sign-in, in the address of the pages and in the token request. */
 private object OAuthField {
+    /** The key that names the app. */
     const val CLIENT_ID = "client_id"
+
+    /** The secret key of the app. */
     const val CLIENT_SECRET = "client_secret"
+
+    /** Where the browser returns with the answer. */
     const val REDIRECT_URI = "redirect_uri"
+
+    /** Which flow of the sign-in is asked. */
     const val RESPONSE_TYPE = "response_type"
+
+    /** The permissions asked from the user. */
     const val SCOPE = "scope"
+
+    /** The one-time code of a granted access. */
     const val CODE = "code"
+
+    /** What is exchanged for the token. */
     const val GRANT_TYPE = "grant_type"
+
+    /** Short name of a refusal. */
     const val ERROR = "error"
+
+    /** Text of a refusal. */
     const val ERROR_DESCRIPTION = "error_description"
 
     /** The mark of one sign-in: sent to the authorization page and returned by it with the answer. */
     const val STATE = "state"
 }
 
+/** The page where the user grants the access, after the OAuth address. */
 private const val AUTHORIZE_PATH = "authorize"
+
+/** The endpoint that gives the token, after the OAuth address. */
 private const val TOKEN_PATH = "token"
+
+/** Asks to answer the sign-in with a code, not with a token. */
 private const val RESPONSE_TYPE_CODE = "code"
+
+/** Says that the token is asked in exchange for a code. */
 private const val GRANT_TYPE_AUTHORIZATION_CODE = "authorization_code"
+
+/** The reason of a refusal that came without one. */
 private const val DEFAULT_DENIED_REASON = "access_denied"
 
 /**

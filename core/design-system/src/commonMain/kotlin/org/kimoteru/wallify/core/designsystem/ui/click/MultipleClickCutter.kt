@@ -7,15 +7,20 @@ import kotlin.time.Clock
 import org.kimoteru.wallify.core.designsystem.ui.haptic.Haptic
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconMotionScope
 
+/** Drops a second press that comes right after the first one, for the whole app at once. */
 internal object ClickDebounce {
-    private var lastEventTimeMs: Long = 0
+    /** When the last press was let through. */
+    private var lastPressAt: Long = 0
+
+    /** The time of the press at hand. */
     private val now: Long
         get() = Clock.System.now().toEpochMilliseconds()
 
+    /** Runs [click] unless another one has just run. */
     fun onClick(click: () -> Unit) {
-        if (now - lastEventTimeMs >= 300L) {
+        if (now - lastPressAt >= 300L) {
             click.invoke()
-            lastEventTimeMs = now
+            lastPressAt = now
         }
     }
 }

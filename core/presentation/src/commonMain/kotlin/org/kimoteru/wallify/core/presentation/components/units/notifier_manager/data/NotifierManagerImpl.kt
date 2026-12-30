@@ -7,6 +7,7 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.koin.core.annotation.Singleton
 
+/** Passes the requests of the screens to the root, which draws the snackbar. */
 @Singleton
 class NotifierManagerImpl : NotifierManager {
 
@@ -47,9 +48,11 @@ class NotifierManagerImpl : NotifierManager {
 
     override fun dismiss(model: NotifierModel) = dismissRequests.trigger(model)
 
+    /** Sends a snackbar with a text; tells whether there was one to send. */
     private fun emit(model: NotifierModel): Boolean {
-        if (model.message.isBlank()) return false
-        snackbarRequests.trigger(model)
-        return true
+        val hasMessage = model.message.isNotBlank()
+        if (hasMessage) snackbarRequests.trigger(model)
+
+        return hasMessage
     }
 }

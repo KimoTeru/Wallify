@@ -79,10 +79,10 @@ internal fun GlassSection(
 /** A capsule of the glass over stripes: their straight edges show the refraction and the blur better than a photo. */
 @Composable
 private fun GlassSample() {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     GlassBackdrop(
@@ -112,6 +112,7 @@ private fun GlassSample() {
     }
 }
 
+/** Upright stripes of contrasting colors behind the sample of the glass. */
 @Composable
 private fun BoxScope.Stripes() {
     val appPhotoColor = AppTheme.color.photo

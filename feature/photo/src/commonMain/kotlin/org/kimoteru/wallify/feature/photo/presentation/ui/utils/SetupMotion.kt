@@ -38,7 +38,10 @@ internal class SetupMotion(
     private val closeMillis: Int,
     isOpen: Boolean
 ) {
+    /** The one value the whole movement follows. */
     private val animatable = Animatable(if (isOpen) 1f else 0f)
+
+    /** The way out has started: a second press does not start it again. */
     private var isClosing = false
 
     /** 0 is the photo under the setup, 1 is the open setup. Read only while drawing. */
@@ -48,17 +51,21 @@ internal class SetupMotion(
     /** The background of the setup comes with it, or the photo under it would go dark at once. */
     val cover: State<Float> = animatable.asState()
 
+    /** Brings the setup in from where it stands. */
     suspend fun open() {
         animatable.animateTo(1f, tween(openMillis, easing = SetupEasing))
     }
 
+    /** Takes the setup away and then calls [onClosed]; does nothing while it is leaving already. */
     fun close(onClosed: () -> Unit) {
-        if (isClosing) return
-        isClosing = true
+        val canClose = !isClosing
 
-        scope.launch {
-            animatable.animateTo(0f, tween(closeMillis, easing = SetupEasing))
-            onClosed()
+        if (canClose) {
+            isClosing = true
+            scope.launch {
+                animatable.animateTo(0f, tween(closeMillis, easing = SetupEasing))
+                onClosed()
+            }
         }
     }
 }
@@ -66,16 +73,16 @@ internal class SetupMotion(
 /** [onClosed] is called when the setup has left by the back button. */
 @Composable
 internal fun rememberSetupMotion(onClosed: () -> Unit): SetupMotion {
-    val appDurationAnim = AppTheme.durationAnim
     val appMotion = AppTheme.motion
+    val appDurationAnim = AppTheme.durationAnim
 
     var wasOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val motion = remember {
         SetupMotion(
             scope = scope,
-            openMillis = if (appMotion.transitions) appDurationAnim.medium else 0,
-            closeMillis = if (appMotion.transitions) appDurationAnim.small else 0,
+            openMillis = if (appMotion.isEnabledTransitions) appDurationAnim.medium else 0,
+            closeMillis = if (appMotion.isEnabledTransitions) appDurationAnim.small else 0,
             isOpen = wasOpen
         )
     }
@@ -103,7 +110,10 @@ internal data class ScreensPlace(
     val gap: Float,
     val labelHeight: Float
 ) {
+    /** How much a screen shrinks to fit alone. */
     private val aloneScale = scaleFor(count = 1, height = place.height - gap * 2)
+
+    /** How much two screens shrink to fit side by side with their labels. */
     private val pairScale = scaleFor(count = 2, height = place.height - gap * 2 - labelHeight)
 
     /**
@@ -124,6 +134,7 @@ internal data class ScreensPlace(
     /** How far a screen stands on its side before the setup opens: nothing of it is seen. */
     fun outside(scale: Float): Float = (place.width + screen.width * scale) / 2
 
+    /** The scale at which [count] screens fit in the width of the place and in [height], never over 1. */
     private fun scaleFor(count: Int, height: Float): Float = minOf(
         (place.width - gap * (count + 1)) / (screen.width * count),
         height / screen.height,

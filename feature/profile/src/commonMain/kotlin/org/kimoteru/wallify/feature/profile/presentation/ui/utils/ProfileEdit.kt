@@ -1,5 +1,6 @@
 package org.kimoteru.wallify.feature.profile.presentation.ui.utils
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,7 +22,10 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Edit
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 
+/** The height of the empty field of the text about the user. */
 private const val BIO_MIN_LINES = 3
+
+/** The field of the text about the user scrolls past this height. */
 private const val BIO_MAX_LINES = 6
 
 /** Form to change the own profile: a bottom sheet on phones, a dialog on wider windows. */
@@ -42,14 +46,25 @@ internal fun ProfileEditOverlay(
         ProfileEditFields(
             form = form,
             enabled = !isSaving,
-            onChange = { field, value -> obtainEvent(UiEvent.ChangeEditField(field, value)) }
+            onChange = { field, value -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
         )
     }
 }
 
-/** Fields of the column they stand in. */
+/** All fields of the form, in the column they stand in. */
 @Composable
-private fun ProfileEditFields(
+private fun ColumnScope.ProfileEditFields(
+    form: EditForm,
+    enabled: Boolean,
+    onChange: (EditField, String) -> Unit
+) {
+    ProfileNameFields(form = form, enabled = enabled, onChange = onChange)
+    ProfileAboutFields(form = form, enabled = enabled, onChange = onChange)
+}
+
+/** The login, the names and the mail. */
+@Composable
+private fun ColumnScope.ProfileNameFields(
     form: EditForm,
     enabled: Boolean,
     onChange: (EditField, String) -> Unit
@@ -86,7 +101,15 @@ private fun ProfileEditFields(
         enabled = enabled,
         keyboardType = KeyboardType.Email
     )
+}
 
+/** What the user tells about themselves: the links, the place and the text. */
+@Composable
+private fun ColumnScope.ProfileAboutFields(
+    form: EditForm,
+    enabled: Boolean,
+    onChange: (EditField, String) -> Unit
+) {
     GlassTextField(
         modifier = Modifier.fillMaxWidth(),
         value = form.portfolio,

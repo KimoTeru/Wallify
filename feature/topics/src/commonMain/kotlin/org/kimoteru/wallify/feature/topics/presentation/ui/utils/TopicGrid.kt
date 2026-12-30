@@ -45,10 +45,10 @@ internal fun TopicGrid(
         state = state,
         contentPadding = contentPadding,
         refreshRetries = uiState.listRetries,
-        onRefreshError = { list, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
+        onRefreshError = { listKey, error, hasItems ->
+            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
         },
-        onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
+        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         header = {
             TopicHeader(
                 uiState = uiState,
@@ -66,15 +66,16 @@ internal fun TopicGrid(
     }
 }
 
+/** What scrolls above the photos: the description of the topic and the chips of orientation and order. */
 @Composable
 private fun TopicHeader(
     uiState: UiState,
     description: String?,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     Column(

@@ -12,9 +12,9 @@ import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent
-import org.kimoteru.wallify.feature.root.presentation.components.DefaultRootGraphComponent
-import org.kimoteru.wallify.feature.root.presentation.components.DefaultRootGraphComponent.Config
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
+import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent
+import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent.Config
 import org.koin.mp.KoinPlatform
 
 /** A deleted collection leaves the root stack wherever it lies by the time the backend answers. */
@@ -26,7 +26,7 @@ class CollectionDeletionTest : AppTest() {
         val collections = KoinPlatform.getKoin().get<CollectionRepository>() as FakeCollectionRepository
         collections.deleteAnswer = { answer.await() }
         val lifecycle = LifecycleRegistry()
-        val root = DefaultRootGraphComponent(DefaultComponentContext(lifecycle), finishApp = {}, Config.Main)
+        val root = RootGraphDefaultComponent(DefaultComponentContext(lifecycle), finishApp = {}, Config.Main)
         lifecycle.resume()
         queue.scheduler.runCurrent()
         val main = root.stack.value.active.instance as Child.Main

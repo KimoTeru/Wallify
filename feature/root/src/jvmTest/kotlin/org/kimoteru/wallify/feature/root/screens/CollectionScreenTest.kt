@@ -40,7 +40,7 @@ class CollectionScreenTest {
     }
 
     @Test
-    fun removalIsAskedForBeforeItHappens() = screenTest(screen = { Collection(Own.copy(isDeleteVisible = true)) }) {
+    fun removalIsAskedForBeforeItHappens() = screenTest(screen = { Collection(Own.copy(isVisibleDelete = true)) }) {
         onNodeWithText("Delete this collection?").assertIsDisplayed()
 
         press("Delete collection", index = 1)
@@ -49,7 +49,7 @@ class CollectionScreenTest {
     }
 
     @Test
-    fun cancelledRemovalClosesTheQuestion() = screenTest(screen = { Collection(Own.copy(isDeleteVisible = true)) }) {
+    fun cancelledRemovalClosesTheQuestion() = screenTest(screen = { Collection(Own.copy(isVisibleDelete = true)) }) {
         press("Cancel")
 
         events.assertNext(UiEvent.HideDelete)

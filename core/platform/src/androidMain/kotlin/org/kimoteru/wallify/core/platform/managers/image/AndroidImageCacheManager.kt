@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.koin.core.annotation.Singleton
 
+/** Empties the caches of the Coil loader of the Android app. */
 @Singleton
 class AndroidImageCacheManager(
     private val context: Context,

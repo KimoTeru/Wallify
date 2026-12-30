@@ -33,9 +33,7 @@ class TopicRepositoryImplTest {
         topicRemoteDataSource = remote,
         topicDao = cache.database.topicDao(),
         photoDao = cache.database.photoDao(),
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        dispatchers = FakeAppDispatchers(dispatcher)
+        cache = cache.backend(FakeAppDispatchers(dispatcher))
     )
 
     @AfterTest

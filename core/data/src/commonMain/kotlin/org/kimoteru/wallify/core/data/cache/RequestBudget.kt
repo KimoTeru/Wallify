@@ -20,9 +20,10 @@ import org.koin.core.annotation.Singleton
  */
 @Singleton
 class RequestBudget(
-    private val prefs: DataStorePrefs,
+    private val preferences: DataStorePrefs,
     private val time: TimeProvider
 ) {
+    /** One count at a time, or two loads would take the same place. */
     private val mutex = Mutex()
 
     /** Takes one place of this hour; `false` when none is left. */
@@ -36,23 +37,33 @@ class RequestBudget(
     /** Counts a request that is sent in any case. */
     suspend fun take() = mutex.withLock { save(usedThisHour() + 1) }
 
+    /** Places taken in this clock hour; a count of an earlier hour is forgotten. */
     private suspend fun usedThisHour(): Int =
-        if (prefs.get(hourKey, NO_HOUR) == currentHour()) prefs.get(usedKey, 0) else 0
+        if (preferences.get(hourKey, NO_HOUR) == currentHour()) preferences.get(usedKey, 0) else 0
 
     // A failing write must not stop a request: the worst it costs is one more of them.
     private suspend fun save(used: Int) {
         ignoringFailure {
-            prefs.save(hourKey, currentHour())
-            prefs.save(usedKey, used)
+            preferences.save(hourKey, currentHour())
+            preferences.save(usedKey, used)
         }
     }
 
+    /** The number of the clock hour now. */
     private fun currentHour(): Long = time.nowEpochMillis() / 1.hours.inWholeMilliseconds
 
+    /** The limit and where the count is kept. */
     private companion object {
+        /** Requests the app may send by itself in an hour. */
         const val HOURLY_LIMIT = 5
+
+        /** Stands for "nothing counted yet". */
         const val NO_HOUR = -1L
+
+        /** Where the clock hour of the count is saved, so a restart of the app does not give the limit anew. */
         val hourKey = longPreferencesKey("request_budget_hour")
+
+        /** Where the number of requests of that hour is saved. */
         val usedKey = intPreferencesKey("request_budget_used")
     }
 }

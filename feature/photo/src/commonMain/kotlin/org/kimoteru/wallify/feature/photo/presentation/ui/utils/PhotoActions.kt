@@ -44,6 +44,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_percent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
+/** Turns the share of a download, 0…1, into the number of percents. */
 private const val PERCENTS = 100
 
 /**
@@ -59,8 +60,6 @@ internal fun PhotoActions(
 ) {
     val appPadding = AppTheme.padding
 
-    val isWallpaperRunning = uiState.wallpaperStage != null && uiState.wallpaperStage != WallpaperStage.Done
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(appPadding.medium)
@@ -71,41 +70,53 @@ internal fun PhotoActions(
             onClick = { obtainEvent(UiEvent.ShowWallpaper) }
         )
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DownloadAction(
-                modifier = Modifier.weight(1f),
-                download = uiState.download.takeUnless { it?.isActive == true && isWallpaperRunning },
-                canReveal = uiState.canReveal,
-                onClick = { obtainEvent(UiEvent.Download) }
-            )
+        QuietActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
+    }
+}
 
+/** The row under the main button: the download, "Share" and, where they apply, the source and the edit. */
+@Composable
+private fun QuietActions(
+    photo: Photo,
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val isWallpaperRunning = uiState.wallpaperStage?.isRunning == true
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        DownloadAction(
+            modifier = Modifier.weight(1f),
+            download = uiState.download.takeUnless { download -> download?.isActive == true && isWallpaperRunning },
+            canReveal = uiState.canReveal,
+            onClick = { obtainEvent(UiEvent.Download) }
+        )
+
+        PhotoAction(
+            modifier = Modifier.weight(1f),
+            icon = AppIcons.Share,
+            label = stringResource(Res.string.photo_action_share),
+            contentDescription = stringResource(Res.string.photo_share),
+            onClick = { obtainEvent(UiEvent.Share) }
+        )
+
+        if (photo.htmlUrl != null) {
             PhotoAction(
                 modifier = Modifier.weight(1f),
-                icon = AppIcons.Share,
-                label = stringResource(Res.string.photo_action_share),
-                contentDescription = stringResource(Res.string.photo_share),
-                onClick = { obtainEvent(UiEvent.Share) }
+                icon = AppIcons.OpenInNew,
+                label = stringResource(Res.string.photo_action_source),
+                contentDescription = stringResource(Res.string.photo_open_source),
+                onClick = { obtainEvent(UiEvent.OpenSource) }
             )
+        }
 
-            if (photo.htmlUrl != null) {
-                PhotoAction(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.OpenInNew,
-                    label = stringResource(Res.string.photo_action_source),
-                    contentDescription = stringResource(Res.string.photo_open_source),
-                    onClick = { obtainEvent(UiEvent.OpenSource) }
-                )
-            }
-
-            if (uiState.isOwn) {
-                PhotoAction(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.Edit,
-                    label = stringResource(Res.string.photo_action_edit),
-                    contentDescription = stringResource(Res.string.photo_edit),
-                    onClick = { obtainEvent(UiEvent.ShowEdit) }
-                )
-            }
+        if (uiState.isOwn) {
+            PhotoAction(
+                modifier = Modifier.weight(1f),
+                icon = AppIcons.Edit,
+                label = stringResource(Res.string.photo_action_edit),
+                contentDescription = stringResource(Res.string.photo_edit),
+                onClick = { obtainEvent(UiEvent.ShowEdit) }
+            )
         }
     }
 }

@@ -20,9 +20,9 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
-import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
+import org.kimoteru.wallify.feature.auth.domain.FakeAuthScreenRepository
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -32,7 +32,7 @@ import org.koin.dsl.module
 class AuthLogicTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val authRepository = FakeAuthRepository()
+    private val repository = FakeAuthScreenRepository()
     private val notifierManager = FakeNotifierManager()
 
     @BeforeTest
@@ -54,8 +54,8 @@ class AuthLogicTest {
     @Test
     fun screenWaitsForTheBrowserUntilTheAnswer() = runTest(dispatcher) {
         val answer = CompletableDeferred<Response<Boolean>>()
-        authRepository.answer = { answer.await() }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { answer.await() }
+        val logic = AuthLogic(repository)
         assertFalse(logic.uiState.value.isSigningIn)
 
         logic.obtainUiEvent(UiEvent.SignIn)
@@ -69,20 +69,20 @@ class AuthLogicTest {
 
     @Test
     fun secondPressDoesNotOpenAnotherBrowserPage() = runTest(dispatcher) {
-        authRepository.answer = { awaitCancellation() }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { awaitCancellation() }
+        val logic = AuthLogic(repository)
 
         logic.obtainUiEvent(UiEvent.SignIn)
         logic.obtainUiEvent(UiEvent.SignIn)
         runCurrent()
 
-        assertEquals(1, authRepository.signInCalls)
+        assertEquals(1, repository.signInCalls)
     }
 
     @Test
     fun cancelStopsWaitingAndAllowsAnotherTry() = runTest(dispatcher) {
-        authRepository.answer = { awaitCancellation() }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { awaitCancellation() }
+        val logic = AuthLogic(repository)
         logic.obtainUiEvent(UiEvent.SignIn)
         runCurrent()
 
@@ -93,13 +93,13 @@ class AuthLogicTest {
         logic.obtainUiEvent(UiEvent.SignIn)
         runCurrent()
         assertTrue(logic.uiState.value.isSigningIn)
-        assertEquals(2, authRepository.signInCalls)
+        assertEquals(2, repository.signInCalls)
     }
 
     @Test
     fun userWhoDeclinedSeesNoError() = runTest(dispatcher) {
-        authRepository.answer = { Response.Success(false) }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { Response.Success(false) }
+        val logic = AuthLogic(repository)
 
         logic.obtainUiEvent(UiEvent.SignIn)
         runCurrent()
@@ -110,8 +110,8 @@ class AuthLogicTest {
 
     @Test
     fun rejectedCodeIsNamedWithoutARepeat() = runTest(dispatcher) {
-        authRepository.answer = { Response.Error(ResponseError(message = "invalid_grant", code = 400)) }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { Response.Error(ResponseError(message = "invalid_grant", code = 400)) }
+        val logic = AuthLogic(repository)
 
         logic.obtainUiEvent(UiEvent.SignIn)
 
@@ -122,17 +122,17 @@ class AuthLogicTest {
 
     @Test
     fun repeatAfterAServerErrorIsANewSignIn() = runTest(dispatcher) {
-        authRepository.answer = { Response.Error(ResponseError(message = "down", code = 500)) }
-        val logic = AuthLogic(authRepository)
+        repository.answer = { Response.Error(ResponseError(message = "down", code = 500)) }
+        val logic = AuthLogic(repository)
         logic.obtainUiEvent(UiEvent.SignIn)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
-        authRepository.answer = { Response.Success(true) }
+        repository.answer = { Response.Success(true) }
 
         repeat()
         runCurrent()
 
-        assertEquals(2, authRepository.signInCalls)
+        assertEquals(2, repository.signInCalls)
         assertEquals(1, notifierManager.shown.value.size)
     }
 }

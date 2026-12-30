@@ -37,19 +37,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    ui["MainGraphUi"] --> dock["MainDock"]
-    ui --> rail["MainRail"]
-    ui -- "SelectTab" --> component["DefaultMainGraphComponent"]
+    ui["MainGraphUi"] --> navigation["MainNavigation"]
+    navigation --> dock["MainDock"]
+    navigation --> rail["MainRail"]
+    ui -- "SelectTab" --> component["MainGraphDefaultComponent"]
     component --> logic["MainGraphLogic"]
     logic -- "SelectTab" --> component
     logic -- "selected tab" --> ui
     component -- "stack" --> tabs["tab components"]
-    ui --> transition["rememberTabTransition"]
+    ui --> tabScreens["MainTabs"]
+    tabScreens --> transition["rememberTabTransition"]
     transition --> shape["RevealShape"]
-    component -- "openPhoto, openCollection, openProfile" --> rootComponent["DefaultRootGraphComponent"]
+    component -- "openPhoto, openCollection, openProfile" --> rootComponent["RootGraphDefaultComponent"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
-    class ui,dock,rail,component,logic,transition,shape self
+    class ui,navigation,tabScreens,dock,rail,component,logic,transition,shape self
     class tabs,rootComponent ui
 ```
 
@@ -57,7 +59,7 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| New tab, stack, "back" | [DefaultMainGraphComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/components/DefaultMainGraphComponent.kt) |
+| New tab, stack, "back" | [MainGraphDefaultComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/components/MainGraphDefaultComponent.kt) |
 | List of tabs, dock versus rail | [MainGraphUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/MainGraphUi.kt) |
 | Selected tab and rail expansion | [MainGraphComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/components/MainGraphComponent.kt) |
 | Tab change animation | [TabTransition.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/utils/TabTransition.kt) |

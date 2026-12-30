@@ -34,6 +34,7 @@ class FakeCollectionRepository(
     collections: List<PhotoCollection> = SampleData.collections,
     private val photos: List<Photo> = SampleData.photos
 ) : CollectionRepository {
+    /** The collections as they are now, changed by the calls. */
     private val stored = MutableStateFlow(collections)
 
     /** For the profile of the same user ([FakeUserRepository]): what is made here is seen there. */
@@ -41,22 +42,35 @@ class FakeCollectionRepository(
 
     /** Answers instead of the stored collections: loading, a failure, a collection of the test. */
     val collection = MutableStateFlow<Resource<PhotoCollection>?>(null)
+
+    /** The related collections of the test; `null` until it sets them. */
     val related = MutableStateFlow<Resource<List<PhotoCollection>>?>(null)
+
+    /** Answers a creation or a change instead of the fake. */
     var saveAnswer: (suspend () -> Response<PhotoCollection>)? = null
 
     /** Answers a removal instead of the fake: a failure, or an answer the test holds back. */
     var deleteAnswer: (suspend () -> Response<Unit>)? = null
+
+    /** Answers adding and removing a photo instead of the fake. */
     var response: (suspend () -> Response<CollectionPhotoChange>)? = null
 
+    /** How many times the related collections were asked for. */
     var relatedRequests = 0
 
     /** Orientations the photos were asked for, in order. */
     val orientations = mutableListOf<PhotoOrientation?>()
+
+    /** What the forms have sent, in order. */
     val saved = mutableListOf<SavedCollection>()
+
+    /** Ids of the collections asked to be deleted. */
     val deleted = mutableListOf<String>()
 
-    /** Collections a photo was put into and taken out of, in order. */
+    /** Collections a photo was put into, in order. */
     val added = mutableListOf<String>()
+
+    /** Collections a photo was taken out of, in order. */
     val removed = mutableListOf<String>()
 
     override fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>> = flowOf(pagingOf(stored.value))
@@ -142,6 +156,7 @@ class FakeCollectionRepository(
         return response?.invoke() ?: change(collectionId, photoId) { ids -> ids - collectionId }
     }
 
+    /** Changes which collections hold the photo and answers like the backend does; unknown ids are not found. */
     private fun change(
         collectionId: String,
         photoId: String,
@@ -149,9 +164,12 @@ class FakeCollectionRepository(
     ): Response<CollectionPhotoChange> {
         val photo = photos.find { it.id == photoId }
         val collection = stored.value.find { it.id == collectionId }
-        if (photo == null || collection == null) return Response.Error(NotFound)
 
-        val changed = photo.copy(currentUserCollectionIds = membership(photo.currentUserCollectionIds))
-        return Response.Success(CollectionPhotoChange(photo = changed, collection = collection))
+        return if (photo == null || collection == null) {
+            Response.Error(NotFound)
+        } else {
+            val changed = photo.copy(currentUserCollectionIds = membership(photo.currentUserCollectionIds))
+            Response.Success(CollectionPhotoChange(photo = changed, collection = collection))
+        }
     }
 }

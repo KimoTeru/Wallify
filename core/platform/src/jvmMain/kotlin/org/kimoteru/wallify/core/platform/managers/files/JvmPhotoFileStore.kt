@@ -52,9 +52,11 @@ class JvmPhotoFileStore(
         }
     }
 
+    /** The folder of the app inside the downloads of the user. */
     private fun folder() = File(System.getProperty("user.home"), FOLDER)
 
     private companion object {
+        /** Where the photos of the app lie, relative to the home of the user. */
         val FOLDER = "Downloads${File.separator}Wallify"
     }
 }

@@ -8,6 +8,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+/** Calls the given actions on the lifecycle events of the screen it stands in. */
 @Composable
 fun LifecycleHandler(
     onResume: () -> Unit = {},

@@ -61,4 +61,5 @@ fun RollingNumber(
     }
 }
 
+/** A character of the number and the number it is a part of, which tells the way it rolls. */
 private data class Digit(val char: Char, val value: Long)

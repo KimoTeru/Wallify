@@ -11,6 +11,8 @@ private const val MIDDLE = 0.5f
 
 /** Tone of the densest and of the clearest glass: neither hides the photo fully nor leaves the text on it bare. */
 private const val DENSEST_ALPHA = 0.95f
+
+/** The part of its alpha that the tone keeps at the full transparency. */
 private const val CLEAREST_SHARE = 0.3f
 
 /**
@@ -40,12 +42,10 @@ data class GlassLook(
 ) {
     /** [color] of the scheme with the chosen transparency; without a blur only a dense tone keeps the text readable. */
     fun tone(color: Color): Color = color.copy(
-        alpha = if (material == GlassMaterial.Plain) {
-            maxOf(DENSEST_ALPHA, color.alpha)
-        } else if (transparency < MIDDLE) {
-            lerp(maxOf(DENSEST_ALPHA, color.alpha), color.alpha, transparency / MIDDLE)
-        } else {
-            lerp(color.alpha, color.alpha * CLEAREST_SHARE, (transparency - MIDDLE) / MIDDLE)
+        alpha = when {
+            material == GlassMaterial.Plain -> maxOf(DENSEST_ALPHA, color.alpha)
+            transparency < MIDDLE -> lerp(maxOf(DENSEST_ALPHA, color.alpha), color.alpha, transparency / MIDDLE)
+            else -> lerp(color.alpha, color.alpha * CLEAREST_SHARE, (transparency - MIDDLE) / MIDDLE)
         }
     )
 

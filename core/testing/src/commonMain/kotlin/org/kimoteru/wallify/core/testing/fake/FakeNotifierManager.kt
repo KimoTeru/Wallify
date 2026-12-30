@@ -10,6 +10,7 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 
 /** Remembers the snackbars it was asked for. */
 class FakeNotifierManager : NotifierManager {
+    /** The snackbars asked for, in order; a dismissed one stays. */
     val shown = MutableStateFlow<List<NotifierModel>>(emptyList())
 
     override val snackbarRequests = MutableStateEventFlowWithContent<NotifierModel>()

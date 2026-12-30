@@ -72,6 +72,8 @@ enum class ResponseErrorTypeUi(
     )
 }
 
+/** The kind of failure this text stands for. */
 fun ResponseErrorTypeUi.toDomain(): ResponseErrorType = domain
 
+/** The text the interface shows for a kind of failure. */
 fun ResponseErrorType.toPresentation(): ResponseErrorTypeUi = ResponseErrorTypeUi.entries.first { it.domain == this }

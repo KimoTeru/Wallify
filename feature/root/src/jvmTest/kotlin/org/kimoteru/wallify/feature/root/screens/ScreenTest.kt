@@ -25,10 +25,14 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-/** Window sizes the screens are tested in, in dp: a phone, a tablet, a computer and a phone on its side. */
+/**
+ * Window sizes the screens are tested in, in dp: a phone, a tablet upright and on its side, a computer and a phone on
+ * its side. The tablet on its side is expanded and still too narrow for two columns of text.
+ */
 internal enum class TestWindow(val width: Float, val height: Float) {
     Phone(400f, 900f),
     Tablet(700f, 1000f),
+    TabletLandscape(1000f, 700f),
     Desktop(1300f, 900f),
     Short(780f, 360f)
 }

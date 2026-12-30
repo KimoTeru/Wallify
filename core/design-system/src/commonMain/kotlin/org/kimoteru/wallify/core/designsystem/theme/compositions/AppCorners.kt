@@ -23,4 +23,5 @@ data class AppCorners(
     val panel: Dp = 28.dp
 )
 
+/** Radii of the theme in the composition, read through `AppTheme.corner`. */
 val LocalCorners = staticCompositionLocalOf { AppCorners() }

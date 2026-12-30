@@ -20,6 +20,7 @@ data class PhotoDownload(
     val totalBytes: Long? = null,
     val location: String? = null
 ) {
+    /** The file is still on its way, so the same download is not started twice. */
     val isActive: Boolean
         get() = status == DownloadStatus.Waiting || status == DownloadStatus.Running
 
@@ -28,9 +29,11 @@ data class PhotoDownload(
         get() = totalBytes?.takeIf { it > 0L }?.let { total -> (receivedBytes / total.toFloat()).coerceIn(0f, 1f) }
 
     companion object {
+        /** The key one photo in one quality is known by. */
         fun idOf(photoId: String, quality: ImageQuality): String = "$photoId-$quality"
     }
 }
 
+/** How far a download got, shown in the list of downloads. */
 @Serializable
 enum class DownloadStatus { Waiting, Running, Done, Failed }

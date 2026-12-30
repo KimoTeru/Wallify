@@ -3,9 +3,17 @@ package org.kimoteru.wallify.core.common.flow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/*
+ * `combine` for more flows than the coroutine library takes: a new value of any of them calls `transform` with the
+ * latest of all. Overloads by the number of flows are an exception to the limits of size
+ * (code/quality.md § Size and complexity).
+ */
+
+/** The value at [index] as the type of its flow, which the array of the library has lost. */
 @Suppress("UNCHECKED_CAST")
 private fun <T> Array<*>.getAs(index: Int): T = this[index] as T
 
+/** Combines six flows; the overloads below take more. */
 fun <
     T1, T2, T3, T4, T5, T6, R
     > combine(
@@ -29,6 +37,7 @@ fun <
     )
 }
 
+/** Combines seven flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, R
     > combine(
@@ -54,6 +63,7 @@ fun <
     )
 }
 
+/** Combines eight flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, R
     > combine(
@@ -81,6 +91,7 @@ fun <
     )
 }
 
+/** Combines nine flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, R
     > combine(
@@ -110,6 +121,7 @@ fun <
     )
 }
 
+/** Combines ten flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, R
     > combine(
@@ -141,6 +153,7 @@ fun <
     )
 }
 
+/** Combines eleven flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, R
     > combine(
@@ -174,6 +187,7 @@ fun <
     )
 }
 
+/** Combines twelve flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, R
     > combine(
@@ -209,6 +223,7 @@ fun <
     )
 }
 
+/** Combines thirteen flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, R
     > combine(
@@ -249,6 +264,7 @@ fun <
     )
 }
 
+/** Combines fourteen flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, R
     > combine(
@@ -291,6 +307,7 @@ fun <
     )
 }
 
+/** Combines fifteen flows. */
 fun <
     T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, R
     > combine(

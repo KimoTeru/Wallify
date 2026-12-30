@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.collection.CollectionPhotoChange
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.DownloadStatus
@@ -58,6 +57,9 @@ import org.kimoteru.wallify.core.testing.fake.FakeTimeZoneProvider
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
+import org.kimoteru.wallify.feature.photo.data.PhotoScreenRepositoryImpl
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract.UiEvent as FormEvent
+import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract.UiEvent as SetupEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditField
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperTargetUi
@@ -268,7 +270,7 @@ class PhotoLogicTest {
         assertEquals(DownloadStatus.Waiting, logic.uiState.value.download?.status)
 
         downloadRepository.change(id) { copy(status = DownloadStatus.Done) }
-        downloadRepository.areFilesGone = true
+        downloadRepository.hasLostFiles = true
         logic.obtainUiEvent(UiEvent.Download)
         notifierManager.awaitShown()
     }
@@ -281,7 +283,7 @@ class PhotoLogicTest {
 
         logic.obtainUiEvent(UiEvent.ShowWallpaper)
         logic.obtainUiEvent(UiEvent.SetWallpaper(OnLock))
-        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        logic.obtainUiEvent(HideSetup)
         assertEquals(listOf("photo"), wallpaperRepository.requested)
 
         listOf(WallpaperStage.Downloading(0.5f), WallpaperStage.Applying, WallpaperStage.Done).forEach { stage ->
@@ -301,12 +303,12 @@ class PhotoLogicTest {
         logic.obtainUiEvent(UiEvent.ShowWallpaper)
         assertEquals(WallpaperTargetUi.Both, logic.uiState.value.wallpaper?.target)
 
-        logic.obtainUiEvent(UiEvent.ChangeSameFrame(isSame = false))
+        logic.obtainUiEvent(UiEvent.Wallpaper(SetupEvent.UpdateIsSameFrame(isSame = false)))
         assertEquals(false, logic.uiState.value.wallpaper?.hasSameFrame)
 
-        logic.obtainUiEvent(UiEvent.ChooseWallpaperTarget(WallpaperTargetUi.Lock))
+        logic.obtainUiEvent(UiEvent.Wallpaper(SetupEvent.UpdateTarget(WallpaperTargetUi.Lock)))
         logic.obtainUiEvent(UiEvent.SetWallpaper(OnLock))
-        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        logic.obtainUiEvent(HideSetup)
         assertEquals(
             listOf(OnLock),
             wallpaperRepository.placements
@@ -320,11 +322,11 @@ class PhotoLogicTest {
         val logic = createLogic()
 
         listOf(true, false).forEach { isCalm ->
-            wallpaperRepository.calmTop = isCalm
+            wallpaperRepository.isCalmTop = isCalm
             logic.obtainUiEvent(UiEvent.ShowWallpaper)
             dispatcher.scheduler.runCurrent()
             assertEquals(isCalm, logic.uiState.value.wallpaper?.hasRoomOver)
-            logic.obtainUiEvent(UiEvent.HideWallpaper)
+            logic.obtainUiEvent(HideSetup)
         }
     }
 
@@ -339,7 +341,7 @@ class PhotoLogicTest {
         time.now += MINUTE_MILLIS
         dispatcher.scheduler.advanceTimeBy(MINUTE_MILLIS + 1)
         assertEquals(1, logic.uiState.value.wallpaper?.time?.minute)
-        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        logic.obtainUiEvent(HideSetup)
     }
 
     @Test
@@ -354,7 +356,7 @@ class PhotoLogicTest {
         wallpaperRepository.change.value = WallpaperChange(photo = photo(), stage = WallpaperStage.Done)
         logic.obtainUiEvent(UiEvent.ShowWallpaper)
         assertNotNull(logic.uiState.value.wallpaper)
-        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        logic.obtainUiEvent(HideSetup)
     }
 
     @Test
@@ -369,7 +371,7 @@ class PhotoLogicTest {
         logic.obtainUiEvent(UiEvent.OpenLockScreenSettings)
         assertEquals(1, wallpaperRepository.settingsOpened)
         // The clock of the open setup would keep the virtual time running for ever.
-        logic.obtainUiEvent(UiEvent.HideWallpaper)
+        logic.obtainUiEvent(HideSetup)
 
         wallpaperRepository.settingsFailure = ResponseError(message = "no such page")
         logic.obtainUiEvent(UiEvent.OpenLockScreenSettings)
@@ -434,17 +436,17 @@ class PhotoLogicTest {
         photoRepository.updateAnswer = { Response.Error(FAILURE) }
         val logic = createLogic()
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Location, "Oslo"))
+        logic.obtainUiEvent(typed(EditField.Location, "Oslo"))
 
         logic.obtainUiEvent(UiEvent.SaveEdit)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
-        logic.uiState.first { state -> !state.isSaving }
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Location, "Bergen"))
+        logic.uiState.first { state -> !state.edit.isSaving }
+        logic.obtainUiEvent(typed(EditField.Location, "Bergen"))
         photoRepository.updateAnswer = null
         repeat()
 
         assertEquals(listOf("Oslo", "Bergen"), photoRepository.updates.map { it.location?.name })
-        assertNull(logic.uiState.value.editForm)
+        assertNull(logic.uiState.value.edit.form)
     }
 
     @Test
@@ -476,8 +478,8 @@ class PhotoLogicTest {
         val logic = createLogic()
 
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Location, " Oslo "))
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Iso, "200"))
+        logic.obtainUiEvent(typed(EditField.Location, " Oslo "))
+        logic.obtainUiEvent(typed(EditField.Iso, "200"))
         logic.obtainUiEvent(UiEvent.SaveEdit)
 
         assertEquals(
@@ -489,8 +491,8 @@ class PhotoLogicTest {
             ),
             photoRepository.updates
         )
-        assertNull(logic.uiState.value.editForm)
-        assertFalse(logic.uiState.value.isSaving)
+        assertNull(logic.uiState.value.edit.form)
+        assertFalse(logic.uiState.value.edit.isSaving)
     }
 
     @Test
@@ -502,7 +504,7 @@ class PhotoLogicTest {
         logic.obtainUiEvent(UiEvent.SaveEdit)
 
         assertTrue(photoRepository.updates.isEmpty())
-        assertNull(logic.uiState.value.editForm)
+        assertNull(logic.uiState.value.edit.form)
     }
 
     @Test
@@ -511,11 +513,11 @@ class PhotoLogicTest {
         val logic = createLogic()
 
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Iso, "fast"))
+        logic.obtainUiEvent(typed(EditField.Iso, "fast"))
         logic.obtainUiEvent(UiEvent.SaveEdit)
 
         assertTrue(photoRepository.updates.isEmpty())
-        assertEquals("fast", logic.uiState.value.editForm?.get(EditField.Iso))
+        assertEquals("fast", logic.uiState.value.edit.form?.get(EditField.Iso))
     }
 
     @Test
@@ -531,22 +533,27 @@ class PhotoLogicTest {
 
     private val time = FakeTimeProvider()
 
+    private fun typed(field: EditField, value: String) = UiEvent.Edit(FormEvent.UpdateField(field, value))
+
     private fun createLogic(): PhotoLogic = PhotoLogic(
         photoId = "photo",
-        photoRepository = photoRepository,
-        downloadRepository = downloadRepository,
-        userRepository = userRepository,
-        collectionRepository = collectionRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers),
-        wallpaperRepository = wallpaperRepository,
-        deviceClock = DeviceClock(time, FakeTimeZoneProvider(), FakeClockFormat()),
-        shareManager = shareManager,
-        clipboardManager = clipboardManager,
+        repository = PhotoScreenRepositoryImpl(
+            photoRepository = photoRepository,
+            downloadRepository = downloadRepository,
+            userRepository = userRepository,
+            collectionRepository = collectionRepository,
+            wallpaperRepository = wallpaperRepository,
+            settingsRepository = settingsRepository
+        ),
+        wallpaperLogic = WallpaperSetupLogic(DeviceClock(time, FakeTimeZoneProvider(), FakeClockFormat())),
+        editLogic = PhotoEditLogic(),
+        sharing = PhotoSharing(shareManager, clipboardManager, notifierManager),
         notifierManager = notifierManager
     ).apply { onCreate() }
 
     private companion object {
         const val MINUTE_MILLIS = 60_000L
+        val HideSetup = UiEvent.Wallpaper(SetupEvent.Hide)
         val OnLock = WallpaperPlacement(
             mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.25f, top = 0f, right = 0.5f, bottom = 1f)),
             screenRatio = 0.5f

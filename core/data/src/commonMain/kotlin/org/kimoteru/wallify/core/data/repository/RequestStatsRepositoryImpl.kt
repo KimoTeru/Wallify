@@ -52,7 +52,10 @@ class RequestStatsRepositoryImpl(
     scope: CoroutineScope
 ) : RequestStatsRepository {
 
+    /** Completed once the saved counters are read; a change waits for it, or the reading would overwrite it. */
     private val loaded = CompletableDeferred<Unit>()
+
+    /** One write of the counters at a time. */
     private val writeMutex = Mutex()
 
     override val stats: StateFlow<RequestStats>
@@ -113,10 +116,12 @@ class RequestStatsRepositoryImpl(
         )
     }
 
+    /** Saves [current]; a failure is returned, not thrown. */
     private suspend fun write(current: RequestStats): Response<Unit> = responseOf {
         writeMutex.withLock { local.write(current) }
     }
 
+    /** The counters with one more answered request. */
     private fun RequestStats.record(record: RequestRecord): RequestStats {
         val counted = endpoints.toMutableList()
         val index = counted.indexOfFirst { it.endpoint == record.endpoint }
@@ -139,12 +144,14 @@ class RequestStatsRepositoryImpl(
         )
     }
 
+    /** The local day now, counted from 1970. */
     private fun today(): Long {
         val now = time.nowEpochMillis()
         return localEpochDay(epochMillis = now, offsetMillis = timeZone.offsetMillis(now))
     }
 
     private companion object {
+        /** Quiet time before the counters are written, so a burst of requests is one write. */
         val SAVE_DELAY = 1.seconds
 
         /** The backend gives the limit per clock hour and resets it at its start. */

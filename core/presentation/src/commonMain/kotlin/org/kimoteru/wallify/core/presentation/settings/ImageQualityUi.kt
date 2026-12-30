@@ -19,6 +19,8 @@ enum class ImageQualityUi(
     Original(ImageQuality.Original, Res.string.settings_image_quality_original)
 }
 
+/** The quality as the settings keep it, for saving a choice. */
 fun ImageQualityUi.toDomain(): ImageQuality = domain
 
+/** The saved quality with its label, for the screen. */
 fun ImageQuality.toPresentation(): ImageQualityUi = ImageQualityUi.entries.first { it.domain == this }

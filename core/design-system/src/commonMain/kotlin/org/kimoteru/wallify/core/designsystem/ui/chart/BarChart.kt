@@ -13,10 +13,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 
@@ -41,8 +43,8 @@ fun BarChart(
     labelStyle: TextStyle = AppTheme.typography.h8.medium,
     labelColor: Color = AppTheme.color.text.subtitle
 ) {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
     val growth = rememberGrowth()
 
@@ -59,51 +61,93 @@ fun BarChart(
             maxLines = 1
         )
 
+        val bars = Bars(
+            values = values,
+            highlightIndex = highlightIndex,
+            barColor = barColor,
+            highlightColor = highlightColor,
+            trackColor = trackColor,
+            gap = appSize.chart.barChartGap,
+            minHeight = appSize.chart.barChartMinBarHeight
+        )
+
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(appSize.chart.barChartHeight)
         ) {
-            if (values.isEmpty()) return@Canvas
-
-            val maxValue = values.max().coerceAtLeast(1L).toFloat()
-            val gap = appSize.chart.barChartGap.toPx()
-            val minBarHeight = appSize.chart.barChartMinBarHeight.toPx()
-            val barWidth = ((size.width - gap * (values.size - 1)) / values.size).coerceAtLeast(1f)
-            val radius = CornerRadius(barWidth / 2, barWidth / 2)
-
-            values.forEachIndexed { index, value ->
-                val barHeight = (value / maxValue * size.height * growth.value).coerceAtLeast(minBarHeight)
-                drawRoundRect(
-                    color = when {
-                        index == highlightIndex -> highlightColor
-                        value > 0L -> barColor
-                        else -> trackColor
-                    },
-                    topLeft = Offset(x = index * (barWidth + gap), y = size.height - barHeight),
-                    size = Size(width = barWidth, height = barHeight),
-                    cornerRadius = radius
-                )
-            }
+            if (values.isNotEmpty()) drawBars(bars, growth.value)
         }
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = startLabel,
-                style = labelStyle,
-                color = labelColor,
-                maxLines = 1
-            )
+        BarChartEdges(startLabel, endLabel, labelStyle, labelColor)
+    }
+}
 
-            Text(
-                modifier = Modifier.weight(1f),
-                text = endLabel,
-                style = labelStyle,
-                color = labelColor,
-                textAlign = TextAlign.End,
-                maxLines = 1
-            )
-        }
+/** What [BarChart] draws and how. */
+private class Bars(
+    /** The series, the oldest value first. */
+    val values: List<Long>,
+    /** The bar drawn in [highlightColor]. */
+    val highlightIndex: Int,
+    /** The color of a usual bar. */
+    val barColor: Color,
+    /** The color of the highlighted bar. */
+    val highlightColor: Color,
+    /** The color of the mark that stands for a zero. */
+    val trackColor: Color,
+    /** The space between two bars. */
+    val gap: Dp,
+    /** The height a zero or a very small value still has. */
+    val minHeight: Dp
+)
+
+/** Draws the bars, grown to the [growth] share of their height. */
+private fun DrawScope.drawBars(bars: Bars, growth: Float) {
+    val maxValue = bars.values.max().coerceAtLeast(1L).toFloat()
+    val gap = bars.gap.toPx()
+    val minBarHeight = bars.minHeight.toPx()
+    val barWidth = ((size.width - gap * (bars.values.size - 1)) / bars.values.size).coerceAtLeast(1f)
+    val radius = CornerRadius(barWidth / 2, barWidth / 2)
+
+    bars.values.forEachIndexed { index, value ->
+        val barHeight = (value / maxValue * size.height * growth).coerceAtLeast(minBarHeight)
+        drawRoundRect(
+            color = when {
+                index == bars.highlightIndex -> bars.highlightColor
+                value > 0L -> bars.barColor
+                else -> bars.trackColor
+            },
+            topLeft = Offset(x = index * (barWidth + gap), y = size.height - barHeight),
+            size = Size(width = barWidth, height = barHeight),
+            cornerRadius = radius
+        )
+    }
+}
+
+/** The labels under the two edges of [BarChart]. */
+@Composable
+private fun BarChartEdges(
+    startLabel: String,
+    endLabel: String,
+    labelStyle: TextStyle,
+    labelColor: Color
+) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = startLabel,
+            style = labelStyle,
+            color = labelColor,
+            maxLines = 1
+        )
+
+        Text(
+            modifier = Modifier.weight(1f),
+            text = endLabel,
+            style = labelStyle,
+            color = labelColor,
+            textAlign = TextAlign.End,
+            maxLines = 1
+        )
     }
 }

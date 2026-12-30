@@ -18,42 +18,39 @@ class RefreshableFlowTest {
 
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000_000L)
-    private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
+    private val budget = RequestBudget(preferences = FakeDataStorePrefs(), time = time)
     private val loader = CacheLoader(listDao = listDao, budget = budget, time = time, transaction = { it() })
-    private val dispatchers = FakeAppDispatchers()
+    private val cache = testBackendCache(loader)
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())
     private var answer: Response<String> = Response.Success("remote")
     private var listAnswer: Response<List<String>> = Response.Success(listOf("remote"))
     private var requests = 0
 
-    private fun item(policy: LoadPolicy = LoadPolicy.Background) = refreshableFlow(
-        loader = loader,
-        dispatchers = dispatchers,
-        key = ITEM_KEY,
-        ttl = TTL,
-        policy = policy,
-        roomFlow = { database },
-        remoteCall = {
-            requests++
-            answer
-        },
-        save = { remote -> database.value = remote },
-        toDomain = { it.uppercase() }
+    private fun item(policy: LoadPolicy = LoadPolicy.Background) = cache.refreshableFlow(
+        entry = CacheEntry(ITEM_KEY, TTL, policy),
+        source = ItemSource(
+            roomFlow = { database },
+            remoteCall = {
+                requests++
+                answer
+            },
+            save = { remote -> database.value = remote },
+            toDomain = { it.uppercase() }
+        )
     )
 
-    private fun list() = refreshableListFlow(
-        loader = loader,
-        dispatchers = dispatchers,
-        key = LIST_KEY,
-        ttl = TTL,
-        roomFlow = { databaseList },
-        remoteCall = {
-            requests++
-            listAnswer
-        },
-        save = { remote -> databaseList.value = remote },
-        toDomain = { it.uppercase() }
+    private fun list() = cache.refreshableListFlow(
+        entry = CacheEntry(LIST_KEY, TTL),
+        source = ListSource(
+            roomFlow = { databaseList },
+            remoteCall = {
+                requests++
+                listAnswer
+            },
+            save = { remote -> databaseList.value = remote },
+            toDomain = { it.uppercase() }
+        )
     )
 
     @Test

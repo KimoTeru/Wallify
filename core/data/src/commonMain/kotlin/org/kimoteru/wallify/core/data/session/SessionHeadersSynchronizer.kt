@@ -23,25 +23,29 @@ class SessionHeadersSynchronizer(
     private val headersCollector: HeadersCollectorRepository,
     private val scope: CoroutineScope
 ) {
+    /** Keeps the headers in step while the synchronizer is started. */
     private var job: Job? = null
 
+    /** Starts to follow the token and the language; a second call does nothing. */
     fun start() {
-        if (job?.isActive == true) return
-        job = scope.launch {
-            combine(
-                session.authToken,
-                settings.observe().map { it.languageTag }
-            ) { token, languageTag ->
-                HeadersRequest(
-                    languageTag = languageTag,
-                    authorization = token?.nullIfBlank()?.let { "Bearer $it" }
-                )
+        if (job?.isActive != true) {
+            job = scope.launch {
+                combine(
+                    session.authToken,
+                    settings.observe().map { it.languageTag }
+                ) { token, languageTag ->
+                    HeadersRequest(
+                        languageTag = languageTag,
+                        authorization = token?.nullIfBlank()?.let { "Bearer $it" }
+                    )
+                }
+                    .distinctUntilChanged()
+                    .collect(headersCollector::setHeaders)
             }
-                .distinctUntilChanged()
-                .collect(headersCollector::setHeaders)
         }
     }
 
+    /** Stops following; the headers stay as they are. */
     fun stop() {
         job?.cancel()
         job = null

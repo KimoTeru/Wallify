@@ -6,6 +6,7 @@ import org.kimoteru.wallify.core.model.stats.StatPoint
 import org.kimoteru.wallify.core.model.stats.StatSeries
 import org.kimoteru.wallify.core.model.stats.Statistics
 
+/** Statistics of one photo. */
 @Serializable
 data class PhotoStatisticsResponse(
     @SerialName("id")
@@ -18,6 +19,7 @@ data class PhotoStatisticsResponse(
     val views: StatSeriesResponse? = null
 )
 
+/** Statistics of all the photos of one user. */
 @Serializable
 data class UserStatisticsResponse(
     @SerialName("username")
@@ -30,6 +32,7 @@ data class UserStatisticsResponse(
     val views: StatSeriesResponse? = null
 )
 
+/** One counter: its total and its history. */
 @Serializable
 data class StatSeriesResponse(
     @SerialName("total")
@@ -39,6 +42,7 @@ data class StatSeriesResponse(
     val historical: HistoricalStatResponse? = null
 )
 
+/** The history of a counter over the asked range. */
 @Serializable
 data class HistoricalStatResponse(
     @SerialName("change")
@@ -57,6 +61,7 @@ data class HistoricalStatResponse(
     val values: List<StatValueResponse> = emptyList()
 )
 
+/** The counter of one day. */
 @Serializable
 data class StatValueResponse(
     @SerialName("date")
@@ -66,11 +71,13 @@ data class StatValueResponse(
     val value: Long
 )
 
+/** Statistics of a photo for the app. */
 fun PhotoStatisticsResponse.toDomain(): Statistics = Statistics(
     downloads = downloads.toDomain(),
     views = views.toDomain()
 )
 
+/** Statistics of a user for the app. */
 fun UserStatisticsResponse.toDomain(): Statistics = Statistics(
     downloads = downloads.toDomain(),
     views = views.toDomain()
@@ -83,6 +90,7 @@ fun StatSeriesResponse?.toDomain(): StatSeries = StatSeries(
     values = this?.historical?.values.orEmpty().map { value -> value.toDomain() }
 )
 
+/** One point of the chart. */
 fun StatValueResponse.toDomain(): StatPoint = StatPoint(
     date = date,
     value = value

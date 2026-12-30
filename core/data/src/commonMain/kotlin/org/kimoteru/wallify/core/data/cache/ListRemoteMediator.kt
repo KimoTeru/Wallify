@@ -11,16 +11,14 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.paging.FIRST_PAGE
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseException
-import org.kimoteru.wallify.core.database.dao.ListDao
 import org.kimoteru.wallify.core.database.entity.ListStateEntity
-import kotlin.time.Duration
 
 /**
- * Fills the database for a paged list that the screen reads from Room (the list [listKey]).
+ * Fills the database for a paged list that the screen reads from Room (the list of [entry]).
  *
- * - Opening the list: a list younger than [ttl] is shown as it is, one never loaded is loaded, and an older one is
+ * - Opening the list: a list younger than its TTL is shown as it is, one never loaded is loaded, and an older one is
  *   refreshed while the [RequestBudget] of the hour lasts; without it the saved list stays until the user pulls it.
- *   The screen reads the list from the database only; what [fetch] returns reaches it through [saveItems].
+ *   The screen reads the list from the database only; what [source] answers reaches it through [PageSource.save].
  * - Refresh: the first page replaces the head of the saved list, so the list on screen stays until the new data lands.
  *   The same page once more means nothing new, and the pages after it stay as well ([putEntries]).
  *   If the backend fails, the saved list stays and Paging reports the failure through `LoadState.refresh`. A refresh
@@ -36,19 +34,22 @@ import kotlin.time.Duration
  */
 @OptIn(ExperimentalPagingApi::class)
 internal class ListRemoteMediator<E : Any, T : Any>(
-    private val listKey: String,
-    private val ttl: Duration,
+    private val entry: CacheEntry,
     private val loader: CacheLoader,
     private val dispatchers: AppDispatchers,
-    private val listDao: ListDao,
-    private val fetch: suspend (page: Int, size: Int) -> Response<List<T>>,
-    private val itemId: (T) -> String,
-    private val saveItems: suspend (items: List<T>) -> Unit
+    private val source: PageSource<T>
 ) : RemoteMediator<Int, E>() {
 
+    /** The orders and the ages of the saved lists. */
+    private val listDao = loader.listDao
+
+    /** The key of the list this mediator fills. */
+    private val listKey = entry.key
+
     override suspend fun initialize(): InitializeAction {
-        val needsLoad = loader.needsLoad(listKey, ttl, hasSaved = listDao.countEntries(listKey) > 0)
-        return if (needsLoad) InitializeAction.LAUNCH_INITIAL_REFRESH else InitializeAction.SKIP_INITIAL_REFRESH
+        val hasSaved = listDao.countEntries(listKey) > 0
+        val isDue = loader.tryTakeLoad(listKey, entry.ttl, hasSaved, entry.policy)
+        return if (isDue) InitializeAction.LAUNCH_INITIAL_REFRESH else InitializeAction.SKIP_INITIAL_REFRESH
     }
 
     // Paging runs the mediator in the scope that collects the list (`cachedIn` on the main thread of the screen);
@@ -61,32 +62,52 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         loadPage(loadType, state)
     }
 
-    private suspend fun loadPage(loadType: LoadType, state: PagingState<Int, E>): MediatorResult {
-        if (loadType == LoadType.PREPEND) return MediatorResult.Success(endOfPaginationReached = true)
+    /** The work of [load]: there is nothing before the first page, and a failure is a result, not a crash. */
+    private suspend fun loadPage(loadType: LoadType, state: PagingState<Int, E>): MediatorResult = try {
+        when (loadType) {
+            LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
+            LoadType.REFRESH -> fetchPage(FIRST_PAGE, state.config.pageSize, isRefresh = true)
+            LoadType.APPEND -> append(state)
+        }
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Exception) {
+        MediatorResult.Error(error)
+    }
 
-        return try {
-            val pageSize = state.config.pageSize
-            val isRefresh = loadType == LoadType.REFRESH
-            // Items, not rows: the source shows a repeated item once, so it would never have seen all the rows.
-            if (!isRefresh && listDao.countItems(listKey) > state.loadedCount()) {
-                return MediatorResult.Success(endOfPaginationReached = false)
+    /** The page after the saved ones, unless the source that asks has not seen all of them yet. */
+    private suspend fun append(state: PagingState<Int, E>): MediatorResult {
+        // Items, not rows: the source shows a repeated item once, so it would never have seen all the rows.
+        val isSourceBehind = listDao.countItems(listKey) > state.loadedCount()
+
+        return if (isSourceBehind) {
+            MediatorResult.Success(endOfPaginationReached = false)
+        } else {
+            appendNext(state.config.pageSize)
+        }
+    }
+
+    /** Asks for the next page, if the saved list has not reached its end. */
+    private suspend fun appendNext(pageSize: Int): MediatorResult {
+        val page = nextPage(pageSize)
+
+        return if (page == null) {
+            MediatorResult.Success(endOfPaginationReached = true)
+        } else {
+            fetchPage(page, pageSize, isRefresh = false)
+        }
+    }
+
+    /** Asks the backend for [page] and saves what it answers. */
+    private suspend fun fetchPage(page: Int, pageSize: Int, isRefresh: Boolean): MediatorResult {
+        return when (val response = source.fetch(page, pageSize)) {
+            is Response.Error -> MediatorResult.Error(ResponseException(response.errorData))
+
+            is Response.Success -> {
+                val isEnded = response.data.size < pageSize
+                savePage(response.data, startPosition = (page - FIRST_PAGE) * pageSize, isRefresh, isEnded)
+                MediatorResult.Success(endOfPaginationReached = isEnded)
             }
-            val page = if (isRefresh) FIRST_PAGE else nextPage(pageSize)
-            if (page == null) return MediatorResult.Success(endOfPaginationReached = true)
-
-            when (val response = fetch(page, pageSize)) {
-                is Response.Error -> MediatorResult.Error(ResponseException(response.errorData))
-
-                is Response.Success -> {
-                    val isEnded = response.data.size < pageSize
-                    savePage(response.data, startPosition = (page - FIRST_PAGE) * pageSize, isRefresh, isEnded)
-                    MediatorResult.Success(endOfPaginationReached = isEnded)
-                }
-            }
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (exception: Exception) {
-            MediatorResult.Error(exception)
         }
     }
 
@@ -100,10 +121,10 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         isRefresh: Boolean,
         isEnded: Boolean
     ) = loader.transaction.run {
-        saveItems(items)
+        source.save(items)
         listDao.putEntries(
             listKey = listKey,
-            itemIds = items.map(itemId),
+            itemIds = items.map(source.itemId),
             startPosition = startPosition,
             isRefresh = isRefresh,
             canKeepTail = !isEnded
@@ -138,3 +159,13 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         return if (isComplete) null else savedCount / pageSize + FIRST_PAGE
     }
 }
+
+/** Where the pages of a list come from and how the items of a page are saved. */
+internal class PageSource<T : Any>(
+    /** Asks the backend for a page of this size. */
+    val fetch: suspend (page: Int, size: Int) -> Response<List<T>>,
+    /** The id an element has in the order of a list. */
+    val itemId: (T) -> String,
+    /** Writes the elements themselves; their order is written by the mediator. */
+    val save: suspend (items: List<T>) -> Unit
+)

@@ -10,6 +10,7 @@ import org.kimoteru.wallify.core.model.stats.RequestStats
  * together with the other data of the user.
  */
 interface RequestStatsRepository {
+    /** The counters as they are now, for the screen that shows them. */
     val stats: StateFlow<RequestStats>
 
     /**

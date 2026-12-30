@@ -51,6 +51,7 @@ class WallpaperRepositoryImpl(
     override val results: SharedFlow<WallpaperResult>
         field = MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** The wallpaper being set, so a new choice can stop it. */
     private var job: Job? = null
 
     // The small image is in the cache already: the user has seen it in a list or on the screen of the photo.
@@ -59,15 +60,18 @@ class WallpaperRepositoryImpl(
 
     override fun set(photo: Photo, placement: WallpaperPlacement) {
         val current = change.value
-        if (current != null && current.photo.id == photo.id && current.stage != WallpaperStage.Done) return
+        val isSettingThisPhoto = current != null && current.photo.id == photo.id && current.stage.isRunning
 
-        job?.cancel()
-        change.value = WallpaperChange(photo = photo, stage = WallpaperStage.Preparing)
-        job = scope.launch(dispatchers.io) { run(photo, placement) }
+        if (!isSettingThisPhoto) {
+            job?.cancel()
+            change.value = WallpaperChange(photo = photo, stage = WallpaperStage.Preparing)
+            job = scope.launch(dispatchers.io) { run(photo, placement) }
+        }
     }
 
     override suspend fun openLockScreenSettings(): Response<Unit> = wallpaperSetter.openLockScreenSettings()
 
+    /** Gets the original and sets it, telling the stages and then the result. */
     private suspend fun run(photo: Photo, placement: WallpaperPlacement) {
         val original = downloadRepository
             .getOriginal(photo) { progress -> show(photo, WallpaperStage.Downloading(progress)) }
@@ -90,6 +94,7 @@ class WallpaperRepositoryImpl(
         }
     }
 
+    /** Removes the change of [photo] from the screen, unless another photo has taken its place. */
     private fun forget(photo: Photo) {
         change.update { current -> current.takeIf { it?.photo?.id != photo.id } }
     }

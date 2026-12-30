@@ -37,6 +37,7 @@ data class UserEntity(
     val isDetailed: Boolean
 )
 
+/** The row that saves this user; [isCurrent] and [isDetailed] as in [UserEntity]. */
 fun User.toEntity(isCurrent: Boolean, isDetailed: Boolean): UserEntity = UserEntity(
     id = id,
     username = username,
@@ -56,6 +57,7 @@ fun User.toEntity(isCurrent: Boolean, isDetailed: Boolean): UserEntity = UserEnt
     isDetailed = isDetailed
 )
 
+/** The saved user as the layers above read it. */
 fun UserEntity.toDomain(): User = User(
     id = id,
     username = username,

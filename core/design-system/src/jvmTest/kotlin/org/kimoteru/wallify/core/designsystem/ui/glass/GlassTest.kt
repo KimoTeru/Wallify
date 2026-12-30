@@ -45,9 +45,9 @@ import org.kimoteru.wallify.core.designsystem.ui.blur.BlurHost
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurBackdrop
+import org.kimoteru.wallify.core.designsystem.ui.blur.blurContent
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.blur.headerGlass
-import org.kimoteru.wallify.core.designsystem.ui.blur.softened
 import org.kimoteru.wallify.core.designsystem.ui.blur.underHeader
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 
@@ -178,7 +178,7 @@ class GlassTest {
         componentTest(
             content = {
                 Glass(material) {
-                    Box(modifier = Modifier.testTag("photo").size(SIDE).softened(BlurLevel.Small)) { Stripes() }
+                    Box(modifier = Modifier.testTag("photo").size(SIDE).blurContent(BlurLevel.Small)) { Stripes() }
                 }
             }
         ) {

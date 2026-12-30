@@ -26,6 +26,7 @@ data class WindowGeometry(
     val placement: WindowPlacementMode = WindowPlacementMode.Floating
 )
 
+/** How the window stood on the screen when it was closed. */
 @Serializable
 enum class WindowPlacementMode {
     @SerialName("floating")

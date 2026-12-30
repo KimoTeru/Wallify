@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -23,6 +24,7 @@ import org.kimoteru.wallify.core.designsystem.ui.blur.LocalBlurKey
 import org.kimoteru.wallify.core.designsystem.ui.blur.LocalHazeState
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 
 /**
@@ -72,6 +74,7 @@ fun FloatingBarScreen(
     }
 }
 
+/** Lays out the bar, the content under it and the action, the bar measured first. */
 @Composable
 private fun FloatingBarLayout(
     modifier: Modifier = Modifier,
@@ -90,18 +93,7 @@ private fun FloatingBarLayout(
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
 
         val barPlaceables = subcompose(FloatingBarSlot.Bar) {
-            val caption = LocalWindowCaption.current
-            // The strip stays when the bar leaves, and only it takes the mouse: photos beside the bar can be pressed.
-            Box(modifier = Modifier.fillMaxWidth().height(caption.height).then(caption.dragModifier))
-
-            ScrollGlassBar(
-                modifier = Modifier.applyIf(!isBarPinned) {
-                    fillMaxWidth().graphicsLayer { translationY = -barScroll.hiddenPx }
-                },
-                scrolledPx = { if (isBarPinned) 0 else barScroll.coveredPx.toInt() }
-            ) {
-                Box(modifier = Modifier.padding(bottom = barGap)) { bar() }
-            }
+            BarStrip(barScroll = barScroll, isBarPinned = isBarPinned, barGap = barGap, bar = bar)
         }.map { measurable -> measurable.measure(looseConstraints) }
 
         val barHeight = barPlaceables.maxOfOrNull { placeable -> placeable.height } ?: 0
@@ -139,6 +131,37 @@ private fun FloatingBarLayout(
     }
 }
 
+/** The [bar] on its glass, and over it the strip that moves the window of a desktop. */
+@Composable
+private fun BarStrip(
+    barScroll: BarScroll,
+    isBarPinned: Boolean,
+    barGap: Dp,
+    bar: @Composable () -> Unit
+) {
+    val caption = LocalWindowCaption.current
+
+    // A bar narrower than the strip stays in the middle of the screen.
+    Box(contentAlignment = Alignment.TopCenter) {
+        // The strip stays when the bar leaves, and only it takes the mouse: photos beside the bar can be pressed.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(caption.height)
+                .applyIfNotNull { caption.dragModifier }
+        )
+
+        ScrollGlassBar(
+            modifier = Modifier.applyIf(!isBarPinned) {
+                fillMaxWidth().graphicsLayer { translationY = -barScroll.hiddenPx }
+            },
+            scrolledPx = { if (isBarPinned) 0 else barScroll.coveredPx.toInt() }
+        ) {
+            Box(modifier = Modifier.padding(bottom = barGap)) { bar() }
+        }
+    }
+}
+
 /**
  * How far a staggered grid has scrolled. Once the first item has left, the exact distance is gone: the largest number
  * only says that the grid is not at its top. The grid starts with the refresh line (`PhotoGridLayout`), which is
@@ -153,6 +176,7 @@ fun LazyStaggeredGridState.scrolledPx(): Int = when (firstVisibleItemIndex) {
 /** How far a list has scrolled; like in a grid, only while its first item is on screen. */
 fun LazyListState.scrolledPx(): Int = if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset else Int.MAX_VALUE
 
+/** The parts of the screen that are composed one after another in the layout. */
 private enum class FloatingBarSlot {
     Bar,
     Content,

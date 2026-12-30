@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.model.response.user.toDomain
 
+/** One page of a search of photos. */
 @Serializable
 data class SearchPhotosResponse(
     @SerialName("total")
@@ -24,6 +25,7 @@ data class SearchPhotosResponse(
     val results: List<PhotoResponse> = emptyList()
 )
 
+/** One page of a search of collections. */
 @Serializable
 data class SearchCollectionsResponse(
     @SerialName("total")
@@ -36,6 +38,7 @@ data class SearchCollectionsResponse(
     val results: List<CollectionResponse> = emptyList()
 )
 
+/** One page of a search of users. */
 @Serializable
 data class SearchUsersResponse(
     @SerialName("total")
@@ -48,11 +51,14 @@ data class SearchUsersResponse(
     val results: List<UserResponse> = emptyList()
 )
 
+/** The photos of the page. */
 fun SearchPhotosResponse.toDomain(): List<Photo> =
     results.map { photo -> photo.toDomain() }
 
+/** The collections of the page. */
 fun SearchCollectionsResponse.toDomain(): List<PhotoCollection> =
     results.map { collection -> collection.toDomain() }
 
+/** The users of the page. */
 fun SearchUsersResponse.toDomain(): List<User> =
     results.map { user -> user.toDomain() }

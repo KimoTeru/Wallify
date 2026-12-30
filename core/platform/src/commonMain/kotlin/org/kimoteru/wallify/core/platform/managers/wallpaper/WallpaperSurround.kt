@@ -112,6 +112,7 @@ private fun IntArray.blurLine(start: Int, step: Int, length: Int, radius: Int) {
     var green = radius
     var blue = radius
 
+    /** Takes a pixel into the window of the mean with `sign` 1, out of it with -1. */
     fun add(index: Int, sign: Int) {
         val pixel = line[index.coerceIn(0, length - 1)]
         red += sign * (pixel shr 16 and 0xFF)

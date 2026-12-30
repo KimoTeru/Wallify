@@ -15,8 +15,13 @@ import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.kimoteru.wallify.core.model.window.WindowPlacementMode
 
+/** Width of a window nobody has sized yet, in dp. */
 private const val DEFAULT_WIDTH = 1100f
+
+/** Height of a window nobody has sized yet, in dp. */
 private const val DEFAULT_HEIGHT = 800f
+
+/** So much of the title bar must be on a screen for the window to be grabbed by it. */
 private const val MIN_VISIBLE_WIDTH = 100
 
 /**
@@ -32,7 +37,8 @@ internal fun WindowGeometry?.orDefault(minSize: DpSize): WindowGeometry =
 internal fun rememberWindowState(geometry: WindowGeometry): WindowState {
     val x = geometry.x
     val y = geometry.y
-    val position = if (x != null && y != null && isOnScreen(x, y, geometry.width)) {
+    val isSavedPositionVisible = x != null && y != null && isOnScreen(x, y, geometry.width)
+    val position = if (isSavedPositionVisible) {
         WindowPosition(x.dp, y.dp)
     } else {
         WindowPosition.PlatformDefault
@@ -53,15 +59,17 @@ internal fun rememberWindowState(geometry: WindowGeometry): WindowState {
 internal fun WindowGeometry.updatedFrom(state: WindowState): WindowGeometry {
     val placement = WindowPlacementMode.valueOf(state.placement.name)
 
-    if (state.placement != WindowPlacement.Floating) return copy(placement = placement)
-
-    return copy(
-        width = if (state.size.isSpecified) state.size.width.value else width,
-        height = if (state.size.isSpecified) state.size.height.value else height,
-        x = if (state.position.isSpecified) state.position.x.value else x,
-        y = if (state.position.isSpecified) state.position.y.value else y,
-        placement = placement
-    )
+    return if (state.placement == WindowPlacement.Floating) {
+        copy(
+            width = if (state.size.isSpecified) state.size.width.value else width,
+            height = if (state.size.isSpecified) state.size.height.value else height,
+            x = if (state.position.isSpecified) state.position.x.value else x,
+            y = if (state.position.isSpecified) state.position.y.value else y,
+            placement = placement
+        )
+    } else {
+        copy(placement = placement)
+    }
 }
 
 /** Keeps the last geometry written, which the next one is built on (see [updatedFrom]). */
@@ -69,6 +77,7 @@ internal class WindowGeometrySaver(
     private var geometry: WindowGeometry,
     private val repository: WindowStateRepository
 ) {
+    /** Writes where the window is now. */
     suspend fun save(state: WindowState) {
         geometry = geometry.updatedFrom(state)
         repository.save(geometry)

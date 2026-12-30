@@ -7,11 +7,17 @@ import kotlinx.coroutines.CancellationException
  * [ErrorMessage] carries failures that have no typed error, such as network exceptions.
  */
 sealed class DetailedResponse<out T, out E> {
+    /** The operation worked and gave [data]. */
     data class Success<T>(val data: T) : DetailedResponse<T, Nothing>()
+
+    /** The operation failed with a typed [error]. */
     data class Error<E>(val error: E) : DetailedResponse<Nothing, E>()
+
+    /** The operation failed with only a text to tell why. */
     data class ErrorMessage(val errorMessage: String) : DetailedResponse<Nothing, Nothing>()
 }
 
+/** Turns the data and the typed error into other types; a throw inside becomes [DetailedResponse.ErrorMessage]. */
 suspend fun <T, R, E, F> DetailedResponse<T, E>.map(
     success: suspend (T) -> R,
     error: suspend (E) -> F
@@ -27,6 +33,7 @@ suspend fun <T, R, E, F> DetailedResponse<T, E>.map(
     DetailedResponse.ErrorMessage(exception.message.toString())
 }
 
+/** Turns only the data into another type, the errors pass as they are. */
 suspend fun <T, R, E> DetailedResponse<T, E>.map(
     successTransform: suspend (T) -> R
 ): DetailedResponse<R, E> = try {
@@ -41,6 +48,7 @@ suspend fun <T, R, E> DetailedResponse<T, E>.map(
     DetailedResponse.ErrorMessage(exception.message.toString())
 }
 
+/** Runs [onSuccess] with the data of a success and gives the same result on. */
 suspend fun <T, E> DetailedResponse<T, E>.onSuccess(
     onSuccess: suspend (T) -> Unit
 ): DetailedResponse<T, E> {
@@ -48,6 +56,7 @@ suspend fun <T, E> DetailedResponse<T, E>.onSuccess(
     return this
 }
 
+/** Runs [onError] with a typed error and gives the same result on. */
 suspend fun <T, E> DetailedResponse<T, E>.onError(
     onError: suspend (E) -> Unit
 ): DetailedResponse<T, E> {
@@ -55,6 +64,10 @@ suspend fun <T, E> DetailedResponse<T, E>.onError(
     return this
 }
 
+/**
+ * Handles every outcome in one call. A failure with only a text goes to [onErrorMessage]; without it, to [onError]
+ * with [errorMessageReplacer], if there is one.
+ */
 suspend fun <T, E> DetailedResponse<T, E>.handleDetailedResponse(
     onSuccess: (suspend (T) -> Unit)? = null,
     onError: (suspend (E) -> Unit)? = null,

@@ -14,6 +14,7 @@ enum class PhotoGridMode {
     List
 }
 
+/** The feed layout the user chose, the default of every grid and card. */
 val LocalPhotoGridMode = staticCompositionLocalOf { PhotoGridMode.Masonry }
 
 /** Columns the user chose for [PhotoGridMode.Masonry] and [PhotoGridMode.Grid]; `null` lets the window decide. */

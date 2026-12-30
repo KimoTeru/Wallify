@@ -11,12 +11,15 @@ import org.gradle.api.file.Directory
 import org.gradle.kotlin.dsl.getByType
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
 
+/** The version catalog of the project, for the plugins that have no generated accessors. */
 internal val Project.catalog: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
+/** The id of the plugin that the catalog calls [name]. */
 internal fun Project.libsPlugin(name: String): String =
     catalog.findPlugin(name).get().get().pluginId
 
+/** The library that the catalog calls [alias]. */
 internal fun Project.library(alias: String): MinimalExternalModuleDependency =
     catalog.findLibrary(alias).get().get()
 

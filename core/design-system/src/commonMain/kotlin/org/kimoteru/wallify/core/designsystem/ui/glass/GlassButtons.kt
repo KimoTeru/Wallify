@@ -53,12 +53,11 @@ fun GlassButton(
     stage: Any? = null,
     onClick: () -> Unit
 ) {
+    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
 
     val fillColor = if (style == GlassButtonStyle.Danger) appColor.basic.error else appColor.basic.button.primary
     val fill = rememberButtonFill(
@@ -78,13 +77,7 @@ fun GlassButton(
             .heightIn(min = appSize.control.height)
             .clip(shape)
             .applyIf(style) { buttonStyle ->
-                when (buttonStyle) {
-                    GlassButtonStyle.Glass -> glassSurface(level, shape)
-                    GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, shape)
-                    GlassButtonStyle.Solid, GlassButtonStyle.Danger -> {
-                        background(fillColor.withAlpha(appAlpha.small))
-                    }
-                }
+                buttonSurface(style = buttonStyle, level = level, shape = shape, fillColor = fillColor)
             }
             .buttonFill(fill)
             .applyIfComposable(progress != null) {
@@ -103,6 +96,25 @@ fun GlassButton(
             contentColor = fill.contentColor,
             stage = stage
         )
+    }
+}
+
+/** What a button of the [style] stands on, before the fill of its progress. */
+@Composable
+private fun Modifier.buttonSurface(
+    style: GlassButtonStyle,
+    level: GlassLevel,
+    shape: RoundedCornerShape,
+    fillColor: Color
+): Modifier {
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appBorderWidth = AppTheme.borderWidth
+
+    return when (style) {
+        GlassButtonStyle.Glass -> glassSurface(level, shape)
+        GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, shape)
+        GlassButtonStyle.Solid, GlassButtonStyle.Danger -> background(fillColor.withAlpha(appAlpha.small))
     }
 }
 

@@ -9,8 +9,12 @@ import org.kimoteru.wallify.core.network.config.OAUTH_BASE_URL
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepository
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
 
+/** What [AuthHeadersPlugin] is given when a client installs it. */
 internal class AuthHeadersConfig {
+    /** Where the headers of the session are read. */
     lateinit var headersCollector: HeadersCollectorRepository
+
+    /** Where a refused token is reported. */
     lateinit var sessionExpiryCollector: SessionExpiryCollector
 }
 
@@ -36,13 +40,13 @@ internal val AuthHeadersPlugin = createClientPlugin("AuthHeaders", ::AuthHeaders
     }
 
     onResponse { response ->
-        if (response.status != HttpStatusCode.Unauthorized) return@onResponse
-
         val request = response.call.request
-        if (request.url.toString().startsWith(OAUTH_BASE_URL)) return@onResponse
-
-        request.headers[HttpHeaders.Authorization]
-            ?.takeIf { it.startsWith(AuthScheme.Bearer, ignoreCase = true) }
-            ?.let(sessionExpiryCollector::onRejected)
+        val isSignInRequest = request.url.toString().startsWith(OAUTH_BASE_URL)
+        val isTokenRejected = response.status == HttpStatusCode.Unauthorized && !isSignInRequest
+        if (isTokenRejected) {
+            request.headers[HttpHeaders.Authorization]
+                ?.takeIf { it.startsWith(AuthScheme.Bearer, ignoreCase = true) }
+                ?.let(sessionExpiryCollector::onRejected)
+        }
     }
 }

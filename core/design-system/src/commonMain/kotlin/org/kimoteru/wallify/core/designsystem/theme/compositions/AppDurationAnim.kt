@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.designsystem.theme.compositions
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlin.math.roundToInt
 
+/** The scale of animation durations in milliseconds. */
 data class AppDurationAnim(
     val smallExtra: Int = 200,
     val small: Int = 300,
@@ -25,6 +26,7 @@ data class AppDurationAnim(
     }
 
     companion object {
+        /** Transitions that happen at once, for the user who has turned animations off. */
         val AnimOff = AppDurationAnim(
             smallExtra = 0,
             small = 0,
@@ -33,4 +35,5 @@ data class AppDurationAnim(
     }
 }
 
+/** Animation lengths of the theme in the composition, read through `AppTheme.durationAnim`. */
 val LocalDurationAnim = staticCompositionLocalOf { AppDurationAnim() }

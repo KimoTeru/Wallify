@@ -9,6 +9,8 @@ enum class PhotoColumnsUi(val count: Int?) {
     Four(4)
 }
 
+/** The number of columns as the settings keep it, for saving a choice. */
 fun PhotoColumnsUi.toDomain(): Int? = count
 
+/** The choice of the saved number of columns, for the screen. */
 fun Int?.toPhotoColumns(): PhotoColumnsUi = PhotoColumnsUi.entries.first { columns -> columns.count == this }

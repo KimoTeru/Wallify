@@ -22,29 +22,31 @@ enum class MotionUi(
 ) {
     Transitions(
         label = Res.string.settings_motion_transitions,
-        read = MotionSettings::transitions,
-        write = { motion, isOn -> motion.copy(transitions = isOn) }
+        read = MotionSettings::isEnabledTransitions,
+        write = { motion, isOn -> motion.copy(isEnabledTransitions = isOn) }
     ),
     Entrances(
         label = Res.string.settings_motion_entrances,
         isHeavy = true,
-        read = MotionSettings::entrances,
-        write = { motion, isOn -> motion.copy(entrances = isOn) }
+        read = MotionSettings::isEnabledEntrances,
+        write = { motion, isOn -> motion.copy(isEnabledEntrances = isOn) }
     ),
     Presses(
         label = Res.string.settings_motion_presses,
-        read = MotionSettings::presses,
-        write = { motion, isOn -> motion.copy(presses = isOn) }
+        read = MotionSettings::isEnabledPresses,
+        write = { motion, isOn -> motion.copy(isEnabledPresses = isOn) }
     ),
     Parallax(
         label = Res.string.settings_motion_parallax,
         isHeavy = true,
-        read = MotionSettings::parallax,
-        write = { motion, isOn -> motion.copy(parallax = isOn) }
+        read = MotionSettings::isEnabledParallax,
+        write = { motion, isOn -> motion.copy(isEnabledParallax = isOn) }
     );
 
+    /** Whether the user left this kind of motion on. */
     fun isOn(motion: MotionSettings): Boolean = read(motion)
 
+    /** The settings with this kind turned on or off, for saving. */
     fun change(motion: MotionSettings, isOn: Boolean): MotionSettings = write(motion, isOn)
 }
 
@@ -61,9 +63,9 @@ fun UserSettings.toAppMotion(tier: DeviceTier): AppMotion {
     }
 
     return AppMotion(
-        transitions = MotionUi.Transitions in shown,
-        entrances = MotionUi.Entrances in shown,
-        presses = MotionUi.Presses in shown,
-        parallax = MotionUi.Parallax in shown
+        isEnabledTransitions = MotionUi.Transitions in shown,
+        isEnabledEntrances = MotionUi.Entrances in shown,
+        isEnabledPresses = MotionUi.Presses in shown,
+        isEnabledParallax = MotionUi.Parallax in shown
     )
 }

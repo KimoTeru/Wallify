@@ -1,7 +1,7 @@
 # `:core:platform`
 
 Everything system-level behind common interfaces: threads, time, clipboard, links, sign-in in the browser, wallpaper,
-photo files. No UI, business rules or backend calls here.
+photo files, the directory for downloaded files. No UI, business rules or backend calls here.
 
 ## Connections
 
@@ -36,6 +36,7 @@ flowchart TB
     module["PlatformModule"] -->|"includes"| system["expect PlatformSystemModule"]
     auth["AuthRepositoryImpl"] --> browser["AuthBrowser"]
     downloads["DownloadRepositoryImpl"] --> store["PhotoFileStore"]
+    downloader["FileDownloader"] --> directory["CacheDirectoryProvider"]
     wallpaper["WallpaperRepositoryImpl"] --> setter["WallpaperSetter"]
     wallpaper --> top["PhotoTopReader"]
     logic["BaseLogicCore"] --> intent["IntentNavigator"]
@@ -47,8 +48,8 @@ flowchart TB
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef data fill:#3a1a30,stroke:#ff6b9d,color:#fff
-    class module,system,browser,store,setter,top,intent,share,clock,time,commands self
-    class auth,downloads,wallpaper data
+    class module,system,browser,store,setter,top,intent,share,clock,time,commands,directory self
+    class auth,downloads,downloader,wallpaper data
     class logic,photo ui
 ```
 

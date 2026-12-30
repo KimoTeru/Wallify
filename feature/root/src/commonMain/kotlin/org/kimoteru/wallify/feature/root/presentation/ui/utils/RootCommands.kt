@@ -39,6 +39,7 @@ internal fun RootCommands(component: RootGraphComponent) {
     }
 }
 
+/** The command of the menu and the keys that opens this tab. */
 private val Tab.command: AppCommand
     get() = when (this) {
         Tab.Feed -> AppCommand.Feed

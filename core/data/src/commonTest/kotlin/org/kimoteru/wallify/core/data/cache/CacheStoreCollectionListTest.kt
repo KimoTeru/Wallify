@@ -21,6 +21,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** The cache for a test that reads only through [loader]: the store writes nowhere. */
+internal fun testBackendCache(loader: CacheLoader): BackendCache = BackendCache(
+    loader = loader,
+    store = CacheStore(
+        photoDao = UnusedPhotoDao(),
+        userDao = UnusedUserDao(),
+        collectionDao = FakeCollectionDao(),
+        topicDao = UnusedTopicDao(),
+        statsDao = UnusedStatsDao(),
+        listDao = FakeListDao(),
+        time = FakeTimeProvider(now = 1_000L)
+    ),
+    dispatchers = FakeAppDispatchers()
+)
+
 class CacheStoreCollectionListTest {
 
     private val listDao = FakeListDao()

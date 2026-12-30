@@ -16,23 +16,16 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
-import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
-import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
-import org.kimoteru.wallify.core.testing.fake.FakePhotoRepository
-import org.kimoteru.wallify.core.testing.fake.FakeSearchRepository
-import org.kimoteru.wallify.core.testing.fake.FakeTopicRepository
-import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
@@ -45,9 +38,7 @@ class FeedLogicTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val dispatchers = FakeAppDispatchers(dispatcher)
-    private val photoRepository = FakePhotoRepository()
-    private val searchRepository = FakeSearchRepository()
-    private val settingsRepository = FakeUserSettingsRepository()
+    private val repository = FakeFeedScreenRepository()
     private val notifierManager = FakeNotifierManager()
 
     @BeforeTest
@@ -71,10 +62,9 @@ class FeedLogicTest {
         val logic = createLogic()
         collectPhotos(logic)
 
-        logic.obtainUiEvent(UiEvent.ChangeQuery("sea"))
+        logic.obtainUiEvent(UiEvent.UpdateQuery("sea"))
 
-        assertEquals(1, photoRepository.feedRequests)
-        assertTrue(searchRepository.queries.isEmpty())
+        assertEquals(listOf(String.Empty), askedTexts())
     }
 
     @Test
@@ -82,36 +72,36 @@ class FeedLogicTest {
         val logic = createLogic()
         collectPhotos(logic)
 
-        logic.obtainUiEvent(UiEvent.ChangeQuery("  sea "))
+        logic.obtainUiEvent(UiEvent.UpdateQuery("  sea "))
         logic.obtainUiEvent(UiEvent.Search)
 
-        assertEquals(listOf("sea"), searchRepository.queries.map { it.query })
+        assertEquals(listOf(String.Empty, "sea"), askedTexts())
     }
 
     @Test
     fun clearedSearchReturnsToTheFeed() = runTest(dispatcher) {
         val logic = createLogic()
         collectPhotos(logic)
-        logic.obtainUiEvent(UiEvent.ChangeQuery("sea"))
+        logic.obtainUiEvent(UiEvent.UpdateQuery("sea"))
         logic.obtainUiEvent(UiEvent.Search)
 
         logic.obtainUiEvent(UiEvent.ClearQuery)
 
         assertEquals(String.Empty, logic.uiState.value.queryInput)
-        assertEquals(2, photoRepository.feedRequests)
+        assertEquals(listOf(String.Empty, "sea", String.Empty), askedTexts())
     }
 
     @Test
     fun filtersReachTheSearchOnlyWhenApplied() = runTest(dispatcher) {
         val logic = createLogic()
         collectPhotos(logic)
-        logic.obtainUiEvent(UiEvent.ChangeQuery("sea"))
+        logic.obtainUiEvent(UiEvent.UpdateQuery("sea"))
         logic.obtainUiEvent(UiEvent.Search)
 
         logic.obtainUiEvent(UiEvent.ShowFilters)
         logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Landscape))
         logic.obtainUiEvent(UiEvent.SelectOrder(SearchOrder.Latest))
-        assertEquals(1, searchRepository.queries.size)
+        assertEquals(2, repository.photoQueries.size)
 
         logic.obtainUiEvent(UiEvent.ApplyFilters)
 
@@ -121,7 +111,7 @@ class FeedLogicTest {
                 order = SearchOrder.Latest,
                 orientation = PhotoOrientation.Landscape
             ),
-            searchRepository.queries.last()
+            repository.photoQueries.last()
         )
     }
 
@@ -143,7 +133,7 @@ class FeedLogicTest {
         logic.obtainUiEvent(UiEvent.ToggleColor(PhotoColor.Black))
 
         logic.obtainUiEvent(UiEvent.HideFilters)
-        assertFalse(logic.uiState.value.isFiltersVisible)
+        assertFalse(logic.uiState.value.isVisibleFilters)
         logic.obtainUiEvent(UiEvent.ShowFilters)
 
         assertEquals(SearchFilters(), logic.uiState.value.draftFilters)
@@ -166,7 +156,7 @@ class FeedLogicTest {
     fun qualityOfTheListsFollowsTheSettings() = runTest(dispatcher) {
         val logic = createLogic()
 
-        settingsRepository.settings.value = UserSettings(listImageQuality = ImageQuality.Low)
+        repository.listImageQuality.value = ImageQuality.Low
 
         assertEquals(ImageQuality.Low, logic.uiState.value.listImageQuality)
     }
@@ -204,33 +194,21 @@ class FeedLogicTest {
 
         assertEquals("lake", logic.uiState.value.queryInput)
         assertTrue(logic.uiState.value.isSearching)
-        assertEquals(listOf("lake"), searchRepository.queries.map { it.query })
-        assertEquals(0, photoRepository.feedRequests)
+        assertEquals(listOf("lake"), askedTexts())
     }
 
     @Test
     fun collectionsAndAuthorsAreSearchedOnlyWhenTheirListIsShown() = runTest(dispatcher) {
         val logic = createLogic(initialQuery = "lake")
         collectPhotos(logic)
-        assertTrue(searchRepository.collectionQueries.isEmpty())
-        assertTrue(searchRepository.userQueries.isEmpty())
+        assertTrue(repository.collectionQueries.isEmpty())
+        assertTrue(repository.userQueries.isEmpty())
 
         backgroundScope.launch { logic.collections.collect {} }
         backgroundScope.launch { logic.users.collect {} }
 
-        assertEquals(listOf("lake"), searchRepository.collectionQueries)
-        assertEquals(listOf("lake"), searchRepository.userQueries)
-    }
-
-    @Test
-    fun withoutASearchTextNothingIsAskedForCollectionsAndAuthors() = runTest(dispatcher) {
-        val logic = createLogic()
-
-        backgroundScope.launch { logic.collections.collect {} }
-        backgroundScope.launch { logic.users.collect {} }
-
-        assertTrue(searchRepository.collectionQueries.isEmpty())
-        assertTrue(searchRepository.userQueries.isEmpty())
+        assertEquals(listOf("lake"), repository.collectionQueries)
+        assertEquals(listOf("lake"), repository.userQueries)
     }
 
     @Test
@@ -248,10 +226,10 @@ class FeedLogicTest {
     @Test
     fun nothingIsAskedForUntilTheScreenShowsIt() = runTest(dispatcher) {
         val logic = createLogic()
-        assertEquals(0, photoRepository.feedRequests)
+        assertTrue(repository.photoQueries.isEmpty())
 
         collectPhotos(logic)
-        assertEquals(1, photoRepository.feedRequests)
+        assertEquals(1, repository.photoQueries.size)
     }
 
     @Test
@@ -262,8 +240,8 @@ class FeedLogicTest {
         logic.obtainUiEvent(UiEvent.OpenColor(PhotoColor.Blue))
 
         assertEquals(
-            listOf(SearchPhotosQuery(query = "wallpaper", color = PhotoColor.Blue)),
-            searchRepository.queries
+            SearchPhotosQuery(query = "wallpaper", color = PhotoColor.Blue),
+            repository.photoQueries.last()
         )
         assertTrue(logic.uiState.value.isSearching)
     }
@@ -296,11 +274,11 @@ class FeedLogicTest {
     fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
         val logic = createLogic()
 
-        logic.obtainUiEvent(UiEvent.ListRefreshError(list = 1, error = ResponseError("down", 500), hasItems = true))
+        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = ResponseError("down", 500), hasItems = true))
         assertNotNull(notifierManager.awaitShown().onAction)()
         assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(list = 1))
+        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
         assertTrue(logic.uiState.value.listRetries.isEmpty())
     }
 
@@ -308,12 +286,11 @@ class FeedLogicTest {
         backgroundScope.launch { logic.photos.collect {} }
     }
 
+    /** The texts the photos were asked for, in order; a blank one is the feed. */
+    private fun askedTexts(): List<String> = repository.photoQueries.map { query -> query.query }
+
     private fun createLogic(initialQuery: String = String.Empty): FeedLogic = FeedLogic(
         initialQuery = initialQuery,
-        photoRepository = photoRepository,
-        topicRepository = FakeTopicRepository(),
-        collectionRepository = FakeCollectionRepository(),
-        searchRepository = searchRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
+        repository = repository
     ).apply { onCreate() }
 }

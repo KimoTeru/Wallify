@@ -19,16 +19,18 @@ private const val ALLOWED_CHANGE = 0.002f
 
 /**
  * The look of every screen against the picture that was accepted: an accidental change of a color, a margin or a font
- * is seen here at once. On a phone in both schemes and in a window of a computer. A change on purpose is recorded anew
- * (`code/testing.md` § Pictures of the screens).
+ * is seen here at once. On a phone in both schemes, on a tablet and in a window of a computer; loading, empty and error
+ * are in [StateScreenshotTest]. A change on purpose is recorded anew (`code/testing.md` § Pictures of the screens).
  */
-@OptIn(ExperimentalTestApi::class)
 class ScreenshotTest {
 
     private val photos = List(CARDS) { index ->
         card("p$index", "Jane Example").copy(colorArgb = FIRST_COLOR + index * COLOR_STEP)
     }
     private val collections = List(CARDS) { index -> collectionCard("c$index", "Collection $index") }
+
+    @Test
+    fun splash() = look("splash") { SampleScreens.Splash() }
 
     @Test
     fun signIn() = look("sign-in") { SampleScreens.Auth() }
@@ -58,27 +60,33 @@ class ScreenshotTest {
     fun profile() = look("profile") { SampleScreens.Profile(cards = photos) }
 
     @Test
+    fun downloads() = look("downloads") { SampleScreens.Downloads() }
+
+    @Test
     fun settings() = look("settings") { SampleScreens.Settings() }
 
     private fun look(name: String, screen: @Composable () -> Unit) {
-        capture("$name-phone-night", TestWindow.Phone, isDarkTheme = true, screen)
-        capture("$name-phone-day", TestWindow.Phone, isDarkTheme = false, screen)
-        capture("$name-desktop-night", TestWindow.Desktop, isDarkTheme = true, screen)
+        capture("$name-phone-night", screen = screen)
+        capture("$name-phone-day", isDarkTheme = false, screen = screen)
+        capture("$name-tablet-night", window = TestWindow.Tablet, screen = screen)
+        capture("$name-desktop-night", window = TestWindow.Desktop, screen = screen)
     }
+}
 
-    private fun capture(
-        name: String,
-        window: TestWindow,
-        isDarkTheme: Boolean,
-        screen: @Composable () -> Unit
-    ) = screenTest(window = window, isDarkTheme = isDarkTheme, screen = screen) {
-        waitForIdle()
+/** Draws [screen] and compares it with the accepted picture [name]; on a phone at night unless told otherwise. */
+@OptIn(ExperimentalTestApi::class)
+internal fun capture(
+    name: String,
+    window: TestWindow = TestWindow.Phone,
+    isDarkTheme: Boolean = true,
+    screen: @Composable () -> Unit
+) = screenTest(window = window, isDarkTheme = isDarkTheme, screen = screen) {
+    waitForIdle()
 
-        onRoot().captureRoboImage(
-            filePath = "$FOLDER/$name.png",
-            roborazziOptions = RoborazziOptions(
-                compareOptions = RoborazziOptions.CompareOptions(changeThreshold = ALLOWED_CHANGE)
-            )
+    onRoot().captureRoboImage(
+        filePath = "$FOLDER/$name.png",
+        roborazziOptions = RoborazziOptions(
+            compareOptions = RoborazziOptions.CompareOptions(changeThreshold = ALLOWED_CHANGE)
         )
-    }
+    )
 }

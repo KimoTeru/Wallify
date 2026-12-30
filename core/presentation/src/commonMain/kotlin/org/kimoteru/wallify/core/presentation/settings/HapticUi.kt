@@ -27,8 +27,10 @@ enum class HapticStrengthUi(
     Strong(HapticStrength.Strong, Res.string.settings_haptic_strong, factor = 1f)
 }
 
+/** The strength as the settings keep it, for saving a choice. */
 fun HapticStrengthUi.toDomain(): HapticStrength = domain
 
+/** The saved strength with its label, for the screen. */
 fun HapticStrength.toPresentation(): HapticStrengthUi = HapticStrengthUi.entries.first { it.domain == this }
 
 /** One kind of vibration the user may turn off: its label, what it feels like and its field of the settings. */
@@ -41,38 +43,40 @@ enum class HapticKindUi(
     Presses(
         label = Res.string.settings_haptic_presses,
         sample = Haptic.Press,
-        read = HapticSettings::presses,
-        write = { haptics, isOn -> haptics.copy(presses = isOn) }
+        read = HapticSettings::isEnabledPresses,
+        write = { haptics, isOn -> haptics.copy(isEnabledPresses = isOn) }
     ),
     Choices(
         label = Res.string.settings_haptic_choices,
         sample = Haptic.Choice,
-        read = HapticSettings::choices,
-        write = { haptics, isOn -> haptics.copy(choices = isOn) }
+        read = HapticSettings::isEnabledChoices,
+        write = { haptics, isOn -> haptics.copy(isEnabledChoices = isOn) }
     ),
     Gestures(
         label = Res.string.settings_haptic_gestures,
         sample = Haptic.Threshold,
-        read = HapticSettings::gestures,
-        write = { haptics, isOn -> haptics.copy(gestures = isOn) }
+        read = HapticSettings::isEnabledGestures,
+        write = { haptics, isOn -> haptics.copy(isEnabledGestures = isOn) }
     ),
     Results(
         label = Res.string.settings_haptic_results,
         sample = Haptic.Success,
-        read = HapticSettings::results,
-        write = { haptics, isOn -> haptics.copy(results = isOn) }
+        read = HapticSettings::isEnabledResults,
+        write = { haptics, isOn -> haptics.copy(isEnabledResults = isOn) }
     );
 
+    /** Whether the user left this kind of vibration on. */
     fun isOn(haptics: HapticSettings): Boolean = read(haptics)
 
+    /** The settings with this kind turned on or off, for saving. */
     fun change(haptics: HapticSettings, isOn: Boolean): HapticSettings = write(haptics, isOn)
 }
 
 /** The vibration the design system plays by the saved settings. */
 fun HapticSettings.toHapticLook(): HapticLook = HapticLook(
     strength = strength.toPresentation().factor,
-    presses = presses,
-    choices = choices,
-    gestures = gestures,
-    results = results
+    isEnabledPresses = isEnabledPresses,
+    isEnabledChoices = isEnabledChoices,
+    isEnabledGestures = isEnabledGestures,
+    isEnabledResults = isEnabledResults
 )

@@ -12,6 +12,7 @@ class ResponseException(
     val code: Int
         get() = error.code
 
+    /** Kind of the failure, for the screen to pick its text without unwrapping [error]. */
     val type: ResponseErrorType
         get() = error.type
 }

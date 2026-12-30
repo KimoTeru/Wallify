@@ -30,7 +30,6 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.presentation.base.BaseContract
-import org.kimoteru.wallify.core.presentation.base.BaseContract.UiEvent
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -38,13 +37,16 @@ import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_both
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_home
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
-import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
+import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract
+import org.kimoteru.wallify.feature.photo.presentation.components.toImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
+/** State and events of the photo screen. */
 object PhotoContract {
     /**
      * The image of the screen ready to draw: the small version [lowUrl], the chosen [highUrl], the address of the
@@ -93,14 +95,19 @@ object PhotoContract {
 
     /** Text of the form of an own photo by its fields; an empty one means "not set". */
     @Immutable
-    data class EditForm(val values: Map<EditField, String>) {
+    data class EditForm(
+        /** What is typed in each field. */
+        val values: Map<EditField, String>
+    ) {
 
         /** The backend takes the sensitivity as a number only. */
         val isValid: Boolean
             get() = this[EditField.Iso].isBlank() || this[EditField.Iso].trim().toIntOrNull() != null
 
+        /** The text of [field], empty if nothing is typed. */
         operator fun get(field: EditField): String = values[field].orEmpty()
 
+        /** The form with [value] typed into [field]. */
         fun with(field: EditField, value: String): EditForm = copy(values = values + (field to value))
 
         /**
@@ -127,7 +134,9 @@ object PhotoContract {
             )
         }
 
+        /** Makes forms. */
         companion object {
+            /** The form filled with what [photo] has. */
             fun of(photo: Photo): EditForm = EditForm(
                 values = mapOf(
                     EditField.Description to photo.description.orEmpty(),
@@ -143,15 +152,20 @@ object PhotoContract {
         }
     }
 
+    /** Everything the screen draws. */
     @Immutable
     data class UiState(
+        /** The photo, `null` until it is read. */
         val photo: Photo? = null,
         /** The image of [photo] for the chosen quality; built with the photo. */
         val image: PhotoImageUi? = null,
         /** The avatar of the author of [photo]. */
         val author: AvatarUi? = null,
+        /** The collections of the user that hold the photo. */
         val memberCollectionIds: Set<String> = emptySet(),
+        /** The collections being changed right now. */
         val pendingCollectionIds: Set<String> = emptySet(),
+        /** The photo is being read. */
         val isLoading: Boolean = true,
         /** Failure of the photo load; the screen picks its text by the type and shows the code. */
         val error: ResponseError? = null,
@@ -165,13 +179,12 @@ object PhotoContract {
         val wallpaper: WallpaperUi? = null,
         /** Weight of the original file; `null` until the image server tells it. */
         val originalSizeBytes: Long? = null,
+        /** Who is signed in. */
         val currentUserId: String? = null,
-
-        /** The form of the photo while it is open, `null` while it is closed. */
-        val editForm: EditForm? = null,
-        val isSaving: Boolean = false,
+        /** The form of an own photo. */
+        val edit: PhotoEditContract.UiState = PhotoEditContract.UiState(),
+        /** Quality of the photo on the screen. */
         val detailImageQuality: ImageQuality = UserSettings.Default.detailImageQuality,
-
         /** Quality of the lists: the image already loaded there stands in while the chosen one loads. */
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
     ) : BaseContract.UiState {
@@ -181,7 +194,9 @@ object PhotoContract {
             get() = photo?.user?.id?.let { authorId -> authorId == currentUserId } == true
     }
 
+    /** What the user does on the screen. */
     sealed interface UiEvent : BaseContract.UiEvent {
+        /** Loads the photo again after a failure. */
         data object Retry : UiEvent
 
         /** The download button: starts the download, opens the list while it runs, shows the saved file after it. */
@@ -189,19 +204,38 @@ object PhotoContract {
 
         /** The wallpaper button: the user frames the photo and chooses the screens. */
         data object ShowWallpaper : UiEvent
-        data object HideWallpaper : UiEvent
-        data class ChooseWallpaperTarget(val target: WallpaperTargetUi) : UiEvent
-        data class ChangeSameFrame(val isSame: Boolean) : UiEvent
+
+        /** Something done inside the open setup of the wallpaper. */
+        data class Wallpaper(val event: WallpaperSetupContract.UiEvent) : UiEvent
+
+        /** Sets the framed photo. */
         data class SetWallpaper(val placement: WallpaperPlacement) : UiEvent
+
+        /** Leads to the settings of the system for the lock screen. */
         data object OpenLockScreenSettings : UiEvent
+
+        /** Opens the page of the photo on the site of the photo service. */
         data object OpenSource : UiEvent
+
+        /** Gives the link of the photo away. */
         data object Share : UiEvent
+
+        /** Opens the profile of the author. */
         data object OpenAuthor : UiEvent
+
+        /** Searches for a tag of the photo. */
         data class OpenTag(val tag: String) : UiEvent
+
+        /** Puts the photo into a collection or takes it out. */
         data class ToggleCollection(val collectionId: String) : UiEvent
+
+        /** Opens the form of an own photo. */
         data object ShowEdit : UiEvent
-        data object HideEdit : UiEvent
-        data class ChangeEditField(val field: EditField, val value: String) : UiEvent
+
+        /** Something done inside the open form. */
+        data class Edit(val event: PhotoEditContract.UiEvent) : UiEvent
+
+        /** Sends the changes of the form. */
         data object SaveEdit : UiEvent
     }
 }
@@ -222,7 +256,10 @@ fun PreviewPhotoUi() {
     }
 }
 
-/** [openedCard] is the card the photo was opened from: it stands in while the photo is read. */
+/**
+ * The screen of one photo with everything known about it. [openedCard] is the card the photo was opened from: it
+ * stands in while the photo is read.
+ */
 @Composable
 fun PhotoUi(
     modifier: Modifier = Modifier,
@@ -234,7 +271,8 @@ fun PhotoUi(
     val windowType = rememberWindowType()
     val windowSize = LocalWindowInfo.current.containerSize
     // An upright tablet has no room for a photo beside the panel, so it gets the sheet of a phone.
-    val hasPanelBeside = windowType != WindowType.Compact && windowSize.width > windowSize.height
+    val isWideLayout = windowType != WindowType.Compact
+    val hasPanelBeside = isWideLayout && windowSize.width > windowSize.height
     val sheetScroll = rememberScrollState()
     val panelScroll = rememberScrollState()
 
@@ -244,7 +282,7 @@ fun PhotoUi(
         modifier = modifier,
         scrolledPx = { if (hasPanelBeside) panelScroll.value else sheetScroll.value },
         isBarPinned = true,
-        bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(UiEvent.NavigateBack) }) }
+        bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }) }
     ) { _ ->
         PhotoBody(
             image = uiState.image ?: remember(openedCard) { openedCard?.toImageUi() },
@@ -259,16 +297,3 @@ fun PhotoUi(
 
     PhotoOverlays(uiState = uiState, windowType = windowType, obtainEvent = obtainEvent)
 }
-
-/** The feed shows the photo of the day in its large version: from the small one it would open blurred. */
-private fun PhotoCardUi.toImageUi(): PhotoImageUi = PhotoImageUi(
-    photoId = id,
-    lowUrl = lowImageUrl,
-    highUrl = largeImageUrl ?: imageUrl,
-    fullUrl = largeImageUrl ?: imageUrl,
-    placeholderKey = largeImageUrl ?: imageUrl,
-    colorArgb = colorArgb,
-    aspectRatio = aspectRatio ?: SQUARE_RATIO
-)
-
-private const val SQUARE_RATIO = 1f

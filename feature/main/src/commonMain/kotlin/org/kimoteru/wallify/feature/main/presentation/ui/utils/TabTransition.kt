@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
@@ -40,10 +41,12 @@ private const val ECHO_SCALE = 1.12f
 
 /** Where the user has pressed last: a new tab opens from there, be it the dock, the rail or a card of a screen. */
 internal class LastPress {
+
+    /** The place of the press in the navigation; `null` while nothing has been pressed. */
     var position: Offset? = null
 }
 
-/** The presses are only watched, not taken from the content. */
+/** Writes every press into [press]; the presses are only watched, not taken from the content. */
 internal fun Modifier.remembersPress(press: LastPress): Modifier = pointerInput(press) {
     awaitPointerEventScope {
         while (true) {
@@ -59,78 +62,102 @@ internal fun Modifier.remembersPress(press: LastPress): Modifier = pointerInput(
  */
 @Composable
 internal fun rememberTabTransition(press: LastPress): StackAnimation<Any, Child> {
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
-    val appDurationAnim = AppTheme.durationAnim
     val appMotion = AppTheme.motion
+    val appBorderWidth = AppTheme.borderWidth
+    val appDurationAnim = AppTheme.durationAnim
 
-    val rim = appColor.basic.button.primary
-    val durationMillis = if (appMotion.transitions) appDurationAnim.medium else 0
+    val rim = Rim(color = appColor.basic.button.primary, width = appBorderWidth.large)
+    val durationMillis = if (appMotion.isEnabledTransitions) appDurationAnim.medium else 0
 
-    return remember(press, rim, appBorderWidth, durationMillis) {
-        stackAnimation { child ->
-            stackAnimator(tween(durationMillis, easing = FastOutSlowInEasing)) { factor, direction, content ->
-                val progress = rememberUpdatedState(1f - abs(factor))
+    return remember(press, rim, durationMillis) { tabAnimation(press, rim, durationMillis) }
+}
 
-                // Remembered for the way in and the way out apart: each has its own press and its own shape.
-                val modifier = remember(direction) {
-                    if (direction.isEnter) {
-                        val reveal = Reveal(
-                            shape = child.instance.toTab().revealShape(),
-                            origin = press.position,
-                            rim = rim,
-                            rimWidth = appBorderWidth.large
-                        )
-                        Modifier.zIndex(1f).revealed(reveal, progress)
-                    } else {
-                        Modifier.pushedFrom(press.position, progress)
-                    }
-                }
+/** The animation of the stack: the screen that comes is revealed, the one that leaves is pushed away. */
+private fun tabAnimation(
+    press: LastPress,
+    rim: Rim,
+    durationMillis: Int
+): StackAnimation<Any, Child> = stackAnimation { child ->
+    stackAnimator(tween(durationMillis, easing = FastOutSlowInEasing)) { factor, direction, content ->
+        val progress = rememberUpdatedState(1f - abs(factor))
 
-                content(modifier)
+        // Remembered for the way in and the way out apart: each has its own press and its own shape.
+        val modifier = remember(direction) {
+            if (direction.isEnter) {
+                val reveal = Reveal(shape = child.instance.toTab().revealShape(), origin = press.position, rim = rim)
+                Modifier.zIndex(1f).revealed(reveal, progress)
+            } else {
+                Modifier.pushedFrom(press.position, progress)
             }
         }
+
+        content(modifier)
     }
 }
 
-private class Reveal(
-    val shape: RevealShape,
-    val origin: Offset?,
-    val rim: Color,
-    val rimWidth: Dp
+/** The line along the outline of an opening screen. */
+private data class Rim(
+    /** The accent color of the theme. */
+    val color: Color,
+    /** The thickness of the line. */
+    val width: Dp
 )
 
-/** Read only while drawing, so a frame composes nothing; an open screen is drawn as is. */
-private fun Modifier.revealed(reveal: Reveal, progress: State<Float>): Modifier = this
-    .drawWithCache {
+/** How one new screen opens. */
+private class Reveal(
+    /** The outline the screen is cut by. */
+    val shape: RevealShape,
+    /** The press the outline grows from; `null` when the tab was not changed by a press. */
+    val origin: Offset?,
+    /** The line drawn along the outline. */
+    val rim: Rim
+)
+
+/** Opens the screen in the growing outline and brings it closer to its place. */
+private fun Modifier.revealed(reveal: Reveal, progress: State<Float>): Modifier =
+    clippedByOutline(reveal, progress)
+        .scaledFrom(reveal.origin) { 1f + PUSH_SHARE * (1f - progress.value) }
+
+/** Cuts the screen by the outline. [progress] is read only while drawing, so a frame composes nothing. */
+private fun Modifier.clippedByOutline(reveal: Reveal, progress: State<Float>): Modifier =
+    drawWithCache {
         val path = Path()
-        val stroke = Stroke(width = reveal.rimWidth.toPx())
+        val stroke = Stroke(width = reveal.rim.width.toPx())
         val origin = reveal.origin ?: size.dockPlace
 
         onDrawWithContent {
             val shown = progress.value
 
+            // An open screen is drawn as is.
             if (shown >= 1f) {
                 drawContent()
-                return@onDrawWithContent
-            }
-
-            reveal.shape.writeTo(path = path, progress = shown, size = size, origin = origin)
-            clipPath(path) { this@onDrawWithContent.drawContent() }
-
-            val rim = reveal.rim.withAlpha(1f - shown)
-            drawPath(path = path, color = rim, style = stroke)
-            scale(scale = ECHO_SCALE, pivot = origin) {
-                drawPath(path = path, color = rim.withAlpha((1f - shown) / 2), style = stroke)
+            } else {
+                reveal.shape.writeTo(path = path, progress = shown, size = size, origin = origin)
+                clipPath(path) { this@onDrawWithContent.drawContent() }
+                drawRim(path = path, stroke = stroke, color = reveal.rim.color.withAlpha(1f - shown), origin = origin)
             }
         }
     }
-    .scaledFrom(reveal.origin) { 1f + PUSH_SHARE * (1f - progress.value) }
 
-/** On the way out the progress goes from one to zero. */
+/** Draws the outline and its fainter echo over the screen that leaves. */
+private fun ContentDrawScope.drawRim(
+    path: Path,
+    stroke: Stroke,
+    color: Color,
+    origin: Offset
+) {
+    drawPath(path = path, color = color, style = stroke)
+    scale(scale = ECHO_SCALE, pivot = origin) {
+        drawPath(path = path, color = color.withAlpha(color.alpha / 2), style = stroke)
+    }
+}
+
+/** Grows the leaving screen away from the press; on the way out the progress goes from one to zero. */
 private fun Modifier.pushedFrom(origin: Offset?, progress: State<Float>): Modifier =
     scaledFrom(origin) { 1f + PUSH_SHARE * (1f - progress.value) }
 
+/** Scales the layer around [origin]; [scale] is read only when the layer is updated. */
 private fun Modifier.scaledFrom(origin: Offset?, scale: () -> Float): Modifier = graphicsLayer {
     val pivot = origin ?: size.dockPlace
 
@@ -142,6 +169,6 @@ private fun Modifier.scaledFrom(origin: Offset?, scale: () -> Float): Modifier =
     )
 }
 
-/** Nothing has been pressed yet: the tab was changed from the keyboard. */
+/** Where the dock is: used when nothing has been pressed yet, the tab was changed from the keyboard. */
 private val Size.dockPlace: Offset
     get() = Offset(x = width / 2, y = height)

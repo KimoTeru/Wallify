@@ -42,9 +42,7 @@ class CollectionRepositoryImplTest {
         collectionRemoteDataSource = remote,
         collectionDao = collectionDao,
         photoDao = photoDao,
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        dispatchers = FakeAppDispatchers(),
+        cache = cache.backend(FakeAppDispatchers()),
         changes = AccountChanges(appScope)
     )
 

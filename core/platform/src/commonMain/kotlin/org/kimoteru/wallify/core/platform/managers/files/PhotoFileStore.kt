@@ -20,7 +20,9 @@ interface PhotoFileStore {
     /** `false` once the user has deleted the file. */
     suspend fun exists(location: String): Boolean
 
+    /** Opens the saved file in the viewer of the system. */
     suspend fun open(location: String): Response<Unit>
 
+    /** Shows the saved file in its folder, where [canReveal]. */
     suspend fun reveal(location: String): Response<Unit>
 }

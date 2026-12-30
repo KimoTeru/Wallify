@@ -14,7 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+/** The scale an entering element starts from. */
 private const val START_SCALE = 0.96f
+
+/** The delay between two blocks of a screen that enter one after another. */
 private const val STEP_MILLIS = 60
 
 /**
@@ -23,23 +26,24 @@ private const val STEP_MILLIS = 60
  */
 @Composable
 internal fun Modifier.entering(delayMillis: Int?, isRising: Boolean = true): Modifier {
-    val appDurationAnim = AppTheme.durationAnim
     val appMotion = AppTheme.motion
     val appPadding = AppTheme.padding
+    val appDurationAnim = AppTheme.durationAnim
 
-    val isEntering = delayMillis != null && appDurationAnim.small > 0 && appMotion.entrances
+    val isEntering = delayMillis != null && appDurationAnim.small > 0 && appMotion.isEnabledEntrances
     val progress = remember(delayMillis) { Animatable(if (isEntering) 0f else 1f) }
 
     LaunchedEffect(progress) {
-        if (!isEntering) return@LaunchedEffect
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = appDurationAnim.small,
-                delayMillis = delayMillis,
-                easing = LinearOutSlowInEasing
+        if (isEntering) {
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = appDurationAnim.small,
+                    delayMillis = delayMillis,
+                    easing = LinearOutSlowInEasing
+                )
             )
-        )
+        }
     }
 
     return graphicsLayer {
@@ -47,11 +51,12 @@ internal fun Modifier.entering(delayMillis: Int?, isRising: Boolean = true): Mod
         val scale = START_SCALE + (1f - START_SCALE) * shown
 
         alpha = shown
-        if (!isRising) return@graphicsLayer
 
-        scaleX = scale
-        scaleY = scale
-        translationY = appPadding.large.toPx() * (1f - shown)
+        if (isRising) {
+            scaleX = scale
+            scaleY = scale
+            translationY = appPadding.large.toPx() * (1f - shown)
+        }
     }
 }
 

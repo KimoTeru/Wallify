@@ -20,6 +20,8 @@ enum class AnimationSpeedUi(
     Slow(AnimationSpeed.Slow, Res.string.settings_animation_slow, factor = 1.6f)
 }
 
+/** The speed as the settings keep it, for saving a choice. */
 fun AnimationSpeedUi.toDomain(): AnimationSpeed = domain
 
+/** The saved speed with its label, for the screen. */
 fun AnimationSpeed.toPresentation(): AnimationSpeedUi = AnimationSpeedUi.entries.first { it.domain == this }

@@ -10,6 +10,7 @@ import androidx.paging.compose.LazyPagingItems
 inline fun <T : Any> LazyPagingItems<T>.keyAt(index: Int, crossinline id: (T) -> Any): Any =
     peek(index)?.let(id) ?: "placeholder:$index"
 
+/** [index] kept inside the list, its end included. */
 fun LazyPagingItems<*>.clampIndex(index: Int): Int = index.coerceIn(0, itemCount)
 
 /**

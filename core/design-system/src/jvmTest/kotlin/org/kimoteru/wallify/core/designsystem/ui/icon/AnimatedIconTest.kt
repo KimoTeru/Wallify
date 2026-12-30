@@ -62,7 +62,7 @@ class AnimatedIconTest {
 
     @Test
     fun iconStaysWhenTheReactionToAPressIsOff() = iconTest(
-        motion = AppMotion(presses = false),
+        motion = AppMotion(isEnabledPresses = false),
         content = { Control() }
     ) {
         onNodeWithTag(OUTER).performClick()

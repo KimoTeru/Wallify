@@ -31,17 +31,18 @@ flowchart LR
 ```mermaid
 flowchart TB
     ui["RandomUi"] --> bar["RandomBar"]
-    ui --> grid["RandomGrid"]
-    ui -- "Shuffle, filters" --> component["DefaultRandomComponent"]
+    ui --> content["RandomContent"] --> grid["RandomGrid"]
+    ui -- "Shuffle, filters" --> component["RandomDefaultComponent"]
     component --> logic["RandomLogic"]
     logic -- "UiState" --> ui
-    logic -- "getRandomPhotos" --> photos["PhotoRepository"]
-    logic -- "picture quality" --> prefs["ObserveUserSettingsUseCase"]
+    logic -- "photos, picture quality" --> repository["RandomScreenRepository"]
+    repository --> photos["PhotoRepository"]
+    repository --> settings["UserSettingsRepository"]
     logic -- "OpenPhoto" --> component
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
-    class ui,bar,grid,component,logic self
-    class photos,prefs domain
+    class ui,bar,content,grid,component,logic,repository self
+    class photos,settings domain
 ```
 
 ## Where to start

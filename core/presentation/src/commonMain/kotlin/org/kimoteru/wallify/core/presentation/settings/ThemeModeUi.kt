@@ -31,6 +31,8 @@ fun ThemeModeUi.isDarkTheme(): Boolean {
     }
 }
 
+/** The theme as the settings keep it, for saving a choice. */
 fun ThemeModeUi.toDomain(): ThemeMode = domain
 
+/** The saved theme with its label, for the screen. */
 fun ThemeMode.toPresentation(): ThemeModeUi = ThemeModeUi.entries.first { it.domain == this }

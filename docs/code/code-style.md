@@ -10,8 +10,8 @@ Related: `code/presentation.md`, `code/di.md`, `architecture/overview.md` § Pla
 New code must look like the code next to it: the same layer, the same shape, the same techniques.
 
 1. Before an edit, read two or three neighboring files of the same layer (screen, repository, API class) and repeat
-   their shape: order of members, names, local aliases, the way a result is handled. A neighbor is not a sample for
-   what is listed in `start/old-code.md`: there the doc wins.
+   their shape: order of members, names, local aliases, the way a result is handled. A neighbor that breaks the docs is
+   not a sample.
 2. Do not write your own version of something the project already has a utility for. First search `core/common`,
    `ui/modifier` and the ready components of `core:design-system` (`design/foundations.md` § Ready components) with `rg`
    by name and by meaning, then write your own code. Typical replacements:
@@ -146,7 +146,7 @@ take the value ready-made: do not hardcode it and do not read the setting a seco
 | Speed of animations | `AppTheme.durationAnim`, zero means "instantly" (`design/foundations.md` § Speed of animations) | `tween(300)` |
 | Kinds of motion | the flag from `AppTheme.motion`; ready animations check it themselves | motion without a flag |
 | Haptics | `LocalHaptics`, a press vibrates by itself (`design/foundations.md` § Haptics) | a direct call to the motor |
-| Glass and graphics | `glassSurface`, `softened`, `LocalGlassLook` (`design/glass.md`) | your own blur, `if` on the level |
+| Glass and graphics | `glassSurface`, `blurContent`, `LocalGlassLook` (`design/glass.md`) | your own blur, `if` on the level |
 | Feed layout and number of columns | `LocalPhotoGridMode`, `LocalPhotoGridColumns` | your own number of columns |
 | Screen layout | `rememberWindowType()` (`design/adaptivity.md`) | window width compared with a number |
 | Picture quality | `forQuality` for a list, `forScreen` for a screen, `downloadImageQuality` for a file | the URL of a specific size |

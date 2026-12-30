@@ -25,10 +25,12 @@ data class AppRatios(
     val image: ImageRatio = ImageRatio()
 )
 
+/** The share of the window width a card takes. */
 data class CardRatio(
     val width: Float = 160 / 360f
 )
 
+/** The proportions of pictures, width to height. */
 data class ImageRatio(
     val square: Float = 1f,
     val portrait: Float = 3 / 4f,
@@ -37,4 +39,5 @@ data class ImageRatio(
     val wide: Float = 16 / 9f
 )
 
+/** Proportions of the theme in the composition, read through `AppTheme.ratio`. */
 val LocalRatios = staticCompositionLocalOf { AppRatios() }

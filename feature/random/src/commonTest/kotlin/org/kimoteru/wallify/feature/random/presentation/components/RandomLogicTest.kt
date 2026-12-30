@@ -17,21 +17,17 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.ContentFilter
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
-import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
-import org.kimoteru.wallify.core.testing.fake.FakePhotoRepository
-import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -42,8 +38,7 @@ class RandomLogicTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(dispatcher)
-    private val photoRepository = FakePhotoRepository()
-    private val settingsRepository = FakeUserSettingsRepository()
+    private val repository = FakeRandomScreenRepository()
     private val notifierManager = FakeNotifierManager()
 
     @BeforeTest
@@ -64,7 +59,7 @@ class RandomLogicTest {
 
     @Test
     fun openedScreenShowsTheSavedSet() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Success(listOf(photo("a"), photo("b"))) }
+        repository.answer = { Response.Success(listOf(photo("a"), photo("b"))) }
 
         val logic = createLogic()
         runCurrent()
@@ -72,12 +67,12 @@ class RandomLogicTest {
         val state = logic.uiState.value
         assertEquals(listOf("a", "b"), state.photos.map { it.id })
         assertFalse(state.isLoading)
-        assertEquals(listOf(false), photoRepository.requests)
+        assertEquals(listOf(false), repository.requests)
     }
 
     @Test
     fun photoRepeatedInASetIsShownOnce() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Success(listOf(photo("a"), photo("b"), photo("a"))) }
+        repository.answer = { Response.Success(listOf(photo("a"), photo("b"), photo("a"))) }
 
         val logic = createLogic()
         runCurrent()
@@ -87,16 +82,16 @@ class RandomLogicTest {
 
     @Test
     fun shuffleAsksForANewSet() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Success(listOf(photo("a"))) }
+        repository.answer = { Response.Success(listOf(photo("a"))) }
         val logic = createLogic()
         runCurrent()
-        photoRepository.answer = { Response.Success(listOf(photo("b"))) }
+        repository.answer = { Response.Success(listOf(photo("b"))) }
 
         logic.obtainUiEvent(UiEvent.Shuffle)
         runCurrent()
 
         assertEquals(listOf("b"), logic.uiState.value.photos.map { it.id })
-        assertEquals(listOf(false, true), photoRepository.requests)
+        assertEquals(listOf(false, true), repository.requests)
     }
 
     @Test
@@ -104,13 +99,13 @@ class RandomLogicTest {
         val logic = createLogic()
         runCurrent()
         val answer = CompletableDeferred<Response<List<Photo>>>()
-        photoRepository.answer = { answer.await() }
+        repository.answer = { answer.await() }
 
         repeat(3) { logic.obtainUiEvent(UiEvent.Shuffle) }
         runCurrent()
 
         assertTrue(logic.uiState.value.isLoading)
-        assertEquals(2, photoRepository.requests.size)
+        assertEquals(2, repository.requests.size)
     }
 
     @Test
@@ -129,18 +124,18 @@ class RandomLogicTest {
                 RandomPhotoQuery(orientation = PhotoOrientation.Portrait),
                 RandomPhotoQuery(orientation = PhotoOrientation.Portrait, contentFilter = ContentFilter.High)
             ),
-            photoRepository.queries
+            repository.queries
         )
-        assertEquals(listOf(false, false, false), photoRepository.requests)
+        assertEquals(listOf(false, false, false), repository.requests)
     }
 
     @Test
     fun filterChosenDuringALoadReplacesIt() = runTest(dispatcher) {
         val oldAnswer = CompletableDeferred<Response<List<Photo>>>()
-        photoRepository.answer = { oldAnswer.await() }
+        repository.answer = { oldAnswer.await() }
         val logic = createLogic()
         runCurrent()
-        photoRepository.answer = { Response.Success(listOf(photo("b"))) }
+        repository.answer = { Response.Success(listOf(photo("b"))) }
 
         logic.obtainUiEvent(UiEvent.ToggleOrientation(PhotoOrientation.Portrait))
         runCurrent()
@@ -153,7 +148,7 @@ class RandomLogicTest {
 
     @Test
     fun failureWithoutPhotosTakesTheirPlace() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Error(FAILURE) }
+        repository.answer = { Response.Error(FAILURE) }
 
         val logic = createLogic()
         runCurrent()
@@ -165,17 +160,17 @@ class RandomLogicTest {
 
     @Test
     fun failedShuffleKeepsThePhotosAndOffersARepeat() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Success(listOf(photo("a"))) }
+        repository.answer = { Response.Success(listOf(photo("a"))) }
         val logic = createLogic()
         runCurrent()
-        photoRepository.answer = { Response.Error(FAILURE) }
+        repository.answer = { Response.Error(FAILURE) }
 
         logic.obtainUiEvent(UiEvent.Shuffle)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
         assertEquals(listOf("a"), logic.uiState.value.photos.map { it.id })
 
-        photoRepository.answer = { Response.Success(listOf(photo("b"))) }
+        repository.answer = { Response.Success(listOf(photo("b"))) }
         repeat()
         runCurrent()
 
@@ -185,16 +180,16 @@ class RandomLogicTest {
 
     @Test
     fun anotherQualityChangesTheAddressesWithoutARequest() = runTest(dispatcher) {
-        photoRepository.answer = { Response.Success(listOf(photo("a"))) }
+        repository.answer = { Response.Success(listOf(photo("a"))) }
         val logic = createLogic()
         runCurrent()
         val medium = logic.uiState.value.photos
 
-        settingsRepository.settings.value = UserSettings(listImageQuality = ImageQuality.Low)
+        repository.listImageQuality.value = ImageQuality.Low
         runCurrent()
 
         assertTrue(logic.uiState.value.photos != medium)
-        assertEquals(1, photoRepository.requests.size)
+        assertEquals(1, repository.requests.size)
     }
 
     @Test
@@ -209,10 +204,7 @@ class RandomLogicTest {
         assertEquals(listOf<RandomNavigationEvent>(RandomNavigationEvent.OpenPhoto("photo")), events)
     }
 
-    private fun createLogic(): RandomLogic = RandomLogic(
-        photoRepository = photoRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
-    ).apply { onCreate() }
+    private fun createLogic(): RandomLogic = RandomLogic(repository).apply { onCreate() }
 
     private companion object {
         val FAILURE = ResponseError(message = "down", code = 500)

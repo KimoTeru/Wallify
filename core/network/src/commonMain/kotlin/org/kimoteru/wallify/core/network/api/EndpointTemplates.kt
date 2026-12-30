@@ -10,6 +10,7 @@ import org.kimoteru.wallify.core.common.extensions.Star
  * its first segment followed by a star (`GET /unknown/` and `*`): a slash with a star would open a nested comment.
  */
 internal object EndpointTemplates {
+    /** Every known path, cut into its segments. */
     private val templates: List<List<String>> = listOf(
         "photos",
         "photos/random",
@@ -48,18 +49,22 @@ internal object EndpointTemplates {
         return method + String.Space + String.Slash + template.joinToString(String.Slash)
     }
 
+    /** Whether a path of [segments] is an instance of this template. */
     private fun List<String>.matches(segments: List<String>): Boolean =
         size == segments.size && zip(segments).all { (template, segment) ->
             template.isPlaceholder() || template == segment
         }
 
+    /** Whether this segment of a template stands for any value. */
     private fun String.isPlaceholder(): Boolean = startsWith(PLACEHOLDER_START)
 
+    /** What a path without a template is counted as, so ids do not split the statistics. */
     private fun List<String>.unknownTemplate(): List<String> = when {
         isEmpty() -> emptyList()
         size == 1 -> this
         else -> listOf(first(), String.Star)
     }
 
+    /** How a placeholder begins. */
     private const val PLACEHOLDER_START = "{"
 }

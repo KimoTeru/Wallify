@@ -10,10 +10,6 @@ for the task has been read in the session (the index itself does not count), and
 the file after every edit for violations of the rules below and returns them: fix them in the same turn. If you do not
 remember what a doc says, reread it instead of guessing: a rule that is not in the docs is not made up, ask the user.
 
-**The docs are newer than a part of the code.** Where they disagree, the docs are right, even if every neighboring file
-is written the old way. What not to copy is listed in `docs/start/old-code.md`, it is attached at the end of this file
-together with the ten main rules.
-
 ## How to work
 
 1. Load the docs for the task: build and dependencies → `setup/`, where things are and who calls whom →
@@ -73,10 +69,8 @@ together with the ten main rules.
 
 If a more specific rule in a doc contradicts a rule above, the doc is right: it has the reasoning.
 
-## The main rules, the old code and the index of the docs
+## The main rules and the index of the docs
 
 @docs/start/essentials.md
-
-@docs/start/old-code.md
 
 @docs/README.md

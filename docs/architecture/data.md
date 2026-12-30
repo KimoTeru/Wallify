@@ -11,7 +11,8 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
 `Response.Error(ResponseError(message, code))`. There is no second result type.
 
 - `code` is the HTTP status; `ResponseError.DEBUG_ERROR_CODE` (`-1`) if there is no code (network unavailable,
-  parsing error).
+  parsing error); the one other code of our own is `RETURN_ADDRESS_BUSY_CODE` (`-2`): the sign-in found its return
+  address taken.
 - The error type is `ResponseError.type` (`ResponseErrorType`, `core:common`): `Network` (no code), `BadRequest`,
   `Unauthorized`, `Forbidden`, `RateLimited`, `NotFound`, `Server` (5xx), `Unknown`. It does not depend on the
   backend; make decisions about an error (`isUnauthorized`, `canUseStaleData`, the text on the screen) by the type,
@@ -67,9 +68,9 @@ Related: `setup/config-and-secrets.md`, `code/di.md`, `design/foundations.md` §
   model, `XxxParams.toRequest()` under the request model. There are no separate mapper files; each nested model has its
   own `toDomain()`. `XxxRemoteDataSourceImpl` calls it (import `…model.response.<area>.toDomain`).
 - The mapper decides what is backend-specific: the mark of an illustration topic (`Topic.isIllustration`) is derived in
-  `TopicResponse.toDomain()`. Such topics are stored in Room in full, and the screen logic removes them through
-  `PagingData.filter` (`TopicsLogic`): a filter before `ListRemoteMediator` would make a full page short, and the list
-  would "end" earlier.
+  `TopicResponse.toDomain()`. Such topics are stored in Room in full, and the repository of the screen removes them
+  through `PagingData.filter` (`TopicsScreenRepositoryImpl`): a filter before `ListRemoteMediator` would make a full
+  page short, and the list would "end" earlier.
 - A request with a body is a form (`formContent(...)` from `core:network`), `null` fields do not get into the body.
 - A response with an empty body (204) is `executeRequest<Unit>`.
 - The chain for backend data: `XxxApi` (`core:network`, `Response<XxxResponse>`) → `XxxRemoteDataSource` + `Impl`
@@ -149,7 +150,8 @@ The API (Unsplash) rules that the code follows:
   on 401; do not write your own cleanup on 401 next to it.
 - Screens do not load data that many screens need (the signed-in user). The repository itself loads it and keeps it in
   a `StateFlow` (like `TraktAuthRepository` in Tivi): `UserRepositoryImpl` is created together with Koin and through
-  its part `CurrentUserSync` (`core:data`, `session/`; a separate class only for the sake of a test without a database)
+  its part `SignedInUser` with `CurrentUserSync` (`core:data`, `session/`; the latter is a separate class only for the
+  sake of a test without a database)
   follows `Authorization` from `HeadersCollectorRepository` (not the saved token: the request must go out already with
   the new token). On a new token it loads the user, without a token it erases the user, but only if there is no token
   in storage either: the client starts without a token and gets it from storage a bit later, and such a start is not a
@@ -178,6 +180,8 @@ The API (Unsplash) rules that the code follows:
   uses the link `wallify://oauth/callback`, which `MainActivity` (`singleTask`) accepts and passes to
   `AuthRedirectBus`; Desktop uses a temporary HTTP server on `127.0.0.1` (`JvmAuthBrowser`) that lives only while the
   waiting goes on.
+- Every sign-in has its own `state` (`AuthStateSource`, `core:data`). The browser waits for an address that
+  `AuthApi.parseRedirect` accepts for that `state`: the rule is in this one place, the platforms only ask it.
 - Authorization addresses, the list of permissions and field names are in `AuthApi` (`core:network`); `redirect_uri`
   comes to it as an argument. The secret key goes only into the token request.
 
@@ -187,7 +191,7 @@ The API (Unsplash) rules that the code follows:
 |---|---|---|
 | Relational data and cache of backend responses | `core:database` (Room KMP) | The version of `AppDatabase` is always 1 before the first release, do not raise it when editing an entity; there are no migrations: the database stores only a copy of backend data, and `SchemaResetDriver` notices a change of schema by the fingerprint of the tables and recreates it (`fallbackToDestructiveMigration`). The schema is exported to `schemas/`. While the project is not released; before the release this rule is reconsidered. How the cache is built: `architecture/cache.md` § Cache |
 | Settings and small values | `core:datastore` (`DataStorePrefs`) | `core:datastore` is only a key-value storage without the meaning of fields. What exactly is stored (for example, the language) is described by a model in `core:model`, mapping and access are in `core:data`; a feature reads only through a repository |
-| Downloaded files | `FileDownloader` (`core:data`), directory from `CacheDirectoryProvider` (`core:storage`) | Only files; there is no data cache in memory or on disk next to Room |
+| Downloaded files | `FileDownloader` (`core:data`), directory from `CacheDirectoryProvider` (`core:platform`) | Only files; there is no data cache in memory or on disk next to Room |
 
 - The size, position and mode of the Desktop window (`WindowGeometry` in `core:model`) go through
   `WindowStateRepository` (`core:domain`) → `core:data` → the shared DataStore (key `window_geometry`); there is no

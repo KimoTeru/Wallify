@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.Flow
  * anonymous client, the exchange of the sign-in code for a token) never get here.
  */
 interface SessionExpiryCollector {
+    /** The `Authorization` values the backend refused. */
     val rejectedAuthorizations: Flow<String>
 
+    /** Queues a refused value; safe to call from the thread of the request. */
     fun onRejected(authorization: String)
 }

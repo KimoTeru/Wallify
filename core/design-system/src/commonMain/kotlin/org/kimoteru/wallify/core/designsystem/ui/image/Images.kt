@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 
+/** An image loaded by the image loader of the app, which keeps it in its caches. */
 @Composable
 fun CachedAsyncImage(
     modifier: Modifier = Modifier,

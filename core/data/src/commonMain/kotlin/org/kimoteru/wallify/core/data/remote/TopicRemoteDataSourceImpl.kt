@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.topic.toDomain
 import org.koin.core.annotation.Singleton
 
+/** [TopicRemoteDataSource] over `TopicsApi`: maps the answers to the models of the app. */
 @Singleton
 class TopicRemoteDataSourceImpl(
     private val topicsApi: TopicsApi

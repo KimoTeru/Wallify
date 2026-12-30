@@ -32,7 +32,7 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.photo
 
 class PhotoRepositoryImplTest {
@@ -44,8 +44,7 @@ class PhotoRepositoryImplTest {
     private val repository = PhotoRepositoryImpl(
         photoRemoteDataSource = remote,
         photoDao = cache.database.photoDao(),
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
+        cache = cache.backend(FakeAppDispatchers()),
         fileDownloader = FileDownloader(
             client = DownloadHttpClient(
                 HttpClient(
@@ -58,7 +57,6 @@ class PhotoRepositoryImplTest {
             directoryProvider = CacheDirectoryProvider(),
             dispatchers = FakeAppDispatchers()
         ),
-        dispatchers = FakeAppDispatchers(),
         changes = AccountChanges(CoroutineScope(SupervisorJob()))
     )
 

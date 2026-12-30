@@ -91,7 +91,7 @@ class ProfileScreenTest {
                     .performTextInput("x")
                 waitForIdle()
 
-                events.assertNext(UiEvent.ChangeEditField(field, "x"))
+                events.assertNext(UiEvent.UpdateEditField(field, "x"))
             }
         }
     }
@@ -131,7 +131,7 @@ class ProfileScreenTest {
     private fun Profile(
         state: UiState,
         canNavigateBack: Boolean = false,
-        onChange: (UiEvent.ChangeEditField) -> Unit = {}
+        onChange: (UiEvent.UpdateEditField) -> Unit = {}
     ) {
         ProfileUi(
             component = object : ProfileComponent {
@@ -145,7 +145,7 @@ class ProfileScreenTest {
                 override fun obtainUiEvent(event: UiEvent) {
                     // The lists report their state by themselves, nobody pressed that.
                     if (event !is UiEvent.ListRefreshError) events.add(event)
-                    if (event is UiEvent.ChangeEditField) onChange(event)
+                    if (event is UiEvent.UpdateEditField) onChange(event)
                 }
 
                 override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = events.add(baseEvent)

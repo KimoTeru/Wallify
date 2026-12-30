@@ -85,10 +85,10 @@ internal fun ProfileGrid(
         state = gridState,
         contentPadding = contentPadding,
         refreshRetries = uiState.listRetries,
-        onRefreshError = { list, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
+        onRefreshError = { listKey, error, hasItems ->
+            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
         },
-        onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
+        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         isHeaderEdgeToEdge = true,
         header = {
             ProfileHeader(

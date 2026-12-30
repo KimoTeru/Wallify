@@ -1,6 +1,7 @@
 package org.kimoteru.wallify.core.network.client
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
@@ -24,6 +25,7 @@ import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
 import org.kimoteru.wallify.core.network.stats.RequestStatsCollector
 import org.koin.core.annotation.Singleton
 
+/** Builds the two HTTP clients of the app: the one of the API and the one for files. */
 @Singleton
 class HttpClientFactory(
     private val networkConfig: NetworkConfig,
@@ -55,6 +57,7 @@ class HttpClientFactory(
         }
     }
 
+    /** Client of the API: the base address, the headers of the session, the log and the statistics. */
     fun create(
         engine: HttpClientEngine = platformHttpClientEngine()
     ): HttpClient = HttpClient(engine) {
@@ -70,15 +73,7 @@ class HttpClientFactory(
             json(networkJson)
         }
 
-        if (networkConfig.enableLogging) {
-            install(Logging) {
-                logger = AppLogger
-                level = LogLevel.INFO
-                sanitizeHeader { header ->
-                    networkConfig.sensitiveHeaders.any { it.equals(header, ignoreCase = true) }
-                }
-            }
-        }
+        if (networkConfig.isEnabledLogging) installLogging()
 
         install(AuthHeadersPlugin) {
             headersCollector = this@HttpClientFactory.headersCollector
@@ -95,8 +90,20 @@ class HttpClientFactory(
             networkConfig.defaultHeaders.forEach { (name, value) -> header(name, value) }
         }
     }
+
+    /** Writes the requests to the log of the app and hides the values of the secret headers. */
+    private fun HttpClientConfig<*>.installLogging() {
+        install(Logging) {
+            logger = AppLogger
+            level = LogLevel.INFO
+            sanitizeHeader { header ->
+                networkConfig.sensitiveHeaders.any { it.equals(header, ignoreCase = true) }
+            }
+        }
+    }
 }
 
+/** Tag of the request lines in the log. */
 private const val HTTP_LOG_TAG = "Http"
 
 /**
@@ -107,6 +114,7 @@ private object AppLogger : Logger {
     override fun log(message: String) = log(HTTP_LOG_TAG) { message }
 }
 
+/** The base address with the trailing slash, without it the last segment of the path would be lost. */
 private fun NetworkConfig.normalizedBaseUrl(): String {
     val trimmed = baseUrl.trim()
     return if (trimmed.endsWith(String.Slash)) trimmed else trimmed + String.Slash

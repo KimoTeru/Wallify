@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,24 +66,17 @@ fun ProgressiveAsyncImage(
     val appColor = AppTheme.color
     val appDuration = AppTheme.durationAnim
 
-    val platformContext = LocalPlatformContext.current
-    val memoryCache = SingletonImageLoader.get(platformContext).memoryCache
-
-    val backgroundColor = color ?: appColor.glass.standard
     val lastShown = remember(photoKey) { LastShown() }
-    var standIn: Painter? by remember(lastShown, highUrl) {
-        val image = lastShown.image ?: memoryCache.image(placeholderKey) ?: memoryCache.image(highUrl)
-        mutableStateOf(image?.asPainter(platformContext))
-    }
-    var isLowShown by remember(lastShown, highUrl) {
-        mutableStateOf(lowUrl != null && lowUrl != highUrl && standIn == null)
-    }
+    val layers = rememberImageLayers(lastShown, lowUrl, highUrl, placeholderKey)
+
     Box(
         modifier = modifier
-            .background(backgroundColor)
-            .applyIfNotNull { standIn?.let { paint(it, sizeToIntrinsics = false, contentScale = contentScale) } }
+            .background(color ?: appColor.glass.standard)
+            .applyIfNotNull {
+                layers.standIn?.let { paint(it, sizeToIntrinsics = false, contentScale = contentScale) }
+            }
     ) {
-        if (isLowShown) {
+        if (layers.isLowShown) {
             FadingAsyncImage(
                 url = lowUrl,
                 duration = appDuration.smallExtra,
@@ -94,19 +88,61 @@ fun ProgressiveAsyncImage(
         if (highUrl != null) {
             FadingAsyncImage(
                 url = highUrl,
-                duration = if (standIn != null || isLowShown) appDuration.medium else appDuration.smallExtra,
+                duration = if (layers.isCovering) appDuration.medium else appDuration.smallExtra,
                 contentScale = contentScale,
                 onLoaded = { image ->
                     lastShown.image = image
                     onSettled()
                 },
                 onFailed = onSettled,
-                onShown = {
-                    standIn = null
-                    isLowShown = false
-                }
+                onShown = layers::letGo
             )
         }
+    }
+}
+
+/** What lies under the large image until its fade is over. */
+@Stable
+private class ImageLayers(
+    standIn: Painter?,
+    isLowShown: Boolean
+) {
+    /** An image of the same photo that is already loaded. */
+    var standIn by mutableStateOf(standIn)
+        private set
+
+    /** Whether the small version is requested and shown. */
+    var isLowShown by mutableStateOf(isLowShown)
+        private set
+
+    /** Whether something is under the large image, so it has to fade in slowly. */
+    val isCovering: Boolean
+        get() = standIn != null || isLowShown
+
+    /** The large image is whole: what is under it goes. */
+    fun letGo() {
+        standIn = null
+        isLowShown = false
+    }
+}
+
+/** The layers of a new [highUrl]: the loaded stand-in if there is one, otherwise the small version [lowUrl]. */
+@Composable
+private fun rememberImageLayers(
+    lastShown: LastShown,
+    lowUrl: String?,
+    highUrl: String?,
+    placeholderKey: String?
+): ImageLayers {
+    val platformContext = LocalPlatformContext.current
+    val memoryCache = SingletonImageLoader.get(platformContext).memoryCache
+
+    return remember(lastShown, highUrl) {
+        val image = lastShown.image ?: memoryCache.image(placeholderKey) ?: memoryCache.image(highUrl)
+        val standIn = image?.asPainter(platformContext)
+        val isLowShown = lowUrl != null && lowUrl != highUrl && standIn == null
+
+        ImageLayers(standIn, isLowShown)
     }
 }
 
@@ -128,15 +164,15 @@ private fun FadingAsyncImage(
     val alpha = remember(url) { Animatable(UNSEEN_ALPHA) }
 
     LaunchedEffect(url, source) {
-        val loadedFrom = source ?: return@LaunchedEffect
-
-        if (loadedFrom == DataSource.MEMORY_CACHE) {
-            alpha.snapTo(1f)
-        } else {
-            withFrameNanos { }
-            alpha.animateTo(1f, tween(duration, easing = LinearEasing))
+        source?.let { loadedFrom ->
+            if (loadedFrom == DataSource.MEMORY_CACHE) {
+                alpha.snapTo(1f)
+            } else {
+                withFrameNanos { }
+                alpha.animateTo(1f, tween(duration, easing = LinearEasing))
+            }
+            currentOnShown()
         }
-        currentOnShown()
     }
 
     AsyncImage(
@@ -159,7 +195,9 @@ private fun FadingAsyncImage(
 
 /** The image of a photo that is on the screen now. Not a state: it is only looked up when the address changes. */
 private class LastShown {
+    /** The last loaded large image, `null` until one is loaded. */
     var image: Image? = null
 }
 
+/** The image the memory cache of the loader holds under [key]. */
 private fun MemoryCache?.image(key: String?): Image? = key?.let { this?.get(MemoryCache.Key(it))?.image }

@@ -32,6 +32,7 @@ internal fun ShortcutsSection(commands: AppCommands) {
     }
 }
 
+/** A command of the menu and the keys that run it. */
 @Composable
 private fun ShortcutRow(label: String, keys: String) {
     val appColor = AppTheme.color

@@ -14,8 +14,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
-import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.AnimationSpeed
 import org.kimoteru.wallify.core.model.settings.GlassMode
@@ -58,7 +56,6 @@ import org.koin.dsl.module
 class SettingsLogicTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher)
     private val authRepository = FakeAuthRepository()
     private val statsRepository = FakeRequestStatsRepository()
     private val userRepository = FakeUserRepository()
@@ -70,7 +67,7 @@ class SettingsLogicTest {
         startKoin {
             modules(
                 module {
-                    single<AppDispatchers> { dispatchers }
+                    single<AppDispatchers> { FakeAppDispatchers(dispatcher) }
                     single<IntentNavigator> { FakeIntentNavigator() }
                     single<NotifierManager> { notifierManager }
                 }
@@ -108,8 +105,8 @@ class SettingsLogicTest {
                 glassMode = GlassMode.Frosted,
                 glass = GlassSettings(blur = 80),
                 animationSpeed = AnimationSpeed.Fast,
-                motion = MotionSettings(parallax = false),
-                haptics = HapticSettings(strength = HapticStrength.Light, gestures = false),
+                motion = MotionSettings(isEnabledParallax = false),
+                haptics = HapticSettings(strength = HapticStrength.Light, isEnabledGestures = false),
                 photoLayout = PhotoLayout.Grid,
                 photoColumns = 3,
                 screenLayout = ScreenLayout.Medium,
@@ -267,11 +264,7 @@ class SettingsLogicTest {
     }
 
     private fun createLogic(tier: DeviceTier = DeviceTier.High): SettingsLogic = SettingsLogic(
-        authRepository = authRepository,
-        updateUserSettings = UpdateUserSettingsUseCase(settingsRepository, dispatchers),
-        requestStatsRepository = statsRepository,
-        systemFeatures = FakeSystemFeatures(deviceTier = tier),
-        userRepository = userRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
+        repository = FakeSettingsScreenRepository(authRepository, userRepository, settingsRepository, statsRepository),
+        systemFeatures = FakeSystemFeatures(deviceTier = tier)
     ).apply { onCreate() }
 }

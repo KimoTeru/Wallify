@@ -2,44 +2,37 @@ package org.kimoteru.wallify.core.data
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
-import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
-import org.kimoteru.wallify.core.data.cache.CacheDatabaseCleaner
-import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.session.AccountChanges
+import org.kimoteru.wallify.core.data.session.SavedUserData
 import org.kimoteru.wallify.core.data.session.SessionDataCleaner
 import org.kimoteru.wallify.core.data.session.SessionExpiryHandler
 import org.kimoteru.wallify.core.data.session.SessionHeadersSynchronizer
-import org.kimoteru.wallify.core.domain.repository.DownloadRepository
-import org.kimoteru.wallify.core.domain.repository.RequestStatsRepository
 import org.kimoteru.wallify.core.domain.repository.SessionRepository
-import org.kimoteru.wallify.core.domain.repository.UserRepository
 import org.kimoteru.wallify.core.domain.repository.UserSettingsRepository
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
-import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepository
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
-import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Configuration
-import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
 
 /**
  * Data layer wiring. Repositories and data sources are annotated where they are declared;
- * what cannot carry an annotation (domain use cases, third-party types) is provided here.
+ * what cannot carry an annotation (third-party types, classes started with Koin) is provided here.
  * Add repository bindings for the backend API next to the other implementations.
  */
 @Module
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.data")
 class DataModule {
+    /** The JSON of the saved values: a field added later does not break an old value. */
     @Singleton
     fun json(): Json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
 
+    /** Started with Koin, so the first request already goes with the saved token. */
     @Singleton(createdAtStart = true)
     fun sessionHeadersSynchronizer(
         session: SessionRepository,
@@ -53,6 +46,7 @@ class DataModule {
         scope = scope
     ).also { it.start() }
 
+    /** Started with Koin: any request may be the first to be rejected. */
     @Singleton(createdAtStart = true)
     fun sessionExpiryHandler(
         headersCollector: HeadersCollectorRepository,
@@ -66,38 +60,17 @@ class DataModule {
         scope = scope
     ).also { it.start() }
 
+    /** Started with Koin, so a wipe that was interrupted is finished at the next start. */
     @Singleton(createdAtStart = true)
     fun sessionDataCleaner(
         session: SessionRepository,
-        databaseCleaner: CacheDatabaseCleaner,
-        fileDownloader: FileDownloader,
-        downloadRepository: DownloadRepository,
-        userRepository: UserRepository,
-        requestStatsRepository: RequestStatsRepository,
-        imageCacheManager: ImageCacheManager,
+        savedData: SavedUserData,
         changes: AccountChanges,
         scope: CoroutineScope
     ): SessionDataCleaner = SessionDataCleaner(
         session = session,
-        databaseCleaner = databaseCleaner,
-        fileDownloader = fileDownloader,
-        downloadRepository = downloadRepository,
-        userRepository = userRepository,
-        requestStatsRepository = requestStatsRepository,
-        imageCacheManager = imageCacheManager,
+        savedData = savedData,
         changes = changes,
         scope = scope
     ).also { it.start() }
-
-    @Factory
-    fun observeUserSettingsUseCase(
-        repository: UserSettingsRepository,
-        dispatchers: AppDispatchers
-    ): ObserveUserSettingsUseCase = ObserveUserSettingsUseCase(repository, dispatchers)
-
-    @Factory
-    fun updateUserSettingsUseCase(
-        repository: UserSettingsRepository,
-        dispatchers: AppDispatchers
-    ): UpdateUserSettingsUseCase = UpdateUserSettingsUseCase(repository, dispatchers)
 }

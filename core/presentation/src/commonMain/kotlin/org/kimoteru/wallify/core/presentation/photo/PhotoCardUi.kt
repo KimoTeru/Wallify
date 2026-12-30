@@ -71,4 +71,8 @@ fun User.profileSubtitle(): String =
     listOfNotNull(handle(), location).joinToString(String.Space + String.Bullet + String.Space)
 
 /** Width / height of the photo, `null` when the backend sent no size. */
-fun Photo.aspectRatioOrNull(): Float? = if (width > 0 && height > 0) width / height.toFloat() else null
+fun Photo.aspectRatioOrNull(): Float? {
+    val hasSize = width > 0 && height > 0
+
+    return if (hasSize) width / height.toFloat() else null
+}

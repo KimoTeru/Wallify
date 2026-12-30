@@ -4,6 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 
+/** Everything the user chose about the app; saved as one value, a new field gets a default. */
 @Serializable
 data class UserSettings(
     /** Language of the app and of photo search, one of [SupportedLanguages]. */
@@ -54,6 +55,7 @@ data class UserSettings(
     val downloadImageQuality: ImageQuality = ImageQuality.Original
 ) {
     companion object {
+        /** What the user has who has changed nothing. */
         val Default: UserSettings = UserSettings()
     }
 }
@@ -101,19 +103,19 @@ enum class AnimationSpeed { Off, Fast, Normal, Slow }
 data class MotionSettings(
     /** Changes of the screens, the flight of a photo from its card included. */
     @SerialName("transitions")
-    val transitions: Boolean = true,
+    val isEnabledTransitions: Boolean = true,
 
     /** Cards that come one after another. */
     @SerialName("entrances")
-    val entrances: Boolean = true,
+    val isEnabledEntrances: Boolean = true,
 
     /** Cards and buttons that shrink under the finger. */
     @SerialName("presses")
-    val presses: Boolean = true,
+    val isEnabledPresses: Boolean = true,
 
     /** The photo of the day that lags behind the scroll. */
     @SerialName("parallax")
-    val parallax: Boolean = true
+    val isEnabledParallax: Boolean = true
 )
 
 /** How strongly the device answers with a vibration; [Off] leaves it silent. */
@@ -128,19 +130,19 @@ data class HapticSettings(
 
     /** Buttons and cards. */
     @SerialName("presses")
-    val presses: Boolean = true,
+    val isEnabledPresses: Boolean = true,
 
     /** Tabs, switches, choices and the steps of a slider. */
     @SerialName("choices")
-    val choices: Boolean = true,
+    val isEnabledChoices: Boolean = true,
 
     /** A pull that has gone far enough: a sheet lets go, a list refreshes. */
     @SerialName("gestures")
-    val gestures: Boolean = true,
+    val isEnabledGestures: Boolean = true,
 
     /** An action has ended well or has failed. */
     @SerialName("results")
-    val results: Boolean = true
+    val isEnabledResults: Boolean = true
 )
 
 /**

@@ -40,27 +40,34 @@ class CacheStore(
 
     /** Saves photos from a list. Fields the list does not carry (exif, tags, downloads) keep their saved values. */
     suspend fun savePhotoSummaries(photos: List<Photo>) {
-        if (photos.isEmpty()) return
-        val saved = photoDao.getByIds(photos.map { it.id }).associateBy { it.id }
-        val changed = photos.map { photo ->
-            val old = saved[photo.id]
-            val summary = photo.toEntity(isDetailed = false).keepingUrlsOf(old)
-            if (old != null && old.isDetailed) {
-                summary.copy(
-                    isPublicDomain = old.isPublicDomain,
-                    location = old.location,
-                    coordinates = old.coordinates,
-                    tags = old.tags,
-                    downloads = old.downloads,
-                    exif = old.exif,
-                    currentUserCollectionIds = old.currentUserCollectionIds,
-                    isDetailed = true
-                )
-            } else {
-                summary
-            }
-        }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) photoDao.upsertAll(changed)
+        if (photos.isNotEmpty()) {
+            val saved = photoDao.getByIds(photos.map { it.id }).associateBy { it.id }
+            val changed = photos
+                .map { photo -> photo.toSummaryEntity(saved[photo.id]) }
+                .filter { entity -> entity != saved[entity.id] }
+
+            if (changed.isNotEmpty()) photoDao.upsertAll(changed)
+        }
+    }
+
+    /** A detailed photo saved before ([old]) keeps the fields a list does not carry and stays detailed. */
+    private fun Photo.toSummaryEntity(old: PhotoEntity?): PhotoEntity {
+        val summary = toEntity(isDetailed = false).keepingUrlsOf(old)
+
+        return if (old != null && old.isDetailed) {
+            summary.copy(
+                isPublicDomain = old.isPublicDomain,
+                location = old.location,
+                coordinates = old.coordinates,
+                tags = old.tags,
+                downloads = old.downloads,
+                exif = old.exif,
+                currentUserCollectionIds = old.currentUserCollectionIds,
+                isDetailed = true
+            )
+        } else {
+            summary
+        }
     }
 
     /** Saves a short list of photos loaded in one request under [listKey], replacing what that list held. */
@@ -75,6 +82,7 @@ class CacheStore(
         listDao.upsertState(ListStateEntity(listKey = listKey, updatedAtEpochMillis = time.nowEpochMillis()))
     }
 
+    /** Saves a photo loaded by its own request. */
     suspend fun savePhoto(photo: Photo) {
         val old = photoDao.get(photo.id)
         val entity = photo.toEntity(isDetailed = true).keepingUrlsOf(old)
@@ -113,13 +121,14 @@ class CacheStore(
 
     /** Saves users from a list or a short form; a saved profile keeps its details and its current-user mark. */
     suspend fun saveUserSummaries(users: List<User>) {
-        if (users.isEmpty()) return
-        val saved = userDao.getByIds(users.map { it.id }).associateBy { it.id }
-        val changed = users
-            .map { user -> user.toSummaryEntity(saved[user.id]) }
-            .filter { entity -> entity != saved[entity.id] }
+        if (users.isNotEmpty()) {
+            val saved = userDao.getByIds(users.map { it.id }).associateBy { it.id }
+            val changed = users
+                .map { user -> user.toSummaryEntity(saved[user.id]) }
+                .filter { entity -> entity != saved[entity.id] }
 
-        if (changed.isNotEmpty()) userDao.upsertAll(changed)
+            if (changed.isNotEmpty()) userDao.upsertAll(changed)
+        }
     }
 
     /** A detailed profile saved before ([old]) takes only the fields a list carries; the rest stays. */
@@ -155,13 +164,16 @@ class CacheStore(
         userDao.unmarkCurrentExcept(user.id)
     }
 
+    /** Saves the collections that differ from the saved ones. */
     suspend fun saveCollections(collections: List<PhotoCollection>) {
-        if (collections.isEmpty()) return
-        val saved = collectionDao.getByIds(collections.map { it.id }).associateBy { it.id }
-        val changed = collections.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) collectionDao.upsertAll(changed)
+        if (collections.isNotEmpty()) {
+            val saved = collectionDao.getByIds(collections.map { it.id }).associateBy { it.id }
+            val changed = collections.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
+            if (changed.isNotEmpty()) collectionDao.upsertAll(changed)
+        }
     }
 
+    /** Saves one collection. */
     suspend fun saveCollection(collection: PhotoCollection) {
         saveCollections(listOf(collection))
     }
@@ -185,17 +197,21 @@ class CacheStore(
         )
     }
 
+    /** Saves the topics that differ from the saved ones. */
     suspend fun saveTopics(topics: List<Topic>) {
-        if (topics.isEmpty()) return
-        val saved = topicDao.getByIds(topics.map { it.id }).associateBy { it.id }
-        val changed = topics.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) topicDao.upsertAll(changed)
+        if (topics.isNotEmpty()) {
+            val saved = topicDao.getByIds(topics.map { it.id }).associateBy { it.id }
+            val changed = topics.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
+            if (changed.isNotEmpty()) topicDao.upsertAll(changed)
+        }
     }
 
+    /** Saves one topic. */
     suspend fun saveTopic(topic: Topic) {
         saveTopics(listOf(topic))
     }
 
+    /** Saves statistics under [key]. */
     suspend fun saveStatistics(key: String, statistics: Statistics) {
         statsDao.upsertStatistics(statistics.toEntity(key))
     }

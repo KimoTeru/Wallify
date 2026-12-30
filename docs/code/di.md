@@ -25,10 +25,9 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
      the same parameters, and its name matches JSR-330.
 3. A class that implements one interface is bound to it automatically:
    `@Singleton class XxxRepositoryImpl : XxxRepository`. Implementations are not exposed.
-4. If a class cannot carry an annotation (a type from `core:common` and `core:domain`, a third-party library, it has to
-   be built in code), the binding is a function inside a `@Module` class: `@Singleton fun json(): Json = Json { … }`.
-   The function's parameters are supplied from the graph. The `core:domain` classes are registered this way, in
-   `DataModule`: `domain` and `common` do not know about Koin.
+4. If a class cannot carry an annotation (a type from `core:common` and `core:domain`, which do not know about Koin, a
+   third-party library, it has to be built in code), the binding is a function inside a `@Module` class:
+   `@Singleton fun json(): Json = Json { … }`. The function's parameters are supplied from the graph.
 5. Mark parameters that the caller passes (`parametersOf`) with `@InjectedParam` in the constructor, and the class
    itself with `@Factory`: `@Singleton` would remember the parameter of the first call (the scope of a closed screen)
    and give it to the following ones.
@@ -47,7 +46,7 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
    constructor. If the object can throw on creation (`Desktop` without desktop support), the parameter is `Lazy<T>`:
    the object is taken only at the moment of the action, inside error handling, and the graph does not fail at startup.
 9. Business code does not depend on Koin: classes get dependencies through the constructor. Annotations are allowed in
-   `core:data`, `core:network`, `core:storage`, `core:database`, `core:datastore`, `core:platform`,
+   `core:data`, `core:network`, `core:database`, `core:datastore`, `core:platform`,
    `core:presentation` and `feature:*`; `core:common`, `core:model`, `core:domain` have none. `KoinComponent` is
    allowed in a screen's `Component` and `Logic` (the base classes already implement it).
 10. When a binding must be created at app startup (for example, `SessionHeadersSynchronizer`):

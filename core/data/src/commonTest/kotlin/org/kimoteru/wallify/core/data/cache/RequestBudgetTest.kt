@@ -14,9 +14,9 @@ import org.kimoteru.wallify.core.testing.fake.FakeTimeProvider
 
 class RequestBudgetTest {
 
-    private val prefs = FakeDataStorePrefs()
+    private val preferences = FakeDataStorePrefs()
     private val time = FakeTimeProvider(now = 10.hours.inWholeMilliseconds)
-    private val budget = RequestBudget(prefs = prefs, time = time)
+    private val budget = RequestBudget(preferences = preferences, time = time)
 
     @Test
     fun `five background requests fit into an hour and no more`() = runTest {
@@ -45,7 +45,7 @@ class RequestBudgetTest {
     fun `restart of the app does not give the hour again`() = runTest {
         repeat(5) { budget.tryTake() }
 
-        assertFalse(RequestBudget(prefs = prefs, time = time).tryTake())
+        assertFalse(RequestBudget(preferences = preferences, time = time).tryTake())
     }
 
     @Test

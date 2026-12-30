@@ -81,7 +81,7 @@ class DownloadsLogicTest {
 
     @Test
     fun goneFileIsTold() = runTest(dispatcher) {
-        repository.areFilesGone = true
+        repository.hasLostFiles = true
 
         createLogic().obtainUiEvent(UiEvent.OpenFile("lake-High"))
 
@@ -89,7 +89,7 @@ class DownloadsLogicTest {
     }
 
     private fun createLogic() = DownloadsLogic(
-        downloadRepository = repository,
+        repository = FakeDownloadsScreenRepository(repository),
         notifierManager = notifierManager
     ).apply { onCreate() }
 }

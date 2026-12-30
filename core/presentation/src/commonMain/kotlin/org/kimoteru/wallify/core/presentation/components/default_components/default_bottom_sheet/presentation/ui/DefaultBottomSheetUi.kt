@@ -1,72 +1,65 @@
 package org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui
 
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
-import org.kimoteru.wallify.core.common.extensions.mapRange
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.animation.compose.HidingVerticalTopAnimated
-import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateDp
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
-import org.kimoteru.wallify.core.designsystem.ui.blur.blurBackdrop
-import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextButton
-import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
-import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiEvent
+import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetButton
+import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetHeader
+import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetOverlay
+import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetSurface
+import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.animateSheetOffset
 import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 
+/** State and events of the bottom sheet. */
 interface DefaultBottomSheetContract : BaseContract {
+    /** Whether the sheet is up and where it stands. */
     @Immutable
     data class UiState(
         val isVisible: Boolean = false,
         val offsetY: Dp = Dp.Hairline,
         val sheetHeight: Dp = Dp.Hairline,
         val isRefreshAnimatedOffset: Boolean = false,
-        val primaryButtonEnabled: Boolean = true
+        val isEnabledPrimaryButton: Boolean = true
     ) : BaseContract.UiState
 
+    /** What happens to the sheet: opening, closing and dragging. */
     sealed interface UiEvent : BaseContract.UiEvent {
+        /** Raises the sheet. */
         data object Show : UiEvent
+
+        /** Takes the sheet away. */
         data object Close : UiEvent
+
+        /** A drag starts (`false`: the sheet follows the finger) or ends (`true`: it goes to an edge by itself). */
         data class UpdateIsRefreshAnimatedOffset(val isRefresh: Boolean) : UiEvent
+
+        /** The finger has moved by [delta] down the screen. */
         data class DragBy(val delta: Dp) : UiEvent
+
+        /** The sheet is measured. */
         data class UpdateSheetHeight(val height: Dp) : UiEvent
     }
 }
 
+/** A sheet that rises from the bottom over the screen; it closes with "back", its button or a drag down. */
 @Composable
 fun DefaultBottomSheet(
     modifier: Modifier = Modifier,
@@ -75,7 +68,7 @@ fun DefaultBottomSheet(
     title: String? = null,
     primaryButtonText: String? = null,
     primaryButtonColor: Color = AppTheme.color.basic.primary,
-    primaryButtonEnabled: Boolean = true,
+    isEnabledPrimaryButton: Boolean = true,
     onPrimaryClick: (() -> Unit)? = null,
     includeBottomPadding: Boolean = true,
     contentPaddingValues: PaddingValues = PaddingValues(vertical = AppTheme.padding.largeSpecial),
@@ -83,152 +76,43 @@ fun DefaultBottomSheet(
     blurLevel: BlurLevel = BlurLevel.Medium,
     content: LazyListScope.(onRequestScroll: () -> Unit) -> Unit
 ) {
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appCorner = AppTheme.corner
-    val appSize = AppTheme.size
-    val appDurationAnim = AppTheme.durationAnim
-    val appZIndex = AppTheme.zIndex
+    // Kept above the sheet: the list stays where it was scrolled after the sheet is closed and opened again.
     val scrollState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-
-    val animatedOffsetY = animateDp(
-        targetValue = uiState.offsetY,
-        animationSpec = tween(if (uiState.isRefreshAnimatedOffset) appDurationAnim.small else 0),
-        finishedListener = {
-            if (it >= uiState.sheetHeight) obtainUiEvent(UiEvent.Close)
-        }
-    )
+    val offsetY = animateSheetOffset(uiState = uiState, obtainUiEvent = obtainUiEvent)
 
     PlatformBackHandler(enabled = uiState.isVisible) {
         obtainUiEvent(UiEvent.Close)
     }
 
-    val offsetY = if (uiState.isRefreshAnimatedOffset) animatedOffsetY else uiState.offsetY
-    val alpha = offsetY.value.mapRange(
-        fromMin = uiState.sheetHeight.value, fromMax = Dp.Hairline.value,
-        toMin = 0f, toMax = appAlpha.full
-    )
-    HidingVerticalTopAnimated(
-        modifier = Modifier
-            .blurBackdrop(
-                level = blurLevel,
-                alpha = alpha
-            )
-            .debouncedClickable(enabled = false)
-            .zIndex(appZIndex.bottomSheet),
-        visible = uiState.isVisible,
-        duration = durationAnim
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
+    SheetOverlay(uiState = uiState, offsetY = offsetY, blurLevel = blurLevel, durationAnim = durationAnim) {
+        SheetSurface(uiState, offsetY, includeBottomPadding, obtainUiEvent) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = appSize.panel.sheetMaxWidth)
+                    .navigationBarsPadding()
                     .fillMaxWidth()
-                    .applyIf(uiState.sheetHeight == Dp.Hairline) {
-                        onSizeChanged {
-                            obtainUiEvent(
-                                UiEvent.UpdateSheetHeight(
-                                    with(density) { it.height.toDp() }
-                                )
-                            )
-                        }
-                    }
-                    .offset(y = offsetY)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = appCorner.panel,
-                            topEnd = appCorner.panel
-                        )
-                    )
-                    .background(appColor.basic.background)
-                    .applyIfNotNull {
-                        uiState.sheetHeight?.let {
-                            pointerInput(Unit) {
-                                detectDragGestures(
-                                    onDragStart = {
-                                        obtainUiEvent(
-                                            UiEvent.UpdateIsRefreshAnimatedOffset(false)
-                                        )
-                                    },
-                                    onDragEnd = {
-                                        obtainUiEvent(
-                                            UiEvent.UpdateIsRefreshAnimatedOffset(true)
-                                        )
-                                    }
-                                ) { change, dragAmount ->
-                                    obtainUiEvent(UiEvent.DragBy(dragAmount.y.toDp()))
-                                    change.consume()
-                                }
-                            }
-                        }
-                    }
-                    .padding(
-                        top = appPadding.smallSpecial,
-                        start = appPadding.medium,
-                        end = appPadding.medium,
-                        bottom = if (includeBottomPadding) appPadding.medium else Dp.Hairline
-                    )
             ) {
-                Column(
+                SheetHeader(title = title, onClose = { obtainUiEvent(UiEvent.Close) })
+
+                Box(
                     modifier = Modifier
-                        .navigationBarsPadding()
                         .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .padding(contentPaddingValues)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .clip(RoundedCornerShape(appCorner.smallSpecial))
-                            .background(appColor.icons.care)
-                            .size(appSize.bottomSheet.drag)
-                    )
-
-                    DefaultTopBar(
-                        modifier = Modifier.padding(top = appPadding.small),
-                        title = title,
-                        paddingValues = PaddingValues(),
-                        onClose = {
-                            obtainUiEvent(UiEvent.Close)
+                    LazyColumn(modifier = modifier, state = scrollState) {
+                        content(this) {
+                            coroutineScope.launch { scrollState.animateScrollBy(Int.MAX_VALUE.toFloat()) }
                         }
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .padding(contentPaddingValues)
-                    ) {
-                        LazyColumn(
-                            modifier = modifier,
-                            state = scrollState
-                        ) {
-                            content(this) {
-                                coroutineScope.launch {
-                                    scrollState.animateScrollBy(Int.MAX_VALUE.toFloat())
-                                }
-                            }
-                        }
-                    }
-
-                    if (primaryButtonText != null && onPrimaryClick != null) {
-                        DefaultTextButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .imePadding(),
-                            text = primaryButtonText,
-                            backgroundColor = primaryButtonColor,
-                            enabled = primaryButtonEnabled && uiState.primaryButtonEnabled,
-                            onClick = onPrimaryClick
-                        )
                     }
                 }
+
+                SheetButton(
+                    text = primaryButtonText,
+                    color = primaryButtonColor,
+                    isEnabled = isEnabledPrimaryButton && uiState.isEnabledPrimaryButton,
+                    onClick = onPrimaryClick
+                )
             }
         }
     }

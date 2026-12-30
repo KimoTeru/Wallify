@@ -15,4 +15,5 @@ data class Topic(
     val isIllustration: Boolean
 )
 
+/** Order of the list of topics. */
 enum class TopicsOrder { Featured, Latest, Oldest, Position }

@@ -22,23 +22,24 @@ import org.kimoteru.wallify.core.common.response.responseError
 fun RefreshErrorEffect(
     paging: LazyPagingItems<*>,
     retryLists: Set<Long>,
-    onChange: (list: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRetried: (list: Long) -> Unit
+    onChange: (listKey: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
+    onRetried: (listKey: Long) -> Unit
 ) {
-    val list = currentCompositeKeyHashCode
+    val listKey = currentCompositeKeyHashCode
     val hasItems = paging.itemCount > 0
     val failure = paging.refreshError?.takeIf { hasItems }
-    val isRetry = list in retryLists
+    val isRetry = listKey in retryLists
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnRetried by rememberUpdatedState(onRetried)
 
     LaunchedEffect(failure, hasItems) {
-        currentOnChange(list, failure?.responseError, hasItems)
+        currentOnChange(listKey, failure?.responseError, hasItems)
     }
 
     LaunchedEffect(isRetry) {
-        if (!isRetry) return@LaunchedEffect
-        paging.retry()
-        currentOnRetried(list)
+        if (isRetry) {
+            paging.retry()
+            currentOnRetried(listKey)
+        }
     }
 }

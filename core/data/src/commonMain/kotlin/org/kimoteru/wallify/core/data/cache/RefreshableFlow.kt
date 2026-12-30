@@ -7,60 +7,54 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
-import kotlin.time.Duration
+
+/** Where one item ([Domain]) comes from: its saved row ([Entity]) and the answer of the backend ([Remote]). */
+internal class ItemSource<Entity : Any, Domain : Any, Remote : Any>(
+    /** The saved row, emitted again on every change; `null` while there is none. */
+    val roomFlow: () -> Flow<Entity?>,
+    val remoteCall: suspend () -> Response<Remote>,
+    val save: suspend (Remote) -> Unit,
+    val toDomain: (Entity) -> Domain
+)
+
+/** Where a short list comes from, the same way as [ItemSource]; an empty list of rows is "none saved". */
+internal class ListSource<Entity : Any, Domain : Any, Remote : Any>(
+    val roomFlow: () -> Flow<List<Entity>>,
+    val remoteCall: suspend () -> Response<List<Remote>>,
+    val save: suspend (List<Remote>) -> Unit,
+    val toDomain: (Entity) -> Domain
+)
 
 /**
  * One item with the database as the single source of truth: the screen only ever sees what the database holds.
  *
  * The saved row is emitted at once ([Resource.Success]) or, if there is none yet, [Resource.Loading]. Unless the row
- * was loaded less than [ttl] ago (its age is kept under [key], see [ItemKeys]) or [policy] saves the request
- * ([CacheLoader.needsLoad]), [remoteCall] asks the backend and
- * [save] writes the answer into the database, which makes [roomFlow] emit the new row. Every later change of the row
- * (a refresh, a write from another screen) is emitted the same way.
+ * was loaded less than [CacheEntry.ttl] ago (see [ItemKeys]) or [CacheEntry.policy] saves the request
+ * ([CacheLoader.tryTakeLoad]), the backend is asked and the answer is written into the database, which makes the
+ * source emit the new row. Every later change of the row (a refresh, a write from another screen) is emitted the
+ * same way.
  *
  * A failing backend does not touch what is shown: with a saved row the screen keeps it (offline works), without one
  * it gets [Resource.Error] and retries by collecting the flow again.
  *
- * The request, the decoding, the saving and [toDomain] run on `dispatchers.io` of the repository (`flowOn`); the
+ * The request, the decoding, the saving and the mapping run on `dispatchers.io` of the repository (`flowOn`); the
  * screen only gets the result.
  */
-internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableFlow(
-    loader: CacheLoader,
-    dispatchers: AppDispatchers,
-    key: String,
-    ttl: Duration,
-    policy: LoadPolicy = LoadPolicy.Background,
-    roomFlow: () -> Flow<Entity?>,
-    remoteCall: suspend () -> Response<Remote>,
-    save: suspend (Remote) -> Unit,
-    toDomain: (Entity) -> Domain
+internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshableFlow(
+    entry: CacheEntry,
+    source: ItemSource<Entity, Domain, Remote>
 ): Flow<Resource<Domain>> = channelFlow {
     var isFirst = true
 
-    roomFlow().distinctUntilChanged().collect { entity ->
+    source.roomFlow().distinctUntilChanged().collect { entity ->
         if (isFirst) {
             isFirst = false
-            send(entity?.let { Resource.Success(toDomain(it)) } ?: Resource.Loading)
-            // Without a row a fresh age means nothing: the row was removed, and there is nothing to show.
-            if (!loader.needsLoad(key, ttl, hasSaved = entity != null, policy = policy) && entity != null) {
-                return@collect
-            }
-            launch {
-                refresh(
-                    hasSaved = entity != null,
-                    remoteCall = remoteCall,
-                    save = { remote ->
-                        save(remote)
-                        loader.markLoaded(key)
-                    }
-                )
-            }
+            startItem(this@refreshableFlow, entry, source, entity)
         } else if (entity != null) {
-            send(Resource.Success(toDomain(entity)))
+            send(Resource.Success(source.toDomain(entity)))
         }
     }
 }.flowOn(dispatchers.io)
@@ -70,41 +64,62 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableFlow(
  * list counts as "nothing yet" until the backend has answered, unless the empty list itself is fresh; an empty answer
  * is then emitted as an empty list.
  */
-internal fun <Entity : Any, Domain : Any, Remote : Any> refreshableListFlow(
-    loader: CacheLoader,
-    dispatchers: AppDispatchers,
-    key: String,
-    ttl: Duration,
-    roomFlow: () -> Flow<List<Entity>>,
-    remoteCall: suspend () -> Response<List<Remote>>,
-    save: suspend (List<Remote>) -> Unit,
-    toDomain: (Entity) -> Domain
+internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshableListFlow(
+    entry: CacheEntry,
+    source: ListSource<Entity, Domain, Remote>
 ): Flow<Resource<List<Domain>>> = channelFlow {
     var isFirst = true
 
-    roomFlow().distinctUntilChanged().collect { entities ->
+    source.roomFlow().distinctUntilChanged().collect { entities ->
         if (isFirst) {
             isFirst = false
-            val isFresh = loader.isFresh(key, ttl)
-            send(if (entities.isEmpty() && !isFresh) Resource.Loading else Resource.Success(entities.map(toDomain)))
-            if (!loader.needsLoad(key, ttl, hasSaved = entities.isNotEmpty())) return@collect
-            launch {
-                refresh(
-                    hasSaved = entities.isNotEmpty(),
-                    remoteCall = remoteCall,
-                    save = { remote ->
-                        save(remote)
-                        loader.markLoaded(key)
-                        // Saving an empty list changes no row, so the database stays silent: tell the screen.
-                        if (remote.isEmpty() && entities.isEmpty()) send(Resource.Success(emptyList()))
-                    }
-                )
-            }
+            startList(this@refreshableListFlow, entry, source, entities)
         } else {
-            send(Resource.Success(entities.map(toDomain)))
+            send(Resource.Success(entities.map(source.toDomain)))
         }
     }
 }.flowOn(dispatchers.io)
+
+/** The first answer of an item: the saved row, and a request next to it if the row is due. */
+private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Resource<Domain>>.startItem(
+    cache: BackendCache,
+    entry: CacheEntry,
+    source: ItemSource<Entity, Domain, Remote>,
+    entity: Entity?
+) {
+    send(entity?.let { Resource.Success(source.toDomain(it)) } ?: Resource.Loading)
+    val isDue = cache.loader.tryTakeLoad(entry.key, entry.ttl, hasSaved = entity != null, policy = entry.policy)
+    // Without a row a fresh age means nothing: the row was removed, and there is nothing to show.
+    if (isDue || entity == null) {
+        launch {
+            refresh(hasSaved = entity != null, remoteCall = source.remoteCall) { remote ->
+                source.save(remote)
+                cache.loader.markLoaded(entry.key)
+            }
+        }
+    }
+}
+
+/** The first answer of a list: the saved rows, and a request next to them if the list is due. */
+private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Resource<List<Domain>>>.startList(
+    cache: BackendCache,
+    entry: CacheEntry,
+    source: ListSource<Entity, Domain, Remote>,
+    entities: List<Entity>
+) {
+    val isUnknown = entities.isEmpty() && !cache.loader.isFresh(entry.key, entry.ttl)
+    send(if (isUnknown) Resource.Loading else Resource.Success(entities.map(source.toDomain)))
+    if (cache.loader.tryTakeLoad(entry.key, entry.ttl, hasSaved = entities.isNotEmpty())) {
+        launch {
+            refresh(hasSaved = entities.isNotEmpty(), remoteCall = source.remoteCall) { remote ->
+                source.save(remote)
+                cache.loader.markLoaded(entry.key)
+                // Saving an empty list changes no row, so the database stays silent: tell the screen.
+                if (remote.isEmpty() && entities.isEmpty()) send(Resource.Success(emptyList()))
+            }
+        }
+    }
+}
 
 /** Saves the answer of the backend; a failure is sent as [Resource.Error] only if nothing is shown yet. */
 private suspend fun <Remote : Any, Domain : Any> ProducerScope<Resource<Domain>>.refresh(
@@ -117,8 +132,8 @@ private suspend fun <Remote : Any, Domain : Any> ProducerScope<Resource<Domain>>
             save(response.data)
         } catch (cancellation: CancellationException) {
             throw cancellation
-        } catch (exception: Exception) {
-            if (!hasSaved) send(Resource.Error(ResponseError(message = exception.message ?: "Unknown error")))
+        } catch (error: Exception) {
+            if (!hasSaved) send(Resource.Error(ResponseError(message = error.message ?: "Unknown error")))
         }
         is Response.Error -> if (!hasSaved) send(Resource.Error(response.errorData))
     }

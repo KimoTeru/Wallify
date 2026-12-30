@@ -52,6 +52,7 @@ data class CollectionResponse(
     val links: CollectionLinksResponse? = null
 )
 
+/** Addresses of a collection as the backend sends them. */
 @Serializable
 data class CollectionLinksResponse(
     @SerialName("self")
@@ -83,6 +84,7 @@ data class CollectionPhotoChangeResponse(
     val createdAt: String? = null
 )
 
+/** The collection of the app; a missing counter is zero and a missing mark is a public one. */
 fun CollectionResponse.toDomain(): PhotoCollection = PhotoCollection(
     id = id,
     title = title,
@@ -93,6 +95,7 @@ fun CollectionResponse.toDomain(): PhotoCollection = PhotoCollection(
     user = user?.toDomain()
 )
 
+/** The photo and the collection as they are after the change. */
 fun CollectionPhotoChangeResponse.toDomain(): CollectionPhotoChange = CollectionPhotoChange(
     photo = photo.toDomain(),
     collection = collection.toDomain()

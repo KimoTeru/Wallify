@@ -19,7 +19,6 @@ import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
@@ -31,7 +30,6 @@ import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
-import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
@@ -170,12 +168,12 @@ class ProfileLogicTest {
     fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
         val logic = createLogic(ProfileTarget.Username("kim"))
 
-        logic.obtainUiEvent(UiEvent.ListRefreshError(list = 1, error = FAILURE, hasItems = true))
+        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
         assertNotNull(notifierManager.awaitShown().onAction)()
         runCurrent()
         assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(list = 1))
+        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
         assertTrue(logic.uiState.value.listRetries.isEmpty())
     }
 
@@ -209,7 +207,7 @@ class ProfileLogicTest {
         userRepository.updateAnswer = { Response.Success(user()) }
 
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Bio, "Hello"))
+        logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "Hello"))
         logic.obtainUiEvent(UiEvent.SaveEdit)
         runCurrent()
 
@@ -223,7 +221,7 @@ class ProfileLogicTest {
         val logic = createOwnLogic()
 
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Username, String.Empty))
+        logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Username, String.Empty))
         logic.obtainUiEvent(UiEvent.SaveEdit)
         runCurrent()
 
@@ -237,7 +235,7 @@ class ProfileLogicTest {
         val answer = CompletableDeferred<Response<User>>()
         userRepository.updateAnswer = { answer.await() }
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Bio, "Hello"))
+        logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "Hello"))
 
         logic.obtainUiEvent(UiEvent.SaveEdit)
         runCurrent()
@@ -253,13 +251,13 @@ class ProfileLogicTest {
         val logic = createOwnLogic()
         userRepository.updateAnswer = { Response.Error(FAILURE) }
         logic.obtainUiEvent(UiEvent.ShowEdit)
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Bio, "One"))
+        logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "One"))
         logic.obtainUiEvent(UiEvent.SaveEdit)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
         assertEquals("One", logic.uiState.value.editForm?.bio)
 
-        logic.obtainUiEvent(UiEvent.ChangeEditField(EditField.Bio, "Two"))
+        logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "Two"))
         userRepository.updateAnswer = { Response.Success(user()) }
         repeat()
         runCurrent()
@@ -338,8 +336,7 @@ class ProfileLogicTest {
 
     private fun createLogic(target: ProfileTarget): ProfileLogic = ProfileLogic(
         target = target,
-        userRepository = userRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(FakeUserSettingsRepository(), dispatchers)
+        repository = FakeProfileScreenRepository(userRepository)
     ).apply { onCreate() }
 
     private companion object {

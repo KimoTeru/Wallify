@@ -82,6 +82,7 @@ internal fun SettingsList(
     }
 }
 
+/** One of the two columns of a wide window. */
 @Composable
 private fun SectionColumn(
     modifier: Modifier = Modifier,
@@ -100,10 +101,14 @@ private fun SectionColumn(
     }
 }
 
+/** The key of the single list item that holds both columns. */
 private const val COLUMNS_KEY = "columns"
 
+/** A card of the settings as the list takes it. */
 private class Section(
+    /** Tells the card apart from the others when the set of them changes. */
     val key: String,
+    /** Draws the card. */
     val content: @Composable () -> Unit
 )
 
@@ -147,7 +152,7 @@ private fun photoSections(uiState: UiState, obtainEvent: (UiEvent) -> Unit): Lis
         add(Section("quality") { ImageQualitySection(uiState = uiState, obtainEvent = obtainEvent) })
         add(Section("downloads") { DownloadsSection(obtainEvent = obtainEvent) })
         add(Section("requests") { RequestsSection(uiState = uiState, obtainEvent = obtainEvent) })
-        commands?.let { add(Section("shortcuts") { ShortcutsSection(commands = it) }) }
+        commands?.let { appCommands -> add(Section("shortcuts") { ShortcutsSection(commands = appCommands) }) }
         add(Section("about") { AboutSection() })
     }
 }
@@ -160,7 +165,7 @@ private fun Entering(
     state: LazyListState,
     content: @Composable () -> Unit
 ) {
-    val turn = remember { Snapshot.withoutReadObservation { if (state.canScrollBackward) 0 else order } }
+    val enteringOrder = remember { Snapshot.withoutReadObservation { if (state.canScrollBackward) 0 else order } }
 
-    Box(modifier = modifier.enteringBlock(order = turn)) { content() }
+    Box(modifier = modifier.enteringBlock(order = enteringOrder)) { content() }
 }

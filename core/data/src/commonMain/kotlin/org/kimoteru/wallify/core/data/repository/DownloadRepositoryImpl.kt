@@ -28,6 +28,7 @@ import org.kimoteru.wallify.core.common.response.getOrNull
 import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.data.download.DownloadHistoryDataSource
 import org.kimoteru.wallify.core.data.download.FileDownloader
+import org.kimoteru.wallify.core.data.download.fileName
 import org.kimoteru.wallify.core.data.remote.PhotoRemoteDataSource
 import org.kimoteru.wallify.core.domain.repository.DownloadRepository
 import org.kimoteru.wallify.core.domain.repository.DownloadResult
@@ -65,8 +66,13 @@ class DownloadRepositoryImpl(
     override val canReveal: Boolean
         get() = fileStore.canReveal
 
+    /** Completed once the saved history is read; a change waits for it, or the reading would overwrite it. */
     private val loaded = CompletableDeferred<Unit>()
+
+    /** Only so many files are downloaded at once. */
     private val permits = Semaphore(PARALLEL_DOWNLOADS)
+
+    /** The running downloads by id, to cancel them. */
     private val jobs = MutableStateFlow<Map<String, Job>>(emptyMap())
 
     /** Why the last tries have failed, by the id of the download. */
@@ -83,9 +89,9 @@ class DownloadRepositoryImpl(
             loaded.complete(Unit)
 
             downloads
-                .map { list -> list.take(HISTORY_SIZE).map { download -> download.toSaved() } }
+                .map { allDownloads -> allDownloads.take(HISTORY_SIZE).map { download -> download.toSaved() } }
                 .distinctUntilChanged()
-                .collect { list -> responseOf { history.write(list) } }
+                .collect { savedDownloads -> responseOf { history.write(savedDownloads) } }
         }
     }
 
@@ -104,7 +110,7 @@ class DownloadRepositoryImpl(
         enqueue(original)
 
         val ended = downloads
-            .map { list -> list.find { it.id == original.id } }
+            .map { allDownloads -> allDownloads.find { it.id == original.id } }
             .onEach { download -> download?.progress?.let(onProgress) }
             .first { download -> download?.isActive != true }
             ?: return null
@@ -122,13 +128,13 @@ class DownloadRepositoryImpl(
     }
 
     override fun remove(id: String) {
-        downloads.update { list -> list.filterNot { it.id == id } }
+        downloads.update { allDownloads -> allDownloads.filterNot { it.id == id } }
         silent.update { it - id }
         jobs.value[id]?.cancel()
     }
 
     override fun removeEnded() {
-        downloads.update { list -> list.filter { it.isActive } }
+        downloads.update { allDownloads -> allDownloads.filter { it.isActive } }
     }
 
     /** Not before the saved list is read, or it would come back after the wipe. */
@@ -143,6 +149,7 @@ class DownloadRepositoryImpl(
 
     override suspend fun reveal(id: String): Response<Unit> = withFile(id) { location -> fileStore.reveal(location) }
 
+    /** Runs [action] on the file of the download; a file that is gone makes the download failed. */
     private suspend fun withFile(id: String, action: suspend (location: String) -> Response<Unit>): Response<Unit> {
         val location = downloads.value.find { it.id == id }?.location
         if (location != null && fileStore.exists(location)) return action(location)
@@ -151,22 +158,28 @@ class DownloadRepositoryImpl(
         return Response.Error(ResponseError("The file is gone"))
     }
 
+    /** Puts the download first in the list and starts it, unless it is already on its way. */
     private fun enqueue(download: PhotoDownload) {
-        val previous = downloads.getAndUpdate { list ->
-            if (list.any { it.id == download.id && it.isActive }) {
-                list
+        val previous = downloads.getAndUpdate { allDownloads ->
+            if (allDownloads.any { it.id == download.id && it.isActive }) {
+                allDownloads
             } else {
-                listOf(download) + list.filterNot { it.id == download.id }
+                listOf(download) + allDownloads.filterNot { it.id == download.id }
             }
         }
-        if (previous.any { it.id == download.id && it.isActive }) return
+        val isOnItsWay = previous.any { it.id == download.id && it.isActive }
+        if (!isOnItsWay) launchJob(download)
+    }
 
+    /** Runs the download in a job of its own that [remove] and [clear] can cancel. */
+    private fun launchJob(download: PhotoDownload) {
         // Lazy, so the job is known before it runs: `remove` right after the start finds what to stop.
         val job = scope.launch(dispatchers.io, start = CoroutineStart.LAZY) { run(download) }
         jobs.update { it + (download.id to job) }
         job.start()
     }
 
+    /** The whole way of one download, from the queue to the file in the folder of the user. */
     private suspend fun run(download: PhotoDownload) {
         val self = currentCoroutineContext().job
 
@@ -206,8 +219,8 @@ class DownloadRepositoryImpl(
 
     /** Hundreds of parts come in a second; the screens need to know only of whole percents. */
     private fun showProgress(id: String, received: Long, total: Long?) {
-        downloads.update { list ->
-            list.map { old ->
+        downloads.update { allDownloads ->
+            allDownloads.map { old ->
                 if (old.id != id) return@map old
 
                 val next = old.copy(receivedBytes = received, totalBytes = total)
@@ -216,6 +229,7 @@ class DownloadRepositoryImpl(
         }
     }
 
+    /** The step of the progress: a percent, or a portion of bytes when the weight is unknown. */
     private fun PhotoDownload.percent(): Long =
         progress?.let { (it * PERCENTS).toLong() } ?: (receivedBytes / UNKNOWN_WEIGHT_STEP)
 
@@ -228,19 +242,21 @@ class DownloadRepositoryImpl(
     ) {
         val isSilent = id in silent.getAndUpdate { it - id }
         change(id) { copy(status = status, location = location) }
-        if (isSilent) return
-
-        downloads.value.find { it.id == id }?.let { ended -> results.emit(toResult(ended)) }
+        if (!isSilent) {
+            downloads.value.find { it.id == id }?.let { ended -> results.emit(toResult(ended)) }
+        }
     }
 
+    /** Applies [change] to the download [id] in the list. */
     private fun change(id: String, change: PhotoDownload.() -> PhotoDownload) {
-        downloads.update { list -> list.map { if (it.id == id) it.change() else it } }
+        downloads.update { allDownloads -> allDownloads.map { if (it.id == id) it.change() else it } }
     }
 
     /** What the closed app has not finished is a failed download after its start; progress is not worth a write. */
     private fun PhotoDownload.toSaved(): PhotoDownload =
         if (isActive) copy(status = DownloadStatus.Failed, receivedBytes = 0L, totalBytes = null) else this
 
+    /** A new download of this photo: what the list shows of it without the photo. */
     private fun Photo.toDownload(quality: ImageQuality) = PhotoDownload(
         id = PhotoDownload.idOf(id, quality),
         photoId = id,
@@ -249,25 +265,21 @@ class DownloadRepositoryImpl(
         quality = quality
     )
 
-    /**
-     * `Jane Example-lake.jpg` for the original and `Jane Example-lake-high.jpg` for a smaller one, without what a file
-     * system does not allow in a name. The original is found by its name, so a smaller one never takes it.
-     */
-    private fun PhotoDownload.fileName(): String {
-        val suffix = if (quality == ImageQuality.Original) "" else "-${quality.name.lowercase()}"
-        val name = listOf(author, photoId).filter { it.isNotBlank() }.joinToString("-")
-        val safe = name.map { char -> if (char.isLetterOrDigit() || char in ALLOWED_IN_NAME) char else '_' }
-
-        return safe.joinToString("").take(NAME_LENGTH) + suffix + ".jpg"
-    }
-
+    /** Limits of the downloads. */
     private companion object {
+        /** Files received at the same time, the others wait in the list. */
         const val PARALLEL_DOWNLOADS = 2
+
+        /** Newest downloads that are saved between launches. */
         const val HISTORY_SIZE = 100
+
+        /** Ended downloads kept for a slow listener before the oldest one is dropped. */
         const val RESULTS_BUFFER = 16
+
+        /** Steps of the progress of a file of a known weight. */
         const val PERCENTS = 100
+
+        /** Bytes of one step of the progress when the weight is unknown. */
         const val UNKNOWN_WEIGHT_STEP = 256 * 1024L
-        const val ALLOWED_IN_NAME = " -_"
-        const val NAME_LENGTH = 100
     }
 }

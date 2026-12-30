@@ -2,7 +2,7 @@ package org.kimoteru.wallify.core.platform.managers.auth
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import org.koin.core.annotation.Singleton
 
 /**
@@ -25,7 +25,7 @@ class AndroidAuthBrowser(
         redirectBus.pending = redirect
 
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, authorizationUrl.toUri()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

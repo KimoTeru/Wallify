@@ -20,9 +20,13 @@ class KnownItems<T : Any>(
     private val paging: LazyPagingItems<T>,
     private val id: (T) -> Any
 ) {
+    /** The items seen so far, by their places. */
     private val memory = IndexedMemory<T>(id)
+
+    /** The snapshot of the list that [memory] already holds. */
     private var remembered: ItemSnapshotList<T>? = null
 
+    /** Places in the list, the size a grid is laid out by. */
     val count: Int
         get() = paging.itemCount
 
@@ -41,12 +45,14 @@ class KnownItems<T : Any>(
     /** Key for a lazy list ([LazyPagingItems.keyAt]). */
     fun keyAt(index: Int): Any = peek(index)?.let(id) ?: "placeholder:$index"
 
+    /** Takes into [memory] what the list holds now, once per snapshot. */
     private fun rememberSnapshot() {
         val snapshot = paging.itemSnapshotList
-        if (snapshot === remembered) return
 
-        remembered = snapshot
-        memory.update(offset = snapshot.placeholdersBefore, items = snapshot.items, size = snapshot.size)
+        if (snapshot !== remembered) {
+            remembered = snapshot
+            memory.update(offset = snapshot.placeholdersBefore, items = snapshot.items, size = snapshot.size)
+        }
     }
 }
 
@@ -57,10 +63,13 @@ class KnownItems<T : Any>(
  */
 internal class IndexedMemory<T : Any>(private val id: (T) -> Any) {
 
+    /** The remembered items by their places. */
     private val items = mutableMapOf<Int, T>()
 
+    /** The item remembered at [index]. */
     operator fun get(index: Int): T? = items[index]
 
+    /** Takes a given part of the list that starts at [offset]; the list has [size] places now. */
     fun update(offset: Int, items: List<T>, size: Int) {
         val given = items.withIndex().associate { (index, item) -> id(item) to offset + index }
         val isAnotherList = items.withIndex().any { (index, item) ->

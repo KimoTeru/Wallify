@@ -18,8 +18,10 @@ import androidx.compose.ui.input.pointer.pointerInput
  */
 internal class KeyboardBringIntoView(private val usual: BringIntoViewSpec) : BringIntoViewSpec {
 
+    /** Whether the last input was a press of the pointer and not a key. */
     private var isPointerUsed = false
 
+    /** Put on the scrolling container to learn whether a key or the pointer was used last. */
     val modifier: Modifier = Modifier
         .onPreviewKeyEvent {
             isPointerUsed = false
@@ -37,6 +39,7 @@ internal class KeyboardBringIntoView(private val usual: BringIntoViewSpec) : Bri
         if (isPointerUsed) 0f else usual.calculateScrollDistance(offset, size, containerSize)
 }
 
+/** The rule of scrolling into view for a grid, on top of the usual one of the platform. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun rememberKeyboardBringIntoView(): KeyboardBringIntoView {

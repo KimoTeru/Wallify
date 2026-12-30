@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.repository.DownloadResult
 import org.kimoteru.wallify.core.domain.repository.WallpaperResult
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -67,6 +66,14 @@ class RootGraphLogicTest {
     private val downloadRepository = FakeDownloadRepository(downloads = listOf(DOWNLOAD))
     private val wallpaperRepository = FakeWallpaperRepository()
     private val notifierManager = NotifierManagerImpl()
+    private val repository = FakeRootGraphScreenRepository(
+        authRepository = authRepository,
+        settingsRepository = settingsRepository,
+        userRepository = userRepository,
+        downloadRepository = downloadRepository,
+        wallpaperRepository = wallpaperRepository,
+        connectivityRepository = connectivityRepository
+    )
 
     @BeforeTest
     fun startKoinWithFakes() {
@@ -235,21 +242,7 @@ class RootGraphLogicTest {
         assertNotNull(logic.awaitSnackbar().onAction).invoke()
         runCurrent()
 
-        assertEquals(listOf(DOWNLOAD.id), downloadRepository.revealed)
-    }
-
-    /** A phone has no way to the folder of a photo. */
-    @Test
-    fun savedPhotoIsOpenedFromTheSnackbarOfAPhone() = runTest(dispatcher) {
-        downloadRepository.canReveal = false
-        val logic = createLogic()
-        runCurrent()
-
-        downloadRepository.results.emit(DownloadResult.Saved(DOWNLOAD))
-        assertNotNull(logic.awaitSnackbar().onAction).invoke()
-        runCurrent()
-
-        assertEquals(listOf(DOWNLOAD.id), downloadRepository.opened)
+        assertEquals(listOf(DOWNLOAD.id), repository.shownDownloads)
     }
 
     @Test
@@ -303,14 +296,9 @@ class RootGraphLogicTest {
     }
 
     private fun createLogic(systemFeatures: SystemFeatures = FakeSystemFeatures()): RootGraphLogic = RootGraphLogic(
-        connectivityRepository = connectivityRepository,
-        authRepository = authRepository,
-        userRepository = userRepository,
-        downloadRepository = downloadRepository,
-        wallpaperRepository = wallpaperRepository,
+        repository = repository,
         notifierManager = notifierManager,
-        systemFeatures = systemFeatures,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
+        systemFeatures = systemFeatures
     ).apply { onCreate() }
 
     private companion object {

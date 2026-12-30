@@ -21,6 +21,7 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
+/** A round checkbox: a ring that gets a filled mark inside when [checked]. */
 @Composable
 fun CircleCheckbox(
     modifier: Modifier = Modifier,
@@ -34,8 +35,8 @@ fun CircleCheckbox(
     innerPadding: Dp = AppTheme.size.checkbox.innerPadding
 ) {
     val appAlpha = AppTheme.alpha
-    val appDurationAnim = AppTheme.durationAnim
     val appPadding = AppTheme.padding
+    val appDurationAnim = AppTheme.durationAnim
 
     val color = animateColor(
         targetValue = if (checked) checkedColor else uncheckedColor,

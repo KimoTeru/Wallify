@@ -13,7 +13,9 @@ class WebLinks {
     /** Page where a signed-in user uploads photos: the API has no upload endpoint. */
     val uploadPageUrl: String = WEB_BASE_URL + UPLOAD_PATH
 
+    /** Paths of the pages. */
     private companion object {
+        /** Path of the upload page on the website. */
         const val UPLOAD_PATH = "submit"
     }
 }

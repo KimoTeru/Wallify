@@ -5,12 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.flow.combineState
-import org.kimoteru.wallify.core.domain.repository.AuthRepository
-import org.kimoteru.wallify.core.domain.repository.RequestStatsRepository
-import org.kimoteru.wallify.core.domain.repository.UserRepository
-import org.kimoteru.wallify.core.domain.usecase.invoke
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
-import org.kimoteru.wallify.core.domain.usecase.settings.UpdateUserSettingsUseCase
 import org.kimoteru.wallify.core.model.settings.AnimationSpeed
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.UserSettings
@@ -32,39 +26,38 @@ import org.kimoteru.wallify.core.presentation.settings.toDomain
 import org.kimoteru.wallify.core.presentation.settings.toGraphicsMode
 import org.kimoteru.wallify.core.presentation.settings.toPhotoColumns
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
+import org.kimoteru.wallify.feature.settings.domain.SettingsScreenRepository
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.Account
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 import org.koin.core.annotation.Factory
 
+/** What the settings screen asks of its component: the state to draw and a way to send events. */
 interface SettingsComponent : BaseComponent<UiState, UiEvent>
 
 /**
- * The account, the color scheme and the numbers of the app's requests to the photo service. The scheme is kept in
- * the user settings and the root graph applies it; signing out needs no navigation here: the root graph sees the
- * missing session.
+ * The account, the look and behavior of the app and the numbers of its requests to the photo service. A choice is only
+ * saved and the root graph applies it; signing out needs no navigation here: the root graph sees the missing session.
  */
 @Factory
 class SettingsLogic(
-    private val authRepository: AuthRepository,
-    private val updateUserSettings: UpdateUserSettingsUseCase,
-    private val requestStatsRepository: RequestStatsRepository,
-    systemFeatures: SystemFeatures,
-    userRepository: UserRepository,
-    observeUserSettings: ObserveUserSettingsUseCase
+    private val repository: SettingsScreenRepository,
+    systemFeatures: SystemFeatures
 ) : BaseLogic<UiState, UiEvent, SettingsNavigationEvent>() {
 
-    private val settings: StateFlow<UserSettings> = observeUserSettings()
+    /** The saved settings, read from the start so that the first state is drawn by them. */
+    private val settings: StateFlow<UserSettings> = repository.settings
         .stateIn(coroutineScope, SharingStarted.Eagerly, UserSettings.Default)
 
+    // A mapper with a line per field, so it is longer than the limit of a function.
     override val uiState: StateFlow<UiState> = combineState(
         coroutineScope,
-        userRepository.currentUser,
+        repository.currentUser,
         settings,
-        requestStatsRepository.stats,
-        initialValue = UiState(account = userRepository.currentUser.value?.toAccount())
+        repository.requestStats,
+        initialValue = UiState(account = repository.currentUser.value?.toAccount())
     ) { user, userSettings, requestStats ->
-        val requestDays = requestStatsRepository.lastDays(requestStats, REQUEST_DAYS).map { it.count }
+        val requestDays = repository.getRequestDays(requestStats, REQUEST_DAYS).map { it.count }
         val photoLayout = userSettings.photoLayout.toPresentation()
         val tier = userSettings.drawnTier(systemFeatures.deviceTier)
         val glassMode = userSettings.glassModeOn(tier)
@@ -133,19 +126,21 @@ class SettingsLogic(
     /** Every choice on the screen is one field of the saved settings: the rest of them stay as they are. */
     private fun saveSettings(change: UserSettings.() -> UserSettings) {
         coroutineScope.launch {
-            handleResponseDefault(request = { updateUserSettings(change) })
+            handleResponseDefault(request = { repository.updateSettings(change) })
         }
     }
 
+    /** Ends the session; the root graph notices it and shows the sign-in. */
     private fun signOut() {
         coroutineScope.launch {
-            authRepository.signOut()
+            repository.signOut()
         }
     }
 
+    /** Starts the count of the requests anew; a failure offers a repeat. */
     private fun resetRequestStats() {
         coroutineScope.launch {
-            handleResponseDefault(request = { requestStatsRepository.reset() })
+            handleResponseDefault(request = { repository.resetRequestStats() })
         }
     }
 
@@ -165,6 +160,8 @@ class SettingsLogic(
     }
 }
 
+/** Where the settings screen asks its component to go. */
 sealed interface SettingsNavigationEvent : BaseNavigationEvent {
+    /** To the list of the downloads. */
     data object OpenDownloads : SettingsNavigationEvent
 }

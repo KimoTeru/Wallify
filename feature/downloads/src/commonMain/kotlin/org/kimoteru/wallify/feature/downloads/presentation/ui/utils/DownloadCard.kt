@@ -77,10 +77,11 @@ internal fun DownloadCard(
     }
 }
 
+/** The picture of the download; a press on it opens the photo. */
 @Composable
 private fun DownloadPreview(url: String, onClick: () -> Unit) {
-    val appCorner = AppTheme.corner
     val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
 
     val name = stringResource(Res.string.downloads_open_photo)
 
@@ -96,6 +97,7 @@ private fun DownloadPreview(url: String, onClick: () -> Unit) {
     )
 }
 
+/** The author of the photo, the chosen quality and how the download goes. */
 @Composable
 private fun DownloadLabels(modifier: Modifier = Modifier, download: PhotoDownload) {
     val appColor = AppTheme.color
@@ -126,6 +128,7 @@ private fun DownloadLabels(modifier: Modifier = Modifier, download: PhotoDownloa
     }
 }
 
+/** The state of the download in words, with the received and the total size while they are known. */
 @Composable
 private fun PhotoDownload.stateText(): String {
     val received = receivedBytes.toMillionsString()
@@ -143,6 +146,7 @@ private fun PhotoDownload.stateText(): String {
     }
 }
 
+/** The buttons of the card: retry, show in the folder and cancel or remove, by the state of the download. */
 @Composable
 private fun DownloadActions(
     download: PhotoDownload,

@@ -51,12 +51,6 @@ fun CommandMenu(
     contentPadding: PaddingValues,
     onDismiss: () -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
-
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
     // Esc is taken by the focus and not by a back handler: that one would take the place of «Back» of the screen here.
@@ -67,48 +61,69 @@ fun CommandMenu(
         modifier = modifier
             .fillMaxSize()
             .onKeyEvent { event ->
-                (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) currentOnDismiss() }
+                val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+                if (isEscape) currentOnDismiss()
+                isEscape
             }
             .focusRequester(focusRequester)
             .focusable()
             .pointerInput(Unit) { detectTapGestures { currentOnDismiss() } }
             .padding(contentPadding)
     ) {
-        Column(
-            modifier = Modifier
-                .enteringBlock()
-                .width(appSize.panel.inspectorWidth)
-                // The panel lies outside the blur of the screens, so it is solid.
-                .glassSurface(level = GlassLevel.Solid, shape = RoundedCornerShape(appCorner.medium))
-                // A press between the items is not a press beside the panel.
-                .pointerInput(Unit) { detectTapGestures { } }
-                .verticalScroll(rememberScrollState())
-                .padding(appPadding.small)
-        ) {
-            AppMenu.entries.forEach { menu ->
-                Text(
-                    modifier = Modifier.padding(horizontal = appPadding.small, vertical = appPadding.smallExtra),
-                    text = stringResource(menu.label).uppercase(),
-                    style = appTypography.caps.semiBold,
-                    color = appColor.text.subtitle
-                )
+        CommandMenuPanel(
+            commands = commands,
+            onDismiss = onDismiss
+        )
+    }
+}
 
-                AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
-                    CommandItem(
-                        label = stringResource(command.label),
-                        keys = commands.shortcutOf(command),
-                        isEnabled = commands.isAvailable(command),
-                        onClick = {
-                            onDismiss()
-                            commands.run(command)
-                        }
-                    )
-                }
+/** The panel of the menu: the name of each menu with its commands under it. */
+@Composable
+private fun CommandMenuPanel(
+    commands: AppCommands,
+    onDismiss: () -> Unit
+) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
+    val appCorner = AppTheme.corner
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    Column(
+        modifier = Modifier
+            .enteringBlock()
+            .width(appSize.panel.inspectorWidth)
+            // The panel lies outside the blur of the screens, so it is solid.
+            .glassSurface(level = GlassLevel.Solid, shape = RoundedCornerShape(appCorner.medium))
+            // A press between the items is not a press beside the panel.
+            .pointerInput(Unit) { detectTapGestures { } }
+            .verticalScroll(rememberScrollState())
+            .padding(appPadding.small)
+    ) {
+        AppMenu.entries.forEach { menu ->
+            Text(
+                modifier = Modifier.padding(horizontal = appPadding.small, vertical = appPadding.smallExtra),
+                text = stringResource(menu.label).uppercase(),
+                style = appTypography.caps.semiBold,
+                color = appColor.text.subtitle
+            )
+
+            AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
+                CommandItem(
+                    label = stringResource(command.label),
+                    keys = commands.shortcutOf(command),
+                    isEnabled = commands.isAvailable(command),
+                    onClick = {
+                        onDismiss()
+                        commands.run(command)
+                    }
+                )
             }
         }
     }
 }
 
+/** One command of the menu with its keys, dimmed while nobody on screen has it. */
 @Composable
 private fun CommandItem(
     label: String,

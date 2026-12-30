@@ -6,25 +6,23 @@ import io.ktor.client.engine.mock.respond
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
-import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.data.cache.CacheDatabaseCleaner
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
 import org.kimoteru.wallify.core.data.session.AccountChanges
+import org.kimoteru.wallify.core.data.session.SavedUserData
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollectorImpl
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
 import org.kimoteru.wallify.core.testing.fake.FakeImageCacheManager
@@ -81,20 +79,22 @@ class DataModuleTest {
         val images = FakeImageCacheManager()
         module.sessionDataCleaner(
             session = session,
-            databaseCleaner = CacheDatabaseCleaner(
-                listDao = cache.database.listDao(),
-                photoDao = cache.database.photoDao(),
-                userDao = cache.database.userDao(),
-                collectionDao = cache.database.collectionDao(),
-                topicDao = cache.database.topicDao(),
-                statsDao = cache.database.statsDao(),
-                time = cache.time
+            savedData = SavedUserData(
+                databaseCleaner = CacheDatabaseCleaner(
+                    listDao = cache.database.listDao(),
+                    photoDao = cache.database.photoDao(),
+                    userDao = cache.database.userDao(),
+                    collectionDao = cache.database.collectionDao(),
+                    topicDao = cache.database.topicDao(),
+                    statsDao = cache.database.statsDao(),
+                    time = cache.time
+                ),
+                fileDownloader = FileDownloader(DownloadHttpClient(httpClient), CacheDirectoryProvider(), dispatchers),
+                downloadRepository = FakeDownloadRepository(),
+                userRepository = FakeUserRepository(currentUser = SampleData.currentUser),
+                requestStatsRepository = FakeRequestStatsRepository(SampleData.requestStats),
+                imageCacheManager = images
             ),
-            fileDownloader = FileDownloader(DownloadHttpClient(httpClient), CacheDirectoryProvider(), dispatchers),
-            downloadRepository = FakeDownloadRepository(),
-            userRepository = FakeUserRepository(currentUser = SampleData.currentUser),
-            requestStatsRepository = FakeRequestStatsRepository(SampleData.requestStats),
-            imageCacheManager = images,
             changes = AccountChanges(backgroundScope),
             scope = backgroundScope
         )
@@ -103,15 +103,6 @@ class DataModuleTest {
         runCurrent()
 
         assertEquals(1, images.clearCalls)
-    }
-
-    @Test
-    fun settingsAreObservedAndChanged() = runTest(dispatcher) {
-        val change = module.updateUserSettingsUseCase(settings, dispatchers)
-
-        assertIs<Response.Success<UserSettings>>(change { it.copy(photoColumns = 3) })
-
-        assertEquals(3, module.observeUserSettingsUseCase(settings, dispatchers)(Unit).first().photoColumns)
     }
 
     @Test

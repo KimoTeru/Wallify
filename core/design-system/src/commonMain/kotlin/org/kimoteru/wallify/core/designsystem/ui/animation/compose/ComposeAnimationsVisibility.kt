@@ -20,6 +20,7 @@ import org.kimoteru.wallify.core.common.extensions.half
 import org.kimoteru.wallify.core.designsystem.extensions.half
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+/** Content that fades in while sliding down from above, and leaves the same way. */
 @Composable
 fun AlphaAnimated(
     modifier: Modifier = Modifier,
@@ -36,6 +37,7 @@ fun AlphaAnimated(
     )
 }
 
+/** Content that only fades in and out. */
 @Composable
 fun HidingAnimation(
     visible: Boolean,
@@ -52,6 +54,7 @@ fun HidingAnimation(
     )
 }
 
+/** Cross-fades the content when [targetState] changes. */
 @Composable
 fun <T> HidingAnimatedContent(
     targetState: T,
@@ -74,6 +77,7 @@ fun <T> HidingAnimatedContent(
     )
 }
 
+/** Content that comes from the right side and leaves to it. */
 @Composable
 fun HidingHorizontalAnimated(
     modifier: Modifier = Modifier,
@@ -92,6 +96,7 @@ fun HidingHorizontalAnimated(
     )
 }
 
+/** Content that unfolds downwards and folds back. */
 @Composable
 fun HidingVerticalDownAnimated(
     modifier: Modifier = Modifier,
@@ -108,6 +113,7 @@ fun HidingVerticalDownAnimated(
     )
 }
 
+/** Content that rises from half its height below while fading in, as dialogs do. */
 @Composable
 fun HidingVerticalTopAnimated(
     modifier: Modifier = Modifier,

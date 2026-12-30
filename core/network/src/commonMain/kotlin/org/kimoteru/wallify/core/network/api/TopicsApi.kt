@@ -18,6 +18,7 @@ class TopicsApi(
     private val client: HttpClient
 ) {
 
+    /** One page of the topics; empty [ids] means all of them. */
     suspend fun getTopics(
         page: Int,
         perPage: Int,
@@ -33,12 +34,14 @@ class TopicsApi(
         }
     }
 
+    /** One topic by its id or slug. */
     suspend fun getTopic(idOrSlug: String): Response<TopicResponse> {
         return executeRequest {
             client.get("topics/$idOrSlug")
         }
     }
 
+    /** One page of the photos of a topic. */
     suspend fun getTopicPhotos(
         idOrSlug: String,
         page: Int,

@@ -45,7 +45,7 @@ Ui (Compose)
                            │    └─ Api           Ktor, answer → Response    (core:network)
                            ├─ Dao                Room                       (core:database)
                            ├─ Prefs              DataStore                  (core:datastore)
-                           └─ Files              directory of downloaded files (core:storage)
+                           └─ Files              directory of downloaded files (core:platform)
 ```
 
 Arrows go only down; nobody knows about the layer above itself.
@@ -102,7 +102,7 @@ internal class PhotoScreenRepositoryImpl(
 | Repository of a screen: interface and implementation | `feature/<name>/.../domain/` and `.../data/` (§ Repository of a screen) |
 | Shared repository interface (any, including `SessionRepository`, `ConnectivityRepository`) | `core/domain/.../repository/` |
 | A choice over a model that only screens need (photo address by quality: `PhotoUrls.forQuality`) | extension function in `core/presentation/.../<area>/` (`photo/PhotoUrlsExt.kt`); `core:model` stays data, `core:domain` has only interfaces |
-| Background loading of data and its state (the signed-in user, failure of loading it) | the repository of this data itself: the implementation loads it on its own (`UserRepositoryImpl` + its part `CurrentUserSync`) and gives the status in the interface (`currentUserLoadError` / `retryCurrentUserLoad()`); there is no external synchronizer that pokes the repository, and no "manager" interface in the domain |
+| Background loading of data and its state (the signed-in user, failure of loading it) | the repository of this data itself: the implementation loads it on its own (`UserRepositoryImpl` + its part `SignedInUser` with `CurrentUserSync`) and gives the status in the interface (`currentUserLoadError` / `retryCurrentUserLoad()`); there is no external synchronizer that pokes the repository, and no "manager" interface in the domain |
 | Shared repository implementation (`XxxRepositoryImpl`) | `core/data/.../repository/` |
 | Data source | `core/data/.../<area>/` (for example, `settings/`) |
 | Remote source (`XxxRemoteDataSource` + `Impl`, maps the API response into domain models) | `core/data/.../remote/` |

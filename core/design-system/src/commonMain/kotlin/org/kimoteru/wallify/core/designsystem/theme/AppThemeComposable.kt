@@ -74,10 +74,7 @@ fun AppTheme(
         AppDurationAnim().scaled(animationFactor)
     }
 
-    val hapticPlayer = rememberHapticPlayer()
-    val appHaptics = remember(hapticPlayer, haptics) {
-        AppHaptics(player = hapticPlayer, look = haptics)
-    }
+    val appHaptics = rememberAppHaptics(haptics)
 
     val fontFamily = rememberAppFontFamily()
 
@@ -114,6 +111,17 @@ fun AppTheme(
     }
 }
 
+/** The vibration of the platform, narrowed to the strength and the kinds of [look]. */
+@Composable
+private fun rememberAppHaptics(look: HapticLook): AppHaptics {
+    val player = rememberHapticPlayer()
+
+    return remember(player, look) {
+        AppHaptics(player = player, look = look)
+    }
+}
+
+/** Gives a part of the tree the colors of the day, whatever the theme of the app. */
 @Composable
 fun LightAppTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalColors provides AppColors.LightColors) {
@@ -121,6 +129,7 @@ fun LightAppTheme(content: @Composable () -> Unit) {
     }
 }
 
+/** Gives a part of the tree the colors of the night, whatever the theme of the app. */
 @Composable
 fun DarkAppTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalColors provides AppColors.DarkColors) {

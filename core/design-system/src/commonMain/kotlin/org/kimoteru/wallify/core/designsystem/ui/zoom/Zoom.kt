@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.toSize
@@ -59,35 +60,46 @@ fun Modifier.zoomGestures(
 
     return this
         .pointerInput(state, hasWheel) {
-            if (!hasWheel) return@pointerInput
-
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.first()
-                    if (event.type == PointerEventType.Scroll && !change.isConsumed) {
-                        state.transform(
-                            centroid = change.position,
-                            zoom = exp(-change.scrollDelta.y * WHEEL_STEP),
-                            pan = Offset.Zero
-                        )
-                        change.consume()
-                    }
-                }
-            }
+            if (hasWheel) zoomByWheel(state)
         }
         .transformable(state = transformableState, canPan = { state.isZoomed || state.isFraming })
         .pointerInput(state, appDurationAnim) {
             detectTapGestures(
                 onDoubleTap = { point ->
-                    scope.launch {
-                        state.animateScaleTo(
-                            target = if (state.isZoomed) 1f else ZoomState.TAP_SCALE,
-                            centroid = point,
-                            animationSpec = tween(appDurationAnim.small)
-                        )
-                    }
+                    scope.launch { state.toggleZoom(point, appDurationAnim.small) }
                 }
             )
         }
+}
+
+/** Enlarges and shrinks the image of [state] by the wheel of a mouse, around the pointer. */
+private suspend fun PointerInputScope.zoomByWheel(state: ZoomState) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.first()
+            val isWheelTurn = event.type == PointerEventType.Scroll && !change.isConsumed
+
+            if (isWheelTurn) {
+                state.transform(
+                    centroid = change.position,
+                    zoom = exp(-change.scrollDelta.y * WHEEL_STEP),
+                    pan = Offset.Zero
+                )
+                change.consume()
+            }
+        }
+    }
+}
+
+/** The answer to a double tap at [point]: an enlarged image goes back to its size, any other one is enlarged. */
+private suspend fun ZoomState.toggleZoom(
+    point: Offset,
+    durationMillis: Int
+) {
+    animateScaleTo(
+        target = if (isZoomed) 1f else ZoomState.TAP_SCALE,
+        centroid = point,
+        animationSpec = tween(durationMillis)
+    )
 }

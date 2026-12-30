@@ -24,6 +24,7 @@ class CacheLoader(
     internal val transaction: CacheTransaction
 ) {
 
+    /** The moment an age is counted from. */
     fun now(): Long = time.nowEpochMillis()
 
     /** A list saved at [savedAtEpochMillis] is fresh while it is younger than [ttl]; a zero [ttl] is never fresh. */
@@ -40,11 +41,12 @@ class CacheLoader(
     }
 
     /**
-     * Whether the opened list or item [key] is loaded now. A fresh one is not. An old one, whose data is on screen
+     * Whether the opened list or item [key] is loaded now, taking a place of the [RequestBudget] if it is: ask once
+     * per request and send it after `true`. A fresh one is not loaded. An old one, whose data is on screen
      * ([hasSaved]), is refreshed as [policy] says. Without saved data there is nothing to show, and a list without an
      * age was invalidated by a change of the user: both are always loaded.
      */
-    internal suspend fun needsLoad(
+    internal suspend fun tryTakeLoad(
         key: String,
         ttl: Duration,
         hasSaved: Boolean,

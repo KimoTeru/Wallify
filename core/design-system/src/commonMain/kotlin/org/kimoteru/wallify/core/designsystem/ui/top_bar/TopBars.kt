@@ -73,8 +73,8 @@ fun DefaultTopBar(
     actionsLeft: @Composable RowScope.() -> Unit = {},
     actionsRight: @Composable RowScope.() -> Unit = {}
 ) {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
     Row(
         modifier = modifier

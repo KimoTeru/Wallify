@@ -33,10 +33,10 @@ fun GlassTextField(
     maxLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)

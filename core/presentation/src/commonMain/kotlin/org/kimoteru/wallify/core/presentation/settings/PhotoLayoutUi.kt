@@ -19,6 +19,8 @@ enum class PhotoLayoutUi(
     List(PhotoLayout.List, Res.string.settings_layout_list, PhotoGridMode.List)
 }
 
+/** The layout as the settings keep it, for saving a choice. */
 fun PhotoLayoutUi.toDomain(): PhotoLayout = domain
 
+/** The saved layout with its label, for the screen. */
 fun PhotoLayout.toPresentation(): PhotoLayoutUi = PhotoLayoutUi.entries.first { it.domain == this }

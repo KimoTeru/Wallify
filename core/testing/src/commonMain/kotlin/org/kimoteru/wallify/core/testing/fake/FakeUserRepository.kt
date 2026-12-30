@@ -41,12 +41,20 @@ class FakeUserRepository(
 
     /** Answers instead of the sample users and collections: loading, a failure, data of the test. */
     val user = MutableStateFlow<Resource<User>?>(null)
+
+    /** The collections of the test instead of [savedCollections]; `null` shows the saved ones. */
     val collections = MutableStateFlow<Resource<List<PhotoCollection>>?>(null)
+
+    /** Answers a change of the profile instead of the fake. */
     var updateAnswer: (suspend () -> Response<User>)? = null
 
-    /** Usernames the profile, the photos and the collections were asked for, in order. */
+    /** Usernames the profile was asked for, in order. */
     val userRequests = mutableListOf<String>()
+
+    /** Usernames the photos were asked for, in order. */
     val photoRequests = mutableListOf<String>()
+
+    /** Usernames the collections were asked for, in order. */
     val collectionRequests = mutableListOf<String>()
 
     /** Whose statistics were asked for, in order. */
@@ -55,8 +63,13 @@ class FakeUserRepository(
     /** Filters of the requests for photos. */
     val photoFilters = mutableListOf<Pair<PhotoOrientation?, UserPhotosOrder?>>()
 
+    /** Usernames whose saved data was asked to be taken for old. */
     val invalidated = mutableListOf<String>()
+
+    /** The changes of the profile that were asked for, in order. */
     val updates = mutableListOf<UpdateUserParams>()
+
+    /** How many times the load of the current user was asked to be repeated. */
     var retries = 0
 
     override fun retryCurrentUserLoad() {
@@ -121,6 +134,7 @@ class FakeUserRepository(
         return flowOf(Resource.Success(statistics))
     }
 
+    /** The collections this user has made. */
     private fun List<PhotoCollection>.of(username: String): List<PhotoCollection> =
         filter { it.user?.username == username }
 }

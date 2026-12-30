@@ -2,7 +2,10 @@ package org.kimoteru.wallify.core.model.stats
 
 import kotlinx.serialization.Serializable
 
-/** Statistics of a photo or a user for the requested number of days. */
+/**
+ * Statistics of a photo or a user for the requested number of days: how often the photos were saved ([downloads]) and
+ * seen ([views]).
+ */
 @Serializable
 data class Statistics(
     val downloads: StatSeries,
@@ -17,6 +20,7 @@ data class StatSeries(
     val values: List<StatPoint>
 )
 
+/** The counter of one day, a point of the chart. */
 @Serializable
 data class StatPoint(
     val date: String,

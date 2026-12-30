@@ -7,14 +7,18 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.database.entity.TopicEntity
 
+/** The saved topics; their order in a list is kept by [ListDao]. */
 @Dao
 interface TopicDao {
+    /** Saves one topic over its old row. */
     @Upsert
     suspend fun upsert(topic: TopicEntity)
 
+    /** Saves the topics of a list over their old rows. */
     @Upsert
     suspend fun upsertAll(topics: List<TopicEntity>)
 
+    /** The saved rows of [ids], to compare a new answer with them. */
     @Query("SELECT * FROM topic WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<TopicEntity>
 
@@ -33,6 +37,7 @@ interface TopicDao {
     @Query("DELETE FROM topic WHERE id NOT IN (SELECT itemId FROM list_entry)")
     suspend fun deleteUnlisted()
 
+    /** Empties the table when the session ends. */
     @Query("DELETE FROM topic")
     suspend fun deleteAll()
 }

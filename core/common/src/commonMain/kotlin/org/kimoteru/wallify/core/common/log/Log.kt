@@ -2,6 +2,7 @@ package org.kimoteru.wallify.core.common.log
 
 import co.touchlab.kermit.Logger
 
+/** Tag of the messages that name no tag of their own. */
 private const val DEFAULT_TAG = "Wallify"
 
 // The global Kermit `Logger` writes to Logcat on Android and the console on Desktop. Release builds have no calls of

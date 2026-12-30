@@ -26,6 +26,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_percent
 /** How many times a press of a button changes the scale. */
 private const val BUTTON_STEP = 1.5f
 
+/** Turns the scale into the percents the middle button shows. */
 private const val PERCENTS = 100
 
 /** Smaller, the scale (a press returns the image to its own size) and larger, for a mouse and a keyboard. */
@@ -72,17 +73,22 @@ class ZoomSteps internal constructor(
     private val scope: CoroutineScope,
     private val durationMillis: Int
 ) {
+    /** One step larger, up to the limit. */
     fun zoomIn() = scaleTo((state.scale * BUTTON_STEP).coerceAtMost(ZoomState.MAX_SCALE))
 
+    /** One step smaller, down to the limit. */
     fun zoomOut() = scaleTo((state.scale / BUTTON_STEP).coerceAtLeast(state.minScale))
 
+    /** Back to the size the image has by itself. */
     fun reset() = scaleTo(1f)
 
+    /** Goes smoothly to the [target] scale. */
     private fun scaleTo(target: Float) {
         scope.launch { state.animateScaleTo(target = target, animationSpec = tween(durationMillis)) }
     }
 }
 
+/** The steps of [state] that live as long as it is shown. */
 @Composable
 fun rememberZoomSteps(state: ZoomState): ZoomSteps {
     val appDurationAnim = AppTheme.durationAnim

@@ -20,6 +20,8 @@ enum class PhotoOrientationUi(
     Squarish(PhotoOrientation.Squarish, Res.string.orientation_squarish, AppIcons.CropSquare)
 }
 
+/** The orientation as a request takes it. */
 fun PhotoOrientationUi.toDomain(): PhotoOrientation = domain
 
+/** The orientation with its label and icon, for the screen. */
 fun PhotoOrientation.toPresentation(): PhotoOrientationUi = PhotoOrientationUi.entries.first { it.domain == this }

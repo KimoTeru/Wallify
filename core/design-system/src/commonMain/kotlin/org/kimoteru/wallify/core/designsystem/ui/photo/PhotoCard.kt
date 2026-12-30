@@ -34,7 +34,10 @@ import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photo
 
+/** The tallest a card may be, width to height. */
 private const val MIN_ASPECT_RATIO = 0.6f
+
+/** The widest a card may be, width to height. */
 private const val MAX_ASPECT_RATIO = 1.6f
 
 /**
@@ -60,12 +63,7 @@ fun PhotoCard(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     onClick: () -> Unit
 ) {
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
     val appRatio = AppTheme.ratio
-    val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
 
     val isAuthorShown = authorName != null && mode == PhotoGridMode.List
     val photoDescription = authorName ?: stringResource(Res.string.common_photo)
@@ -90,36 +88,57 @@ fun PhotoCard(
         )
 
         if (authorName != null && isAuthorShown) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(appPadding.mediumSpecial)
-                    .clip(CircleShape)
-                    .background(appColor.basic.dark.withAlpha(appAlpha.largeExtra))
-                    .padding(
-                        start = appPadding.smallExtra,
-                        top = appPadding.smallExtra,
-                        end = appPadding.mediumSpecial,
-                        bottom = appPadding.smallExtra
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                UserAvatar(
-                    imageUrl = authorAvatarUrl,
-                    initials = authorInitials.orEmpty(),
-                    size = appSize.avatar.small
-                )
-
-                Text(
-                    text = authorName,
-                    style = appTypography.h7.medium,
-                    color = appColor.basic.white,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            AuthorPill(
+                modifier = Modifier.align(Alignment.BottomStart),
+                name = authorName,
+                initials = authorInitials.orEmpty(),
+                avatarUrl = authorAvatarUrl
+            )
         }
+    }
+}
+
+/** The author of a large card: the avatar and the name on a dark capsule, readable over any photo. */
+@Composable
+private fun AuthorPill(
+    modifier: Modifier = Modifier,
+    name: String,
+    initials: String,
+    avatarUrl: String?
+) {
+    val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    Row(
+        modifier = modifier
+            .padding(appPadding.mediumSpecial)
+            .clip(CircleShape)
+            .background(appColor.basic.dark.withAlpha(appAlpha.largeExtra))
+            .padding(
+                start = appPadding.smallExtra,
+                top = appPadding.smallExtra,
+                end = appPadding.mediumSpecial,
+                bottom = appPadding.smallExtra
+            ),
+        horizontalArrangement = Arrangement.spacedBy(appPadding.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        UserAvatar(
+            imageUrl = avatarUrl,
+            initials = initials,
+            size = appSize.avatar.small
+        )
+
+        Text(
+            text = name,
+            style = appTypography.h7.medium,
+            color = appColor.basic.white,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

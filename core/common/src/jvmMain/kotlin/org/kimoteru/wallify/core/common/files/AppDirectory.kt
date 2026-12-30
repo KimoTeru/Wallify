@@ -7,7 +7,10 @@ import java.nio.file.attribute.PosixFileAttributeView
 import java.nio.file.attribute.PosixFilePermissions
 import org.kimoteru.wallify.core.common.log.log
 
+/** Name of the app's folder in the home of the user. */
 private const val APP_DIRECTORY_NAME = ".wallify"
+
+/** POSIX permissions that let in only the owner. */
 private const val OWNER_ONLY = "rwx------"
 
 /**

@@ -43,6 +43,7 @@ internal class SmoothImageDecoder(
         }
     }
 
+    /** How much the image is scaled to fit what the request asks for. */
     private fun Image.scale(): Double {
         val target = DecodeUtils.computeDstSize(
             srcWidth = width,
@@ -65,15 +66,20 @@ internal class SmoothImageDecoder(
 
     /** By halves while the result is at least twice smaller, then the rest at once. */
     private fun Image.toBitmap(outWidth: Int, outHeight: Int): Bitmap {
-        if (width < outWidth * 2 || height < outHeight * 2) return drawn(outWidth, outHeight, SamplingMode.MITCHELL)
+        val canHalve = width >= outWidth * 2 && height >= outHeight * 2
 
-        return drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
+        return if (canHalve) halved(outWidth, outHeight) else drawn(outWidth, outHeight, SamplingMode.MITCHELL)
+    }
+
+    /** One step by half, then [toBitmap] of the half. */
+    private fun Image.halved(outWidth: Int, outHeight: Int): Bitmap =
+        drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
             Image.makeFromBitmap(half.setImmutable()).use { image ->
                 image.toBitmap(outWidth, outHeight)
             }
         }
-    }
 
+    /** The image drawn anew at the given size; fails if there is no memory for it. */
     private fun Image.drawn(outWidth: Int, outHeight: Int, sampling: SamplingMode): Bitmap {
         val bitmap = Bitmap()
         // Without the memory the bitmap stays empty, and the photo would be a blank one instead of a failed one.
@@ -96,6 +102,7 @@ internal class SmoothImageDecoder(
         return bitmap
     }
 
+    /** Gives this decoder to the image loader for every fetched file. */
     class Factory : Decoder.Factory {
         override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder =
             SmoothImageDecoder(source = result.source, options = options)

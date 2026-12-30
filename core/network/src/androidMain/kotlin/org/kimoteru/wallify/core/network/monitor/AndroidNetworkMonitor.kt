@@ -18,14 +18,17 @@ import org.koin.core.annotation.Singleton
 internal class AndroidNetworkMonitor(
     context: Context
 ) : NetworkMonitor {
+    /** The system service that knows the default network. */
     private val connectivityManager =
         context.applicationContext.getSystemService(ConnectivityManager::class.java)
 
     override val isOnline: StateFlow<Boolean>
         field = MutableStateFlow(readOnline())
 
-    private var started = false
+    /** Whether [callback] is registered now: registering twice or unregistering an unknown one throws. */
+    private var isStarted = false
 
+    /** Listens to the default network. */
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             isOnline.value = capabilities.hasInternet()
@@ -39,24 +42,28 @@ internal class AndroidNetworkMonitor(
 
     @Synchronized
     override fun start() {
-        if (started) return
-        // The state may be stale after a pause; the callback corrects it as soon as it is registered.
-        isOnline.value = readOnline()
-        started = runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }.isSuccess
+        if (!isStarted) {
+            // The state may be stale after a pause; the callback corrects it as soon as it is registered.
+            isOnline.value = readOnline()
+            isStarted = runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }.isSuccess
+        }
     }
 
     @Synchronized
     override fun stop() {
-        if (!started) return
-        started = false
-        runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+        if (isStarted) {
+            isStarted = false
+            runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+        }
     }
 
+    /** The state right now, for the moments when no callback has come; a refusal of the system counts as offline. */
     @SuppressLint("MissingPermission")
     private fun readOnline(): Boolean = runCatching {
         connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)?.hasInternet() == true
     }.getOrDefault(false)
 
+    /** Whether the network really reaches the internet, not only exists. */
     private fun NetworkCapabilities.hasInternet(): Boolean =
         hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)

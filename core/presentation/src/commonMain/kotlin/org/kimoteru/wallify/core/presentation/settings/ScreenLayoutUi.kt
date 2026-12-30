@@ -21,6 +21,8 @@ enum class ScreenLayoutUi(
     Expanded(ScreenLayout.Expanded, Res.string.settings_screen_layout_expanded, WindowType.Expanded)
 }
 
+/** The arrangement as the settings keep it, for saving a choice. */
 fun ScreenLayoutUi.toDomain(): ScreenLayout = domain
 
+/** The saved arrangement with its label, for the screen. */
 fun ScreenLayout.toPresentation(): ScreenLayoutUi = ScreenLayoutUi.entries.first { it.domain == this }

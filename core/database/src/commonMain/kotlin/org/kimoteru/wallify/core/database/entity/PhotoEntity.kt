@@ -44,6 +44,7 @@ data class PhotoEntity(
     val isDetailed: Boolean
 )
 
+/** The row that saves this photo; [isDetailed] as in [PhotoEntity]. */
 fun Photo.toEntity(isDetailed: Boolean): PhotoEntity = PhotoEntity(
     id = id,
     width = width,
@@ -74,6 +75,7 @@ fun Photo.toEntity(isDetailed: Boolean): PhotoEntity = PhotoEntity(
     isDetailed = isDetailed
 )
 
+/** The saved photo as the layers above read it. */
 fun PhotoEntity.toDomain(): Photo = Photo(
     id = id,
     width = width,

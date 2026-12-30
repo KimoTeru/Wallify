@@ -203,3 +203,5 @@ class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
 }
 
 class ShortLayoutTest : ScreenLayoutTest(TestWindow.Short)
+
+class TabletLandscapeLayoutTest : ScreenLayoutTest(TestWindow.TabletLandscape)

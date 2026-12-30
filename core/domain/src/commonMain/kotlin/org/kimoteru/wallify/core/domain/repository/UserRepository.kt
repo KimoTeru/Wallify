@@ -14,6 +14,7 @@ import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 
+/** The signed-in user and the profiles of others with their photos, collections and statistics. */
 interface UserRepository {
 
     /**
@@ -33,6 +34,7 @@ interface UserRepository {
     /** Loads the signed-in user again now (the user pressed "Try again"); does nothing while there is no failure. */
     fun retryCurrentUserLoad()
 
+    /** Forgets the signed-in user when the session is over. */
     fun clearCurrentUser()
 
     /** Needs the user token with the write scope. Publishes the changed user to [currentUser]. */
@@ -47,6 +49,7 @@ interface UserRepository {
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend if not fresh. */
     fun getUserFlow(username: String): Flow<Resource<User>>
 
+    /** Photos of the user's profile, page by page. */
     fun getUserPhotosFlow(
         username: String,
         order: UserPhotosOrder? = null,
@@ -60,6 +63,7 @@ interface UserRepository {
      */
     suspend fun invalidateUserPhotos(username: String)
 
+    /** Collections of the user, page by page. */
     fun getUserCollectionsFlow(username: String): Flow<PagingData<PhotoCollection>>
 
     /**

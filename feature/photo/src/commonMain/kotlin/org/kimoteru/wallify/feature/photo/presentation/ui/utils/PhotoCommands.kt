@@ -30,6 +30,7 @@ internal fun PhotoCommands(
     }
 }
 
+/** The zoom of [state] from the menu bar and the keys. */
 @Composable
 internal fun ZoomCommands(state: ZoomState) {
     val steps = rememberZoomSteps(state)

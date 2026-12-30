@@ -6,7 +6,10 @@ import kotlinx.coroutines.CancellationException
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseException
 
+/** Pages are counted from one. */
 const val FIRST_PAGE = 1
+
+/** The most the backend gives in one request, so the hourly limit is spent slowly. */
 const val DEFAULT_PAGE_SIZE = 30
 
 /**

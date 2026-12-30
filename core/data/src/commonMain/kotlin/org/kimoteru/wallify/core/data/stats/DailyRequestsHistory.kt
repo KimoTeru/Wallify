@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.data.stats
 import kotlin.time.Duration.Companion.days
 import org.kimoteru.wallify.core.model.stats.DailyRequests
 
+/** The length of a day, to count days from a moment. */
 private val MILLIS_PER_DAY = 1.days.inWholeMilliseconds
 
 /** Local day of [epochMillis] in days since 1970-01-01; [offsetMillis] is the offset of the local time from UTC. */

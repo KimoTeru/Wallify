@@ -5,7 +5,10 @@ import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.execSQL
 import org.kimoteru.wallify.core.database.AppDatabase
 
+/** Whether the file already holds the table where Room keeps the hash. */
 private const val HAS_HASH = "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'room_master_table'"
+
+/** The hash of the tables the file was made with. */
 private const val SAVED_HASH = "SELECT identity_hash FROM room_master_table WHERE id = 42"
 
 /**

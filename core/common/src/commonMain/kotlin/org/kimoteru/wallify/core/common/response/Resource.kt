@@ -9,13 +9,17 @@ import kotlinx.coroutines.flow.transform
 
 /** Loading state wrapper for UI: loading, data or error. */
 sealed interface Resource<out T> {
+    /** Nothing to show yet. */
     data object Loading : Resource<Nothing>
 
+    /** There is [data] to show. */
     data class Success<T>(val data: T) : Resource<T>
 
+    /** Nothing to show, [error] says why. */
     data class Error(val error: ResponseError) : Resource<Nothing>
 }
 
+/** The result of an operation as a state of a screen. */
 fun <T> Response<T>.asResource(): Resource<T> = when (this) {
     is Response.Success -> Resource.Success(data)
     is Response.Error -> Resource.Error(errorData)
@@ -34,5 +38,6 @@ fun <T> Flow<Resource<T>>.successData(): Flow<T> = transform { resource ->
     if (resource is Resource.Success) emit(resource.data)
 }
 
+/** A flow of results as states of a screen, with [Resource.Loading] before the first one. */
 fun <T> Flow<Response<T>>.asResourceFlow(): Flow<Resource<T>> = map { response -> response.asResource() }
     .onStart { emit(Resource.Loading) }

@@ -26,6 +26,9 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_close
 /**
  * Icons drawn in code as [ImageVector], so they need no resource files and work on every target.
  * Paths use a 24x24 viewport. The fill color is replaced by the tint of [AppIcon].
+ *
+ * A table: every entry is named after what it draws and has no comment of its own, and the file is past the limit of
+ * lines on purpose (code/quality.md § Size and complexity).
  */
 object AppIcons {
 
@@ -359,6 +362,7 @@ object AppIcons {
         }
     }.build()
 
+    /** An icon of one path on the grid of the set. */
     private inline fun icon(
         name: String,
         pathBuilder: PathBuilder.() -> Unit
@@ -404,6 +408,7 @@ fun AppIcon(
     )
 }
 
+/** The arrow back, named for a screen reader. */
 @Composable
 fun IconBack(
     modifier: Modifier = Modifier,
@@ -417,6 +422,7 @@ fun IconBack(
     )
 }
 
+/** The cross that closes, named for a screen reader. */
 @Composable
 fun IconClose(
     modifier: Modifier = Modifier,

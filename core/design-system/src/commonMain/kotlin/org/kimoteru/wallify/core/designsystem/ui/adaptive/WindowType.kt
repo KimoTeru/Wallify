@@ -29,8 +29,8 @@ enum class WindowType {
 val WindowType.navigationPadding: PaddingValues
     @Composable
     get() {
-        val appPadding = AppTheme.padding
         val appSize = AppTheme.size
+        val appPadding = AppTheme.padding
         // In landscape the camera sits on the start edge, where the status bar was in portrait.
         val safeStart = WindowInsets.safeDrawing
             .only(WindowInsetsSides.Start)
@@ -64,12 +64,19 @@ fun rememberWindowType(): WindowType {
     val override = LocalWindowTypeOverride.current
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
 
-    return override ?: when {
-        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> WindowType.Expanded
-        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> WindowType.Medium
-        else -> WindowType.Compact
-    }
+    return override ?: windowSizeClass.toWindowType()
 }
+
+/** The layout of a window of this size class, chosen by its width. */
+internal fun WindowSizeClass.toWindowType(): WindowType = when {
+    isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> WindowType.Expanded
+    isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> WindowType.Medium
+    else -> WindowType.Compact
+}
+
+/** Whether a window of this size class is wide enough for two columns of text. */
+internal val WindowSizeClass.hasRoomForTwoColumns: Boolean
+    get() = isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
 
 /**
  * The window has room for two columns of text beside the rail: a full desktop window, wider than the start of
@@ -78,8 +85,7 @@ fun rememberWindowType(): WindowType {
 @Composable
 fun rememberIsWideWindow(): Boolean {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    val isWide = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND)
-    return isWide && rememberWindowType() == WindowType.Expanded
+    return windowSizeClass.hasRoomForTwoColumns && rememberWindowType() == WindowType.Expanded
 }
 
 /**

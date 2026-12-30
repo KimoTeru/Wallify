@@ -32,8 +32,8 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoIma
 
 /**
  * What a photo that does not cover the screen goes on with: the colors of its edge, matte near the photo and even
- * further out. The photo itself melts into it with [melting]. The file is written in the same way, by the setter of
- * the platform.
+ * further out. The photo itself fades into it with [fadeIntoSurround]. The file is written in the same way, by the
+ * setter of the platform.
  */
 @Composable
 internal fun AroundPhoto(
@@ -46,7 +46,7 @@ internal fun AroundPhoto(
             ProgressiveAsyncImage(
                 modifier = Modifier
                     .fillMaxSize()
-                    .melting(layer, zoomState)
+                    .fadeIntoSurround(layer, zoomState)
                     .blur(maxWidth * layer.blurShare)
                     .drawnOut(layer, zoomState),
                 color = image.colorArgb?.let(::Color),
@@ -83,26 +83,30 @@ private fun Modifier.drawnOut(layer: WallpaperLayer, state: ZoomState): Modifier
     }
 }
 
+/** How much the part of the photo in this band is stretched to fill it. */
 private val PhotoBand.scale: Float
     get() = (to - from) / (photoTo - photoFrom)
 
+/** Where the stretched photo starts, so that its part falls into this band. */
 private val PhotoBand.shift: Float
     get() = from - photoFrom * scale
 
-/** The edges of [layer] of the framed photo melt away. Read while drawing: they follow the fingers. */
-internal fun Modifier.melting(layer: WallpaperLayer, state: ZoomState): Modifier = this
+/** The edges of [layer] of the framed photo fade out. Read while drawing: they follow the fingers. */
+internal fun Modifier.fadeIntoSurround(layer: WallpaperLayer, state: ZoomState): Modifier = this
     .graphicsLayer {
-        val isMelting = state.fades(layer, size).isNotEmpty()
-        compositingStrategy = if (isMelting) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        val isFading = state.fades(layer, size).isNotEmpty()
+        compositingStrategy = if (isFading) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }
     .drawWithContent {
         drawContent()
         state.fades(layer, size).forEach { fade -> drawRect(brush = fade.brush(size), blendMode = BlendMode.DstIn) }
     }
 
+/** The edges of [layer] that fade out in [place] with the photo framed as it is now. */
 private fun ZoomState.fades(layer: WallpaperLayer, place: Size): List<WallpaperFade> =
     if (place.isEmpty()) emptyList() else visiblePart().toCrop().fades(layer, place.width / place.height)
 
+/** The gradient that takes this edge away. */
 private fun WallpaperFade.brush(place: Size): Brush {
     val colors = WALLPAPER_FADE_CURVE.map { alpha -> Color.Black.withAlpha(alpha) }
 
@@ -113,4 +117,5 @@ private fun WallpaperFade.brush(place: Size): Brush {
     }
 }
 
+/** The visible part of a zoomed photo in the shape the wallpaper is set from. */
 internal fun Rect.toCrop() = WallpaperCrop(left = left, top = top, right = right, bottom = bottom)

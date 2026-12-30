@@ -13,12 +13,14 @@ data class StatisticsEntity(
     val views: StatSeries
 )
 
+/** The row that saves these statistics under [key]. */
 fun Statistics.toEntity(key: String): StatisticsEntity = StatisticsEntity(
     key = key,
     downloads = downloads,
     views = views
 )
 
+/** The saved statistics as the layers above read them. */
 fun StatisticsEntity.toDomain(): Statistics = Statistics(
     downloads = downloads,
     views = views

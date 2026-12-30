@@ -21,8 +21,8 @@ internal fun MainDock(
     selectedIndex: Int,
     onSelect: (Int) -> Unit
 ) {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
     GlassDock(
         modifier = modifier

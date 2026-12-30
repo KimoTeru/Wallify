@@ -11,6 +11,7 @@ import org.koin.core.annotation.Singleton
  */
 @Singleton
 class SessionExpiryCollectorImpl : SessionExpiryCollector {
+    /** Holds the last rejection until the data layer reads it. */
     private val queue = Channel<String>(Channel.CONFLATED)
 
     override val rejectedAuthorizations: Flow<String> = queue.receiveAsFlow()

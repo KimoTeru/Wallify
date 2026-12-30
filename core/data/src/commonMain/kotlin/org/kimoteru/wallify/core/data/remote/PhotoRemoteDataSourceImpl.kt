@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.photo.toFileUrl
 import org.koin.core.annotation.Singleton
 
+/** [PhotoRemoteDataSource] over `PhotosApi`: maps the answers to the models of the app. */
 @Singleton
 class PhotoRemoteDataSourceImpl(
     private val photosApi: PhotosApi

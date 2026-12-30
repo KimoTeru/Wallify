@@ -23,6 +23,7 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridLayout
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
 
+/** Key of the header in the grid, so it is not taken for a photo. */
 private const val HEADER_KEY = "header"
 
 /**
@@ -42,8 +43,8 @@ fun HeaderPhotoGrid(
     state: LazyStaggeredGridState,
     contentPadding: PaddingValues,
     refreshRetries: Set<Long>,
-    onRefreshError: (list: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRefreshRetried: (list: Long) -> Unit,
+    onRefreshError: (listKey: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
+    onRefreshRetried: (listKey: Long) -> Unit,
     onRefresh: () -> Unit = { paging?.refresh() },
     mode: PhotoGridMode = PhotoGridMode.Grid,
     isHeaderEdgeToEdge: Boolean = false,

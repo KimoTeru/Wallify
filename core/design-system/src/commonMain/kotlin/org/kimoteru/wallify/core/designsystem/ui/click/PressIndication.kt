@@ -44,17 +44,26 @@ internal data class PressIndication(
         PressIndicationNode(interactionSource, pressedScale, haptic)
 }
 
+/** Draws the press response of one element from its [interactionSource]. */
 private class PressIndicationNode(
     private val interactionSource: InteractionSource,
     private val pressedScale: Float,
     private val haptic: Haptic
 ) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
 
+    /** The scale of the content now. */
     private val scale = Animatable(1f)
+
+    /** The strength of the tint now. */
     private val tint = Animatable(0f)
 
+    /** Whether the pointer is over the element. */
     private var isHovered = false
+
+    /** Whether the element has the keyboard focus. */
     private var isFocused = false
+
+    /** The way into the pressed look, awaited before the way back. */
     private var pressJob: Job? = null
 
     override fun onAttach() {
@@ -90,13 +99,14 @@ private class PressIndicationNode(
         if (tint.value > 0f) drawRect(color = currentValueOf(LocalColors).text.title, alpha = tint.value)
     }
 
+    /** Goes into the pressed look. */
     private fun press() {
         val duration = currentValueOf(LocalDurationAnim).smallExtra / 2
         val pressedTint = currentValueOf(LocalAlphas).smallSpecial
 
         pressJob = coroutineScope.launch {
             launch { tint.animateTo(pressedTint, tween(duration)) }
-            if (currentValueOf(LocalMotion).presses) scale.animateTo(pressedScale, tween(duration))
+            if (currentValueOf(LocalMotion).isEnabledPresses) scale.animateTo(pressedScale, tween(duration))
         }
     }
 
@@ -112,6 +122,7 @@ private class PressIndicationNode(
         }
     }
 
+    /** Changes the tint after the pointer or the focus has come or gone. */
     private fun updateTint(isHovered: Boolean = this.isHovered, isFocused: Boolean = this.isFocused) {
         this.isHovered = isHovered
         this.isFocused = isFocused
@@ -121,6 +132,7 @@ private class PressIndicationNode(
         }
     }
 
+    /** The tint of an element that is not pressed. */
     private fun restTint(): Float {
         val alphas = currentValueOf(LocalAlphas)
 

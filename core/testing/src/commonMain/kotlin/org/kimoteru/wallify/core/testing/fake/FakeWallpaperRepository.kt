@@ -20,17 +20,22 @@ class FakeWallpaperRepository(
     override val change = MutableStateFlow<WallpaperChange?>(null)
     override val results = MutableSharedFlow<WallpaperResult>(extraBufferCapacity = 1)
 
+    /** Ids of the photos asked to become the wallpaper, in order. */
     val requested = mutableListOf<String>()
+
+    /** Where each of [requested] was to be put. */
     val placements = mutableListOf<WallpaperPlacement>()
+
+    /** How many times the page of the lock screen was opened. */
     var settingsOpened = 0
 
     /** Answer of the settings instead of a success. */
     var settingsFailure: ResponseError? = null
 
     /** Whether every photo has an even top. */
-    var calmTop = true
+    var isCalmTop = true
 
-    override suspend fun hasCalmTop(photo: Photo): Boolean = calmTop
+    override suspend fun hasCalmTop(photo: Photo): Boolean = isCalmTop
 
     override fun set(photo: Photo, placement: WallpaperPlacement) {
         requested += photo.id

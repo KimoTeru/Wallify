@@ -104,7 +104,7 @@ A broken dependency in a plugin breaks all modules at once: when you edit a plug
 
 - If a type from a dependency is visible in the public API of a module (parameter, return value, supertype), declare the
   dependency as `api`. Otherwise the consumer gets `Cannot access class …`.
-- This is done, for example, for coroutines in `core:common`, `core:common` in `core:domain`, `okio` in `core:storage`,
+- This is done, for example, for coroutines in `core:common`, `core:common` in `core:domain`, `okio` in `core:platform`,
   `androidx.datastore` in `core:datastore`, Room, `room-paging`, `paging-common` and `core:model` in `core:database`
   (`PagingSource` in the DAOs, models in entities and mappers), Ktor client, `core:common` and `core:model` in
   `core:network`, `paging-common` in `core:common`, `paging-compose` in `core:design-system`, `core:platform` in

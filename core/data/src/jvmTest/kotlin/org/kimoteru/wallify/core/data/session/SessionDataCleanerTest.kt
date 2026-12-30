@@ -26,8 +26,8 @@ import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
@@ -177,20 +177,22 @@ class SessionDataCleanerTest {
         changes: AccountChanges = AccountChanges(scope)
     ) = SessionDataCleaner(
         session = session,
-        databaseCleaner = CacheDatabaseCleaner(
-            listDao = cache.database.listDao(),
-            photoDao = cache.database.photoDao(),
-            userDao = cache.database.userDao(),
-            collectionDao = cache.database.collectionDao(),
-            topicDao = cache.database.topicDao(),
-            statsDao = cache.database.statsDao(),
-            time = cache.time
+        savedData = SavedUserData(
+            databaseCleaner = CacheDatabaseCleaner(
+                listDao = cache.database.listDao(),
+                photoDao = cache.database.photoDao(),
+                userDao = cache.database.userDao(),
+                collectionDao = cache.database.collectionDao(),
+                topicDao = cache.database.topicDao(),
+                statsDao = cache.database.statsDao(),
+                time = cache.time
+            ),
+            fileDownloader = fileDownloader,
+            downloadRepository = downloadRepository,
+            userRepository = userRepository,
+            requestStatsRepository = requestStatsRepository,
+            imageCacheManager = images
         ),
-        fileDownloader = fileDownloader,
-        downloadRepository = downloadRepository,
-        userRepository = userRepository,
-        requestStatsRepository = requestStatsRepository,
-        imageCacheManager = images,
         changes = changes,
         scope = scope
     )

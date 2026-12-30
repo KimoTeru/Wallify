@@ -139,8 +139,7 @@ directly.
 
    In a subscription and in an event handler call `updateXxx(…)` too: do not write `uiState.update` directly in
    `collect { … }`, in a `when` branch or in a lambda (`onRetry`). A change that is not a value but derived from the
-   current one (a counter, adding to a set) is a method with a meaningful name: `addListRetry()`,
-   `addPendingCollection(id)`.
+   current one (a counter, adding to a set) is a method with a meaningful name: `addPendingCollection(id)`.
 9. The base aliases (`BaseDefaultComponent`, `BaseLogic`, `BaseComponent`) fit when a graph or screen has no
    `ComponentEvent` and no state of its own; otherwise take `…Core` with explicit types (like `feature:root`).
 10. For a list with loading more `Logic` holds `Flow<PagingData<T>>.cachedForScreen(coroutineScope)`
@@ -212,8 +211,8 @@ retry happens only by the user's button.
    own list uses `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`). The effect holds no
    state of its own: the logic decides "is the failure shown" and "is the retry handled". The event carries only data,
    no lambdas: a lambda from Ui kept in the logic survives a screen rotation and holds old Compose objects. The logic
-   answers with `showListRefreshError(list, error, hasItems) { addListRetry(list) }` (`addListRetry` puts the list
-   into `listRetries` through `withListRetry`) and `removeListRetry(list)` on `ListRefreshRetried`: a list's failure
+   answers with `showListRefreshError(list, error, hasItems) { listRetries.add(list) }` and `listRetries.remove(list)`
+   on `ListRefreshRetried`, where `listRetries` is a `ListRetries(::withListRetry) { … }` of the logic: a list's failure
    is shown once, until the list reports that the failure is over (after a rotation the same failure arrives again;
    `null` without items is the start of a new composition, not the end of the failure), "Try again" adds the list to
    `listRetries`, and the failed list itself calls `retry()` and reports `ListRefreshRetried`

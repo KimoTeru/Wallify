@@ -25,6 +25,7 @@ data class RequestStats(
     val daily: List<DailyRequests> = emptyList()
 ) {
     companion object {
+        /** The counters before the first request and after a reset. */
         val Empty: RequestStats = RequestStats()
     }
 }

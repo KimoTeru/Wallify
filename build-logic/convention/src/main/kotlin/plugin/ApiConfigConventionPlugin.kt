@@ -36,24 +36,31 @@ class ApiConfigConventionPlugin : Plugin<Project> {
         }
     }
 
+    /** Stops the configuration with an explanation when a key is missing. */
     private fun checkRequiredKeys(vararg keys: Pair<String, String>) {
         val missing = keys.filter { (_, value) -> value.isBlank() }.map { (name, _) -> name }
-        if (missing.isEmpty()) return
+        if (missing.isNotEmpty()) throw GradleException(missingKeysMessage(missing))
+    }
+
+    /** Tells which keys are missing and where to put them. */
+    private fun missingKeysMessage(missing: List<String>): String {
         val example = missing.joinToString(separator = "\n") { "    $it=<your value>" }
-        throw GradleException(
-            """
+        return """
             |Missing required backend keys: ${missing.joinToString()}.
             |The app cannot reach the backend without them, so the project does not sync or build.
             |Add them to local.properties in the project root:
             |$example
             |or set environment variables with the same names, then sync again.
             |See docs/setup/config-and-secrets.md.
-            """.trimMargin()
-        )
+        """.trimMargin()
     }
 
+    /** The names the keys are looked for by. */
     private companion object {
+        /** The public key of the backend. */
         const val ACCESS_KEY_NAME = "API_ACCESS_KEY"
+
+        /** The secret key, needed to sign in. */
         const val SECRET_KEY_NAME = "API_SECRET_KEY"
     }
 }

@@ -117,7 +117,7 @@ The navigation adapts to the window: a floating dock on phones, a round button w
 - Android SDK with platform 37.1, also for Desktop builds. The IDE writes `sdk.dir` to `local.properties`; without
   an IDE, add `sdk.dir` yourself or set `ANDROID_HOME`.
 - Internet access for the first build.
-- Your own Unsplash application (access key and secret key).
+- Your own Unsplash application (access key and secret key). The [demo build](#demo-build) does without one.
 
 ### Java
 
@@ -167,7 +167,7 @@ For sign-in to work, add both redirect URIs to your application on unsplash.com,
 
 ```
 wallify://oauth/callback
-http://127.0.0.1:49721/oauth/callback
+http://127.0.0.1:38721/oauth/callback
 ```
 
 The first one is for Android, the second one for Desktop. Details:
@@ -185,6 +185,27 @@ Open the project in the IDE, let Gradle sync and start `androidApp` or `desktopA
 | Build a debug APK | `./gradlew :androidApp:assembleDebug` | `gradlew.bat :androidApp:assembleDebug` |
 | Run Desktop | `./gradlew :desktopApp:run` | `gradlew.bat :desktopApp:run` |
 | Desktop with hot reload | `./gradlew :desktopApp:hotRun --auto` | `gradlew.bat :desktopApp:hotRun --auto` |
+
+### Demo build
+
+The Android build `benchmark` shows the app with made-up data: it is already signed in, and it needs no Unsplash
+account. It installs next to the usual app. The build still wants both keys, so give it made-up ones; the other
+requirements stay. There is no ready APK to download.
+
+```bash
+# macOS, Linux
+API_ACCESS_KEY=demo API_SECRET_KEY=demo ./gradlew :androidApp:assembleBenchmark
+```
+
+```bat
+:: Windows (Command Prompt)
+set API_ACCESS_KEY=demo
+set API_SECRET_KEY=demo
+gradlew.bat :androidApp:assembleBenchmark
+```
+
+The APK is `androidApp/build/outputs/apk/benchmark/androidApp-benchmark.apk`. Keys in `local.properties` take
+precedence over these variables and get into the APK: before you hand it to someone, remove them from the file.
 
 ### Test and release
 
@@ -243,12 +264,11 @@ Wallify/
 ├── core/
 │   ├── common/          # Response, AppDispatchers, pagination, utilities
 │   ├── model/           # Pure @Serializable models
-│   ├── domain/          # Use cases, repository interfaces
+│   ├── domain/          # Repository interfaces
 │   ├── data/            # Repository implementations, session, file downloader
 │   ├── network/         # Ktor client, API classes, network monitor
 │   ├── database/        # Room
 │   ├── datastore/       # DataStore
-│   ├── storage/         # Directory for downloaded files
 │   ├── platform/        # expect/actual platform services
 │   ├── presentation/    # Base screen classes, shared UI blocks with logic
 │   ├── design-system/   # Theme, tokens, UI components
@@ -275,7 +295,7 @@ Wallify/
 An arrow points from a module to what it depends on. Screens never reach the network, the database or the storage:
 they see only the interfaces of `core:domain`, and `core:data` implements them.
 
-<img src="docs/images/architecture.svg" alt="Module graph: Apps depend on Features and core:data; Features on core:presentation and core:domain; core:presentation on core:design-system; core:data on core:domain, core:network, core:database, core:datastore and core:storage; core:domain, core:network and core:database on core:model." width="100%">
+<img src="docs/images/architecture.svg" alt="Module graph: Apps depend on Features and core:data; Features on core:presentation and core:domain; core:presentation on core:design-system; core:data on core:domain, core:network, core:database and core:datastore; core:domain, core:network and core:database on core:model." width="100%">
 
 The full graph and its rules are in [`docs/architecture/overview.md`](docs/architecture/overview.md).
 

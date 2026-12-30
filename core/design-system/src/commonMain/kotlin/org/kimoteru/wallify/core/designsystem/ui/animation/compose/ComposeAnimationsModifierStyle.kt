@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+/** A background that changes its color smoothly and fades away without [visible]. */
 @Composable
 fun Modifier.animatedBackground(
     color: Color,
@@ -35,6 +36,7 @@ fun Modifier.animatedBackground(
     return this.background(animatedColor)
 }
 
+/** Fades the element to [alpha] when [visible] and away when not. */
 @Composable
 fun Modifier.animatedAlpha(
     alpha: Float,
@@ -51,6 +53,7 @@ fun Modifier.animatedAlpha(
     return this.alpha(animatedAlpha)
 }
 
+/** Fades the element fully in and out. */
 @Composable
 fun Modifier.animatedAlpha(
     visible: Boolean = true,
@@ -68,6 +71,7 @@ fun Modifier.animatedAlpha(
     return this.alpha(animatedAlpha)
 }
 
+/** A padding by axes that changes smoothly. */
 @Composable
 fun Modifier.animatedPadding(
     horizontal: Dp = 0.dp,
@@ -90,6 +94,7 @@ fun Modifier.animatedPadding(
     return this.padding(horizontal = animatedHorizontal, vertical = animatedVertical)
 }
 
+/** [PaddingValues] that change smoothly. */
 @Composable
 fun Modifier.animatedPadding(
     paddingValues: PaddingValues = PaddingValues(),
@@ -108,6 +113,7 @@ fun Modifier.animatedPadding(
     )
 }
 
+/** A padding by sides that changes smoothly. */
 @Composable
 fun Modifier.animatedPadding(
     start: Dp = 0.dp,
@@ -146,6 +152,7 @@ fun Modifier.animatedPadding(
     )
 }
 
+/** A border whose width and color change smoothly. */
 @Composable
 fun Modifier.animatedBorder(
     width: Dp,

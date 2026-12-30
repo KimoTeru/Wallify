@@ -8,6 +8,7 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 /** Puts a picture on the desktop (every screen of a computer) or on the home and the lock screen of a phone. */
 interface WallpaperSetter {
 
+    /** What this system allows with the lock screen. */
     val lockScreen: LockScreenWallpaper
 
     /** Width / height of the screen the picture will fill. */

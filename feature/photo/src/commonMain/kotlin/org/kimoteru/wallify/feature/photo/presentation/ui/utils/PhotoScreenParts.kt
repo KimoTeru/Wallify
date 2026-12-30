@@ -102,12 +102,12 @@ internal fun PhotoOverlays(
         }
     }
 
-    uiState.editForm?.let { form ->
+    uiState.edit.form?.let { form ->
         ScreenOverlay {
             PhotoEditOverlay(
                 isSheet = windowType == WindowType.Compact,
                 form = form,
-                isSaving = uiState.isSaving,
+                isSaving = uiState.edit.isSaving,
                 obtainEvent = obtainEvent
             )
         }

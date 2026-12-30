@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+/** A line that separates what is above from what is below. */
 @Composable
 fun DefaultHorizontalDivider(
     modifier: Modifier = Modifier,
@@ -24,6 +25,7 @@ fun DefaultHorizontalDivider(
     )
 }
 
+/** A line that separates neighbors in a row. */
 @Composable
 fun DefaultVerticalDivider(
     modifier: Modifier = Modifier,
@@ -37,6 +39,7 @@ fun DefaultVerticalDivider(
     )
 }
 
+/** A dashed horizontal line over the whole width. */
 @Composable
 fun DashedHorizontalDivider(
     modifier: Modifier = Modifier,

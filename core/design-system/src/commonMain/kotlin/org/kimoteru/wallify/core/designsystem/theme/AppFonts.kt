@@ -14,6 +14,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.plus_jakarta_sans
 import org.kimoteru.wallify.core.resources.generated.resources.plus_jakarta_sans_regular
 import org.kimoteru.wallify.core.resources.generated.resources.plus_jakarta_sans_semibold
 
+/** The weights of `TextStyles`, one font file for each. */
 private val AppFontWeights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
 
 /** Plus Jakarta Sans in the four weights the typography uses. Loads from `core:resources`. */

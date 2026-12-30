@@ -11,6 +11,7 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircu
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
+/** A spinner over the whole screen while the screen may not be used. */
 @Composable
 fun DefaultFullScreenLoader(
     modifier: Modifier = Modifier,

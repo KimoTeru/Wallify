@@ -1,8 +1,18 @@
 package org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -12,18 +22,29 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
+/** How many blades the shutter has. */
 private const val BLADES = 6
 
 /** Turn after which the shutter looks the same, so a loop of the rotation has no seam. */
 internal const val SHUTTER_SYMMETRY_DEGREES = 360f / BLADES
 
+/** Turn of the shutter over a pull to the threshold: two of its blades. */
+private const val PULL_ROTATION = SHUTTER_SYMMETRY_DEGREES * 2
+
+/** The shutter "clicks" to this size at the point where letting go asks for a refresh. */
+private const val ARMED_SCALE = 1.2f
+
+/** The radius of the hole of a closed shutter, as a share of the whole. */
 private const val CLOSED_RADIUS = 0.12f
+
+/** The radius of the hole of an open shutter. */
 private const val OPEN_RADIUS = 0.72f
 
 /**
@@ -37,9 +58,9 @@ internal fun Shutter(
     openness: () -> Float,
     rotationDegrees: () -> Float
 ) {
+    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
-    val appSize = AppTheme.size
 
     val color = appColor.basic.primary
     val strokeWidth = appSize.progressIndicator.strokeWidthSmall
@@ -66,6 +87,51 @@ internal fun Shutter(
             }
     )
 }
+
+/** The blades of an indicator: led by [fraction] while pulled, turning on their own while [isRunning]. */
+@Composable
+internal fun MovingShutter(
+    fraction: () -> Float,
+    isArmed: Boolean,
+    isRunning: Boolean
+) {
+    val appDuration = AppTheme.durationAnim
+
+    // A running transition redraws every frame, so it exists only while something loads.
+    val loop = if (isRunning) rememberShutterLoop(appDuration.largeExtra) else null
+    val scale = animateFloatAsState(
+        targetValue = if (isArmed) ARMED_SCALE else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "shutterClick"
+    )
+
+    Shutter(
+        modifier = Modifier.graphicsLayer {
+            val shown = fraction().coerceIn(0f, 1f)
+            alpha = shown
+            scaleX = scale.value * shown
+            scaleY = scale.value * shown
+        },
+        openness = { loop?.let { breath(it.value) } ?: fraction() },
+        rotationDegrees = { loop?.let { it.value * SHUTTER_SYMMETRY_DEGREES * 2 } ?: (fraction() * PULL_ROTATION) }
+    )
+}
+
+/** Open at both ends of the loop, where the pull has left the blades, and almost closed in the middle. */
+private fun breath(progress: Float): Float = (0.55f + 0.45f * cos(2 * PI * progress)).toFloat()
+
+/** The progress of the endless motion of a running shutter, from 0 to 1 every [durationMillis]. */
+@Composable
+private fun rememberShutterLoop(durationMillis: Int): State<Float> =
+    rememberInfiniteTransition(label = "shutterLoop").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = durationMillis, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shutterLoopProgress"
+    )
 
 /**
  * [blades] is the disc without the hexagonal hole; [edges] are the sides of the hole, each drawn on past its corner to

@@ -9,6 +9,7 @@ import org.kimoteru.wallify.core.common.response.Response
  */
 interface AuthRepository {
 
+    /** Follows the saved token, so screens change at once on sign-in and sign-out. */
     val isSignedIn: Flow<Boolean>
 
     /**
@@ -22,5 +23,6 @@ interface AuthRepository {
      */
     suspend fun signIn(): Response<Boolean>
 
+    /** Ends the session of the user on this device; the app goes on as an anonymous client. */
     suspend fun signOut()
 }

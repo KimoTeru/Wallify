@@ -49,6 +49,9 @@ import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract.UiEvent as FormEvent
+import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract.UiEvent as SetupEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
 import org.kimoteru.wallify.feature.random.presentation.components.RandomComponent
@@ -301,7 +304,7 @@ class BrowseScreensTest {
         control("Both").assertIsSelected()
         press("Lock screen")
 
-        events.assertNext(PhotoContract.UiEvent.ChooseWallpaperTarget(PhotoContract.WallpaperTargetUi.Lock))
+        events.assertNext(wallpaperEvent(SetupEvent.UpdateTarget(PhotoContract.WallpaperTargetUi.Lock)))
     }
 
     /** The photo is three times wider than the screen. It is dragged to its left edge and stops there. */
@@ -321,7 +324,8 @@ class BrowseScreensTest {
             var target by remember { mutableStateOf(PhotoContract.WallpaperTargetUi.Both) }
             val state = wallpaperState(LockScreenWallpaper.Own)
             Photo(state.copy(wallpaper = state.wallpaper?.copy(target = target))) { event ->
-                if (event is PhotoContract.UiEvent.ChooseWallpaperTarget) target = event.target
+                val setup = (event as? PhotoContract.UiEvent.Wallpaper)?.event
+                if (setup is SetupEvent.UpdateTarget) target = setup.target
             }
         }
     ) {
@@ -338,17 +342,20 @@ class BrowseScreensTest {
             var isSame by remember { mutableStateOf(true) }
             val state = wallpaperState(LockScreenWallpaper.Own)
             Photo(state.copy(wallpaper = state.wallpaper?.copy(hasSameFrame = isSame))) { event ->
-                if (event is PhotoContract.UiEvent.ChangeSameFrame) isSame = event.isSame
+                val setup = (event as? PhotoContract.UiEvent.Wallpaper)?.event
+                if (setup is SetupEvent.UpdateIsSameFrame) isSame = setup.isSame
             }
         }
     ) {
         press("Same framing for both")
-        events.assertNext(PhotoContract.UiEvent.ChangeSameFrame(isSame = false))
+        events.assertNext(wallpaperEvent(SetupEvent.UpdateIsSameFrame(isSame = false)))
 
         dragPhotoToItsLeftEdge()
         press("Set")
         assertCropOfTheWallpaper(left = 0f, right = 1 / 3f, homeLeft = 1 / 3f, homeRight = 2 / 3f)
     }
+
+    private fun wallpaperEvent(event: SetupEvent) = PhotoContract.UiEvent.Wallpaper(event)
 
     private fun SkikoComposeUiTest.dragPhotoToItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
         onRoot().performTouchInput { swipe(start = Offset(40f, 330f), end = Offset(180f, 330f)) }
@@ -366,7 +373,7 @@ class BrowseScreensTest {
         val lock = crops.getValue(WallpaperScreen.Lock)
         val home = crops.getValue(WallpaperScreen.Home)
 
-        assertEquals(PhotoContract.UiEvent.HideWallpaper, hide)
+        assertEquals<Any>(wallpaperEvent(SetupEvent.Hide), hide)
         listOf(left to lock.left, right to lock.right, homeLeft to home.left, homeRight to home.right)
             .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
     }
@@ -377,15 +384,16 @@ class BrowseScreensTest {
         height = 1400f,
         screen = {
             var form by remember { mutableStateOf(PhotoContract.EditForm.of(photo())) }
-            Photo(PhotoState.copy(editForm = form)) { event ->
-                if (event is PhotoContract.UiEvent.ChangeEditField) form = form.with(event.field, event.value)
+            Photo(PhotoState.copy(edit = PhotoEditContract.UiState(form = form))) { event ->
+                val typed = (event as? PhotoContract.UiEvent.Edit)?.event
+                if (typed is FormEvent.UpdateField) form = form.with(typed.field, typed.value)
             }
         }
     ) {
         PhotoContract.EditField.entries.forEachIndexed { index, field ->
             onAllNodes(hasSetTextAction())[index].performTextReplacement("$index")
             waitForIdle()
-            events.assertNext(PhotoContract.UiEvent.ChangeEditField(field, "$index"))
+            events.assertNext(PhotoContract.UiEvent.Edit(FormEvent.UpdateField(field, "$index")))
         }
         listOf("Camera brand", "Camera model").forEach { onNodeWithText(it).assertIsDisplayed() }
 
@@ -393,7 +401,7 @@ class BrowseScreensTest {
         events.assertNext(PhotoContract.UiEvent.SaveEdit)
 
         press("Close")
-        events.assertNext(PhotoContract.UiEvent.HideEdit)
+        events.assertNext(PhotoContract.UiEvent.Edit(FormEvent.Hide))
     }
 
     @Test

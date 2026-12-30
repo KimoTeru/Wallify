@@ -52,9 +52,14 @@ interface DownloadRepository {
     suspend fun reveal(id: String): Response<Unit>
 }
 
+/** How one download ended, to tell the user once. */
 sealed interface DownloadResult {
+    /** The download that has ended. */
     val download: PhotoDownload
 
+    /** The file is on the device. */
     data class Saved(override val download: PhotoDownload) : DownloadResult
+
+    /** The file could not be saved, [error] says why. */
     data class Failed(override val download: PhotoDownload, val error: ResponseError) : DownloadResult
 }

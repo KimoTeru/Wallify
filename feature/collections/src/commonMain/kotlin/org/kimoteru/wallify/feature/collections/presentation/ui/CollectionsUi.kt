@@ -10,59 +10,60 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
-import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
-import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.photo.PagingPhotoGrid
-import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.presentation.base.BaseContract
-import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
-import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.collection_new
-import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
-import org.kimoteru.wallify.core.resources.generated.resources.profile_collections_empty
 import org.kimoteru.wallify.feature.collections.presentation.components.CollectionsComponent
-import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiState
-import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionFormOverlay
+import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionsBar
+import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionsGrid
+import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionButton
+import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionOverlay
 
+/** State and events of the screen of the collections. */
 object CollectionsContract {
+    /** What the screen of the collections shows. */
     @Immutable
     data class UiState(
         /** The form of a new collection while it is open, `null` while it is closed. */
         val form: CollectionForm? = null,
+        /** The creation is on its way. */
         val isSaving: Boolean = false,
+        /** The picture quality of the cards. */
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState
 
+    /** What the user does on the screen of the collections. */
     sealed interface UiEvent : BaseContract.UiEvent {
+        /** A tap on a card. */
         data class OpenCollection(val collectionId: String) : UiEvent
+
+        /** Opens the form of a new collection. */
         data object ShowForm : UiEvent
+
+        /** Closes the form without creating anything. */
         data object HideForm : UiEvent
-        data class ChangeForm(val change: CollectionForm.Change) : UiEvent
+
+        /** A change of one field of the form. */
+        data class UpdateForm(val change: CollectionForm.Change) : UiEvent
+
+        /** Creates the collection of the form. */
         data object SaveForm : UiEvent
 
         /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
         /** The failed list repeated itself after "Try again". */
-        data class ListRefreshRetried(val list: Long) : UiEvent
+        data class ListRefreshRetried(val listKey: Long) : UiEvent
     }
 }
 
@@ -82,78 +83,39 @@ fun PreviewCollectionsUi() {
     }
 }
 
+/** The collections of the photo service as a grid, with the button of a new one. */
 @Composable
 fun CollectionsUi(
     modifier: Modifier = Modifier,
     component: CollectionsComponent
 ) {
-    val appTypography = AppTheme.typography
-
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val collections = component.collections.collectAsLazyPagingItems()
     val screenPadding = rememberScreenPadding()
-    val isShortWindow = rememberIsShortWindow()
-    val isSheet = rememberWindowType() == WindowType.Compact
     val gridState = rememberPhotoGridState()
 
     FloatingBarScreen(
         modifier = modifier,
         scrolledPx = { gridState.scrolledPx() },
         isBarPinned = false,
-        bar = {
-            DefaultTopBar(
-                title = stringResource(Res.string.nav_collections),
-                titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
-                titleMaxLines = 1,
-                paddingValues = screenPadding.startHeader
-            )
-        },
-        action = {
-            GlassActionButton(
-                icon = AppIcons.Add,
-                contentDescription = stringResource(Res.string.collection_new),
-                onClick = { obtainEvent(UiEvent.ShowForm) }
-            )
-        }
+        bar = { CollectionsBar(screenPadding) },
+        action = { NewCollectionButton(obtainEvent) }
     ) { topPadding ->
-        PagingPhotoGrid(
+        CollectionsGrid(
             modifier = Modifier.fillMaxSize(),
-            paging = collections,
-            itemKey = { card -> card.id },
-            emptyText = stringResource(Res.string.profile_collections_empty),
-            refreshRetries = uiState.listRetries,
-            onRefreshError = { list, error, hasItems ->
-                obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
-            },
-            onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
-            mode = PhotoGridMode.Grid,
+            uiState = uiState,
+            collections = collections,
             state = gridState,
             contentPadding = PaddingValues(
                 start = screenPadding.start,
                 top = topPadding,
                 end = screenPadding.end,
                 bottom = screenPadding.bottomUnderAction
-            )
-        ) { card ->
-            CollectionCard(
-                card = card,
-                onClick = { obtainEvent(UiEvent.OpenCollection(card.id)) }
-            )
-        }
+            ),
+            obtainEvent = obtainEvent
+        )
     }
 
-    uiState.form?.let { form ->
-        ScreenOverlay {
-            CollectionFormOverlay(
-                isSheet = isSheet,
-                title = stringResource(Res.string.collection_new),
-                form = form,
-                isSaving = uiState.isSaving,
-                onChange = { change -> obtainEvent(UiEvent.ChangeForm(change)) },
-                onSave = { obtainEvent(UiEvent.SaveForm) },
-                onDismiss = { obtainEvent(UiEvent.HideForm) }
-            )
-        }
-    }
+    NewCollectionOverlay(uiState = uiState, obtainEvent = obtainEvent)
 }

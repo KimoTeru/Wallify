@@ -1,5 +1,6 @@
 package org.kimoteru.wallify.core.platform.managers.clipboard
 
+/** The clipboard of the system, for the "copy" presses of the screens. */
 interface ClipboardManager {
     /**
      * Copies [text] to the system clipboard.

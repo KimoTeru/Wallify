@@ -50,6 +50,10 @@ enum class LockScreenWallpaper {
 /** The steps the user sees: only the download has a length that can be told. */
 sealed interface WallpaperStage {
 
+    /** The wallpaper is still being set: the same photo is not asked for again. */
+    val isRunning: Boolean
+        get() = this != Done
+
     /** The backend is asked for the original. */
     data object Preparing : WallpaperStage
 
@@ -59,5 +63,6 @@ sealed interface WallpaperStage {
     /** The system takes the picture. */
     data object Applying : WallpaperStage
 
+    /** The wallpaper is set. */
     data object Done : WallpaperStage
 }

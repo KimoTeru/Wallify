@@ -10,7 +10,9 @@ import org.koin.core.annotation.Singleton
 internal class JvmAppBuild : AppBuild {
     override val isDebug: Boolean = System.getProperty(DEBUG_PROPERTY).toBoolean()
 
+    /** How a debug build is told apart. */
     private companion object {
+        /** System property of the JVM that a run of a developer sets to `true`. */
         const val DEBUG_PROPERTY = "wallify.debug"
     }
 }

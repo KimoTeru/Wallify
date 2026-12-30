@@ -7,8 +7,10 @@ import kotlinx.coroutines.flow.Flow
  * queues the record; the data layer reads [records] and counts them. Records wait in the queue until they are read.
  */
 interface RequestStatsCollector {
+    /** The answered requests, each one once. */
     val records: Flow<RequestRecord>
 
+    /** Queues one answered request; safe to call from the thread of the request. */
     fun onRequest(record: RequestRecord)
 }
 

@@ -28,6 +28,7 @@ data class UserCardUi(
     val totalPhotos: Int
 )
 
+/** The card of the user for a list. */
 fun User.toCardUi(): UserCardUi = UserCardUi(
     username = username,
     avatar = toAvatarUi(imageUrl = profileImage?.medium),
@@ -42,10 +43,8 @@ fun UserCard(
     card: UserCardUi,
     onClick: () -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
+    val appPadding = AppTheme.padding
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
@@ -61,31 +60,46 @@ fun UserCard(
                 size = appSize.avatar.large
             )
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = card.avatar.name,
-                    style = appTypography.h6.semiBold,
-                    color = appColor.text.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = card.subtitle,
-                    style = appTypography.h7.medium,
-                    color = appColor.text.subtitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
-                    style = appTypography.h7.medium,
-                    color = appColor.text.subtitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            UserCardText(
+                modifier = Modifier.weight(1f),
+                card = card
+            )
         }
+    }
+}
+
+/** The name of the user with the line under it and the number of photos, each on one line. */
+@Composable
+private fun UserCardText(
+    modifier: Modifier = Modifier,
+    card: UserCardUi
+) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
+    Column(modifier = modifier) {
+        Text(
+            text = card.avatar.name,
+            style = appTypography.h6.semiBold,
+            color = appColor.text.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = card.subtitle,
+            style = appTypography.h7.medium,
+            color = appColor.text.subtitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
+            style = appTypography.h7.medium,
+            color = appColor.text.subtitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

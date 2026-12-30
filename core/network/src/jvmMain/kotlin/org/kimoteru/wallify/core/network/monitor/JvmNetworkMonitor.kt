@@ -9,6 +9,7 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.network.config.API_BASE_URL
 import org.koin.core.annotation.Singleton
 
+/** The port the check connects to, the one the API itself is reached on. */
 private const val HTTPS_PORT = 443
 
 /**
@@ -21,6 +22,7 @@ private const val HTTPS_PORT = 443
 internal class JvmNetworkMonitor(
     appDispatchers: AppDispatchers
 ) : NetworkMonitor {
+    /** The repeated check of the API host. */
     private val poll = ReachabilityPoll(CoroutineScope(SupervisorJob() + appDispatchers.io)) {
         isReachable(InetSocketAddress(URI(API_BASE_URL).host, HTTPS_PORT))
     }

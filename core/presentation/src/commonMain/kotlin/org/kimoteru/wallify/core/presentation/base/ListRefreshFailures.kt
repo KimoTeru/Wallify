@@ -8,20 +8,20 @@ import org.kimoteru.wallify.core.common.response.ResponseError
  */
 internal class ListRefreshFailures {
 
+    /** The lists whose failure is shown and not over yet. */
     private val failed = mutableSetOf<Long>()
 
     /**
-     * Takes the state of the list [list] and tells whether its failure is to be shown now. A list without items is a
+     * Takes the state of the list [listKey] and tells whether its failure is to be shown now. A list without items is a
      * recreated composition that has not loaded yet: its `null` [error] is not the end of the failure.
      */
-    fun report(list: Long, error: ResponseError?, hasItems: Boolean): Boolean {
-        if (error == null) {
-            if (hasItems) failed.remove(list)
-            return false
-        }
-        return failed.add(list)
+    fun report(listKey: Long, error: ResponseError?, hasItems: Boolean): Boolean {
+        val isOver = error == null && hasItems
+        if (isOver) failed.remove(listKey)
+
+        return error != null && failed.add(listKey)
     }
 
-    /** [retries] with [list] added, if it is a failed one. */
-    fun addRetry(retries: Set<Long>, list: Long): Set<Long> = if (list in failed) retries + list else retries
+    /** [retries] with [listKey] added, if it is a failed one. */
+    fun addRetry(retries: Set<Long>, listKey: Long): Set<Long> = if (listKey in failed) retries + listKey else retries
 }

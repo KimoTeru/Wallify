@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.avatar.UserAvatar
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.photo.LocalPhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCard
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
@@ -23,7 +24,7 @@ fun PhotoCard(
     val flightStart = rememberPhotoFlightStart(card)
 
     PhotoCard(
-        modifier = modifier.then(flightStart.modifier),
+        modifier = modifier.applyIfNotNull { flightStart.modifier },
         imageUrl = card.imageUrl,
         lowImageUrl = card.lowImageUrl,
         aspectRatio = card.aspectRatio,

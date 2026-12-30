@@ -9,10 +9,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.arkivanov.decompose.extensions.compose.stack.animation.StackAnimator
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
-import org.kimoteru.wallify.core.presentation.photo.aroundCardFlight
+import org.kimoteru.wallify.core.presentation.photo.growListAroundCard
 
 /** Share of the width a screen moves by: a hint of the direction, not a slide over the whole window. */
 private const val FRONT_SHIFT = 0.12f
+
+/** Share of the width the screen behind moves by: less than the one in front, so it seems farther. */
 private const val BACK_SHIFT = 0.04f
 
 /**
@@ -31,7 +33,7 @@ internal fun screenTransition(durationMillis: Int, flight: PhotoFlight?): StackA
     )
 ) { factor, _, content ->
     val progress = rememberUpdatedState(-factor)
-    val listModifier = remember(flight) { flight?.let { Modifier.aroundCardFlight(it, progress) } }
+    val listModifier = remember(flight) { flight?.let { Modifier.growListAroundCard(it, progress) } }
 
     content(listModifier ?: Modifier.screenShift(factor))
 }

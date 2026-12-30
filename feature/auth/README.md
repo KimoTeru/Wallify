@@ -31,10 +31,12 @@ flowchart LR
 ```mermaid
 flowchart TB
     rootUi["RootGraphUi"] --> ui["AuthUi"]
-    ui -- "SignIn, CancelSignIn" --> component["DefaultAuthComponent"]
+    ui -- "SignIn, CancelSignIn" --> component["AuthDefaultComponent"]
     component --> logic["AuthLogic"]
     logic -- "isSigningIn" --> ui
-    logic -- "signIn" --> repository["AuthRepository"]
+    logic -- "signIn" --> screenRepository["AuthScreenRepository"]
+    screenImpl["AuthScreenRepositoryImpl"] -. implements .-> screenRepository
+    screenImpl --> repository["AuthRepository"]
     impl["AuthRepositoryImpl"] -. implements .-> repository
     impl -- "opens the sign-in page" --> browser["AuthBrowser"]
     impl -- "code to token" --> remote["AuthRemoteDataSource"]
@@ -44,7 +46,7 @@ flowchart TB
     classDef data fill:#3a1a30,stroke:#ff6b9d,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     classDef base fill:#1f2328,stroke:#8b949e,color:#fff
-    class ui,component,logic self
+    class ui,component,logic,screenRepository,screenImpl self
     class rootUi ui
     class impl,remote data
     class repository,session domain

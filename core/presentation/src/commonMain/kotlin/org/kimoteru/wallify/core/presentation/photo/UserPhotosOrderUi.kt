@@ -21,6 +21,8 @@ enum class UserPhotosOrderUi(
     Oldest(UserPhotosOrder.Oldest, Res.string.order_oldest)
 }
 
+/** The order as a request takes it. */
 fun UserPhotosOrderUi.toDomain(): UserPhotosOrder = domain
 
+/** The order with its label, for the screen. */
 fun UserPhotosOrder.toPresentation(): UserPhotosOrderUi = UserPhotosOrderUi.entries.first { it.domain == this }

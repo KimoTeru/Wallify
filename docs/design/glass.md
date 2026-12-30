@@ -190,7 +190,7 @@ class is in `Build.VERSION`, and most fast phones are not listed in it even with
 The user's choice (`GraphicsMode`) is more important than the device. `Logic` computes the level
 (`UserSettings.drawnTier`), the design system receives a ready `GlassLook` and `AppMotion`: do not write `if` by level
 in screens. A new expensive effect checks `GlassMaterial.Plain` or `AppMotion` and turns itself off there (reference:
-`Modifier.softened`).
+`Modifier.blurContent`).
 
 An example of a screen sheet:
 

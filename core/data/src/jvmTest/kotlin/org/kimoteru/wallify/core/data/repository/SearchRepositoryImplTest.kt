@@ -35,9 +35,7 @@ class SearchRepositoryImplTest {
         collectionDao = cache.database.collectionDao(),
         userDao = cache.database.userDao(),
         userSettingsRepository = settings,
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        dispatchers = FakeAppDispatchers(dispatcher)
+        cache = cache.backend(FakeAppDispatchers(dispatcher))
     )
 
     @AfterTest

@@ -49,44 +49,56 @@ class UsersApi(
         }
     }
 
+    /** The public profile of a user. */
     suspend fun getUser(username: String): Response<UserResponse> {
         return executeRequest {
             client.get("users/$username")
         }
     }
 
-    /** Photos of the user. With [includeStatistics] every photo carries its statistics. */
+    /** One page of the photos that [query] names. With [statistics] every photo carries its statistics. */
     suspend fun getUserPhotos(
-        username: String,
+        query: UserPhotosQuery,
         page: Int,
         perPage: Int,
-        order: UserPhotosOrder?,
-        orientation: PhotoOrientation?,
-        includeStatistics: Boolean = false,
-        statisticsQuantity: Int? = null
+        statistics: UserPhotosStatistics? = null
     ): Response<List<PhotoResponse>> {
         return executeRequest {
-            client.get("users/$username/photos") {
+            client.get("users/${query.username}/photos") {
                 pagination(page, perPage)
-                parameter(QueryParam.ORDER_BY, order?.toQuery())
-                parameter(QueryParam.ORIENTATION, orientation?.toQuery())
-                if (includeStatistics) {
+                parameter(QueryParam.ORDER_BY, query.order?.toQuery())
+                parameter(QueryParam.ORIENTATION, query.orientation?.toQuery())
+                if (statistics != null) {
                     parameter(QueryParam.STATS, true)
-                    statisticsRange(statisticsQuantity)
+                    statisticsRange(statistics.quantity)
                 }
             }
         }
     }
 
+    /** One page of the collections of a user. */
     suspend fun getUserCollections(username: String, page: Int, perPage: Int): Response<List<CollectionResponse>> {
         return executeRequest {
             client.get("users/$username/collections") { pagination(page, perPage) }
         }
     }
 
+    /** Downloads and views of the user's photos for the last [quantity] days. */
     suspend fun getUserStatistics(username: String, quantity: Int?): Response<UserStatisticsResponse> {
         return executeRequest {
             client.get("users/$username/statistics") { statisticsRange(quantity) }
         }
     }
 }
+
+/** Which photos of a user are asked for: whose they are, in what order and of what orientation. */
+data class UserPhotosQuery(
+    val username: String,
+    val order: UserPhotosOrder? = null,
+    val orientation: PhotoOrientation? = null
+)
+
+/** Asks for the statistics of every photo for the last [quantity] days; `null` leaves the range of the backend. */
+data class UserPhotosStatistics(
+    val quantity: Int? = null
+)

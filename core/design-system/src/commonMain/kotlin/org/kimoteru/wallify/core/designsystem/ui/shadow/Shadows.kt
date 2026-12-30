@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** A shadow of one [color], both the ambient and the spot one. */
 @Stable
 fun Modifier.shadowPlus(
     color: Color,

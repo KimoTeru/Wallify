@@ -7,17 +7,22 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.database.entity.CollectionEntity
 
+/** The saved collections; their order in a list is kept by [ListDao]. */
 @Dao
 interface CollectionDao {
+    /** Saves one collection over its old row. */
     @Upsert
     suspend fun upsert(collection: CollectionEntity)
 
+    /** Saves the collections of a list over their old rows. */
     @Upsert
     suspend fun upsertAll(collections: List<CollectionEntity>)
 
+    /** The collection for its screen, emitted again on every change; `null` while it is not saved. */
     @Query("SELECT * FROM `collection` WHERE id = :id")
     fun observe(id: String): Flow<CollectionEntity?>
 
+    /** The saved rows of [ids], to compare a new answer with them. */
     @Query("SELECT * FROM `collection` WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<CollectionEntity>
 
@@ -38,6 +43,7 @@ interface CollectionDao {
     )
     fun pagingSource(listKey: String): PagingSource<Int, CollectionEntity>
 
+    /** Removes a collection the user has deleted. */
     @Query("DELETE FROM `collection` WHERE id = :id")
     suspend fun delete(id: String)
 
@@ -45,6 +51,7 @@ interface CollectionDao {
     @Query("DELETE FROM `collection` WHERE id NOT IN (SELECT itemId FROM list_entry)")
     suspend fun deleteUnlisted()
 
+    /** Empties the table when the session ends. */
     @Query("DELETE FROM `collection`")
     suspend fun deleteAll()
 }

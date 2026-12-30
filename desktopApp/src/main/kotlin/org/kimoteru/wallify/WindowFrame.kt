@@ -3,8 +3,6 @@ package org.kimoteru.wallify
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,18 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
-import java.awt.Cursor
-import java.awt.MouseInfo
-import java.awt.Point
-import java.awt.Rectangle
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
@@ -47,6 +37,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNullComposable
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
@@ -73,13 +64,11 @@ internal fun FrameWindowScope.WindowFrame(
     onClose: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
+    val appBorderWidth = AppTheme.borderWidth
 
     val isMaximized = windowState.placement == WindowPlacement.Maximized
-    var isMenuOpen by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -95,26 +84,11 @@ internal fun FrameWindowScope.WindowFrame(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(appPadding.medium)
-                .then(LocalWindowCaption.current.dragModifier)
+                .applyIfNotNullComposable { LocalWindowCaption.current.dragModifier }
         )
 
         // Under the buttons of the window: with the menu open it still can be minimized and closed.
-        if (isMenuOpen) {
-            CommandMenu(
-                commands = commands,
-                contentPadding = PaddingValues(
-                    start = appPadding.small,
-                    top = appSize.window.titleBarHeight + appPadding.small,
-                    bottom = appPadding.small
-                ),
-                onDismiss = { isMenuOpen = false }
-            )
-        }
-
-        MenuButton(
-            modifier = Modifier.align(Alignment.TopStart),
-            onClick = { isMenuOpen = !isMenuOpen }
-        )
+        WindowMenu(commands = commands)
 
         WindowButtons(
             modifier = Modifier.align(Alignment.TopEnd),
@@ -134,38 +108,30 @@ internal fun FrameWindowScope.WindowFrame(
     }
 }
 
-/**
- * Moves the window with the pointer, a double click maximizes or restores it. The pointer is read in screen
- * coordinates, as in [ResizeHandle]: the bar moves together with the window. A maximized window stays in its place.
- */
-internal fun Modifier.windowDrag(window: java.awt.Window, windowState: WindowState): Modifier =
-    pointerInput(window, windowState) {
-        detectTapGestures(onDoubleTap = { windowState.toggleMaximized() })
-    }.pointerInput(window, windowState) {
-        var startLocation = Point()
-        var startPointer = Point()
+/** The button of the menu in the start corner and the commands of the app it opens. */
+@Composable
+private fun BoxScope.WindowMenu(commands: AppCommands) {
+    val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
-        detectDragGestures(
-            onDragStart = {
-                startLocation = window.location
-                startPointer = MouseInfo.getPointerInfo().location
-            },
-            onDrag = { change, _ ->
-                change.consume()
+    var isMenuOpen by remember { mutableStateOf(false) }
 
-                if (windowState.placement == WindowPlacement.Floating) {
-                    val pointer = MouseInfo.getPointerInfo().location
-                    window.setLocation(
-                        startLocation.x + pointer.x - startPointer.x,
-                        startLocation.y + pointer.y - startPointer.y
-                    )
-                }
-            }
+    if (isMenuOpen) {
+        CommandMenu(
+            commands = commands,
+            contentPadding = PaddingValues(
+                start = appPadding.small,
+                top = appSize.window.titleBarHeight + appPadding.small,
+                bottom = appPadding.small
+            ),
+            onDismiss = { isMenuOpen = false }
         )
     }
 
-private fun WindowState.toggleMaximized() {
-    placement = if (placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
+    MenuButton(
+        modifier = Modifier.align(Alignment.TopStart),
+        onClick = { isMenuOpen = !isMenuOpen }
+    )
 }
 
 /** Opens the commands of the app ([CommandMenu]). */
@@ -174,8 +140,8 @@ private fun MenuButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val appCorner = AppTheme.corner
     val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
 
     Box(
         modifier = modifier
@@ -203,8 +169,8 @@ private fun WindowButtons(
     onToggleMaximize: () -> Unit,
     onClose: () -> Unit
 ) {
-    val appCorner = AppTheme.corner
     val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
 
     Row(
         modifier = modifier
@@ -239,6 +205,7 @@ private fun WindowButtons(
     }
 }
 
+/** One button of the frame, lit while the pointer is over it; [isClose] lights it in the color of a danger. */
 @Composable
 private fun WindowButton(
     icon: ImageVector,
@@ -246,19 +213,20 @@ private fun WindowButton(
     isClose: Boolean = false,
     onClick: () -> Unit
 ) {
+    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
-    val appSize = AppTheme.size
 
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
+    val isDangerLit = isHovered && isClose
 
     val background = when {
-        isHovered && isClose -> appColor.basic.error
+        isDangerLit -> appColor.basic.error
         isHovered -> appColor.basic.primary.withAlpha(appAlpha.small)
         else -> Color.Transparent
     }
-    val tint = if (isHovered && isClose) appColor.text.reversed else appColor.text.title
+    val tint = if (isDangerLit) appColor.text.reversed else appColor.text.title
 
     Box(
         modifier = Modifier
@@ -282,135 +250,4 @@ private fun WindowButton(
             isActive = isHovered
         )
     }
-}
-
-/** Part of the window border or corner that resizes the window in the given directions. */
-private enum class ResizeSide(
-    val cursor: Int,
-    val left: Boolean = false,
-    val right: Boolean = false,
-    val top: Boolean = false,
-    val bottom: Boolean = false
-) {
-    Top(Cursor.N_RESIZE_CURSOR, top = true),
-    Bottom(Cursor.S_RESIZE_CURSOR, bottom = true),
-    Left(Cursor.W_RESIZE_CURSOR, left = true),
-    Right(Cursor.E_RESIZE_CURSOR, right = true),
-    TopLeft(Cursor.NW_RESIZE_CURSOR, left = true, top = true),
-    TopRight(Cursor.NE_RESIZE_CURSOR, right = true, top = true),
-    BottomLeft(Cursor.SW_RESIZE_CURSOR, left = true, bottom = true),
-    BottomRight(Cursor.SE_RESIZE_CURSOR, right = true, bottom = true)
-}
-
-/** Invisible strips along the edges and in the corners; the corners are drawn last, so they win over the edges. */
-@Composable
-private fun BoxScope.WindowResizeHandles(
-    window: java.awt.Window,
-    minWidth: Int,
-    minHeight: Int
-) {
-    val appSize = AppTheme.size
-
-    val edge = appSize.window.resizeEdge
-    val corner = appSize.window.resizeCorner
-
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(edge),
-        window = window, side = ResizeSide.Top, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(edge),
-        window = window, side = ResizeSide.Bottom, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight().width(edge),
-        window = window, side = ResizeSide.Left, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(edge),
-        window = window, side = ResizeSide.Right, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopStart).size(corner),
-        window = window, side = ResizeSide.TopLeft, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopEnd).size(corner),
-        window = window, side = ResizeSide.TopRight, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomStart).size(corner),
-        window = window, side = ResizeSide.BottomLeft, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomEnd).size(corner),
-        window = window, side = ResizeSide.BottomRight, minWidth = minWidth, minHeight = minHeight
-    )
-}
-
-/**
- * Resizes [window] while dragged. The pointer is read in screen coordinates: a handle on the left or top edge moves
- * together with the window, so coordinates relative to the handle would make the window jitter.
- */
-@Composable
-private fun ResizeHandle(
-    modifier: Modifier,
-    window: java.awt.Window,
-    side: ResizeSide,
-    minWidth: Int,
-    minHeight: Int
-) {
-    Box(
-        modifier = modifier
-            .pointerHoverIcon(PointerIcon(Cursor.getPredefinedCursor(side.cursor)))
-            .pointerInput(side, minWidth, minHeight) {
-                var startBounds = Rectangle()
-                var startPointer = Point()
-
-                detectDragGestures(
-                    onDragStart = {
-                        startBounds = window.bounds
-                        startPointer = MouseInfo.getPointerInfo().location
-                    },
-                    onDrag = { change, _ ->
-                        change.consume()
-
-                        val pointer = MouseInfo.getPointerInfo().location
-                        window.bounds = startBounds.resized(
-                            side = side,
-                            dx = pointer.x - startPointer.x,
-                            dy = pointer.y - startPointer.y,
-                            minWidth = minWidth,
-                            minHeight = minHeight
-                        )
-                    }
-                )
-            }
-    )
-}
-
-private fun Rectangle.resized(side: ResizeSide, dx: Int, dy: Int, minWidth: Int, minHeight: Int): Rectangle {
-    val result = Rectangle(this)
-
-    if (side.right) {
-        result.width = maxOf(minWidth, width + dx)
-    }
-
-    if (side.bottom) {
-        result.height = maxOf(minHeight, height + dy)
-    }
-
-    if (side.left) {
-        val newWidth = maxOf(minWidth, width - dx)
-        result.x = x + width - newWidth
-        result.width = newWidth
-    }
-
-    if (side.top) {
-        val newHeight = maxOf(minHeight, height - dy)
-        result.y = y + height - newHeight
-        result.height = newHeight
-    }
-
-    return result
 }

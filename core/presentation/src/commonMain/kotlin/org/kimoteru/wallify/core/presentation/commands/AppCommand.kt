@@ -81,12 +81,16 @@ enum class AppCommand(
          */
         fun of(key: Key, char: Char?, isShift: Boolean): AppCommand? {
             // «+» is «=» with Shift on most keyboards and a key of its own on the number pad.
-            if (key == Key.Equals || key == Key.Plus || key == Key.NumPadAdd) return ZoomIn
+            val isZoomInKey = key == Key.Equals || key == Key.Plus || key == Key.NumPadAdd
 
-            return entries.find { command -> command.isShift == isShift && command.key == key }
-                ?: RussianLetters[char?.lowercaseChar()]?.let { keyName ->
-                    entries.find { command -> command.isShift == isShift && command.keyName == keyName }
-                }
+            return if (isZoomInKey) {
+                ZoomIn
+            } else {
+                entries.find { command -> command.isShift == isShift && command.key == key }
+                    ?: RussianLetters[char?.lowercaseChar()]?.let { keyName ->
+                        entries.find { command -> command.isShift == isShift && command.keyName == keyName }
+                    }
+            }
         }
     }
 }
