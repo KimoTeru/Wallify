@@ -1,10 +1,13 @@
 package org.kimoteru.wallify.core.platform.managers.files
 
 import java.io.File
+import java.io.IOException
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
@@ -45,6 +48,44 @@ class JvmPhotoFileStoreTest {
 
             File(location).delete()
             assertNull(store.find("Jane-lake.jpg"))
+        } finally {
+            System.setProperty("user.home", home)
+        }
+    }
+
+    /** A full disk or a closed app must not leave a file that is later taken for the whole photo. */
+    @Test
+    fun halfWrittenFileNeverGetsTheName() {
+        val target = File(folder, "Jane-lake.jpg")
+
+        assertFailsWith<IOException> {
+            target.writeWhole { part ->
+                part.writeText("half")
+                assertFalse(target.exists())
+                throw IOException("No space left")
+            }
+        }
+
+        assertEquals(emptyList(), folder.list()?.toList())
+    }
+
+    @Test
+    fun leftoverOfAKilledSaveIsNotAPhotoAndDoesNotBlockANewOne() = runBlocking<Unit> {
+        val home = System.setProperty("user.home", folder.path)
+        try {
+            val store = JvmPhotoFileStore(
+                desktop = lazy { error("Not opened here") },
+                dispatchers = AppDispatchersImpl()
+            )
+            val downloads = File(folder, "Downloads/Wallify").apply { mkdirs() }
+            File(downloads, "Jane-lake.jpg.part").writeText("half")
+            val picture = File(folder, "cached").apply { writeText("picture") }
+            assertNull(store.find("Jane-lake.jpg"))
+
+            val location = assertIs<Response.Success<String>>(store.save(picture.path, "Jane-lake.jpg")).data
+
+            assertEquals("picture", File(location).readText())
+            assertEquals(listOf("Jane-lake.jpg"), downloads.list()?.toList())
         } finally {
             System.setProperty("user.home", home)
         }

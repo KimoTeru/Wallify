@@ -1,19 +1,21 @@
 package org.kimoteru.wallify.core.platform.managers.files
 
 import android.app.Application
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ProviderInfo
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.provider.MediaStore
 import android.provider.MediaStore.Images.Media
 import java.io.File
+import java.io.IOException
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.createTempFile
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -100,29 +102,43 @@ class AndroidPhotoFileStoreTest {
         assertNull(store.find("lake.jpg"))
     }
 
-    /** Before Android 10 the photo goes to the folder of the app, and the gallery is told to look at it. */
+    /**
+     * Before Android 10 the photo goes to the folder of the app. A gallery address of it needs a permission, so the
+     * app gives its own one, and the gallery is only told to look at the file.
+     */
     @Test
     @Config(sdk = [28], shadows = [FakeMediaScanner::class])
-    fun oldPhoneIsToldAboutTheNewPicture() = withGallery { gallery ->
-        FakeMediaScanner.gallery = gallery
-
+    fun oldPhoneKeepsThePhotoUnderAnAddressOfTheApp() = runBlocking {
         val location = assertIs<Response.Success<String>>(store.save(picture.path, "lake.jpg")).data
 
+        assertEquals("content://${context.packageName}.files/album/lake.jpg", location)
+        val read = checkNotNull(context.contentResolver.openInputStream(Uri.parse(location)))
+        assertEquals("picture", read.use { input -> input.reader().readText() })
         val file = File(FakeMediaScanner.scanned.orEmpty())
-        assertEquals("picture", file.readText())
         assertEquals("Wallify", file.parentFile?.name)
-        assertEquals(LOCATION.replaceAfterLast('/', "1"), location)
-
-        gallery.fileOf(1).writeText("picture")
+        assertEquals(listOf("lake.jpg"), file.parentFile?.list()?.toList())
+        assertTrue(store.exists(location))
         assertEquals(location, store.find("lake.jpg"))
+
+        file.delete()
+        assertFalse(store.exists(location))
+        assertNull(store.find("lake.jpg"))
     }
 
     @Test
-    @Config(sdk = [28], shadows = [FakeMediaScanner::class])
-    fun pictureTheOldGalleryDidNotTakeIsAnError() = withGallery {
-        FakeMediaScanner.gallery = null
+    fun halfWrittenFileNeverGetsTheName() {
+        val folder = createTempDirectory("album").toFile()
+        val target = File(folder, "lake.jpg")
 
-        assertIs<Response.Error>(store.save(picture.path, "lake.jpg"))
+        assertFailsWith<IOException> {
+            target.writeWhole { part ->
+                part.writeText("half")
+                throw IOException("No space left")
+            }
+        }
+
+        assertEquals(emptyList(), folder.list()?.toList())
+        folder.deleteRecursively()
     }
 
     private fun withGallery(check: suspend (gallery: FakeGallery) -> Unit) = runBlocking {
@@ -143,13 +159,13 @@ class AndroidPhotoFileStoreTest {
         }
     }
 
-    /** The scanner of the system: it puts the file into the [gallery], or answers nothing without one. */
+    /** The scanner of the system: it only remembers what it was told to look at. */
     // Robolectric takes only a class as a shadow, not an object.
     @Suppress("UtilityClassWithPublicConstructor")
     @Implements(MediaScannerConnection::class)
     class FakeMediaScanner {
         companion object {
-            internal var gallery: FakeGallery? = null
+            /** The last file the scanner was told about. */
             var scanned: String? = null
                 private set
 
@@ -159,16 +175,9 @@ class AndroidPhotoFileStoreTest {
                 context: Context,
                 paths: Array<String>,
                 mimeTypes: Array<String>,
-                callback: MediaScannerConnection.OnScanCompletedListener
+                callback: MediaScannerConnection.OnScanCompletedListener?
             ) {
-                val path = paths.single().also { scanned = it }
-                val row = ContentValues().apply {
-                    @Suppress("DEPRECATION")
-                    put(Media.DATA, path)
-                    put(Media.DISPLAY_NAME, File(path).name)
-                }
-
-                callback.onScanCompleted(path, gallery?.insert(Media.EXTERNAL_CONTENT_URI, row))
+                scanned = paths.single()
             }
         }
     }

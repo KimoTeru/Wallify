@@ -247,7 +247,8 @@ history in DataStore. Screens only show its `downloads` and call `start` / `retr
 downloads of their own. The root reports the end of each download (`results` in `RootGraphLogic`): the user can be on
 any screen. Only a whole file is given to the user, through `PhotoFileStore` (`core:platform`): `Downloads/Wallify` on
 a computer, the `Wallify` album in the gallery on Android. These files belong to the user: signing out of the account
-erases the list, but not them.
+erases the list, but not them. Before Android 10 the file lies in the folder of the app and its address comes from the
+`FileProvider` of `core:platform`: a gallery address needs a read permission there, and the app asks for none.
 
 `WallpaperRepository` sets the wallpaper in the app scope: a closed screen does not interrupt the setting. The screen
 shows the stage from `change` (`WallpaperStage`), the root reports the result (`results`).

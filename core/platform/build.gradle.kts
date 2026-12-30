@@ -4,6 +4,11 @@ plugins {
 }
 
 kotlin {
+    // Without it the paths of the `FileProvider` do not get into the app.
+    android {
+        androidResources.enable = true
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
@@ -16,6 +21,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.kotlinx.coroutines.android)
+            // `FileProvider`.
+            implementation(libs.androidx.core.ktx)
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutinesSwing)
