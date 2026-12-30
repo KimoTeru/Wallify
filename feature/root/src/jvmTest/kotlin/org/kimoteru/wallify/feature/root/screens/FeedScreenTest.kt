@@ -51,7 +51,7 @@ class FeedScreenTest {
     fun photoOpens() = screenTest(screen = { Feed() }) {
         press("Kim")
 
-        events.assertNext(UiEvent.OpenPhoto("p1"))
+        events.assertNext(UiEvent.OpenPhoto(card("p1", "Kim")))
     }
 
     @Test
@@ -60,7 +60,7 @@ class FeedScreenTest {
         screen = { Feed(UiState()) }
     ) {
         mapOf(
-            "Kim" to UiEvent.OpenPhoto("p1"),
+            "Kim" to UiEvent.OpenPhoto(card("p1", "Kim")),
             "Nature" to UiEvent.OpenTopic("nature"),
             "Teal" to UiEvent.OpenColor(PhotoColor.Teal),
             "City" to UiEvent.OpenCollection("9")
@@ -266,19 +266,17 @@ class FeedScreenTest {
     /** The window buttons take one corner: the search must not move aside from the tabs under it. */
     @Test
     fun searchAndTabsStandInTheMiddleOfTheWindow() {
-        val gap = AppPaddings().smallExtra
         val corner = AppSizes().avatar.profile
-        val captions = listOf(WindowCaption(startWidth = corner), WindowCaption(endWidth = corner))
 
         listOf(TestWindow.Tablet, TestWindow.Desktop).forEach { window ->
-            captions.forEach { caption ->
+            listOf(WindowCaption(startWidth = corner), WindowCaption(endWidth = corner)).forEach { caption ->
                 screenTest(window = window, windowCaption = caption, screen = { Feed(Searching) }) {
                     val firstTab = control("Photos").getUnclippedBoundsInRoot()
                     val lastTab = control("Authors").getUnclippedBoundsInRoot()
                     val filters = control("Search filters").getUnclippedBoundsInRoot()
 
                     assertEquals(Dp(window.width), firstTab.left + lastTab.right, "$window $caption")
-                    assertEquals(lastTab.right + gap, filters.right, "$window $caption")
+                    assertEquals(lastTab.right + AppPaddings().smallExtra, filters.right, "$window $caption")
                 }
             }
         }

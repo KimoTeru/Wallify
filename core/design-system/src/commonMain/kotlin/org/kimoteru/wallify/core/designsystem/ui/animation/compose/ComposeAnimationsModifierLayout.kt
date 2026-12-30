@@ -42,11 +42,10 @@ fun Modifier.animatedHeight(
     var measuredHeight by remember { mutableStateOf<Dp?>(null) }
     var animateNormally by remember { mutableStateOf(!visible) }
 
-    val targetHeight = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline
     val currentAnimationSpec = if (!animateNormally && visible) snap() else animationSpec
 
     val animatedHeight by animateDpAsState(
-        targetValue = targetHeight,
+        targetValue = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline,
         label = "AnimatedHeight",
         animationSpec = currentAnimationSpec
     )
@@ -79,10 +78,9 @@ fun Modifier.animatedWidth(
     val density = LocalDensity.current
 
     var measuredWidth by remember { mutableStateOf<Dp?>(null) }
-    val targetWidth = if (visible) measuredWidth ?: Dp.Hairline else Dp.Hairline
 
     val animatedWidth by animateDpAsState(
-        targetValue = targetWidth,
+        targetValue = if (visible) measuredWidth ?: Dp.Hairline else Dp.Hairline,
         label = "AnimatedWidth",
         animationSpec = animationSpec
     )
@@ -190,11 +188,10 @@ fun Modifier.animatedCollapsibleHeight(
     var measuredHeight by remember { mutableStateOf<Dp?>(null) }
     var animateNormally by remember { mutableStateOf(!visible) }
 
-    val targetHeight = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline
     val currentAnimationSpec = if (!animateNormally && visible) snap() else animationSpec
 
     val animatedHeight by animateDpAsState(
-        targetValue = targetHeight,
+        targetValue = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline,
         label = "AnimatedCollapsibleHeight",
         animationSpec = currentAnimationSpec,
         finishedListener = finishedListener

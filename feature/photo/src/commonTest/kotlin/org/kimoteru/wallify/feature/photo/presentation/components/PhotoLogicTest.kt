@@ -40,6 +40,7 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.collection
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.user
@@ -115,6 +116,25 @@ class PhotoLogicTest {
         assertEquals("photo", state.photo?.id)
         assertEquals(setOf("7"), state.memberCollectionIds)
         assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun pressedCardIsDrawnUntilThePhotoArrives() = runTest(dispatcher) {
+        val card = PhotoCardUi(
+            id = "photo",
+            imageUrl = "card",
+            lowImageUrl = "low",
+            aspectRatio = 1f,
+            colorArgb = null
+        )
+        val logic = createLogic(card = card)
+
+        assertEquals("photo", logic.uiState.value.image?.photoId)
+        assertEquals("card", logic.uiState.value.image?.highUrl)
+
+        photoRepository.photo.value = Resource.Success(photo())
+
+        assertEquals(photo().urls.full, logic.uiState.value.image?.fullUrl)
     }
 
     /** The size of a list card stretched over the window is blurred. */
@@ -535,8 +555,8 @@ class PhotoLogicTest {
 
     private fun typed(field: EditField, value: String) = UiEvent.Edit(FormEvent.UpdateField(field, value))
 
-    private fun createLogic(): PhotoLogic = PhotoLogic(
-        args = PhotoArgs("photo"),
+    private fun createLogic(card: PhotoCardUi? = null): PhotoLogic = PhotoLogic(
+        args = PhotoArgs("photo", card),
         repository = PhotoScreenRepositoryImpl(
             photoRepository = photoRepository,
             downloadRepository = downloadRepository,

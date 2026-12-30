@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +40,11 @@ private val DockApps = listOf(AppIcons.Phone, AppIcons.Language, AppIcons.Camera
 
 @Composable
 internal fun HomeSketch(time: DeviceTime) {
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     BoxWithConstraints(
         modifier = Modifier
@@ -57,15 +60,50 @@ internal fun HomeSketch(time: DeviceTime) {
             verticalArrangement = Arrangement.spacedBy(appPadding.largeSpecial),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            StatusBar(time)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = appPadding.small),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SketchText(text = time.toText(), style = appTypography.h6.semiBold.tabularNumbers())
+
+                Battery()
+            }
 
             if (isUpright) UprightHeader(time)
 
             Spacer(modifier = Modifier.weight(1f))
 
-            if (isUpright) UprightApps()
+            if (isUpright) {
+                AppRows.forEach { apps ->
+                    // The margins of the dock, so the apps stand over those in it.
+                    AppRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = appPadding.mediumSpecial),
+                        apps = apps
+                    )
+                }
+            }
 
-            Dock(isWide = !isUpright)
+            val dockPlace = Modifier
+                .padding(bottom = appPadding.small)
+                .clip(RoundedCornerShape(appCorner.panel))
+                .background(appColor.basic.white.withAlpha(appAlpha.mediumSpecial))
+                .padding(appPadding.mediumSpecial)
+
+            // A wide screen has no rows of apps over the dock, so there are more of them in it.
+            if (isUpright) {
+                AppRow(modifier = dockPlace.fillMaxWidth(), apps = DockApps)
+            } else {
+                AppRow(
+                    modifier = dockPlace,
+                    apps = DockApps + AppRows.first(),
+                    arrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
+                )
+            }
         }
 
         if (isUpright) HomeIndicator(modifier = Modifier.align(Alignment.BottomCenter))
@@ -73,48 +111,30 @@ internal fun HomeSketch(time: DeviceTime) {
 }
 
 @Composable
-private fun ColumnScope.UprightHeader(time: DeviceTime) {
+private fun UprightHeader(time: DeviceTime) {
+    val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
-    SketchText(
-        modifier = Modifier.fillMaxWidth(),
-        text = time.toDateText(),
-        style = appTypography.h3.semiBold
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(appPadding.largeSpecial)) {
+        SketchText(
+            modifier = Modifier.fillMaxWidth(),
+            text = time.toDateText(),
+            style = appTypography.h3.semiBold
+        )
 
-    SearchBar()
-}
-
-@Composable
-private fun UprightApps() {
-    val appPadding = AppTheme.padding
-
-    AppRows.forEach { apps ->
-        // The margins of the dock, so the apps stand over those in it.
-        AppRow(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = appPadding.mediumSpecial),
-            apps = apps
-        )
-    }
-}
-
-@Composable
-private fun StatusBar(time: DeviceTime) {
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = appPadding.small),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SketchText(text = time.toText(), style = appTypography.h6.semiBold.tabularNumbers())
-
-        Battery()
+                .height(appSize.control.height)
+                .background(color = appColor.basic.white.withAlpha(appAlpha.large), shape = CircleShape)
+                .padding(horizontal = appPadding.medium),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            AppIcon(icon = AppIcons.Search, tint = appColor.basic.black, size = appSize.icon.mediumSpecial)
+        }
     }
 }
 
@@ -141,50 +161,6 @@ private fun Battery() {
                 .width(appSize.icon.smallSpecial)
                 .background(appColor.basic.white)
         )
-    }
-}
-
-@Composable
-private fun SearchBar() {
-    val appSize = AppTheme.size
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(appSize.control.height)
-            .background(color = appColor.basic.white.withAlpha(appAlpha.large), shape = CircleShape)
-            .padding(horizontal = appPadding.medium),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        AppIcon(icon = AppIcons.Search, tint = appColor.basic.black, size = appSize.icon.mediumSpecial)
-    }
-}
-
-/** A wide screen has no rows of apps over the dock, so there are more of them in it. */
-@Composable
-private fun Dock(isWide: Boolean) {
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-
-    val place = Modifier
-        .padding(bottom = appPadding.small)
-        .clip(RoundedCornerShape(appCorner.panel))
-        .background(appColor.basic.white.withAlpha(appAlpha.mediumSpecial))
-        .padding(appPadding.mediumSpecial)
-
-    if (isWide) {
-        AppRow(
-            modifier = place,
-            apps = DockApps + AppRows.first(),
-            arrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-        )
-    } else {
-        AppRow(modifier = place.fillMaxWidth(), apps = DockApps)
     }
 }
 

@@ -117,8 +117,9 @@ private fun FilledTab(
         onClick = onClick,
         interactionSource = SilentInteractionSource
     ) {
-        val targetColor = if (isSelected) appColor.text.reversed else appColor.basic.primary
-        val animatedColor by animateColorAsState(targetValue = targetColor)
+        val animatedColor by animateColorAsState(
+            targetValue = if (isSelected) appColor.text.reversed else appColor.basic.primary
+        )
 
         Text(
             text = title,
@@ -183,7 +184,7 @@ private fun TextTab(
 
     var tabWidth by remember { mutableStateOf(Dp.Hairline) }
 
-    Column(modifier = Modifier.debouncedClickable(animateClick = false) { onClick() }) {
+    Column(modifier = Modifier.debouncedClickable(animateClick = false, onClick = onClick)) {
         Text(
             modifier = Modifier
                 .onSizeChanged { size ->

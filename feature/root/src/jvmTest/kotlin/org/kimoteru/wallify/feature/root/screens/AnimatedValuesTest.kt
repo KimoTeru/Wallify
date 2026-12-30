@@ -40,14 +40,16 @@ class AnimatedValuesTest {
 
     @Test
     fun floatReachesItsTarget() = assertTurnsRed { isOn ->
-        val fraction = animateFloat(if (isOn) 1f else 0f)
-        Box(Modifier.fillMaxSize().background(lerp(Color.Blue, Color.Red, fraction)))
+        Box(Modifier.fillMaxSize().background(lerp(Color.Blue, Color.Red, animateFloat(if (isOn) 1f else 0f))))
     }
 
     @Test
     fun alphaReachesItsTarget() = assertTurnsRed { isOn ->
-        val fraction = animateAlpha(targetValue = if (isOn) 1f else 0f, visible = true)
-        Box(Modifier.fillMaxSize().background(lerp(Color.Blue, Color.Red, fraction)))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(lerp(Color.Blue, Color.Red, animateAlpha(if (isOn) 1f else 0f, visible = true)))
+        )
     }
 
     private fun assertTurnsRed(content: @Composable (isOn: Boolean) -> Unit) {

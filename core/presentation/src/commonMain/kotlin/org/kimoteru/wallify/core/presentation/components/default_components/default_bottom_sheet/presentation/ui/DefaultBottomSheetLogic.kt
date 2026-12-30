@@ -13,9 +13,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-fun KoinComponent.getDefaultBottomSheetLogic(): DefaultBottomSheetLogic {
-    return get { parametersOf() }
-}
+fun KoinComponent.getDefaultBottomSheetLogic(): DefaultBottomSheetLogic = get { parametersOf() }
 
 @Factory
 class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {

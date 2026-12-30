@@ -58,7 +58,7 @@ object TopicsContract {
 
         data class SelectOrder(val order: PhotosOrder) : UiEvent
 
-        data class OpenPhoto(val photoId: String) : UiEvent
+        data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
         /** A `null` [error] means that the failure is over. */
         data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
@@ -113,19 +113,17 @@ fun TopicsUi(
             )
         }
     ) { topPadding ->
-        val contentPadding = PaddingValues(
-            start = screenPadding.start,
-            top = topPadding,
-            end = screenPadding.end,
-            bottom = screenPadding.bottom
-        )
-
         TopicsContent(
             uiState = uiState,
             topics = topics,
             photos = photos,
             gridState = gridState,
-            contentPadding = contentPadding,
+            contentPadding = PaddingValues(
+                start = screenPadding.start,
+                top = topPadding,
+                end = screenPadding.end,
+                bottom = screenPadding.bottom
+            ),
             obtainEvent = obtainEvent
         )
     }

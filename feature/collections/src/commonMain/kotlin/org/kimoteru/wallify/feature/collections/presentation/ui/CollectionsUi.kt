@@ -10,21 +10,29 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.photo.PagingPhotoGrid
+import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.collection_new
+import org.kimoteru.wallify.core.resources.generated.resources.profile_collections_empty
 import org.kimoteru.wallify.feature.collections.presentation.components.CollectionsComponent
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiState
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionsBar
-import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionsGrid
-import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionButton
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionOverlay
 
 object CollectionsContract {
@@ -88,21 +96,35 @@ fun CollectionsUi(
         scrolledPx = { gridState.scrolledPx() },
         isBarPinned = false,
         bar = { CollectionsBar(screenPadding) },
-        action = { NewCollectionButton(obtainEvent) }
+        action = {
+            GlassActionButton(
+                icon = AppIcons.Add,
+                contentDescription = stringResource(Res.string.collection_new),
+                onClick = { obtainEvent(UiEvent.ShowForm) }
+            )
+        }
     ) { topPadding ->
-        CollectionsGrid(
+        PagingPhotoGrid(
             modifier = Modifier.fillMaxSize(),
-            uiState = uiState,
-            collections = collections,
+            paging = collections,
+            itemKey = { card -> card.id },
+            emptyText = stringResource(Res.string.profile_collections_empty),
+            refreshRetries = uiState.listRetries,
+            onRefreshError = { listKey, error, hasItems ->
+                obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
+            },
+            onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
+            mode = PhotoGridMode.Grid,
             state = gridState,
             contentPadding = PaddingValues(
                 start = screenPadding.start,
                 top = topPadding,
                 end = screenPadding.end,
                 bottom = screenPadding.bottomUnderAction
-            ),
-            obtainEvent = obtainEvent
-        )
+            )
+        ) { card ->
+            CollectionCard(card = card, onClick = { obtainEvent(UiEvent.OpenCollection(card.id)) })
+        }
     }
 
     NewCollectionOverlay(uiState = uiState, obtainEvent = obtainEvent)

@@ -55,7 +55,7 @@ internal fun CollectionGrid(
         header = { CollectionHeader(uiState = uiState, obtainEvent = obtainEvent) }
     ) {
         if (photoPaging != null && knownPhotos != null) {
-            photoItems(photos = knownPhotos, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
+            photoItems(photos = knownPhotos, onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) })
             statusItems(
                 paging = photoPaging,
                 emptyText = photosEmptyText,

@@ -48,6 +48,7 @@ fun PhotoLayoutCard(
     val appRatio = AppTheme.ratio
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
     val appBorderWidth = AppTheme.borderWidth
 
     val shape = RoundedCornerShape(appCorner.small)
@@ -68,51 +69,30 @@ fun PhotoLayoutCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
     ) {
-        PhotoLayoutPreview(
+        // The shares of a column sum to 1.
+        val columns = when (mode) {
+            PhotoGridMode.Masonry -> listOf(listOf(0.6f, 0.4f), listOf(0.4f, 0.6f))
+            PhotoGridMode.Grid -> listOf(listOf(THIRD, THIRD, THIRD), listOf(THIRD, THIRD, THIRD))
+            PhotoGridMode.List -> listOf(listOf(0.5f, 0.5f))
+        }
+
+        Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(appRatio.image.square),
-            mode = mode,
-            color = contentColor
+                .aspectRatio(appRatio.image.square)
+        ) {
+            drawColumns(columns = columns, color = contentColor)
+        }
+
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = label,
+            style = appTypography.h7.semiBold,
+            color = contentColor,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-
-        PhotoLayoutLabel(label = label, color = contentColor)
-    }
-}
-
-@Composable
-private fun PhotoLayoutLabel(
-    label: String,
-    color: Color
-) {
-    val appTypography = AppTheme.typography
-
-    Text(
-        modifier = Modifier.fillMaxWidth(),
-        text = label,
-        style = appTypography.h7.semiBold,
-        color = color,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
-}
-
-/** The shares of a column sum to 1. */
-@Composable
-private fun PhotoLayoutPreview(
-    modifier: Modifier = Modifier,
-    mode: PhotoGridMode,
-    color: Color
-) {
-    val columns = when (mode) {
-        PhotoGridMode.Masonry -> listOf(listOf(0.6f, 0.4f), listOf(0.4f, 0.6f))
-        PhotoGridMode.Grid -> listOf(listOf(THIRD, THIRD, THIRD), listOf(THIRD, THIRD, THIRD))
-        PhotoGridMode.List -> listOf(listOf(0.5f, 0.5f))
-    }
-
-    Canvas(modifier = modifier) {
-        drawColumns(columns = columns, color = color)
     }
 }
 

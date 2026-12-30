@@ -75,19 +75,16 @@ internal fun CollectionOverlays(uiState: UiState, obtainEvent: (UiEvent) -> Unit
         }
     }
 
-    if (uiState.isVisibleDelete) DeleteCollectionOverlay(isSheet = isSheet, obtainEvent = obtainEvent)
-}
-
-@Composable
-private fun DeleteCollectionOverlay(isSheet: Boolean, obtainEvent: (UiEvent) -> Unit) {
-    ScreenOverlay {
-        ConfirmOverlay(
-            isSheet = isSheet,
-            title = stringResource(Res.string.collection_delete_title),
-            description = stringResource(Res.string.collection_delete_description),
-            confirmText = stringResource(Res.string.collection_delete),
-            onConfirm = { obtainEvent(UiEvent.Delete) },
-            onDismiss = { obtainEvent(UiEvent.HideDelete) }
-        )
+    if (uiState.isVisibleDelete) {
+        ScreenOverlay {
+            ConfirmOverlay(
+                isSheet = isSheet,
+                title = stringResource(Res.string.collection_delete_title),
+                description = stringResource(Res.string.collection_delete_description),
+                confirmText = stringResource(Res.string.collection_delete),
+                onConfirm = { obtainEvent(UiEvent.Delete) },
+                onDismiss = { obtainEvent(UiEvent.HideDelete) }
+            )
+        }
     }
 }

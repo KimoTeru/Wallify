@@ -160,7 +160,7 @@ class GlassTest {
                 Glass(material) {
                     BlurHost {
                         Stripes(modifier = Modifier.blurSource())
-                        Box(modifier = Modifier.testTag("scrim").size(SIDE).blurBackdrop(BlurLevel.Large, alpha = 1f))
+                        Box(modifier = Modifier.testTag("scrim").size(SIDE).blurBackdrop(BlurLevel.Large))
                     }
                 }
             }
@@ -297,6 +297,7 @@ class GlassTest {
                     modifier = Modifier.testTag("round"),
                     icon = AppIcons.Download,
                     contentDescription = "Download",
+                    level = GlassLevel.Elevated,
                     progress = ButtonProgress.Endless,
                     onClick = {}
                 )

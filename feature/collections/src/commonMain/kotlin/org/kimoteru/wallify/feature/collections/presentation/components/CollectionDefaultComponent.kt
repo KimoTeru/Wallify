@@ -16,7 +16,7 @@ class CollectionDefaultComponent(
     args: CollectionArgs,
     navigateBack: () -> Unit,
     private val close: () -> Unit,
-    private val openPhoto: (photoId: String) -> Unit,
+    private val openPhoto: (card: PhotoCardUi) -> Unit,
     private val openCollection: (collectionId: String) -> Unit,
     private val openProfile: (username: String) -> Unit
 ) : BaseDefaultComponent<CollectionLogic, UiState, UiEvent, CollectionNavigationEvent>(
@@ -32,7 +32,7 @@ class CollectionDefaultComponent(
     override fun obtainNavigateEvent(event: CollectionNavigationEvent) {
         when (event) {
             is CollectionNavigationEvent.Close -> close()
-            is CollectionNavigationEvent.OpenPhoto -> openPhoto(event.photoId)
+            is CollectionNavigationEvent.OpenPhoto -> openPhoto(event.card)
             is CollectionNavigationEvent.OpenCollection -> openCollection(event.collectionId)
             is CollectionNavigationEvent.OpenProfile -> openProfile(event.username)
         }

@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
 import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 import org.kimoteru.wallify.core.designsystem.ui.full_screen_loader.DefaultFullScreenLoader
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
@@ -21,22 +20,18 @@ import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
-import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
 @Composable
 internal fun PhotoTopBar(onBack: () -> Unit) {
-    val screenPadding = rememberScreenPadding()
-
     DefaultTopBar(
         modifier = Modifier.screenCover(),
-        paddingValues = screenPadding.startHeader,
+        paddingValues = rememberScreenPadding().startHeader,
         actionsLeft = {
             GlassIconButton(
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
-                level = GlassLevel.Floating,
                 onClick = onBack
             )
         }
@@ -45,7 +40,6 @@ internal fun PhotoTopBar(onBack: () -> Unit) {
 
 @Composable
 internal fun PhotoBody(
-    image: PhotoImageUi?,
     uiState: UiState,
     hasPanelBeside: Boolean,
     sheetScroll: ScrollState,
@@ -53,6 +47,7 @@ internal fun PhotoBody(
     collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val image = uiState.image
     val isFailed = uiState.photo == null && !uiState.isLoading
     // A short fade hides the jump when the photo takes the place of the loader and when the sheet becomes a panel.
     val contentModifier = Modifier.fadeOnChange((image != null) to hasPanelBeside)

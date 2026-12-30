@@ -47,12 +47,8 @@ val WindowType.navigationPadding: PaddingValues
 val LocalWindowTypeOverride = staticCompositionLocalOf<WindowType?> { null }
 
 @Composable
-fun rememberWindowType(): WindowType {
-    val override = LocalWindowTypeOverride.current
-    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-
-    return override ?: windowSizeClass.toWindowType()
-}
+fun rememberWindowType(): WindowType =
+    LocalWindowTypeOverride.current ?: currentWindowAdaptiveInfoV2().windowSizeClass.toWindowType()
 
 internal fun WindowSizeClass.toWindowType(): WindowType = when {
     isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> WindowType.Expanded
@@ -72,7 +68,6 @@ fun rememberIsWideWindow(): Boolean {
 
 /** By the height, not the width class, so a wide tablet keeps its tall header. */
 @Composable
-fun rememberIsShortWindow(): Boolean {
-    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    return !windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
-}
+fun rememberIsShortWindow(): Boolean =
+    !currentWindowAdaptiveInfoV2().windowSizeClass
+        .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)

@@ -91,7 +91,6 @@ private fun SearchRow(
             GlassIconButton(
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
-                level = GlassLevel.Floating,
                 onClick = callback
             )
         }
@@ -155,7 +154,6 @@ private fun FiltersButton(
         GlassIconButton(
             icon = AppIcons.Tune,
             contentDescription = stringResource(Res.string.feed_filters_title),
-            level = GlassLevel.Floating,
             onClick = { obtainEvent(UiEvent.ShowFilters) }
         )
 

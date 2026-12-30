@@ -38,6 +38,7 @@ fun <T> DefaultSelector(
     isEnableCornerErrorLine: Boolean = false,
     onItemClick: (T) -> Unit
 ) where T : LabeledOption {
+    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
@@ -69,7 +70,17 @@ fun <T> DefaultSelector(
                     if (isSelected) selectedColor.copy(alpha = appAlpha.smallSpecial)
                     else unselectedColor
             ) {
-                SelectionMark(selected = isSelected)
+                RadioButton(
+                    modifier = Modifier.size(appSize.icon.medium),
+                    selected = isSelected,
+                    onClick = null,
+                    colors = RadioButtonDefaults.colors(
+                        selectedColor = appColor.basic.primary,
+                        unselectedColor = appColor.icons.nav,
+                        disabledSelectedColor = appColor.basic.primary.withAlpha(appAlpha.medium),
+                        disabledUnselectedColor = appColor.icons.nav.withAlpha(appAlpha.medium)
+                    )
+                )
 
                 Text(
                     modifier = Modifier.padding(start = appPadding.small),
@@ -82,27 +93,4 @@ fun <T> DefaultSelector(
             }
         }
     }
-}
-
-@Composable
-private fun SelectionMark(
-    modifier: Modifier = Modifier,
-    selected: Boolean,
-    onClick: (() -> Unit)? = null
-) {
-    val appSize = AppTheme.size
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-
-    RadioButton(
-        modifier = modifier.size(appSize.icon.medium),
-        selected = selected,
-        onClick = onClick,
-        colors = RadioButtonDefaults.colors(
-            selectedColor = appColor.basic.primary,
-            unselectedColor = appColor.icons.nav,
-            disabledSelectedColor = appColor.basic.primary.withAlpha(appAlpha.medium),
-            disabledUnselectedColor = appColor.icons.nav.withAlpha(appAlpha.medium)
-        )
-    )
 }

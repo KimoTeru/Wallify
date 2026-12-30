@@ -25,6 +25,7 @@ import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
@@ -159,10 +160,12 @@ class ProfileLogicTest {
         val events = mutableListOf<ProfileNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.OpenPhoto("lake"))
+        val card = PhotoCardUi(id = "lake", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
+
+        logic.obtainUiEvent(UiEvent.OpenPhoto(card))
         runCurrent()
 
-        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenPhoto("lake")), events)
+        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenPhoto(card)), events)
     }
 
     @Test

@@ -51,30 +51,22 @@ internal fun PhotoLayoutSection(
         }
 
         if (uiState.isPhotoColumnsAvailable) {
-            PhotoColumnsChoice(uiState = uiState, obtainEvent = obtainEvent)
+            SectionCaption(text = stringResource(Res.string.settings_columns))
+
+            GlassSegmentedControl(
+                modifier = Modifier.fillMaxWidth(),
+                options = uiState.columnOptions.map { columns ->
+                    columns.count?.toString() ?: stringResource(Res.string.settings_columns_auto)
+                },
+                selectedIndex = uiState.columnOptions.indexOf(uiState.photoColumns),
+                onSelect = { index ->
+                    obtainEvent(UiEvent.SelectPhotoColumns(uiState.columnOptions[index]))
+                }
+            )
         }
 
         SectionNote(text = stringResource(Res.string.settings_layout_description))
     }
-}
-
-@Composable
-private fun PhotoColumnsChoice(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    SectionCaption(text = stringResource(Res.string.settings_columns))
-
-    GlassSegmentedControl(
-        modifier = Modifier.fillMaxWidth(),
-        options = uiState.columnOptions.map { columns ->
-            columns.count?.toString() ?: stringResource(Res.string.settings_columns_auto)
-        },
-        selectedIndex = uiState.columnOptions.indexOf(uiState.photoColumns),
-        onSelect = { index ->
-            obtainEvent(UiEvent.SelectPhotoColumns(uiState.columnOptions[index]))
-        }
-    )
 }
 
 @Composable

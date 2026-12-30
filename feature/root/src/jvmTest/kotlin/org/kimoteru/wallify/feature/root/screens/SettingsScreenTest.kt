@@ -163,8 +163,10 @@ class SettingsScreenTest {
     @Test
     fun vibrationIsSetUpAndFeltWhereThereIsAMotor() {
         val played = mutableListOf<Haptic>()
-        val look = HapticLook(isEnabledPresses = false)
-        val haptics = AppHaptics(player = { haptic, _ -> played += haptic }, look = look)
+        val haptics = AppHaptics(
+            player = { haptic, _ -> played += haptic },
+            look = HapticLook(isEnabledPresses = false)
+        )
 
         screenTest(
             height = TALL,
@@ -198,7 +200,7 @@ class SettingsScreenTest {
         screen = {
             Settings(
                 UiState(
-                    account = Account("Jane Example", "@jane", AvatarUi("Jane Example", "J", imageUrl = null)),
+                    account = Account("Jane Example", "@jane", AvatarUi("Jane Example", "J")),
                     requestTotal = 5,
                     canResetRequestStats = true
                 )

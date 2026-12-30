@@ -23,6 +23,7 @@ import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
@@ -168,9 +169,11 @@ class FeedLogicTest {
         val events = mutableListOf<FeedNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.OpenPhoto("photo"))
+        val card = PhotoCardUi(id = "photo", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
 
-        assertEquals(listOf<FeedNavigationEvent>(FeedNavigationEvent.OpenPhoto("photo")), events)
+        logic.obtainUiEvent(UiEvent.OpenPhoto(card))
+
+        assertEquals(listOf<FeedNavigationEvent>(FeedNavigationEvent.OpenPhoto(card)), events)
     }
 
     @Test

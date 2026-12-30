@@ -69,13 +69,6 @@ fun DescriptionClickableText(
         subscriptionPolicyText to { obtainEvent(UiEvent.NavigateOnSubscriptionPolicy) }
     )
 
-    val annotatedString = linkedText(
-        text = fullText,
-        links = clickableLinks.keys,
-        textStyle = SpanStyle(color = textColor),
-        linkStyle = SpanStyle(color = appColor.basic.primary, fontWeight = FontWeight.SemiBold)
-    )
-
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     Text(
@@ -87,7 +80,12 @@ fun DescriptionClickableText(
                     clickableLinks.runLinkAt(text = fullText, position = layout.getOffsetForPosition(offset))
                 }
             },
-        text = annotatedString,
+        text = linkedText(
+            text = fullText,
+            links = clickableLinks.keys,
+            textStyle = SpanStyle(color = textColor),
+            linkStyle = SpanStyle(color = appColor.basic.primary, fontWeight = FontWeight.SemiBold)
+        ),
         style = appTypography.h6.regular.copy(textAlign = TextAlign.Center),
         onTextLayout = { textLayoutResult = it }
     )

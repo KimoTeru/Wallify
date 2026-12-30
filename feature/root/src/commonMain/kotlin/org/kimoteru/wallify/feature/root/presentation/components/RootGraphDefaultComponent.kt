@@ -7,6 +7,7 @@ import com.arkivanov.decompose.router.stack.navigate
 import com.arkivanov.decompose.value.Value
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationDefaultComponentCore
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.feature.auth.presentation.components.AuthDefaultComponent
 import org.kimoteru.wallify.feature.collections.presentation.components.CollectionDefaultComponent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionArgs
@@ -73,17 +74,15 @@ class RootGraphDefaultComponent(
     override fun child(
         config: Config,
         componentContext: ComponentContext
-    ): RootGraphComponent.Child {
-        return when (config) {
-            is Config.Splash -> splashChild(componentContext)
-            is Config.Main -> mainChild(componentContext)
-            is Config.Search -> searchChild(config, componentContext)
-            is Config.Photo -> photoChild(config, componentContext)
-            is Config.Downloads -> downloadsChild(componentContext)
-            is Config.Profile -> profileChild(config, componentContext)
-            is Config.Collection -> collectionChild(config, componentContext)
-            is Config.Auth -> authChild(componentContext)
-        }
+    ): RootGraphComponent.Child = when (config) {
+        is Config.Splash -> splashChild(componentContext)
+        is Config.Main -> mainChild(componentContext)
+        is Config.Search -> searchChild(config, componentContext)
+        is Config.Photo -> photoChild(config, componentContext)
+        is Config.Downloads -> downloadsChild(componentContext)
+        is Config.Profile -> profileChild(config, componentContext)
+        is Config.Collection -> collectionChild(config, componentContext)
+        is Config.Auth -> authChild(componentContext)
     }
 
     /**
@@ -109,6 +108,16 @@ class RootGraphDefaultComponent(
         onBackClicked(toIndex = 0)
     }
 
+    private fun openPhoto(photoId: String, card: PhotoCardUi? = null) {
+        // The cards make the configs of one photo differ, so the opened one is looked for by the id.
+        val opened = stack.value.items
+            .map { child -> child.configuration }
+            .filterIsInstance<Config.Photo>()
+            .firstOrNull { config -> config.args.photoId == photoId }
+
+        navigate(opened ?: Config.Photo(PhotoArgs(photoId = photoId, card = card)))
+    }
+
     private fun splashChild(context: ComponentContext) = RootGraphComponent.Child.Splash(
         SplashDefaultComponent(componentContext = context, navigateNext = { logic.onSplashFinished() })
     )
@@ -116,7 +125,7 @@ class RootGraphDefaultComponent(
     private fun mainChild(context: ComponentContext) = RootGraphComponent.Child.Main(
         MainGraphDefaultComponent(
             componentContext = context,
-            openPhoto = { photoId -> navigate(Config.Photo(PhotoArgs(photoId))) },
+            openPhoto = { card -> openPhoto(card.id, card) },
             openCollection = { collectionId -> navigate(Config.Collection(CollectionArgs(collectionId))) },
             openProfile = { username -> navigate(Config.Profile(ProfileArgs.Username(username))) },
             openDownloads = { navigate(Config.Downloads) }
@@ -127,8 +136,8 @@ class RootGraphDefaultComponent(
         FeedDefaultComponent(
             componentContext = context,
             args = config.args,
-            navigateBack = { onBackClicked() },
-            openPhoto = { photoId -> navigate(Config.Photo(PhotoArgs(photoId))) },
+            navigateBack = ::onBackClicked,
+            openPhoto = { card -> openPhoto(card.id, card) },
             openCollection = { collectionId -> navigate(Config.Collection(CollectionArgs(collectionId))) },
             openProfile = { username -> navigate(Config.Profile(ProfileArgs.Username(username))) }
         )
@@ -139,7 +148,7 @@ class RootGraphDefaultComponent(
         component = PhotoDefaultComponent(
             componentContext = context,
             args = config.args,
-            navigateBack = { onBackClicked() },
+            navigateBack = ::onBackClicked,
             openProfile = { username -> navigate(Config.Profile(ProfileArgs.Username(username))) },
             openSearch = { query -> navigate(Config.Search(FeedArgs(query))) },
             openDownloads = { navigate(Config.Downloads) }
@@ -149,8 +158,8 @@ class RootGraphDefaultComponent(
     private fun downloadsChild(context: ComponentContext) = RootGraphComponent.Child.Downloads(
         DownloadsDefaultComponent(
             componentContext = context,
-            navigateBack = { onBackClicked() },
-            openPhoto = { photoId -> navigate(Config.Photo(PhotoArgs(photoId))) }
+            navigateBack = ::onBackClicked,
+            openPhoto = { photoId -> openPhoto(photoId) }
         )
     )
 
@@ -158,8 +167,8 @@ class RootGraphDefaultComponent(
         ProfileDefaultComponent(
             componentContext = context,
             args = config.args,
-            navigateBack = { onBackClicked() },
-            openPhoto = { photoId -> navigate(Config.Photo(PhotoArgs(photoId))) },
+            navigateBack = ::onBackClicked,
+            openPhoto = { card -> openPhoto(card.id, card) },
             openCollection = { collectionId -> navigate(Config.Collection(CollectionArgs(collectionId))) }
         )
     )
@@ -169,10 +178,10 @@ class RootGraphDefaultComponent(
             CollectionDefaultComponent(
                 componentContext = context,
                 args = config.args,
-                navigateBack = { onBackClicked() },
+                navigateBack = ::onBackClicked,
                 // By its own config: "back" would close whatever was opened while the backend answered.
                 close = { navigation.navigate { configs -> configs - config } },
-                openPhoto = { photoId -> navigate(Config.Photo(PhotoArgs(photoId))) },
+                openPhoto = { card -> openPhoto(card.id, card) },
                 openCollection = { collectionId -> navigate(Config.Collection(CollectionArgs(collectionId))) },
                 openProfile = { username -> navigate(Config.Profile(ProfileArgs.Username(username))) }
             )

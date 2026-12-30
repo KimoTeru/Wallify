@@ -56,9 +56,10 @@ class SettingsUiTest {
     @Test
     fun everyKindOfMotionHasItsOwnField() {
         MotionUi.entries.forEach { motion ->
-            val changed = motion.change(MotionSettings(), isOn = false)
-
-            assertEquals(listOf(motion), MotionUi.entries.filterNot { it.isOn(changed) })
+            assertEquals(
+                listOf(motion),
+                MotionUi.entries.filterNot { it.isOn(motion.change(MotionSettings(), isOn = false)) }
+            )
         }
     }
 
@@ -90,9 +91,10 @@ class SettingsUiTest {
     @Test
     fun everyKindOfVibrationHasItsOwnFieldAndReachesTheDesignSystem() {
         HapticKindUi.entries.forEach { kind ->
-            val changed = kind.change(HapticSettings(), isOn = false)
-
-            assertEquals(listOf(kind), HapticKindUi.entries.filterNot { it.isOn(changed) })
+            assertEquals(
+                listOf(kind),
+                HapticKindUi.entries.filterNot { it.isOn(kind.change(HapticSettings(), isOn = false)) }
+            )
         }
 
         assertEquals(HapticLook(), HapticSettings().toHapticLook())
@@ -157,9 +159,10 @@ class SettingsUiTest {
 
     @Test
     fun slowDeviceHasNoHeavyMotion() {
-        val light = AppMotion(isEnabledEntrances = false, isEnabledParallax = false)
-
-        assertEquals(light, UserSettings().toAppMotion(DeviceTier.Low))
+        assertEquals(
+            AppMotion(isEnabledEntrances = false, isEnabledParallax = false),
+            UserSettings().toAppMotion(DeviceTier.Low)
+        )
         assertEquals(AppMotion(), UserSettings().toAppMotion(DeviceTier.Mid))
     }
 }

@@ -14,13 +14,12 @@ class PhotoFlightTest {
     private val window = IntSize(1000, 1000)
     private val cardPlace = Rect(Offset(100f, 200f), Size(200f, 300f))
     private val screenPlace = Rect(Offset(200f, 0f), Size(600f, 1000f))
-    private val flight = PhotoFlight().apply { begin(card = card(), start = cardPlace, window = window) }
+    private val flight = PhotoFlight().apply { begin(photoId = "p1", start = cardPlace, window = window) }
 
     private fun seenAt(progress: Float): Rect {
         val position = flight.at(progress = progress, place = screenPlace)
         val size = position.visible * position.scale
-        val center = screenPlace.center + position.shift
-        return Rect(center - Offset(size.width / 2, size.height / 2), size)
+        return Rect(screenPlace.center + position.shift - Offset(size.width / 2, size.height / 2), size)
     }
 
     @Test
@@ -71,7 +70,7 @@ class PhotoFlightTest {
     @Test
     fun pictureMovedInsideItsCardStartsMovedAndTheCardDoesNot() {
         val shift = Offset(0f, 30f)
-        flight.begin(card = card(), start = cardPlace, window = window, pictureShift = shift)
+        flight.begin(photoId = "p1", start = cardPlace, window = window, pictureShift = shift)
 
         val start = flight.at(progress = 0f, place = screenPlace)
         val picture = screenPlace.center + start.shift
@@ -115,13 +114,4 @@ class PhotoFlightTest {
         assertFalse(flight.hasStart(photoId = "p1", window = IntSize(800, 1000)))
         assertFalse(PhotoFlight().hasStart(photoId = "p1", window = window))
     }
-
-    private fun card() = PhotoCardUi(
-        id = "p1",
-        imageUrl = "",
-        lowImageUrl = "",
-        aspectRatio = 0.6f,
-        colorArgb = null,
-        author = null
-    )
 }

@@ -125,7 +125,7 @@ class ProfileLogic(
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
             is UiEvent.SelectOrder -> updateOrder(event.order)
             is UiEvent.OpenCollection -> navigate(ProfileNavigationEvent.OpenCollection(event.collectionId))
-            is UiEvent.OpenPhoto -> navigate(ProfileNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(ProfileNavigationEvent.OpenPhoto(event.card))
             is UiEvent.Upload -> openUploadPage()
             is UiEvent.ShowEdit -> showEdit()
             is UiEvent.HideEdit -> updateEditForm(null)

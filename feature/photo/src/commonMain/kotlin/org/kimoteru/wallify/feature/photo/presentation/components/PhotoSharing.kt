@@ -20,9 +20,10 @@ class PhotoSharing(
 
     /** An error of the share menu means the system has none: the link goes to the clipboard. */
     suspend fun share(photo: Photo) {
-        val title = getString(Res.string.photo_attribution, photo.user?.name.orEmpty())
-
-        shareManager.shareLink(url = photo.urls.raw, title = title).onError {
+        shareManager.shareLink(
+            url = photo.urls.raw,
+            title = getString(Res.string.photo_attribution, photo.user?.name.orEmpty())
+        ).onError {
             val copied = getString(Res.string.photo_link_copied)
             clipboardManager.copyText(photo.urls.raw) { notifierManager.showShort(copied) }
         }

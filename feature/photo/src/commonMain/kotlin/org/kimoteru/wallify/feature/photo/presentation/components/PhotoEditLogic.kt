@@ -18,11 +18,9 @@ class PhotoEditLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
         field = MutableStateFlow(UiState())
 
     override fun obtainUiEvent(event: UiEvent) {
-        val form = uiState.value.form
-
         when (event) {
             is UiEvent.Hide -> hide()
-            is UiEvent.UpdateField -> updateForm(form?.with(event.field, event.value))
+            is UiEvent.UpdateField -> updateForm(uiState.value.form?.with(event.field, event.value))
         }
     }
 
@@ -45,8 +43,7 @@ class PhotoEditLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
      */
     fun submit(photo: Photo): UpdatePhotoParams? {
         val state = uiState.value
-        val form = state.form?.takeIf { form -> !state.isSaving && form.isValid }
-        val changes = form?.changesTo(photo)
+        val changes = state.form?.takeIf { form -> !state.isSaving && form.isValid }?.changesTo(photo)
         val isUnchanged = changes == UpdatePhotoParams()
 
         if (isUnchanged) hide()

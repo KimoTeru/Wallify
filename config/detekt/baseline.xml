@@ -53,7 +53,6 @@
     <ID>ModifierNotUsedAtRoot:DefaultBottomSheetUi.kt:modifier = modifier</ID>
     <ID>ModifierWithoutDefault:WindowFrame.kt:modifier: Modifier</ID>
     <ID>MultipleEmitters:CollectionFormOverlay.kt:@Composable private fun CollectionFormFields</ID>
-    <ID>MultipleEmitters:ProfileEdit.kt:@Composable private fun ProfileEditFields</ID>
     <ID>StringShouldBeRawString:JvmAuthBrowser.kt:JvmAuthBrowser.Companion$"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;&lt;title&gt;Wallify&lt;/title&gt;&lt;/head&gt;" + "&lt;body style=\"font-family:sans-serif;text-align:center;margin-top:20vh\"&gt;" + "&lt;h2&gt;You can close this tab and return to Wallify.&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;"</ID>
   </CurrentIssues>
 </SmellBaseline>

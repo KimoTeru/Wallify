@@ -38,8 +38,7 @@ private val BackdropSaver = listSaver<PhotoCardUi?, Any?>(
                 imageUrl = imageUrl as String,
                 lowImageUrl = lowImageUrl as String,
                 aspectRatio = null,
-                colorArgb = colorArgb as Long?,
-                author = null
+                colorArgb = colorArgb as Long?
             )
         }
     }
@@ -98,7 +97,7 @@ internal fun ProfileGrid(
         }
     ) {
         knownPhotos?.let { photos ->
-            photoItems(photos = photos, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
+            photoItems(photos = photos, onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) })
         }
         knownCollections?.let { collections ->
             collectionItems(collections = collections, onOpen = { id -> obtainEvent(UiEvent.OpenCollection(id)) })

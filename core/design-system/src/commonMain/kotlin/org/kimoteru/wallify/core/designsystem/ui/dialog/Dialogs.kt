@@ -50,31 +50,33 @@ fun DefaultDialog(
     headerContent: @Composable (() -> Unit)? = null,
     content: @Composable (() -> Unit)? = null
 ) {
-    val buttons = DialogButtonsUi(
-        primary = DialogButtonUi(
-            text = primaryButtonText,
-            icon = primaryButtonIcon,
-            isEnabled = isEnabledPrimaryButton,
-            textStyle = primaryButtonTextStyle,
-            color = primaryButtonColor,
-            onClick = onPrimaryClick
-        ),
-        secondary = DialogButtonUi(
-            text = secondaryButtonText,
-            icon = secondaryButtonIcon,
-            isEnabled = secondaryButtonEnabled,
-            textStyle = secondaryButtonTextStyle,
-            color = secondaryButtonColor,
-            onClick = onSecondaryClick
-        ),
-        tertiary = DialogButtonUi(
-            text = tertiaryButtonText,
-            icon = tertiaryButtonIcon,
-            isEnabled = tertiaryButtonEnabled,
-            textStyle = tertiaryButtonTextStyle,
-            color = tertiaryButtonColor,
-            onClick = onTertiaryClick
-        )
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    val primaryButton = DialogButtonUi(
+        text = primaryButtonText,
+        icon = primaryButtonIcon,
+        isEnabled = isEnabledPrimaryButton,
+        textStyle = primaryButtonTextStyle,
+        color = primaryButtonColor,
+        onClick = onPrimaryClick
+    )
+    val secondaryButton = DialogButtonUi(
+        text = secondaryButtonText,
+        icon = secondaryButtonIcon,
+        isEnabled = secondaryButtonEnabled,
+        textStyle = secondaryButtonTextStyle,
+        color = secondaryButtonColor,
+        onClick = onSecondaryClick
+    )
+    val tertiaryButton = DialogButtonUi(
+        text = tertiaryButtonText,
+        icon = tertiaryButtonIcon,
+        isEnabled = tertiaryButtonEnabled,
+        textStyle = tertiaryButtonTextStyle,
+        color = tertiaryButtonColor,
+        onClick = onTertiaryClick
     )
 
     DefaultDialogLayout(
@@ -85,11 +87,31 @@ fun DefaultDialog(
     ) {
         DialogHeader(title, titleStyle, onBackClick, headerContent)
 
-        description?.let { DialogDescription(it) }
+        description?.let {
+            Text(
+                modifier = Modifier.padding(top = appPadding.small),
+                text = it,
+                style = appTypography.h5.medium,
+                color = appColor.text.subtitle,
+                textAlign = TextAlign.Center
+            )
+        }
 
         content?.invoke()
 
-        DialogButtons(buttons = buttons, isNeedLargePaddingPrimaryButton = isNeedLargePaddingPrimaryButton)
+        val hasPrimaryButton = primaryButton.text != null && primaryButton.onClick != null
+
+        DialogButton(
+            button = primaryButton,
+            topPadding = if (isNeedLargePaddingPrimaryButton) appPadding.medium else appPadding.largeSpecial
+        )
+
+        DialogButton(
+            button = secondaryButton,
+            topPadding = if (hasPrimaryButton) appPadding.small else appPadding.largeSpecial
+        )
+
+        DialogButton(button = tertiaryButton, topPadding = appPadding.small)
     }
 }
 
@@ -109,6 +131,8 @@ fun DefaultDescriptionDialog(
     isVisibleCloseButton: Boolean = true,
     onDismiss: () -> Unit
 ) {
+    val appPadding = AppTheme.padding
+
     DefaultDialog(
         modifier = modifier,
         title = title,
@@ -122,7 +146,11 @@ fun DefaultDescriptionDialog(
         onSecondaryClick = onSecondaryClick,
         isVisibleCloseButton = isVisibleCloseButton,
         content = {
-            DialogParagraphs(description = description, additionalDescription = additionalDescription)
+            DialogParagraph(text = description, topPadding = appPadding.medium)
+
+            additionalDescription?.let {
+                DialogParagraph(text = it, topPadding = appPadding.small)
+            }
         }
     )
 }
@@ -134,12 +162,6 @@ private data class DialogButtonUi(
     val textStyle: TextStyle,
     val color: Color,
     val onClick: (() -> Unit)?
-)
-
-private data class DialogButtonsUi(
-    val primary: DialogButtonUi,
-    val secondary: DialogButtonUi,
-    val tertiary: DialogButtonUi
 )
 
 @Composable
@@ -169,35 +191,6 @@ private fun DialogHeader(
 }
 
 @Composable
-private fun DialogDescription(description: String) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    Text(
-        modifier = Modifier.padding(top = appPadding.small),
-        text = description,
-        style = appTypography.h5.medium,
-        color = appColor.text.subtitle,
-        textAlign = TextAlign.Center
-    )
-}
-
-@Composable
-private fun DialogParagraphs(
-    description: String,
-    additionalDescription: String?
-) {
-    val appPadding = AppTheme.padding
-
-    DialogParagraph(text = description, topPadding = appPadding.medium)
-
-    additionalDescription?.let {
-        DialogParagraph(text = it, topPadding = appPadding.small)
-    }
-}
-
-@Composable
 private fun DialogParagraph(
     text: String,
     topPadding: Dp
@@ -212,28 +205,6 @@ private fun DialogParagraph(
         color = appColor.text.subtitle,
         textAlign = TextAlign.Center
     )
-}
-
-@Composable
-private fun DialogButtons(
-    buttons: DialogButtonsUi,
-    isNeedLargePaddingPrimaryButton: Boolean
-) {
-    val appPadding = AppTheme.padding
-
-    val hasPrimaryButton = buttons.primary.text != null && buttons.primary.onClick != null
-
-    DialogButton(
-        button = buttons.primary,
-        topPadding = if (isNeedLargePaddingPrimaryButton) appPadding.medium else appPadding.largeSpecial
-    )
-
-    DialogButton(
-        button = buttons.secondary,
-        topPadding = if (hasPrimaryButton) appPadding.small else appPadding.largeSpecial
-    )
-
-    DialogButton(button = buttons.tertiary, topPadding = appPadding.small)
 }
 
 @Composable

@@ -95,10 +95,8 @@ fun Modifier.blurSource(): Modifier {
     val hazeState = LocalHazeState.current
     val key = LocalBlurKey.current
 
-    val background = appColor.basic.background
-
     return applyIfNotNull { hazeState?.let { hazeSource(it, key = key, inputSharing = HazeInputSharing.Auto) } }
-        .drawBehind { drawRect(color = background, alpha = cover?.value ?: 1f) }
+        .drawBehind { drawRect(color = appColor.basic.background, alpha = cover?.value ?: 1f) }
 }
 
 /**
@@ -202,13 +200,17 @@ fun Modifier.blurBackdrop(
     val currentAlpha = rememberUpdatedState(alpha)
     val hazeState = LocalHazeState.current
 
-    val radius = level.radius(appBlur.small, appBlur.medium, appBlur.large)
     val scrim = appColor.basic.black.copy(alpha = appAlpha.largeSpecial)
 
     return if (hazeState == null) {
         background(scrim.copy(alpha = scrim.alpha * alpha))
     } else {
-        blurredScrim(hazeState = hazeState, radius = radius, scrim = scrim, alpha = { currentAlpha.value })
+        blurredScrim(
+            hazeState = hazeState,
+            radius = level.radius(appBlur.small, appBlur.medium, appBlur.large),
+            scrim = scrim,
+            alpha = { currentAlpha.value }
+        )
     }
 }
 

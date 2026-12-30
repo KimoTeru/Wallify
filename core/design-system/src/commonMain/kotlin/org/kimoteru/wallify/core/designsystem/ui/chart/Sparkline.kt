@@ -29,18 +29,13 @@ fun Sparkline(
     val appAlpha = AppTheme.alpha
     val appBorderWidth = AppTheme.borderWidth
 
-    val areaAlpha = appAlpha.small
-    val lineWidth = appBorderWidth.medium
-
-    val hasLine = values.size >= 2
-
     Box(modifier = modifier) {
-        if (hasLine) {
+        if (values.size >= 2) {
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()
                     .drawWithCache {
-                        val strokeWidth = lineWidth.toPx()
+                        val strokeWidth = appBorderWidth.medium.toPx()
                         val line = linePath(values = values, size = size, verticalInset = strokeWidth * 2)
 
                         val area = Path().apply {
@@ -50,7 +45,7 @@ fun Sparkline(
                             close()
                         }
                         val areaBrush = Brush.verticalGradient(
-                            colors = listOf(lineColor.withAlpha(areaAlpha), Color.Transparent)
+                            colors = listOf(lineColor.withAlpha(appAlpha.small), Color.Transparent)
                         )
                         val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
@@ -66,9 +61,8 @@ fun Sparkline(
 
 /** Needs at least two [values]. */
 private fun linePath(values: List<Long>, size: Size, verticalInset: Float): Path {
-    val maxValue = values.max()
     val minValue = values.min()
-    val range = (maxValue - minValue).coerceAtLeast(1L).toFloat()
+    val range = (values.max() - minValue).coerceAtLeast(1L).toFloat()
     val stepX = size.width / (values.size - 1)
 
     val line = Path()

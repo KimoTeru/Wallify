@@ -62,7 +62,10 @@ fun DefaultTextField(
     outputTransformation: OutputTransformation? = null,
     inputTransformation: InputTransformation = InputTransformation
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+
     var isFocused by rememberSaveable { mutableStateOf(false) }
     // While the field is focused a value from outside only clears it.
     val field = rememberValueFieldState(value = value, onValueChange = onValueChange, isHeld = isFocused)
@@ -73,48 +76,6 @@ fun DefaultTextField(
         }
     }
 
-    FieldSurface(
-        modifier = modifier,
-        shape = shape,
-        backgroundColor = backgroundColor,
-        isSingleLine = maxLines.isOne
-    ) {
-        leadingIcon?.invoke(this)
-
-        BasicTextField(
-            modifier = Modifier
-                .weight(1f)
-                .padding(paddingValues)
-                .onFocusChanged { isFocused = it.isFocused || it.hasFocus },
-            state = field.textFieldState,
-            keyboardOptions = keyboardOptions,
-            onKeyboardAction = reportingAction,
-            inputTransformation = inputTransformation.maxLengthTrim(maxLength),
-            enabled = enabled,
-            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = maxLines),
-            outputTransformation = outputTransformation,
-            textStyle = textStyle,
-            decorator = TextFieldDecorator { innerTextField ->
-                FieldDecoration(field.textFieldState.text.isEmpty(), hint, textStyle, innerTextField)
-            },
-            cursorBrush = SolidColor(appColor.text.title)
-        )
-
-        icons?.invoke(this)
-    }
-}
-
-@Composable
-private fun FieldSurface(
-    modifier: Modifier = Modifier,
-    shape: RoundedCornerShape,
-    backgroundColor: Color,
-    isSingleLine: Boolean,
-    content: @Composable RowScope.() -> Unit
-) {
-    val appSize = AppTheme.size
-    val appPadding = AppTheme.padding
-
     Box(
         modifier = modifier
             .clip(shape)
@@ -123,29 +84,39 @@ private fun FieldSurface(
         Row(
             modifier = Modifier
                 .padding(horizontal = appPadding.small)
-                .applyIf(isSingleLine) {
+                .applyIf(maxLines.isOne) {
                     height(appSize.icon.medium + appPadding.medium.times2)
                 },
-            verticalAlignment = Alignment.CenterVertically,
-            content = content
-        )
-    }
-}
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leadingIcon?.invoke(this)
 
-@Composable
-private fun FieldDecoration(
-    isEmpty: Boolean,
-    hint: String,
-    textStyle: TextStyle,
-    innerTextField: @Composable () -> Unit
-) {
-    val appColor = AppTheme.color
+            BasicTextField(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(paddingValues)
+                    .onFocusChanged { isFocused = it.isFocused || it.hasFocus },
+                state = field.textFieldState,
+                keyboardOptions = keyboardOptions,
+                onKeyboardAction = reportingAction,
+                inputTransformation = inputTransformation.maxLengthTrim(maxLength),
+                enabled = enabled,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = maxLines),
+                outputTransformation = outputTransformation,
+                textStyle = textStyle,
+                decorator = TextFieldDecorator { innerTextField ->
+                    if (field.textFieldState.text.isEmpty()) {
+                        Text(
+                            text = hint,
+                            style = textStyle.copy(color = appColor.text.subtitle)
+                        )
+                    }
+                    innerTextField()
+                },
+                cursorBrush = SolidColor(appColor.text.title)
+            )
 
-    if (isEmpty) {
-        Text(
-            text = hint,
-            style = textStyle.copy(color = appColor.text.subtitle)
-        )
+            icons?.invoke(this)
+        }
     }
-    innerTextField()
 }

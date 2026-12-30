@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -215,7 +214,7 @@ class LayoutHelpersTest {
                 LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(1), modifier = Modifier.size(100.dp, 200.dp)) {
                     pagingItemsWithInsert(
                         paging = paging,
-                        insert = PagingStaggeredInsert(99, span = StaggeredGridItemSpan.FullLine) {
+                        insert = PagingStaggeredInsert(99) {
                             Text("grid insert")
                         },
                         itemKey = { it }

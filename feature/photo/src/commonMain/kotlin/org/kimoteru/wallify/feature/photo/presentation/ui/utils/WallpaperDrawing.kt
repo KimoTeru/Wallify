@@ -1,10 +1,6 @@
 package org.kimoteru.wallify.feature.photo.presentation.ui.utils
 
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -15,10 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import kotlin.math.round
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
-import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.model.wallpaper.PhotoBand
 import org.kimoteru.wallify.core.model.wallpaper.WALLPAPER_FADE_CURVE
@@ -28,35 +22,8 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperLayer
 import org.kimoteru.wallify.core.model.wallpaper.columns
 import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.kimoteru.wallify.core.model.wallpaper.rows
-import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 
-/** The setter of the platform writes the file in the same way: change the two together. */
-@Composable
-internal fun AroundPhoto(
-    modifier: Modifier = Modifier,
-    image: PhotoImageUi,
-    zoomState: ZoomState
-) {
-    BoxWithConstraints(modifier = modifier) {
-        listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
-            ProgressiveAsyncImage(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .fadeIntoSurround(layer, zoomState)
-                    .blur(maxWidth * layer.blurShare)
-                    .drawnInBands(layer, zoomState),
-                color = image.colorArgb?.let(::Color),
-                lowUrl = null,
-                highUrl = image.lowUrl,
-                photoKey = image.photoId,
-                // The bands give the photo its proportions back.
-                contentScale = ContentScale.FillBounds
-            )
-        }
-    }
-}
-
-private fun Modifier.drawnInBands(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
+internal fun Modifier.drawnInBands(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
     val crop = state.visiblePart().toCrop()
 
     crop.rows(layer).forEach { row ->

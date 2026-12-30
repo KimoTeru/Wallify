@@ -44,7 +44,6 @@ fun ZoomControls(
         GlassIconButton(
             icon = AppIcons.Minimize,
             contentDescription = stringResource(Res.string.common_zoom_out),
-            level = GlassLevel.Floating,
             onClick = steps::zoomOut
         )
 
@@ -57,7 +56,6 @@ fun ZoomControls(
         GlassIconButton(
             icon = AppIcons.Add,
             contentDescription = stringResource(Res.string.common_zoom_in),
-            level = GlassLevel.Floating,
             onClick = steps::zoomIn
         )
     }

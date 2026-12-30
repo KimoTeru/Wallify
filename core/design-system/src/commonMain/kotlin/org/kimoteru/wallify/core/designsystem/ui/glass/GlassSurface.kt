@@ -179,8 +179,7 @@ private fun Modifier.glassEdges(
     edges.isEmpty() -> this
     else -> drawWithCache {
         val stroke = width.toPx()
-        val full = shape.createOutline(size, layoutDirection, this)
-        val clip = edgesClip(edges = edges, full = full, stroke = stroke)
+        val clip = edgesClip(edges = edges, full = shape.createOutline(size, layoutDirection, this), stroke = stroke)
         val outline = shape.createOutline(
             Size((size.width - stroke).coerceAtLeast(0f), (size.height - stroke).coerceAtLeast(0f)),
             layoutDirection,

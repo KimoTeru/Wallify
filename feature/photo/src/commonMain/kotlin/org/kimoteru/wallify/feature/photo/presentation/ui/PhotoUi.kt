@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,15 +39,15 @@ import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
 import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract
-import org.kimoteru.wallify.feature.photo.presentation.components.toImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
+/** [card] is drawn while the photo is read from the database. */
 @Serializable
-data class PhotoArgs(val photoId: String)
+data class PhotoArgs(val photoId: String, val card: PhotoCardUi? = null)
 
 object PhotoContract {
     /**
@@ -224,16 +223,14 @@ fun PreviewPhotoUi() {
 @Composable
 fun PhotoUi(
     modifier: Modifier = Modifier,
-    component: PhotoComponent,
-    openedCard: PhotoCardUi? = null
+    component: PhotoComponent
 ) {
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val windowType = rememberWindowType()
     val windowSize = LocalWindowInfo.current.containerSize
     // An upright tablet has no room for a photo beside the panel, so it gets the sheet of a phone.
-    val isWideLayout = windowType != WindowType.Compact
-    val hasPanelBeside = isWideLayout && windowSize.width > windowSize.height
+    val hasPanelBeside = windowType != WindowType.Compact && windowSize.width > windowSize.height
     val sheetScroll = rememberScrollState()
     val panelScroll = rememberScrollState()
 
@@ -246,7 +243,6 @@ fun PhotoUi(
         bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }) }
     ) { _ ->
         PhotoBody(
-            image = uiState.image ?: remember(openedCard) { openedCard?.toImageUi() },
             uiState = uiState,
             hasPanelBeside = hasPanelBeside,
             sheetScroll = sheetScroll,

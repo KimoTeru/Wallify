@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
-import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
 
 /** In degrees. */
 private const val RING_TOP = -90f
@@ -25,21 +24,7 @@ private const val RING_TOP = -90f
 private const val FULL_TURN = 360f
 
 @Composable
-internal fun BoxScope.ProgressRing(progress: ButtonProgress, color: Color) {
-    val appBorderWidth = AppTheme.borderWidth
-
-    when (progress) {
-        is ButtonProgress.Share -> ShareRing(progress = progress, color = color)
-        is ButtonProgress.Endless -> DefaultCircularProgressIndicator(
-            modifier = Modifier.matchParentSize(),
-            color = color,
-            strokeWidth = appBorderWidth.large
-        )
-    }
-}
-
-@Composable
-private fun BoxScope.ShareRing(progress: ButtonProgress.Share, color: Color) {
+internal fun BoxScope.ShareRing(progress: ButtonProgress.Share, color: Color) {
     val appAlpha = AppTheme.alpha
     val appBorderWidth = AppTheme.borderWidth
 

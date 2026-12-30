@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
+import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
@@ -122,11 +123,12 @@ fun GlassIconButton(
     icon: ImageVector,
     contentDescription: String,
     tint: Color = AppTheme.color.text.title,
-    level: GlassLevel = GlassLevel.Elevated,
+    level: GlassLevel = GlassLevel.Floating,
     progress: ButtonProgress? = null,
     onClick: () -> Unit
 ) {
     val appSize = AppTheme.size
+    val appBorderWidth = AppTheme.borderWidth
 
     Box(
         modifier = modifier
@@ -143,6 +145,14 @@ fun GlassIconButton(
             isLooping = progress != null
         )
 
-        progress?.let { ProgressRing(progress = it, color = tint) }
+        when (progress) {
+            is ButtonProgress.Share -> ShareRing(progress = progress, color = tint)
+            is ButtonProgress.Endless -> DefaultCircularProgressIndicator(
+                modifier = Modifier.matchParentSize(),
+                color = tint,
+                strokeWidth = appBorderWidth.large
+            )
+            null -> Unit
+        }
     }
 }

@@ -85,7 +85,7 @@ class TopicsLogic(
             is UiEvent.FirstTopicShown -> selectFirstTopic(event.slug)
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
             is UiEvent.SelectOrder -> updateOrder(event.order)
-            is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.card))
             is UiEvent.ListRefreshError ->
                 showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
             is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
@@ -120,5 +120,5 @@ class TopicsLogic(
 
 sealed interface TopicsNavigationEvent : BaseNavigationEvent {
 
-    data class OpenPhoto(val photoId: String) : TopicsNavigationEvent
+    data class OpenPhoto(val card: PhotoCardUi) : TopicsNavigationEvent
 }

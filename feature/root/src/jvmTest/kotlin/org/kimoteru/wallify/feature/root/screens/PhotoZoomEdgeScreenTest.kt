@@ -26,24 +26,14 @@ import kotlin.test.assertEquals
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.IRect
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
-import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
 
 /** A 4:5 photo, red at its left edge, on a tall phone window: its sides are past the edges of the screen. */
 @OptIn(ExperimentalTestApi::class, DelicateCoilApi::class)
 class PhotoZoomEdgeScreenTest {
-
-    /** The card the photo was opened from: the screen draws it while the photo is read. */
-    private val card = PhotoCardUi(
-        id = "p1",
-        imageUrl = "photo",
-        lowImageUrl = "photo",
-        aspectRatio = 4f / 5f,
-        colorArgb = null,
-        author = null
-    )
 
     @BeforeTest
     fun showStripes() = SingletonImageLoader.setUnsafe(
@@ -63,7 +53,7 @@ class PhotoZoomEdgeScreenTest {
 
     @Test
     fun enlargedUprightPhotoIsDraggedToItsRealEdge() = screenTest(
-        screen = { PhotoUi(component = LoadingPhoto, openedCard = card) }
+        screen = { PhotoUi(component = LoadingPhoto) }
     ) {
         onRoot().performTouchInput { doubleClick(Offset(200f, 300f)) }
         waitForIdle()
@@ -86,6 +76,16 @@ class PhotoZoomEdgeScreenTest {
         override val collections = loaded<PhotoCollection>()
 
         @Composable
-        override fun getUiState(): UiState = UiState()
+        override fun getUiState(): UiState = UiState(
+            image = PhotoImageUi(
+                photoId = "p1",
+                lowUrl = "photo",
+                highUrl = "photo",
+                fullUrl = "photo",
+                placeholderKey = "photo",
+                colorArgb = null,
+                aspectRatio = 4f / 5f
+            )
+        )
     }
 }

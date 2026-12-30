@@ -8,6 +8,7 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.backhandler.BackCallback
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationDefaultComponentCore
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.feature.collections.presentation.components.CollectionsDefaultComponent
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedDefaultComponent
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent.Child
@@ -25,7 +26,7 @@ import org.koin.core.component.get
 /** Photos, collections and authors are opened by the root graph, which puts them over the whole navigation. */
 class MainGraphDefaultComponent(
     componentContext: ComponentContext,
-    private val openPhoto: (photoId: String) -> Unit,
+    private val openPhoto: (card: PhotoCardUi) -> Unit,
     private val openCollection: (collectionId: String) -> Unit,
     private val openProfile: (username: String) -> Unit,
     private val openDownloads: () -> Unit

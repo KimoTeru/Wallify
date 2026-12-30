@@ -38,7 +38,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     ui["MainGraphUi"] --> navigation["MainNavigation"]
-    navigation --> dock["MainDock"]
+    navigation --> dock["GlassDock"]
     navigation --> rail["MainRail"]
     ui -- "SelectTab" --> component["MainGraphDefaultComponent"]
     component --> logic["MainGraphLogic"]

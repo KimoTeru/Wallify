@@ -16,7 +16,7 @@ class ProfileDefaultComponent(
     componentContext: ComponentContext,
     args: ProfileArgs,
     navigateBack: (() -> Unit)?,
-    private val openPhoto: (photoId: String) -> Unit,
+    private val openPhoto: (card: PhotoCardUi) -> Unit,
     private val openCollection: (collectionId: String) -> Unit
 ) : BaseDefaultComponent<ProfileLogic, UiState, UiEvent, ProfileNavigationEvent>(
     componentContext = componentContext,
@@ -34,7 +34,7 @@ class ProfileDefaultComponent(
 
     override fun obtainNavigateEvent(event: ProfileNavigationEvent) {
         when (event) {
-            is ProfileNavigationEvent.OpenPhoto -> openPhoto(event.photoId)
+            is ProfileNavigationEvent.OpenPhoto -> openPhoto(event.card)
             is ProfileNavigationEvent.OpenCollection -> openCollection(event.collectionId)
         }
     }

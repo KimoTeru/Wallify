@@ -35,31 +35,20 @@ internal fun RootScreens(
             animation = rememberRootAnimation(flight)
         ) { child ->
             // The feed of the main screen tells it itself, when its photos are here.
-            if (child.instance !is Child.Splash && child.instance !is Child.Main) ReportContentShown { true }
+            if (child.instance !is Child.Splash && child.instance !is Child.Main) ReportContentShown()
 
             BlurHost(modifier = Modifier.fillMaxSize()) {
-                RootScreen(screen = child.instance, flight = flight)
+                when (val screen = child.instance) {
+                    is Child.Splash -> SplashUi(component = screen.component)
+                    is Child.Main -> MainGraphUi(component = screen.component)
+                    is Child.Search -> FeedUi(component = screen.component)
+                    is Child.Photo -> PhotoUi(component = screen.component)
+                    is Child.Profile -> ProfileUi(component = screen.component)
+                    is Child.Collection -> CollectionUi(component = screen.component)
+                    is Child.Downloads -> DownloadsUi(component = screen.component)
+                    is Child.Auth -> AuthUi(component = screen.component)
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun RootScreen(
-    screen: Child,
-    flight: PhotoFlight
-) {
-    when (screen) {
-        is Child.Splash -> SplashUi(component = screen.component)
-        is Child.Main -> MainGraphUi(component = screen.component)
-        is Child.Search -> FeedUi(component = screen.component)
-        is Child.Photo -> PhotoUi(
-            component = screen.component,
-            openedCard = flight.card?.takeIf { card -> card.id == screen.photoId }
-        )
-        is Child.Profile -> ProfileUi(component = screen.component)
-        is Child.Collection -> CollectionUi(component = screen.component)
-        is Child.Downloads -> DownloadsUi(component = screen.component)
-        is Child.Auth -> AuthUi(component = screen.component)
     }
 }

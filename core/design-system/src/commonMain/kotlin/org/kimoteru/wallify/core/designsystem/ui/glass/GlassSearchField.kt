@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,7 +84,15 @@ fun GlassSearchField(
         )
 
         if (value.isNotEmpty()) {
-            ClearButton(onClear = onClear)
+            AppIcon(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .debouncedClickable(role = Role.Button, onClick = onClear),
+                icon = AppIcons.Close,
+                contentDescription = stringResource(Res.string.common_clear),
+                tint = appColor.text.subtitle,
+                size = appSize.icon.mediumSpecial
+            )
         }
 
         trailing?.invoke()
@@ -104,14 +111,12 @@ private fun SearchInput(
     val appColor = AppTheme.color
     val appTypography = AppTheme.typography
 
-    val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)
-
     val field = rememberValueFieldState(value = value, onValueChange = onValueChange)
 
     BasicTextField(
         state = field.textFieldState,
         modifier = modifier,
-        textStyle = textStyle,
+        textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         onKeyboardAction = KeyboardActionHandler {
             field.reportTyped()
@@ -119,51 +124,22 @@ private fun SearchInput(
         },
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(appColor.text.title),
+        // The hint is inside the field, so a screen reader names the empty field by it.
         decorator = TextFieldDecorator { innerTextField ->
-            HintedInput(field.textFieldState, hint, level, innerTextField)
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (field.textFieldState.text.isEmpty()) {
+                    Text(
+                        text = hint,
+                        style = appTypography.h6.medium,
+                        // The usual hint is too pale for a translucent field over a light photo.
+                        color = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.fieldHint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                innerTextField()
+            }
         }
-    )
-}
-
-/** Inside the field, so a screen reader names the empty field by the hint. */
-@Composable
-private fun HintedInput(
-    state: TextFieldState,
-    hint: String,
-    level: GlassLevel,
-    innerTextField: @Composable () -> Unit
-) {
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        if (state.text.isEmpty()) {
-            Text(
-                text = hint,
-                style = appTypography.h6.medium,
-                // The usual hint is too pale for a translucent field over a light photo.
-                color = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.fieldHint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        innerTextField()
-    }
-}
-
-@Composable
-private fun ClearButton(onClear: () -> Unit) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
-
-    AppIcon(
-        modifier = Modifier
-            .clip(CircleShape)
-            .debouncedClickable(role = Role.Button, onClick = onClear),
-        icon = AppIcons.Close,
-        contentDescription = stringResource(Res.string.common_clear),
-        tint = appColor.text.subtitle,
-        size = appSize.icon.mediumSpecial
     )
 }

@@ -57,7 +57,7 @@ internal fun TopicGrid(
             )
         }
     ) {
-        photoItems(photos = knownPhotos, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
+        photoItems(photos = knownPhotos, onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) })
         statusItems(
             paging = photos,
             emptyText = emptyText,

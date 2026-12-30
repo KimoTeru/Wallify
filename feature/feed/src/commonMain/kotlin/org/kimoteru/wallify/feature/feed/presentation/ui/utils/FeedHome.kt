@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +70,12 @@ internal fun FeedHome(
             )
         }
     ) {
-        photoItems(knownPhotos, mode = mode, skip = HERO_COUNT, onOpen = { obtainEvent(UiEvent.OpenPhoto(it)) })
+        photoItems(
+            photos = knownPhotos,
+            mode = mode,
+            skip = HERO_COUNT,
+            onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) }
+        )
         statusItems(paging = photos, emptyText = emptyText, mode = mode, onRetry = { photos.retry() })
     }
 }
@@ -81,9 +87,9 @@ internal fun FeedHome(
 @Composable
 private fun rememberOnPhotoOfTheDaySettled(photos: LazyPagingItems<*>): () -> Unit {
     var isSettled by remember { mutableStateOf(false) }
-    ReportContentShown { isSettled || hasNoPhotoToWaitFor(photos) }
+    val hasNoPhoto by remember(photos) { derivedStateOf { photos.itemCount == 0 && !photos.isRefreshing } }
+
+    ReportContentShown(isShown = isSettled || hasNoPhoto)
 
     return { isSettled = true }
 }
-
-private fun hasNoPhotoToWaitFor(photos: LazyPagingItems<*>): Boolean = photos.itemCount == 0 && !photos.isRefreshing

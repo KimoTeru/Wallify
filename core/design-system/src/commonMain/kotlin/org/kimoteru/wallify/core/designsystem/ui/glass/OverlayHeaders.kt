@@ -87,6 +87,7 @@ internal fun DialogHeader(
             modifier = Modifier.align(Alignment.CenterEnd),
             icon = AppIcons.Close,
             contentDescription = stringResource(Res.string.common_close),
+            level = GlassLevel.Elevated,
             onClick = close
         )
     }

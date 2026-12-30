@@ -201,7 +201,7 @@ internal object SampleScreens {
         component = object : SettingsComponent {
             @Composable
             override fun getUiState() = SettingsContract.UiState(
-                account = SettingsContract.Account(LONG_NAME, "jane@example.com", AvatarUi("Jane", "J", null)),
+                account = SettingsContract.Account(LONG_NAME, "jane@example.com", AvatarUi("Jane", "J")),
                 requestTotal = 1_234,
                 canResetRequestStats = true,
                 topEndpoints = listOf(EndpointStat("GET /collections/{id}/photos", count = 1_000)),
@@ -216,14 +216,14 @@ internal object SampleScreens {
     private fun photoState(wallpaper: PhotoContract.WallpaperUi?) = PhotoContract.UiState(
         photo = photo(),
         image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
-        author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
+        author = AvatarUi(name = LONG_NAME, initials = "J"),
         wallpaper = wallpaper,
         isLoading = false
     )
 
     private fun collectionState(isDeleteVisible: Boolean) = CollectionContract.UiState(
         collection = collection("1", LONG_NAME).copy(description = LONG_NAME, isPrivate = true, user = user()),
-        author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
+        author = AvatarUi(name = LONG_NAME, initials = "J"),
         currentUserId = user().id,
         isLoading = false,
         isVisibleDelete = isDeleteVisible

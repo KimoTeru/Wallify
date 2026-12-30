@@ -4,10 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,9 +41,7 @@ private const val AROUND_START = 0.4f
 @Stable
 class PhotoFlight {
 
-    /** Also what the screen shows while the photo itself is read from the database. */
-    var card by mutableStateOf<PhotoCardUi?>(null)
-        private set
+    private var photoId: String? = null
 
     private var start = Rect.Zero
 
@@ -59,10 +54,10 @@ class PhotoFlight {
 
     /** In a window of the same size the last pressed card is where it was. */
     fun hasStart(photoId: String, window: IntSize): Boolean =
-        card?.id == photoId && !start.isEmpty && window == this.window
+        this.photoId == photoId && !start.isEmpty && window == this.window
 
-    fun begin(card: PhotoCardUi, start: Rect, window: IntSize, pictureShift: Offset = Offset.Zero) {
-        this.card = card
+    fun begin(photoId: String, start: Rect, window: IntSize, pictureShift: Offset = Offset.Zero) {
+        this.photoId = photoId
         this.start = start
         this.window = window
         this.pictureShift = pictureShift
@@ -124,7 +119,7 @@ val LocalPhotoFlightProgress = compositionLocalOf<State<Float>?> { null }
 
 class PhotoFlightStart internal constructor(
     private val flight: PhotoFlight?,
-    private val card: PhotoCardUi,
+    private val photoId: String,
     private val window: IntSize
 ) {
     private var coordinates: LayoutCoordinates? = null
@@ -134,7 +129,7 @@ class PhotoFlightStart internal constructor(
     fun begin(pictureShift: Offset = Offset.Zero) {
         val placed = coordinates?.takeIf { it.isAttached } ?: return
         flight?.begin(
-            card = card,
+            photoId = photoId,
             start = Rect(placed.positionInRoot(), placed.size.toSize()),
             window = window,
             pictureShift = pictureShift
@@ -143,11 +138,11 @@ class PhotoFlightStart internal constructor(
 }
 
 @Composable
-fun rememberPhotoFlightStart(card: PhotoCardUi): PhotoFlightStart {
+fun rememberPhotoFlightStart(photoId: String): PhotoFlightStart {
     val flight = LocalPhotoFlight.current
     val window = LocalWindowInfo.current.containerSize
 
-    return remember(flight, card, window) { PhotoFlightStart(flight = flight, card = card, window = window) }
+    return remember(flight, photoId, window) { PhotoFlightStart(flight = flight, photoId = photoId, window = window) }
 }
 
 /**

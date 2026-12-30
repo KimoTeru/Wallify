@@ -89,11 +89,10 @@ open class ScreenBenchmark {
 
     @Benchmark
     fun scrollFrame(): Int {
-        val direction = if ((frame / FRAMES_ONE_WAY) % 2 == 0) 1f else -1f
         scrolled.sendPointerEvent(
             eventType = PointerEventType.Scroll,
             position = Offset(WIDTH - FROM_THE_EDGE, HEIGHT / 2f),
-            scrollDelta = Offset(0f, direction)
+            scrollDelta = Offset(0f, if ((frame / FRAMES_ONE_WAY) % 2 == 0) 1f else -1f)
         )
 
         return scrolled.nextFrame()

@@ -32,6 +32,7 @@ fun ImageTitleLayout(
     primaryButtonIcon: @Composable (() -> Unit)? = null,
     onPrimaryClick: (() -> Unit)? = null
 ) {
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
@@ -53,7 +54,15 @@ fun ImageTitleLayout(
         )
 
         subtitle?.let {
-            ImageSubtitle(text = it, isContentCenter = isContentCenter)
+            Text(
+                modifier = Modifier.applyIf(!isContentCenter) {
+                    padding(top = appPadding.medium)
+                },
+                text = it,
+                style = if (isContentCenter) appTypography.h5.regular else appTypography.h6.regular,
+                color = appColor.text.subtitle,
+                textAlign = TextAlign.Center
+            )
         }
 
         if (primaryButtonText != null && onPrimaryClick != null) {
@@ -70,24 +79,4 @@ fun ImageTitleLayout(
             )
         }
     }
-}
-
-@Composable
-private fun ImageSubtitle(
-    text: String,
-    isContentCenter: Boolean
-) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    Text(
-        modifier = Modifier.applyIf(!isContentCenter) {
-            padding(top = appPadding.medium)
-        },
-        text = text,
-        style = if (isContentCenter) appTypography.h5.regular else appTypography.h6.regular,
-        color = appColor.text.subtitle,
-        textAlign = TextAlign.Center
-    )
 }

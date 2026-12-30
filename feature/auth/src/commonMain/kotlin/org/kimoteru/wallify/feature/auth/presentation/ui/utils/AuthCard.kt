@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.auth_description
 import org.kimoteru.wallify.core.resources.generated.resources.auth_title
@@ -29,8 +27,10 @@ internal fun AuthCard(
     onCancelSignIn: () -> Unit
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
     val appDurationAnim = AppTheme.durationAnim
 
     GlassCard(
@@ -38,7 +38,6 @@ internal fun AuthCard(
             .enteringBlock()
             .widthIn(max = appSize.panel.dialogWidth)
             .animateContentSize(tween(appDurationAnim.small)),
-        level = GlassLevel.Standard,
         corners = appCorner.panel
     ) {
         Column(
@@ -46,29 +45,21 @@ internal fun AuthCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(appPadding.medium)
         ) {
-            AuthHeading()
+            Text(
+                text = stringResource(Res.string.auth_title),
+                style = appTypography.h2.bold,
+                color = appColor.text.title,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = stringResource(Res.string.auth_description),
+                style = appTypography.h5.regular,
+                color = appColor.text.subtitle,
+                textAlign = TextAlign.Center
+            )
 
             AuthActions(isSigningIn = isSigningIn, onSignIn = onSignIn, onCancelSignIn = onCancelSignIn)
         }
     }
-}
-
-@Composable
-private fun ColumnScope.AuthHeading() {
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    Text(
-        text = stringResource(Res.string.auth_title),
-        style = appTypography.h2.bold,
-        color = appColor.text.title,
-        textAlign = TextAlign.Center
-    )
-
-    Text(
-        text = stringResource(Res.string.auth_description),
-        style = appTypography.h5.regular,
-        color = appColor.text.subtitle,
-        textAlign = TextAlign.Center
-    )
 }

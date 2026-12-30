@@ -143,26 +143,18 @@ internal fun AnimationSection(
         )
 
         if (uiState.isMotionAvailable) {
-            MotionSwitches(uiState = uiState, obtainEvent = obtainEvent)
+            Column {
+                uiState.motions.forEach { motion ->
+                    GlassSwitchRow(
+                        text = stringResource(motion.label),
+                        checked = motion.isOn(uiState.motion),
+                        onChange = { isOn -> obtainEvent(UiEvent.ToggleMotion(motion, isOn)) }
+                    )
+                }
+            }
         }
 
         SectionNote(text = stringResource(Res.string.settings_animation_description))
-    }
-}
-
-@Composable
-private fun MotionSwitches(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    Column {
-        uiState.motions.forEach { motion ->
-            GlassSwitchRow(
-                text = stringResource(motion.label),
-                checked = motion.isOn(uiState.motion),
-                onChange = { isOn -> obtainEvent(UiEvent.ToggleMotion(motion, isOn)) }
-            )
-        }
     }
 }
 

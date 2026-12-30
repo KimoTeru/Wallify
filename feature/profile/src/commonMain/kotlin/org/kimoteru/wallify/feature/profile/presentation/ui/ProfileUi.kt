@@ -20,7 +20,6 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
@@ -32,18 +31,22 @@ import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.presentation.base.BaseContract
-import org.kimoteru.wallify.core.presentation.base.BaseContract.UiEvent
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
 import org.kimoteru.wallify.core.presentation.photo.UserPhotosOrderUi
+import org.kimoteru.wallify.core.presentation.ui.FormOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_title
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
-import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileEditOverlay
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
+import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileAboutFields
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
+import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileNameFields
 
 @Serializable
 sealed interface ProfileArgs {
@@ -100,10 +103,7 @@ object ProfileContract {
         )
 
         /** `null` for an unchanged [text]: it is not sent. */
-        private fun changedOf(text: String, saved: String?): String? {
-            val trimmed = text.trim()
-            return trimmed.takeIf { it != saved.orEmpty() }
-        }
+        private fun changedOf(text: String, saved: String?): String? = text.trim().takeIf { it != saved.orEmpty() }
 
         companion object {
             fun of(user: User): EditForm = EditForm(
@@ -157,7 +157,7 @@ object ProfileContract {
 
         data class OpenCollection(val collectionId: String) : UiEvent
 
-        data class OpenPhoto(val photoId: String) : UiEvent
+        data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
         data object Upload : UiEvent
 
@@ -224,20 +224,26 @@ fun ProfileUi(
                     .padding(screenPadding.startHeader),
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
-                level = GlassLevel.Floating,
-                onClick = { component.obtainBaseEvent(UiEvent.NavigateBack) }
+                onClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
             )
         }
     }
 
     uiState.editForm?.let { form ->
+        val isEnabled = !uiState.isSaving
+        val updateField = { field: EditField, value: String -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
+
         ScreenOverlay {
-            ProfileEditOverlay(
+            FormOverlay(
                 isSheet = isSheet,
-                form = form,
-                isSaving = uiState.isSaving,
-                obtainEvent = obtainEvent
-            )
+                title = stringResource(Res.string.profile_edit_title),
+                isSaveEnabled = form.isValid && isEnabled,
+                onSave = { obtainEvent(UiEvent.SaveEdit) },
+                onDismiss = { obtainEvent(UiEvent.HideEdit) }
+            ) {
+                ProfileNameFields(form = form, enabled = isEnabled, onChange = updateField)
+                ProfileAboutFields(form = form, enabled = isEnabled, onChange = updateField)
+            }
         }
     }
 }

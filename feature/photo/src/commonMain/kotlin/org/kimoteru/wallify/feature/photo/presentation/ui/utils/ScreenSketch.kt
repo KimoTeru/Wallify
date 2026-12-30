@@ -16,11 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Dp
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
@@ -53,14 +51,36 @@ private const val HOURS_OF_HALF_DAY = 12
 
 @Composable
 internal fun LockSketch(time: DeviceTime) {
+    val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .clearAndSetSemantics { }
     ) {
-        LockClock(time = time, width = maxWidth, height = maxHeight)
+        val clockSize = maxWidth * if (maxWidth < maxHeight) PHONE_CLOCK_SHARE else WIDE_CLOCK_SHARE
+        val clockFont = with(LocalDensity.current) { clockSize.toSp() }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = maxHeight * CLOCK_TOP_SHARE),
+            verticalArrangement = Arrangement.spacedBy(appPadding.small),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AppIcon(icon = AppIcons.Lock, tint = appColor.basic.white, size = appSize.icon.medium)
+
+            SketchText(
+                text = time.toText(),
+                style = appTypography.h1.semiBold.copy(fontSize = clockFont, lineHeight = clockFont).tabularNumbers()
+            )
+
+            SketchText(text = time.toDateText(), style = appTypography.h4.medium)
+        }
 
         Row(
             modifier = Modifier
@@ -69,58 +89,19 @@ internal fun LockSketch(time: DeviceTime) {
                 .padding(horizontal = appPadding.large, vertical = appPadding.largeExtra),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            listOf(AppIcons.Flashlight, AppIcons.Camera).forEach { icon -> LockButton(icon) }
+            listOf(AppIcons.Flashlight, AppIcons.Camera).forEach { icon ->
+                Box(
+                    modifier = Modifier
+                        .size(appSize.avatar.large)
+                        .background(color = appColor.basic.black.withAlpha(appAlpha.medium), shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(icon = icon, tint = appColor.basic.white, size = appSize.icon.medium)
+                }
+            }
         }
 
         HomeIndicator(modifier = Modifier.align(Alignment.BottomCenter))
-    }
-}
-
-@Composable
-private fun LockClock(
-    time: DeviceTime,
-    width: Dp,
-    height: Dp
-) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    val clockSize = width * if (width < height) PHONE_CLOCK_SHARE else WIDE_CLOCK_SHARE
-    val clockFont = with(LocalDensity.current) { clockSize.toSp() }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = height * CLOCK_TOP_SHARE),
-        verticalArrangement = Arrangement.spacedBy(appPadding.small),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        AppIcon(icon = AppIcons.Lock, tint = appColor.basic.white, size = appSize.icon.medium)
-
-        SketchText(
-            text = time.toText(),
-            style = appTypography.h1.semiBold.copy(fontSize = clockFont, lineHeight = clockFont).tabularNumbers()
-        )
-
-        SketchText(text = time.toDateText(), style = appTypography.h4.medium)
-    }
-}
-
-@Composable
-private fun LockButton(icon: ImageVector) {
-    val appSize = AppTheme.size
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-
-    Box(
-        modifier = Modifier
-            .size(appSize.avatar.large)
-            .background(color = appColor.basic.black.withAlpha(appAlpha.medium), shape = CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        AppIcon(icon = icon, tint = appColor.basic.white, size = appSize.icon.medium)
     }
 }
 

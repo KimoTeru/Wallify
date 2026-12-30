@@ -106,7 +106,7 @@ class FeedLogic(
             is UiEvent.SelectContentFilter -> selectContentFilter(event)
             is UiEvent.ResetFilters -> updateDraftFilters(SearchFilters())
             is UiEvent.ApplyFilters -> updateFilters(uiState.value.draftFilters)
-            is UiEvent.OpenPhoto -> navigate(FeedNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(FeedNavigationEvent.OpenPhoto(event.card))
             is UiEvent.OpenCollection -> navigate(FeedNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenUser -> navigate(FeedNavigationEvent.OpenProfile(event.username))
             is UiEvent.OpenTopic -> navigate(FeedNavigationEvent.OpenTopic(event.slug))
@@ -157,8 +157,7 @@ class FeedLogic(
 
     private fun toggleColor(color: PhotoColor) {
         val draftFilters = uiState.value.draftFilters
-        val chosen = color.takeIf { it != draftFilters.color }
-        updateDraftFilters(draftFilters.copy(color = chosen))
+        updateDraftFilters(draftFilters.copy(color = color.takeIf { it != draftFilters.color }))
     }
 
     private fun updateQueryInput(queryInput: String) {

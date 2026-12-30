@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
-import org.kimoteru.wallify.core.designsystem.ui.animation.SlidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.animation.rememberSlidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
@@ -46,6 +45,8 @@ fun GlassDock(
     onSelect: (Int) -> Unit
 ) {
     val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
 
     if (items.isNotEmpty()) {
@@ -66,7 +67,13 @@ fun GlassDock(
                     .glassSurface(GlassLevel.Frosted, CircleShape)
                     .padding(inset)
             ) {
-                DockPlatter(drop = drop, itemWidth = itemWidth)
+                Box(
+                    modifier = Modifier
+                        .slidingDrop(drop = drop, step = itemWidth, width = itemWidth)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(appColor.text.title.withAlpha(appAlpha.smallSpecial))
+                )
 
                 Row {
                     items.forEachIndexed { index, item ->
@@ -103,20 +110,6 @@ internal fun Modifier.sized(
     )
 
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-}
-
-@Composable
-private fun DockPlatter(drop: SlidingDrop, itemWidth: () -> Dp) {
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-
-    Box(
-        modifier = Modifier
-            .slidingDrop(drop = drop, step = itemWidth, width = itemWidth)
-            .fillMaxHeight()
-            .clip(CircleShape)
-            .background(appColor.text.title.withAlpha(appAlpha.smallSpecial))
-    )
 }
 
 @Composable

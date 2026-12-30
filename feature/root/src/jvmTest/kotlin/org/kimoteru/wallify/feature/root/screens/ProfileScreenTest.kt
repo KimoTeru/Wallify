@@ -37,7 +37,7 @@ class ProfileScreenTest {
             UiEvent.ShowEdit,
             UiEvent.Upload,
             UiEvent.SelectTab(Tab.Collections),
-            UiEvent.OpenPhoto("p1")
+            UiEvent.OpenPhoto(card("p1", "Kim"))
         )
     }
 

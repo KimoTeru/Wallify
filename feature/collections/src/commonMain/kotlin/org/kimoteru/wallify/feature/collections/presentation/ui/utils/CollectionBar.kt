@@ -33,7 +33,10 @@ internal fun CollectionBar(
     onBack: () -> Unit,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     // The bar floats over the photos without a background, so each part of it is glass of its own.
     Row(
@@ -46,55 +49,41 @@ internal fun CollectionBar(
         GlassIconButton(
             icon = AppIcons.Back,
             contentDescription = stringResource(Res.string.common_back),
-            level = GlassLevel.Floating,
             onClick = onBack
         )
 
         Box(modifier = Modifier.weight(1f)) {
-            uiState.collection?.let { collection -> CollectionTitle(collection.title) }
+            uiState.collection?.let { collection ->
+                Box(
+                    modifier = Modifier
+                        .height(appSize.control.iconButton)
+                        .glassSurface(GlassLevel.Floating, CircleShape)
+                        .padding(horizontal = appPadding.medium),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = collection.title,
+                        style = appTypography.h6.semiBold,
+                        color = appColor.text.title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
 
-        if (uiState.isOwn) OwnerActions(obtainEvent)
+        if (uiState.isOwn) {
+            GlassIconButton(
+                icon = AppIcons.Edit,
+                contentDescription = stringResource(Res.string.collection_edit),
+                onClick = { obtainEvent(UiEvent.ShowEdit) }
+            )
+
+            GlassIconButton(
+                icon = AppIcons.Delete,
+                contentDescription = stringResource(Res.string.collection_delete),
+                onClick = { obtainEvent(UiEvent.ShowDelete) }
+            )
+        }
     }
-}
-
-@Composable
-private fun CollectionTitle(title: String) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    Box(
-        modifier = Modifier
-            .height(appSize.control.iconButton)
-            .glassSurface(GlassLevel.Floating, CircleShape)
-            .padding(horizontal = appPadding.medium),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = title,
-            style = appTypography.h6.semiBold,
-            color = appColor.text.title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun OwnerActions(obtainEvent: (UiEvent) -> Unit) {
-    GlassIconButton(
-        icon = AppIcons.Edit,
-        contentDescription = stringResource(Res.string.collection_edit),
-        level = GlassLevel.Floating,
-        onClick = { obtainEvent(UiEvent.ShowEdit) }
-    )
-
-    GlassIconButton(
-        icon = AppIcons.Delete,
-        contentDescription = stringResource(Res.string.collection_delete),
-        level = GlassLevel.Floating,
-        onClick = { obtainEvent(UiEvent.ShowDelete) }
-    )
 }

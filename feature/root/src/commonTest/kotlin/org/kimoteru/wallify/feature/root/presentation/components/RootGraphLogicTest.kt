@@ -58,7 +58,6 @@ import org.koin.dsl.module
 class RootGraphLogicTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher)
     private val connectivityRepository = FakeConnectivityRepository()
     private val authRepository = FakeAuthRepository()
     private val userRepository = FakeUserRepository()
@@ -80,7 +79,7 @@ class RootGraphLogicTest {
         startKoin {
             modules(
                 module {
-                    single<AppDispatchers> { dispatchers }
+                    single<AppDispatchers> { FakeAppDispatchers(dispatcher) }
                     single<IntentNavigator> { FakeIntentNavigator() }
                     single<NotifierManager> { notifierManager }
                     factory { (scope: CoroutineScope) -> NotifierManagerLogic(scope) }
@@ -127,8 +126,7 @@ class RootGraphLogicTest {
     fun offlineNoticeStaysUntilTheConnectionReturns() = runTest(dispatcher) {
         val logic = createLogic()
         connectivityRepository.isOnline.value = false
-        val notice = logic.awaitSnackbar()
-        assertNull(notice.onAction)
+        assertNull(logic.awaitSnackbar().onAction)
 
         advanceTimeBy(30.minutes)
         assertNotNull(logic.snackbar)

@@ -26,20 +26,15 @@ internal fun MainTabs(
         modifier = modifier
     ) { child ->
         // The feed tells it itself, when its photos are here; the app may be restored on another tab.
-        if (child.instance !is Child.Feed) ReportContentShown { true }
+        if (child.instance !is Child.Feed) ReportContentShown()
 
-        TabScreen(child = child.instance)
-    }
-}
-
-@Composable
-private fun TabScreen(child: Child) {
-    when (child) {
-        is Child.Feed -> FeedUi(component = child.component)
-        is Child.Topics -> TopicsUi(component = child.component)
-        is Child.Collections -> CollectionsUi(component = child.component)
-        is Child.Random -> RandomUi(component = child.component)
-        is Child.Studio -> ProfileUi(component = child.component)
-        is Child.Settings -> SettingsUi(component = child.component)
+        when (val screen = child.instance) {
+            is Child.Feed -> FeedUi(component = screen.component)
+            is Child.Topics -> TopicsUi(component = screen.component)
+            is Child.Collections -> CollectionsUi(component = screen.component)
+            is Child.Random -> RandomUi(component = screen.component)
+            is Child.Studio -> ProfileUi(component = screen.component)
+            is Child.Settings -> SettingsUi(component = screen.component)
+        }
     }
 }

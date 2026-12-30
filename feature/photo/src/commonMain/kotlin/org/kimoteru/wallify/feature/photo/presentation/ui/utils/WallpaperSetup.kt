@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.feature.photo.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,7 +17,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.blur.LocalScreenCover
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
@@ -66,42 +64,6 @@ internal fun WallpaperSetup(
 
     ZoomCommands(state = frames.of(wallpaper.target.screens.first(), wallpaper.hasSameFrame))
 
-    SetupBackground(image = image, motion = motion) {
-        SetupBar(motion = motion, onClose = { motion.close(hide) })
-
-        WallpaperScreens(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            image = image,
-            wallpaper = wallpaper,
-            motion = motion,
-            frameOf = { screen -> frames.of(screen, wallpaper.hasSameFrame) }
-        )
-
-        SetupPanel(
-            modifier = Modifier.graphicsLayer {
-                alpha = motion.progress
-                translationY = size.height * (1f - motion.progress)
-            },
-            wallpaper = wallpaper,
-            onSet = {
-                obtainEvent(UiEvent.SetWallpaper(frames.placement(wallpaper)))
-                motion.close(hide)
-            },
-            onSameFrameChange = { isSame ->
-                if (!isSame) frames.lock.continueFrom(frames.home)
-                obtainEvent(UiEvent.Wallpaper(SetupEvent.UpdateIsSameFrame(isSame)))
-            },
-            obtainEvent = obtainEvent
-        )
-    }
-}
-
-@Composable
-private fun SetupBackground(
-    image: PhotoImageUi,
-    motion: SetupMotion,
-    content: @Composable ColumnScope.() -> Unit
-) {
     CompositionLocalProvider(LocalScreenCover provides motion.cover) {
         GlassBackdrop(
             modifier = Modifier
@@ -114,9 +76,35 @@ private fun SetupBackground(
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = content
-            )
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                SetupBar(motion = motion, onClose = { motion.close(hide) })
+
+                WallpaperScreens(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    image = image,
+                    wallpaper = wallpaper,
+                    motion = motion,
+                    frameOf = { screen -> frames.of(screen, wallpaper.hasSameFrame) }
+                )
+
+                SetupPanel(
+                    modifier = Modifier.graphicsLayer {
+                        alpha = motion.progress
+                        translationY = size.height * (1f - motion.progress)
+                    },
+                    wallpaper = wallpaper,
+                    onSet = {
+                        obtainEvent(UiEvent.SetWallpaper(frames.placement(wallpaper)))
+                        motion.close(hide)
+                    },
+                    onSameFrameChange = { isSame ->
+                        if (!isSame) frames.lock.continueFrom(frames.home)
+                        obtainEvent(UiEvent.Wallpaper(SetupEvent.UpdateIsSameFrame(isSame)))
+                    },
+                    obtainEvent = obtainEvent
+                )
+            }
         }
     }
 }
@@ -129,19 +117,16 @@ private fun SetupBar(
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
-    val screenPadding = rememberScreenPadding()
-
     DefaultTopBar(
         modifier = Modifier.graphicsLayer { alpha = motion.progress },
         title = stringResource(Res.string.photo_set_wallpaper),
         titleStyle = appTypography.h5.semiBold,
-        paddingValues = screenPadding.startHeader,
+        paddingValues = rememberScreenPadding().startHeader,
         actionsLeft = {
             GlassIconButton(
                 modifier = Modifier.padding(end = appPadding.mediumSpecial),
                 icon = AppIcons.Close,
                 contentDescription = stringResource(Res.string.common_close),
-                level = GlassLevel.Floating,
                 onClick = onClose
             )
         }

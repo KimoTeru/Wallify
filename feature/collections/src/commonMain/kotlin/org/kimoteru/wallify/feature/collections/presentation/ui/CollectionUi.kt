@@ -74,7 +74,7 @@ object CollectionContract {
 
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
-        data class OpenPhoto(val photoId: String) : UiEvent
+        data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
         data class OpenCollection(val collectionId: String) : UiEvent
 

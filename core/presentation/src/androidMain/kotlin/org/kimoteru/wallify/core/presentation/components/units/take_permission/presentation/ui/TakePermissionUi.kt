@@ -4,17 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.PermissionsController
+import dev.icerock.moko.permissions.camera.CAMERA
 import dev.icerock.moko.permissions.compose.BindEffect
 import dev.icerock.moko.permissions.compose.PermissionsControllerFactory
 import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.stringResource
+import org.kimoteru.wallify.core.common.extensions.Empty
+import org.kimoteru.wallify.core.designsystem.ui.dialog.DefaultDescriptionDialog
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiState
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.CheckPermissionOnStart
-import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.PermissionDeniedDialog
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.RequestPermissionEffect
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.permission_allow_access
+import org.kimoteru.wallify.core.resources.generated.resources.permission_camera
+import org.kimoteru.wallify.core.resources.generated.resources.permission_camera_description
+import org.kimoteru.wallify.core.resources.generated.resources.permission_denied_title
+import org.kimoteru.wallify.core.resources.generated.resources.permission_notifications
+import org.kimoteru.wallify.core.resources.generated.resources.permission_notifications_description
 
 interface TakePermissionContract : BaseContract {
     data class UiState(
@@ -69,7 +79,24 @@ fun TakePermissionUi(
 
     if (uiState.isVisibleDialog) {
         uiState.permission?.let { permission ->
-            PermissionDeniedDialog(permission = permission, obtainUiEvent = obtainUiEvent)
+            DefaultDescriptionDialog(
+                title = stringResource(
+                    Res.string.permission_denied_title,
+                    when (permission) {
+                        Permission.CAMERA -> stringResource(Res.string.permission_camera)
+                        Permission.REMOTE_NOTIFICATION -> stringResource(Res.string.permission_notifications)
+                        else -> String.Empty
+                    }
+                ),
+                description = when (permission) {
+                    Permission.CAMERA -> stringResource(Res.string.permission_camera_description)
+                    Permission.REMOTE_NOTIFICATION -> stringResource(Res.string.permission_notifications_description)
+                    else -> String.Empty
+                },
+                primaryButtonText = stringResource(Res.string.permission_allow_access),
+                onPrimaryClick = { obtainUiEvent(UiEvent.RequestAppSettingsPermission) },
+                onDismiss = { obtainUiEvent(UiEvent.CloseDialog) }
+            )
         }
     }
 }

@@ -19,9 +19,8 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-fun KoinComponent.getNotifierManagerLogic(coroutineScope: CoroutineScope): NotifierManagerLogic {
-    return get { parametersOf(coroutineScope) }
-}
+fun KoinComponent.getNotifierManagerLogic(coroutineScope: CoroutineScope): NotifierManagerLogic =
+    get { parametersOf(coroutineScope) }
 
 /** Belongs to one root: the app reopened in the same process has a new root with its own [coroutineScope]. */
 @Factory

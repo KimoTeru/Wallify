@@ -48,7 +48,7 @@ object RandomContract {
 
         data object ToggleStrictContent : UiEvent
 
-        data class OpenPhoto(val photoId: String) : UiEvent
+        data class OpenPhoto(val card: PhotoCardUi) : UiEvent
     }
 }
 
@@ -93,17 +93,15 @@ fun RandomUi(
             )
         }
     ) { topPadding ->
-        val listPadding = PaddingValues(
-            start = screenPadding.start,
-            top = topPadding,
-            end = screenPadding.end,
-            bottom = screenPadding.bottomUnderAction
-        )
-
         RandomContent(
             uiState = uiState,
             gridState = gridState,
-            contentPadding = listPadding,
+            contentPadding = PaddingValues(
+                start = screenPadding.start,
+                top = topPadding,
+                end = screenPadding.end,
+                bottom = screenPadding.bottomUnderAction
+            ),
             obtainEvent = obtainEvent
         )
     }

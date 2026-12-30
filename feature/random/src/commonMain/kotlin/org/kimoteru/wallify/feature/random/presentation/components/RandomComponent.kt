@@ -66,7 +66,7 @@ class RandomLogic(
             is UiEvent.Shuffle -> load(forceRefresh = true)
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
             is UiEvent.ToggleStrictContent -> toggleStrictContent()
-            is UiEvent.OpenPhoto -> navigate(RandomNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(RandomNavigationEvent.OpenPhoto(event.card))
         }
     }
 
@@ -87,8 +87,7 @@ class RandomLogic(
     }
 
     private fun load(forceRefresh: Boolean) {
-        val isAlreadyLoading = loadJob?.isActive == true
-        if (!isAlreadyLoading) loadJob = coroutineScope.launch { requestPhotos(forceRefresh) }
+        if (loadJob?.isActive != true) loadJob = coroutineScope.launch { requestPhotos(forceRefresh) }
     }
 
     private suspend fun requestPhotos(forceRefresh: Boolean) {
@@ -138,5 +137,5 @@ class RandomLogic(
 
 sealed interface RandomNavigationEvent : BaseNavigationEvent {
 
-    data class OpenPhoto(val photoId: String) : RandomNavigationEvent
+    data class OpenPhoto(val card: PhotoCardUi) : RandomNavigationEvent
 }

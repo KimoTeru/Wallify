@@ -22,6 +22,7 @@ import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.collection
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
@@ -290,7 +291,9 @@ class CollectionLogicsTest {
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
         runCurrent()
 
-        logic.obtainUiEvent(CollectionContract.UiEvent.OpenPhoto("lake"))
+        val card = PhotoCardUi(id = "lake", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
+
+        logic.obtainUiEvent(CollectionContract.UiEvent.OpenPhoto(card))
         runCurrent()
         logic.obtainUiEvent(CollectionContract.UiEvent.OpenCollection("9"))
         runCurrent()
@@ -299,7 +302,7 @@ class CollectionLogicsTest {
 
         assertEquals(
             listOf(
-                CollectionNavigationEvent.OpenPhoto("lake"),
+                CollectionNavigationEvent.OpenPhoto(card),
                 CollectionNavigationEvent.OpenCollection("9"),
                 CollectionNavigationEvent.OpenProfile("jane")
             ),

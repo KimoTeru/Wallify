@@ -53,30 +53,17 @@ internal fun FeedFiltersLayer(
 
     if (uiState.isVisibleFilters) {
         ScreenOverlay {
-            FeedFiltersOverlay(
+            GlassOverlay(
                 isSheet = isSheet,
-                uiState = uiState,
-                obtainEvent = obtainEvent
-            )
+                title = stringResource(Res.string.feed_filters_title),
+                onDismiss = { obtainEvent(UiEvent.HideFilters) },
+                footer = { close -> FeedFiltersButtons(obtainEvent = obtainEvent, close = close) }
+            ) { close ->
+                PlatformBackHandler(onBack = close)
+
+                FeedFiltersContent(uiState = uiState, obtainEvent = obtainEvent)
+            }
         }
-    }
-}
-
-@Composable
-private fun FeedFiltersOverlay(
-    isSheet: Boolean,
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    GlassOverlay(
-        isSheet = isSheet,
-        title = stringResource(Res.string.feed_filters_title),
-        onDismiss = { obtainEvent(UiEvent.HideFilters) },
-        footer = { close -> FeedFiltersButtons(obtainEvent = obtainEvent, close = close) }
-    ) { close ->
-        PlatformBackHandler(onBack = close)
-
-        FeedFiltersContent(uiState = uiState, obtainEvent = obtainEvent)
     }
 }
 
@@ -99,13 +86,50 @@ private fun FeedFiltersContent(
             )
         }
 
-        OrientationFilter(uiState = uiState, obtainEvent = obtainEvent)
+        FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(appPadding.small)
+            ) {
+                uiState.orientations.forEach { orientation ->
+                    GlassOption(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        text = stringResource(orientation.label),
+                        icon = orientation.icon,
+                        selected = uiState.draftFilters.orientation == orientation.toDomain(),
+                        onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
+                    )
+                }
+            }
+        }
 
         ColorFilter(uiState = uiState, obtainEvent = obtainEvent)
 
-        OrderFilter(uiState = uiState, obtainEvent = obtainEvent)
+        FilterSection(title = stringResource(Res.string.feed_filter_order)) {
+            GlassSegmentedControl(
+                modifier = Modifier.fillMaxWidth(),
+                options = uiState.orders.map { order -> stringResource(order.label) },
+                selectedIndex = uiState.orders.indexOfFirst { order ->
+                    order.toDomain() == (uiState.draftFilters.order ?: SearchOrderUi.Relevant.toDomain())
+                },
+                onSelect = { index ->
+                    obtainEvent(UiEvent.SelectOrder(uiState.orders[index].toDomain()))
+                }
+            )
+        }
 
-        ContentStrictnessFilter(uiState = uiState, obtainEvent = obtainEvent)
+        FilterSection(title = stringResource(Res.string.feed_filter_content)) {
+            GlassSegmentedControl(
+                modifier = Modifier.fillMaxWidth(),
+                options = uiState.contentFilters.map { filter -> stringResource(filter.label) },
+                selectedIndex = uiState.contentFilters.indexOfFirst { filter ->
+                    filter.toDomain() == (uiState.draftFilters.contentFilter ?: ContentFilterUi.Low.toDomain())
+                },
+                onSelect = { index ->
+                    obtainEvent(UiEvent.SelectContentFilter(uiState.contentFilters[index].toDomain()))
+                }
+            )
+        }
     }
 }
 
@@ -139,31 +163,6 @@ private fun FeedFiltersButtons(
 }
 
 @Composable
-private fun OrientationFilter(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val appPadding = AppTheme.padding
-
-    FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(appPadding.small)
-        ) {
-            uiState.orientations.forEach { orientation ->
-                GlassOption(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    text = stringResource(orientation.label),
-                    icon = orientation.icon,
-                    selected = uiState.draftFilters.orientation == orientation.toDomain(),
-                    onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun ColorFilter(
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
@@ -192,44 +191,6 @@ private fun ColorFilter(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun OrderFilter(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    FilterSection(title = stringResource(Res.string.feed_filter_order)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.orders.map { order -> stringResource(order.label) },
-            selectedIndex = uiState.orders.indexOfFirst { order ->
-                order.toDomain() == (uiState.draftFilters.order ?: SearchOrderUi.Relevant.toDomain())
-            },
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectOrder(uiState.orders[index].toDomain()))
-            }
-        )
-    }
-}
-
-@Composable
-private fun ContentStrictnessFilter(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    FilterSection(title = stringResource(Res.string.feed_filter_content)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.contentFilters.map { filter -> stringResource(filter.label) },
-            selectedIndex = uiState.contentFilters.indexOfFirst { filter ->
-                filter.toDomain() == (uiState.draftFilters.contentFilter ?: ContentFilterUi.Low.toDomain())
-            },
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectContentFilter(uiState.contentFilters[index].toDomain()))
-            }
-        )
     }
 }
 

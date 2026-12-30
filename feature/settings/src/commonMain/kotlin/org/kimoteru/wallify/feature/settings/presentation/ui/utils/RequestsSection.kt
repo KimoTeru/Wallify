@@ -29,6 +29,9 @@ internal fun RequestsSection(
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
     SettingsSection(title = stringResource(Res.string.settings_requests_title)) {
         StatsRow(
             firstValue = uiState.requestTotal.toCompactString(),
@@ -45,7 +48,21 @@ internal fun RequestsSection(
 
         SectionCaption(text = stringResource(Res.string.settings_requests_top))
 
-        TopEndpoints(uiState = uiState)
+        if (uiState.topEndpoints.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.settings_requests_empty),
+                style = appTypography.h6.regular,
+                color = appColor.text.common
+            )
+        } else {
+            uiState.topEndpoints.forEach { endpoint ->
+                EndpointShare(
+                    endpoint = endpoint.endpoint,
+                    count = endpoint.count,
+                    total = uiState.requestTotal
+                )
+            }
+        }
 
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
@@ -56,28 +73,6 @@ internal fun RequestsSection(
         )
 
         SectionNote(text = stringResource(Res.string.settings_requests_description))
-    }
-}
-
-@Composable
-private fun TopEndpoints(uiState: UiState) {
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    if (uiState.topEndpoints.isEmpty()) {
-        Text(
-            text = stringResource(Res.string.settings_requests_empty),
-            style = appTypography.h6.regular,
-            color = appColor.text.common
-        )
-    } else {
-        uiState.topEndpoints.forEach { endpoint ->
-            EndpointShare(
-                endpoint = endpoint.endpoint,
-                count = endpoint.count,
-                total = uiState.requestTotal
-            )
-        }
     }
 }
 

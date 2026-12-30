@@ -101,7 +101,7 @@ class CollectionLogic(
             is UiEvent.RetryRelated -> relatedReloadKey.update { it.inc() }
             is UiEvent.SelectTab -> updateSelectedTab(event.tab)
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
-            is UiEvent.OpenPhoto -> navigate(CollectionNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(CollectionNavigationEvent.OpenPhoto(event.card))
             is UiEvent.OpenCollection -> navigate(CollectionNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenAuthor -> openAuthor()
             is UiEvent.ShowEdit -> showEdit()
@@ -161,9 +161,8 @@ class CollectionLogic(
 
     private fun deleteCollection() {
         updateIsVisibleDelete(false)
-        val isIdle = !uiState.value.isDeleting
 
-        if (isIdle) sendDelete()
+        if (!uiState.value.isDeleting) sendDelete()
     }
 
     /** Closes exactly its screen: another one may lie over it by the time of the answer. */

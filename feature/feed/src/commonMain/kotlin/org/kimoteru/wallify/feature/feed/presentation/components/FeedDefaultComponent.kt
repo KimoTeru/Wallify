@@ -18,7 +18,7 @@ class FeedDefaultComponent(
     componentContext: ComponentContext,
     args: FeedArgs = FeedArgs(),
     navigateBack: (() -> Unit)? = null,
-    private val openPhoto: (photoId: String) -> Unit,
+    private val openPhoto: (card: PhotoCardUi) -> Unit,
     private val openCollection: (collectionId: String) -> Unit,
     private val openProfile: (username: String) -> Unit,
     /** The tiles of the topics are only in the feed itself; the search opened over another screen has none. */
@@ -45,7 +45,7 @@ class FeedDefaultComponent(
 
     override fun obtainNavigateEvent(event: FeedNavigationEvent) {
         when (event) {
-            is FeedNavigationEvent.OpenPhoto -> openPhoto(event.photoId)
+            is FeedNavigationEvent.OpenPhoto -> openPhoto(event.card)
             is FeedNavigationEvent.OpenCollection -> openCollection(event.collectionId)
             is FeedNavigationEvent.OpenProfile -> openProfile(event.username)
             is FeedNavigationEvent.OpenTopic -> openTopic(event.slug)

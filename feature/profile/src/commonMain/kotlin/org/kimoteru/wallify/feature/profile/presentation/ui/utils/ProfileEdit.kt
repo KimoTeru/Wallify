@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassTextField
-import org.kimoteru.wallify.core.presentation.ui.FormOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_bio
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_email
@@ -16,49 +15,15 @@ import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_inst
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_last_name
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_location
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_portfolio
-import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_title
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_username
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 
 private const val BIO_MIN_LINES = 3
 private const val BIO_MAX_LINES = 6
 
 @Composable
-internal fun ProfileEditOverlay(
-    isSheet: Boolean,
-    form: EditForm,
-    isSaving: Boolean,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    FormOverlay(
-        isSheet = isSheet,
-        title = stringResource(Res.string.profile_edit_title),
-        isSaveEnabled = form.isValid && !isSaving,
-        onSave = { obtainEvent(UiEvent.SaveEdit) },
-        onDismiss = { obtainEvent(UiEvent.HideEdit) }
-    ) {
-        ProfileEditFields(
-            form = form,
-            enabled = !isSaving,
-            onChange = { field, value -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
-        )
-    }
-}
-
-@Composable
-private fun ColumnScope.ProfileEditFields(
-    form: EditForm,
-    enabled: Boolean,
-    onChange: (EditField, String) -> Unit
-) {
-    ProfileNameFields(form = form, enabled = enabled, onChange = onChange)
-    ProfileAboutFields(form = form, enabled = enabled, onChange = onChange)
-}
-
-@Composable
-private fun ColumnScope.ProfileNameFields(
+internal fun ColumnScope.ProfileNameFields(
     form: EditForm,
     enabled: Boolean,
     onChange: (EditField, String) -> Unit
@@ -98,7 +63,7 @@ private fun ColumnScope.ProfileNameFields(
 }
 
 @Composable
-private fun ColumnScope.ProfileAboutFields(
+internal fun ColumnScope.ProfileAboutFields(
     form: EditForm,
     enabled: Boolean,
     onChange: (EditField, String) -> Unit

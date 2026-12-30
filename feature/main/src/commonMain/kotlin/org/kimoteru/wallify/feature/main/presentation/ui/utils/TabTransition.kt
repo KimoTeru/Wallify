@@ -79,8 +79,10 @@ private fun tabAnimation(
         // Remembered for the way in and the way out apart: each has its own press and its own shape.
         val modifier = remember(direction) {
             if (direction.isEnter) {
-                val reveal = Reveal(shape = child.instance.toTab().revealShape(), origin = press.position, rim = rim)
-                Modifier.zIndex(1f).revealed(reveal, progress)
+                Modifier.zIndex(1f).revealed(
+                    reveal = Reveal(shape = child.instance.toTab().revealShape(), origin = press.position, rim = rim),
+                    progress = progress
+                )
             } else {
                 Modifier.pushedFrom(press.position, progress)
             }
