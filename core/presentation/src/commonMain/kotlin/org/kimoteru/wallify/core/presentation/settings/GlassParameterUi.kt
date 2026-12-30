@@ -15,7 +15,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_glass_tr
 /** The settings keep a strength in percents, the design system takes a share of one. */
 private const val PERCENTS = 100f
 
-/** One strength of the glass: its label, its field of the settings and the kinds of glass that have it. */
 enum class GlassParameterUi(
     val label: StringResource,
     val modes: List<GlassModeUi> = GlassModeUi.entries,
@@ -45,14 +44,11 @@ enum class GlassParameterUi(
         write = { glass, percent -> glass.copy(highlight = percent) }
     );
 
-    /** The saved value of this strength, for its slider. */
     fun percentOf(glass: GlassSettings): Int = read(glass)
 
-    /** The settings with this strength set to [percent], for saving. */
     fun change(glass: GlassSettings, percent: Int): GlassSettings = write(glass, percent)
 }
 
-/** The glass the design system draws by the saved settings on a device of [tier]. */
 fun UserSettings.toGlassLook(tier: DeviceTier): GlassLook = GlassLook(
     material = glassModeOn(tier)?.material ?: GlassMaterial.Plain,
     transparency = glass.transparency / PERCENTS,

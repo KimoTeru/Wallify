@@ -18,9 +18,8 @@ private const val FIRST_COLOR = 0xFF203040L
 private const val ALLOWED_CHANGE = 0.002f
 
 /**
- * The look of every screen against the picture that was accepted: an accidental change of a color, a margin or a font
- * is seen here at once. On a phone in both schemes, on a tablet and in a window of a computer; loading, empty and error
- * are in [StateScreenshotTest]. A change on purpose is recorded anew (`code/testing.md` § Pictures of the screens).
+ * A change of a look on purpose is recorded anew (`code/testing.md` § Pictures of the screens). Loading, empty and
+ * error are in [StateScreenshotTest].
  */
 class ScreenshotTest {
 
@@ -73,7 +72,6 @@ class ScreenshotTest {
     }
 }
 
-/** Draws [screen] and compares it with the accepted picture [name]; on a phone at night unless told otherwise. */
 @OptIn(ExperimentalTestApi::class)
 internal fun capture(
     name: String,

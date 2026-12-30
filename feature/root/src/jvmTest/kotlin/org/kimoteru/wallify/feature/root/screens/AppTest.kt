@@ -82,12 +82,11 @@ import org.koin.plugin.module.dsl.module
 /** The first test of a process also loads Compose: on a busy computer that takes more than five seconds. */
 internal const val TIMEOUT_MILLIS = 20_000L
 
-/** The first card of the feed: a photo is named by its author. */
+/** A photo is named by its author. */
 internal const val FEED_PHOTO = "Jane Example"
 
 private const val SETTLE_ROUNDS = 3
 
-/** The whole app in memory: the real screens, logics and navigation over the photo service of [SampleData]. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 abstract class AppTest {
 

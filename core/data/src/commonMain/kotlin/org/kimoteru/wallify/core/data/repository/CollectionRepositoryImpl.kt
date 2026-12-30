@@ -32,7 +32,6 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.koin.core.annotation.Singleton
 
-/** [CollectionRepository] over the cache; its changes are [AccountChanges] of the signed-in account. */
 @Singleton
 class CollectionRepositoryImpl(
     private val collectionRemoteDataSource: CollectionRemoteDataSource,
@@ -142,11 +141,7 @@ class CollectionRepositoryImpl(
             .onSuccess { change -> saveChangedMembership(change, photoId, isMember = false) }
     }
 
-    /**
-     * The collection changed on the backend: its row is replaced by the answer, so every screen showing it updates,
-     * and every list of collections is loaded again the next time it opens (titles and counters changed), while the
-     * saved lists stay on screen.
-     */
+    /** Every list of collections is loaded again on its next open: titles and counters changed. */
     private suspend fun saveChanged(collection: PhotoCollection) {
         cache.loader.saveQuietly {
             cache.store.saveCollection(collection)

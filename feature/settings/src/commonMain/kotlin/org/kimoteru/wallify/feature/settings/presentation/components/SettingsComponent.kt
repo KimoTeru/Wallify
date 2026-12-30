@@ -32,12 +32,11 @@ import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.Ui
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 import org.koin.core.annotation.Factory
 
-/** What the settings screen asks of its component: the state to draw and a way to send events. */
 interface SettingsComponent : BaseComponent<UiState, UiEvent>
 
 /**
- * The account, the look and behavior of the app and the numbers of its requests to the photo service. A choice is only
- * saved and the root graph applies it; signing out needs no navigation here: the root graph sees the missing session.
+ * A choice is only saved and the root graph applies it; signing out needs no navigation here: the root graph sees the
+ * missing session.
  */
 @Factory
 class SettingsLogic(
@@ -45,7 +44,7 @@ class SettingsLogic(
     systemFeatures: SystemFeatures
 ) : BaseLogic<UiState, UiEvent, SettingsNavigationEvent>() {
 
-    /** The saved settings, read from the start so that the first state is drawn by them. */
+    /** Read from the start so that the first state is drawn by them. */
     private val settings: StateFlow<UserSettings> = repository.settings
         .stateIn(coroutineScope, SharingStarted.Eagerly, UserSettings.Default)
 
@@ -123,28 +122,24 @@ class SettingsLogic(
         }
     }
 
-    /** Every choice on the screen is one field of the saved settings: the rest of them stay as they are. */
     private fun saveSettings(change: UserSettings.() -> UserSettings) {
         coroutineScope.launch {
             handleResponseDefault(request = { repository.updateSettings(change) })
         }
     }
 
-    /** Ends the session; the root graph notices it and shows the sign-in. */
     private fun signOut() {
         coroutineScope.launch {
             repository.signOut()
         }
     }
 
-    /** Starts the count of the requests anew; a failure offers a repeat. */
     private fun resetRequestStats() {
         coroutineScope.launch {
             handleResponseDefault(request = { repository.resetRequestStats() })
         }
     }
 
-    /** The account block: the email under the name, or the handle when the email is not shared. */
     private fun User.toAccount(): Account = Account(
         name = name,
         subtitle = email ?: handle(),
@@ -152,16 +147,12 @@ class SettingsLogic(
     )
 
     private companion object {
-        /** How many of the most requested endpoints the screen lists. */
         const val TOP_ENDPOINTS = 8
 
-        /** How many local days, today included, the chart of the requests shows. */
         const val REQUEST_DAYS = 30
     }
 }
 
-/** Where the settings screen asks its component to go. */
 sealed interface SettingsNavigationEvent : BaseNavigationEvent {
-    /** To the list of the downloads. */
     data object OpenDownloads : SettingsNavigationEvent
 }

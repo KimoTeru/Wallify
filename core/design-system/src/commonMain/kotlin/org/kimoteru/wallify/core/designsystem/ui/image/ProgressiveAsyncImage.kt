@@ -36,9 +36,6 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 private const val UNSEEN_ALPHA = 0.01f
 
 /**
- * Image that appears in steps: the dominant [color] of the photo (parsed by the logic of the screen), then the small
- * version [lowUrl], then [highUrl] slowly fades in over it.
- *
  * - What is under [highUrl] stays whole until the fade is over: two half-transparent images would show the color.
  * - An image of the same photo that is already loaded takes the place of the small one, which is then not requested:
  *   the one shown here before [highUrl] changed, or one in the memory cache of the image loader. [placeholderKey] is
@@ -95,38 +92,32 @@ fun ProgressiveAsyncImage(
                     onSettled()
                 },
                 onFailed = onSettled,
-                onShown = layers::letGo
+                onShown = layers::removeLowerLayers
             )
         }
     }
 }
 
-/** What lies under the large image until its fade is over. */
 @Stable
 private class ImageLayers(
     standIn: Painter?,
     isLowShown: Boolean
 ) {
-    /** An image of the same photo that is already loaded. */
     var standIn by mutableStateOf(standIn)
         private set
 
-    /** Whether the small version is requested and shown. */
     var isLowShown by mutableStateOf(isLowShown)
         private set
 
-    /** Whether something is under the large image, so it has to fade in slowly. */
     val isCovering: Boolean
         get() = standIn != null || isLowShown
 
-    /** The large image is whole: what is under it goes. */
-    fun letGo() {
+    fun removeLowerLayers() {
         standIn = null
         isLowShown = false
     }
 }
 
-/** The layers of a new [highUrl]: the loaded stand-in if there is one, otherwise the small version [lowUrl]. */
 @Composable
 private fun rememberImageLayers(
     lastShown: LastShown,
@@ -193,11 +184,9 @@ private fun FadingAsyncImage(
     )
 }
 
-/** The image of a photo that is on the screen now. Not a state: it is only looked up when the address changes. */
+/** Not a state: it is only looked up when the address changes. */
 private class LastShown {
-    /** The last loaded large image, `null` until one is loaded. */
     var image: Image? = null
 }
 
-/** The image the memory cache of the loader holds under [key]. */
 private fun MemoryCache?.image(key: String?): Image? = key?.let { this?.get(MemoryCache.Key(it))?.image }

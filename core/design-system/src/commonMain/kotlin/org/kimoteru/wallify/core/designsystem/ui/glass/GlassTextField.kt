@@ -17,11 +17,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/**
- * Labeled input of a form on glass. The label sits above the field, as in the other glass components the field is a
- * sunken panel ([GlassLevel.Sub]) with a rounded rectangle shape. [maxLines] above one makes a multiline field
- * (about, bio).
- */
 @Composable
 fun GlassTextField(
     modifier: Modifier = Modifier,

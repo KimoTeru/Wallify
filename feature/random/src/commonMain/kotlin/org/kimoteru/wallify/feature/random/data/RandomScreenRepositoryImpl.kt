@@ -11,10 +11,9 @@ import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.feature.random.domain.RandomScreenRepository
 import org.koin.core.annotation.Factory
 
-/** How many photos the screen shows at once: the most the shared repository gives. */
+/** The most the shared repository gives. */
 private const val RANDOM_PHOTOS_COUNT = 30
 
-/** Takes the photos and the settings of the random screen from the shared repositories. */
 @Factory
 internal class RandomScreenRepositoryImpl(
     private val photoRepository: PhotoRepository,

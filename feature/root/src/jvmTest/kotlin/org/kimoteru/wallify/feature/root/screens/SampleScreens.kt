@@ -213,7 +213,6 @@ internal object SampleScreens {
         }
     )
 
-    /** The loaded photo screen, with the choice of the wallpaper when [wallpaper] is given. */
     private fun photoState(wallpaper: PhotoContract.WallpaperUi?) = PhotoContract.UiState(
         photo = photo(),
         image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
@@ -222,7 +221,6 @@ internal object SampleScreens {
         isLoading = false
     )
 
-    /** The loaded screen of an own private collection. */
     private fun collectionState(isDeleteVisible: Boolean) = CollectionContract.UiState(
         collection = collection("1", LONG_NAME).copy(description = LONG_NAME, isPrivate = true, user = user()),
         author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
@@ -231,7 +229,6 @@ internal object SampleScreens {
         isVisibleDelete = isDeleteVisible
     )
 
-    /** The loaded own profile with its statistics. */
     private fun profileState(editForm: ProfileContract.EditForm?) = ProfileContract.UiState(
         user = user(),
         avatar = user().toAvatarUi(imageUrl = null),
@@ -253,7 +250,6 @@ internal object SampleScreens {
         download(DownloadStatus.Failed)
     )
 
-    /** A download of a photo by [LONG_NAME], a quarter of it received. */
     private fun download(status: DownloadStatus) = PhotoDownload(
         id = status.name,
         photoId = "p1",

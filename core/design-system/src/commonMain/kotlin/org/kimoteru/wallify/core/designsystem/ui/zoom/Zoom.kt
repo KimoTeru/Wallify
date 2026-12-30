@@ -20,10 +20,9 @@ import kotlin.math.exp
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** Share of the scale one notch of a mouse wheel changes. */
 private const val WHEEL_STEP = 0.12f
 
-/** The place of the image: it is drawn enlarged and moved by [state]. The scale is read only while drawing. */
+/** The scale is read only while drawing. */
 fun Modifier.zoomViewport(state: ZoomState): Modifier = this
     .onSizeChanged { size -> state.viewport = size.toSize() }
     .graphicsLayer {
@@ -33,14 +32,11 @@ fun Modifier.zoomViewport(state: ZoomState): Modifier = this
         translationY = state.offset.y
     }
 
-/** The image itself inside [zoomViewport]: it may be smaller than its place. */
 fun Modifier.zoomContent(state: ZoomState): Modifier = onSizeChanged { size -> state.content = size.toSize() }
 
 /**
- * Area where the image of [state] is enlarged with two fingers, a trackpad, a double tap or, where nothing scrolls
- * under the mouse ([hasWheel]), its wheel, and dragged while it is enlarged. An image of its own size leaves a drag to
- * the list around, unless it is being framed ([ZoomState.isFraming]). The area starts in the same corner as
- * [zoomViewport].
+ * [hasWheel] only where nothing scrolls under the mouse. An image of its own size leaves a drag to the list around,
+ * unless it is being framed. The area must start in the same corner as [zoomViewport].
  */
 @Composable
 fun Modifier.zoomGestures(
@@ -72,7 +68,6 @@ fun Modifier.zoomGestures(
         }
 }
 
-/** Enlarges and shrinks the image of [state] by the wheel of a mouse, around the pointer. */
 private suspend fun PointerInputScope.zoomByWheel(state: ZoomState) {
     awaitPointerEventScope {
         while (true) {
@@ -92,7 +87,6 @@ private suspend fun PointerInputScope.zoomByWheel(state: ZoomState) {
     }
 }
 
-/** The answer to a double tap at [point]: an enlarged image goes back to its size, any other one is enlarged. */
 private suspend fun ZoomState.toggleZoom(
     point: Offset,
     durationMillis: Int

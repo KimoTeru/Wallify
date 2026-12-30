@@ -10,25 +10,22 @@ import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.annotation.Singleton
 
 /**
- * Follows the default network of the app (`registerDefaultNetworkCallback`): online is a default network that the
- * system validated, so it really reaches the internet. The capabilities come from [ConnectivityManager.NetworkCallback]
- * itself: reading them synchronously inside the callback races with the system.
+ * Online is a default network the system validated, so it really reaches the internet. The capabilities come from the
+ * callback itself: reading them synchronously inside it races with the system.
  */
 @Singleton
 internal class AndroidNetworkMonitor(
     context: Context
 ) : NetworkMonitor {
-    /** The system service that knows the default network. */
     private val connectivityManager =
         context.applicationContext.getSystemService(ConnectivityManager::class.java)
 
     override val isOnline: StateFlow<Boolean>
         field = MutableStateFlow(readOnline())
 
-    /** Whether [callback] is registered now: registering twice or unregistering an unknown one throws. */
+    /** Registering [callback] twice or unregistering an unknown one throws. */
     private var isStarted = false
 
-    /** Listens to the default network. */
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             isOnline.value = capabilities.hasInternet()
@@ -57,13 +54,12 @@ internal class AndroidNetworkMonitor(
         }
     }
 
-    /** The state right now, for the moments when no callback has come; a refusal of the system counts as offline. */
+    /** A refusal of the system counts as offline. */
     @SuppressLint("MissingPermission")
     private fun readOnline(): Boolean = runCatching {
         connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)?.hasInternet() == true
     }.getOrDefault(false)
 
-    /** Whether the network really reaches the internet, not only exists. */
     private fun NetworkCapabilities.hasInternet(): Boolean =
         hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)

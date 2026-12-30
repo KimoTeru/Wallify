@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.color_teal
 import org.kimoteru.wallify.core.resources.generated.resources.color_white
 import org.kimoteru.wallify.core.resources.generated.resources.color_yellow
 
-/** Label of a photo color. */
 enum class PhotoColorUi(
     internal val domain: PhotoColor,
     val label: StringResource
@@ -41,10 +40,8 @@ enum class PhotoColorUi(
     Blue(PhotoColor.Blue, Res.string.color_blue)
 }
 
-/** The color as a request takes it. */
 fun PhotoColorUi.toDomain(): PhotoColor = domain
 
-/** The paint of the theme that shows this color. */
 private fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
     PhotoColorUi.BlackAndWhite, PhotoColorUi.Black -> colors.black
     PhotoColorUi.White -> colors.white
@@ -58,11 +55,9 @@ private fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
     PhotoColorUi.Blue -> colors.blue
 }
 
-/** [PhotoColorUi.BlackAndWhite] is a half of each. */
 private fun PhotoColorUi.secondSample(colors: PhotoColors): Color =
     if (this == PhotoColorUi.BlackAndWhite) colors.white else sample(colors)
 
-/** The color as a choice among others. */
 @Composable
 fun PhotoColorSwatch(
     modifier: Modifier = Modifier,
@@ -82,7 +77,6 @@ fun PhotoColorSwatch(
     )
 }
 
-/** The color as a piece of a mosaic that opens photos of it. */
 @Composable
 fun PhotoColorTile(
     modifier: Modifier = Modifier,
@@ -100,5 +94,4 @@ fun PhotoColorTile(
     )
 }
 
-/** The color with its label, for the screen. */
 fun PhotoColor.toPresentation(): PhotoColorUi = PhotoColorUi.entries.first { it.domain == this }

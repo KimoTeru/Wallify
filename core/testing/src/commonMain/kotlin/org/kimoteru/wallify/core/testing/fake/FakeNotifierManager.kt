@@ -8,9 +8,8 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierDuration
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 
-/** Remembers the snackbars it was asked for. */
 class FakeNotifierManager : NotifierManager {
-    /** The snackbars asked for, in order; a dismissed one stays. */
+    /** A dismissed one stays. */
     val shown = MutableStateFlow<List<NotifierModel>>(emptyList())
 
     override val snackbarRequests = MutableStateEventFlowWithContent<NotifierModel>()

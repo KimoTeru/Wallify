@@ -33,14 +33,10 @@ import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainNavigation
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainTabs
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.remembersPress
 
-/** Tabs, state and events of the main navigation. */
 object MainGraphContract {
 
-    /** A tab of the main navigation with the icon and the name its button has. */
     enum class Tab(
-        /** The icon on the button of the tab. */
         val icon: ImageVector,
-        /** The name of the tab for the user. */
         val label: StringResource
     ) {
         Feed(AppIcons.GridView, Res.string.nav_feed),
@@ -51,33 +47,23 @@ object MainGraphContract {
         Settings(AppIcons.Settings, Res.string.nav_settings)
     }
 
-    /** What the navigation over the tabs shows. */
     @Immutable
     data class UiState(
-        /** The tabs in the order of their buttons. */
         val tabs: List<Tab> = Tab.entries,
-        /** The tab on screen; the stack of the tabs reports it, the start one is the feed. */
         val selectedTab: Tab = Tab.Feed,
-        /** The rail of a wide window shows every tab; folded it is one button, so it covers no photos. */
+        /** Folded, the rail is one button and covers no photos. */
         val isRailExpanded: Boolean = false
     ) : BaseContract.UiState
 
-    /** What the user does with the navigation. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** Goes to [tab]. */
         data class SelectTab(val tab: Tab) : UiEvent
 
-        /** Opens or folds the rail. */
         data class UpdateIsRailExpanded(val isExpanded: Boolean) : UiEvent
     }
 }
 
-/**
- * The main navigation of the signed-in user, which adapts to the window: a floating dock on phones, a button in the
- * corner that opens into a rail on tablets and desktops. The photos take the whole window and go on under both;
- * the end of a list reads the room the navigation takes from [LocalNavigationPadding] and stays clear of it.
- */
+/** The photos go on under the dock and the rail; a list keeps its end clear with [LocalNavigationPadding]. */
 @Composable
 fun MainGraphUi(
     modifier: Modifier = Modifier,

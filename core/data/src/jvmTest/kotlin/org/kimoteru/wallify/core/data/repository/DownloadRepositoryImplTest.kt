@@ -52,7 +52,6 @@ class DownloadRepositoryImplTest {
     private val preferences = FakeDataStorePrefs()
     private val files = FakePhotoFileStore(readSaved = { path -> File(path).readText() })
 
-    /** The server answers with it; a test may hold it back. */
     private var gate: CompletableDeferred<Unit>? = null
     private var status = HttpStatusCode.OK
     private var running = 0

@@ -25,7 +25,6 @@ import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
 import org.kimoteru.wallify.core.network.stats.RequestStatsCollector
 import org.koin.core.annotation.Singleton
 
-/** Builds the two HTTP clients of the app: the one of the API and the one for files. */
 @Singleton
 class HttpClientFactory(
     private val networkConfig: NetworkConfig,
@@ -39,10 +38,7 @@ class HttpClientFactory(
         }
     }
 
-    /**
-     * Client for downloading arbitrary files (images, CDN assets).
-     * It sends no base URL, API headers or session headers, so credentials never reach third-party hosts.
-     */
+    /** No base URL, API headers or session headers, so credentials never reach third-party hosts. */
     fun createPlain(
         engine: HttpClientEngine = platformHttpClientEngine()
     ): HttpClient = HttpClient(engine) {
@@ -57,7 +53,6 @@ class HttpClientFactory(
         }
     }
 
-    /** Client of the API: the base address, the headers of the session, the log and the statistics. */
     fun create(
         engine: HttpClientEngine = platformHttpClientEngine()
     ): HttpClient = HttpClient(engine) {
@@ -91,7 +86,6 @@ class HttpClientFactory(
         }
     }
 
-    /** Writes the requests to the log of the app and hides the values of the secret headers. */
     private fun HttpClientConfig<*>.installLogging() {
         install(Logging) {
             logger = AppLogger
@@ -103,18 +97,14 @@ class HttpClientFactory(
     }
 }
 
-/** Tag of the request lines in the log. */
 private const val HTTP_LOG_TAG = "Http"
 
-/**
- * The requests go to the log of the app: Logcat on Android, the console on Desktop. The default logger of Ktor writes
- * to SLF4J, which has no provider here, so it drops every line on both.
- */
+/** The default logger of Ktor writes to SLF4J, which has no provider here, so it drops every line. */
 private object AppLogger : Logger {
     override fun log(message: String) = log(HTTP_LOG_TAG) { message }
 }
 
-/** The base address with the trailing slash, without it the last segment of the path would be lost. */
+/** Without the trailing slash the last segment of the path would be lost. */
 private fun NetworkConfig.normalizedBaseUrl(): String {
     val trimmed = baseUrl.trim()
     return if (trimmed.endsWith(String.Slash)) trimmed else trimmed + String.Slash

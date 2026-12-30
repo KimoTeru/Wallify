@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_attribution
 import org.kimoteru.wallify.core.resources.generated.resources.photo_link_copied
 import org.koin.core.annotation.Factory
 
-/** Gives the link of a photo away: the "Share" button of the screen. */
 @Factory
 class PhotoSharing(
     private val shareManager: ShareManager,
@@ -19,7 +18,7 @@ class PhotoSharing(
     private val notifierManager: NotifierManager
 ) {
 
-    /** The link to the original picture itself. Without a share menu in the system it goes to the clipboard. */
+    /** An error of the share menu means the system has none: the link goes to the clipboard. */
     suspend fun share(photo: Photo) {
         val title = getString(Res.string.photo_attribution, photo.user?.name.orEmpty())
 

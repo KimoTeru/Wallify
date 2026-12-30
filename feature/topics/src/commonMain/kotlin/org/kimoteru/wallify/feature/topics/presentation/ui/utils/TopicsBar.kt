@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_topics
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 
-/** The title and the chips of the topics: one under the other, or in one row when the window is short. */
 @Composable
 internal fun TopicsBar(
     topics: LazyPagingItems<Topic>,

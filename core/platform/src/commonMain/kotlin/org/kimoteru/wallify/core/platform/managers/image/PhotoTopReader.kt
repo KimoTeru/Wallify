@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.platform.managers.image
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** The upper part of the photo that is looked at. */
 internal const val TOP_SHARE = 0.07f
 
 /** The photo is read this small: it is enough to tell the sky from leaves, and mostly it is in the cache already. */
@@ -27,7 +26,6 @@ private const val MAX_SPREAD = 35f
 /** The upper strip of a photo: rows of [width] colors without transparency. */
 class PhotoTop(val width: Int, val pixels: IntArray)
 
-/** Reads the photo of an address through the cache of the images. */
 interface PhotoTopReader {
 
     /** `null` when the photo cannot be loaded. */
@@ -47,16 +45,14 @@ fun PhotoTop.isCalm(): Boolean {
     return hasNeighbours && isEven(across, down)
 }
 
-/** Whether neighbouring patches of the strip differ little and no color strays far from the mean one. */
 private fun PhotoTop.isEven(across: Int, down: Int): Boolean {
-    val patches = List(down) { y -> List(across) { x -> patch(x, across, y, down) } }
+    val patches = List(down) { y -> List(across) { x -> patchColor(x, across, y, down) } }
     val roughness = patches.flatMap { row -> row.zipWithNext { left, right -> left.differenceTo(right) } }.average()
 
     return roughness <= MAX_ROUGHNESS && patches.flatten().spread() <= MAX_SPREAD
 }
 
-/** The mean color of a patch: its red, green and blue. */
-private fun PhotoTop.patch(x: Int, across: Int, y: Int, down: Int): FloatArray {
+private fun PhotoTop.patchColor(x: Int, across: Int, y: Int, down: Int): FloatArray {
     val height = pixels.size / width
     val columns = x * width / across until (x + 1) * width / across
     val rows = y * height / down until (y + 1) * height / down

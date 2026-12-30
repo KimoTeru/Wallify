@@ -25,7 +25,6 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoIma
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** The bar over the photo: only the way back. */
 @Composable
 internal fun PhotoTopBar(onBack: () -> Unit) {
     val screenPadding = rememberScreenPadding()
@@ -44,7 +43,6 @@ internal fun PhotoTopBar(onBack: () -> Unit) {
     )
 }
 
-/** What fills the screen: the failure, the loader, or the photo with its facts beside it or on a sheet. */
 @Composable
 internal fun PhotoBody(
     image: PhotoImageUi?,
@@ -86,7 +84,6 @@ internal fun PhotoBody(
     }
 }
 
-/** What lies over the whole screen while it is open: the wallpaper setup and the form of an own photo. */
 @Composable
 internal fun PhotoOverlays(
     uiState: UiState,

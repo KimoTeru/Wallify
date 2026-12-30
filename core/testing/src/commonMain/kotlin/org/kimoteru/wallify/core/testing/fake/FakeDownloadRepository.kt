@@ -20,19 +20,15 @@ class FakeDownloadRepository(
     override val downloads = MutableStateFlow(downloads)
     override val results = MutableSharedFlow<DownloadResult>(extraBufferCapacity = 1)
 
-    /** Downloads whose file was opened. */
     val opened = mutableListOf<String>()
 
-    /** Downloads whose file was shown in its folder. */
     val revealed = mutableListOf<String>()
 
-    /** Answers instead of the saved original: another answer, a download that goes on, `null` for a removed one. */
+    /** Answers instead of the saved original; a `null` answer is a removed download. */
     var originalAnswer: (suspend (onProgress: (Float) -> Unit) -> Response<String>?)? = null
 
-    /** The user has deleted the saved files. */
     var hasLostFiles = false
 
-    /** Moves one download on, as the data layer would: progress, an end, a failure. */
     fun change(id: String, change: PhotoDownload.() -> PhotoDownload) {
         downloads.update { allDownloads -> allDownloads.map { if (it.id == id) it.change() else it } }
     }
@@ -71,7 +67,6 @@ class FakeDownloadRepository(
 
     override suspend fun reveal(id: String): Response<Unit> = withFile { revealed += id }
 
-    /** Runs [action] on a saved file, or fails when the files are gone. */
     private fun withFile(action: () -> Unit): Response<Unit> {
         return if (hasLostFiles) {
             Response.Error(ResponseError("The file is gone"))

@@ -26,13 +26,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** The length of the spinning arc in degrees; the rest of the circle is the gap that shows the motion. */
+/** In degrees; the rest of the circle is the gap that shows the motion. */
 private const val ARC_SWEEP = 240f
 
 /**
- * Spinning arc that turns into a check mark when [isCompleted]. The rotation runs on every frame, so the arc, the
- * check, the brush and the stroke are built once per size ([drawWithCache]) and the animated values are read only
- * while drawing.
+ * The rotation runs on every frame, so the arc, the check, the brush and the stroke are built once per size
+ * ([drawWithCache]) and the animated values are read only while drawing.
  */
 @Composable
 fun DefaultProgressIndicator(
@@ -58,35 +57,24 @@ fun DefaultProgressIndicator(
     )
 }
 
-/** The animated values of [DefaultProgressIndicator], held as states so that only drawing reads them. */
+/** Held as states so that only drawing reads them. */
 private class IndicatorMotion(
-    /** The turn of the arc in degrees. */
+    /** In degrees. */
     val rotation: State<Float>,
-    /** How opaque the arc is. */
     val arcAlpha: State<Float>,
-    /** How opaque the check mark is. */
     val checkAlpha: State<Float>
 )
 
-/** The objects of [DefaultProgressIndicator] built once per size. */
 private class IndicatorShapes(
-    /** The fading color of the arc. */
     val brush: Brush,
-    /** The line of both the arc and the check mark. */
     val stroke: Stroke,
-    /** The middle of the indicator, the arc turns around it. */
     val center: Offset,
-    /** The top left corner of the square of the arc. */
     val arcTopLeft: Offset,
-    /** The square of the arc. */
     val arcSize: Size,
-    /** The line of the check mark. */
     val check: Path,
-    /** The color of the check mark. */
     val checkColor: Color
 )
 
-/** Starts the endless turn of the arc and the change from the arc to the check mark. */
 @Composable
 private fun rememberIndicatorMotion(isCompleted: Boolean): IndicatorMotion {
     val appDurationAnim = AppTheme.durationAnim
@@ -116,7 +104,6 @@ private fun rememberIndicatorMotion(isCompleted: Boolean): IndicatorMotion {
     return IndicatorMotion(rotation, arcAlpha, checkAlpha)
 }
 
-/** The arc and the check mark that fit the current size. */
 private fun CacheDrawScope.indicatorShapes(
     stroke: Stroke,
     arcColor: Color,
@@ -136,7 +123,6 @@ private fun CacheDrawScope.indicatorShapes(
     )
 }
 
-/** The check mark drawn inside the circle of the given center and radius. */
 private fun checkPath(
     center: Offset,
     radius: Float
@@ -146,7 +132,6 @@ private fun checkPath(
     lineTo(center.x + radius * 0.6f, center.y - radius * 0.5f)
 }
 
-/** Draws every frame from the ready shapes; a part that is fully transparent is skipped. */
 private fun CacheDrawScope.drawIndicator(
     motion: IndicatorMotion,
     shapes: IndicatorShapes
@@ -163,7 +148,6 @@ private fun CacheDrawScope.drawIndicator(
     }
 }
 
-/** Draws the arc turned by [rotation] degrees. */
 private fun DrawScope.drawArcAt(
     rotation: Float,
     shapes: IndicatorShapes

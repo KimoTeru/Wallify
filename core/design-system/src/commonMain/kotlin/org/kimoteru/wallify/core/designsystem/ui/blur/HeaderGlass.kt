@@ -36,13 +36,10 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.fadingEdge
  * faint at the top and lets the title be read, then the sharp content takes over from it. The two are never strong at
  * the same place: both are translucent and would add up into a brighter band.
  */
-/** How much of the blurred copy is seen at the top of the header. */
 private const val COPY_AT_TOP = 0.2f
 
-/** How much of the blurred copy is seen where the sharp content starts to take over. */
 private const val COPY_AT_TITLE = 0.55f
 
-/** The share of the header height from which the sharp content starts to show. */
 private const val SHARP_FROM = 0.7f
 
 /**
@@ -62,7 +59,6 @@ internal fun Modifier.underHeader(
         .hazeSource(state)
 }
 
-/** Hides the content under the header and lets it melt away at the bottom. */
 private fun Modifier.maskedUnderHeader(headerHeight: Int, bottomFade: Dp): Modifier = drawWithCache {
     val header = (headerHeight / size.height).coerceIn(0f, 1f)
     val bottom = (1f - bottomFade.toPx() / size.height).coerceIn(header, 1f)
@@ -80,7 +76,6 @@ private fun Modifier.maskedUnderHeader(headerHeight: Int, bottomFade: Dp): Modif
     }
 }
 
-/** The mask of the sharp content: how much of it is seen at each share of its height. */
 private fun contentFade(
     header: Float,
     bottom: Float,
@@ -94,10 +89,7 @@ private fun contentFade(
     1f to atBottom
 )
 
-/**
- * A header without an edge: what scrolls under it ([underHeader]) is blurred the more, the higher it is, and melts into
- * the panel. The glass is the one the user has chosen: the matte one only blurs, the liquid one bends the content too.
- */
+/** A header without an edge: what scrolls under it ([underHeader]) melts into the panel. */
 @Composable
 internal fun Modifier.headerGlass(state: HazeState): Modifier {
     val look = LocalGlassLook.current
@@ -106,7 +98,6 @@ internal fun Modifier.headerGlass(state: HazeState): Modifier {
     return if (isPlain) this else blurredHeader(state, look)
 }
 
-/** The blurred copy of the content, faint at the top and gone at the bottom of the header. */
 @Composable
 private fun Modifier.blurredHeader(state: HazeState, look: GlassLook): Modifier {
     val appBlur = AppTheme.blur
@@ -126,7 +117,6 @@ private fun Modifier.blurredHeader(state: HazeState, look: GlassLook): Modifier 
     }
 }
 
-/** The matte header: a blur of the content, stronger towards the top. */
 @Composable
 private fun Modifier.frostedHeader(state: HazeState, radius: Dp): Modifier {
     val style = remember(radius) {
@@ -141,7 +131,6 @@ private fun Modifier.frostedHeader(state: HazeState, radius: Dp): Modifier {
     return this.hazeBlur(input = HazeInput.Backdrop(state), style = style)
 }
 
-/** The liquid header: it also bends the content at its rounded top, with no tone and no glints. */
 @Composable
 private fun Modifier.liquidHeader(state: HazeState, radius: Dp): Modifier {
     val appCorner = AppTheme.corner

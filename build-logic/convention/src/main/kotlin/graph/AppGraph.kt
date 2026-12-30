@@ -32,7 +32,6 @@ private val graphProjects = listOf(
     ":feature:settings"
 )
 
-/** Connects an application module to the whole dependency graph and enables Koin compile-time checks. */
 internal fun Project.applyAppGraph() {
     pluginManager.apply(libsPlugin("koinCompiler"))
 

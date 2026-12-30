@@ -1,13 +1,11 @@
 package org.kimoteru.wallify.core.common.extensions
 
-/** What changed between two versions of a list. */
 data class DiffListResult<T>(
     val added: List<T>,
     val updated: List<T>,
     val removed: List<T>
 )
 
-/** Compares the list with [newList] by id, to apply only what was added, changed or removed. */
 fun <T> List<T>.diffById(
     newList: List<T>,
     getId: (T) -> Long
@@ -27,7 +25,7 @@ fun <T> List<T>.diffById(
     return DiffListResult(added, updated, removed)
 }
 
-/** Whether both lists hold the same ids, in any order; two missing lists are equal. */
+/** The order does not matter; two missing lists are equal. */
 fun <T> List<T>?.listsEqualById(
     listsEqual: List<T>?, idSelector: (T) -> Any
 ): Boolean = if (this == null || listsEqual == null) {

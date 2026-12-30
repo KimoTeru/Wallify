@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
-/** A card surface that lays its content in a column; pressable when [onClick] is given. */
 @Composable
 fun DefaultColumnCard(
     modifier: Modifier = Modifier,
@@ -61,7 +60,6 @@ fun DefaultColumnCard(
     )
 }
 
-/** A card surface that lays its content in a row; pressable when [onClick] is given. */
 @Composable
 fun DefaultRowCard(
     modifier: Modifier = Modifier,

@@ -29,7 +29,6 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.feature.photo.domain.PhotoScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Joins the shared repositories for the photo screen by the choices in the settings and the signed-in user. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 internal class PhotoScreenRepositoryImpl(
@@ -59,8 +58,8 @@ internal class PhotoScreenRepositoryImpl(
     override val currentUserId: Flow<String?> = userRepository.currentUser
         .mapDistinctBy { user -> user?.id }
 
-    // The same paged list the profile shows. The user may still be read from the database when the screen opens (the
-    // app restored on a photo), so the list follows it.
+    // The user may still be read from the database when the screen opens (the app restored on a photo), so the list
+    // follows it.
     override val myCollections: Flow<PagingData<PhotoCollection>> = userRepository.currentUser
         .mapDistinctBy { user -> user?.username }
         .flatMapLatest { username -> collectionsOf(username) }
@@ -110,7 +109,6 @@ internal class PhotoScreenRepositoryImpl(
 
     override suspend fun openLockScreenSettings(): Response<Unit> = wallpaperRepository.openLockScreenSettings()
 
-    /** The list of [username], an empty one while nobody is signed in. */
     private fun collectionsOf(username: String?): Flow<PagingData<PhotoCollection>> = if (username == null) {
         flowOf(PagingData.empty())
     } else {

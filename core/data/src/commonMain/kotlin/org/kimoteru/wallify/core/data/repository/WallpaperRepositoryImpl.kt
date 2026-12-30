@@ -51,7 +51,6 @@ class WallpaperRepositoryImpl(
     override val results: SharedFlow<WallpaperResult>
         field = MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** The wallpaper being set, so a new choice can stop it. */
     private var job: Job? = null
 
     // The small image is in the cache already: the user has seen it in a list or on the screen of the photo.
@@ -71,7 +70,6 @@ class WallpaperRepositoryImpl(
 
     override suspend fun openLockScreenSettings(): Response<Unit> = wallpaperSetter.openLockScreenSettings()
 
-    /** Gets the original and sets it, telling the stages and then the result. */
     private suspend fun run(photo: Photo, placement: WallpaperPlacement) {
         val original = downloadRepository
             .getOriginal(photo) { progress -> show(photo, WallpaperStage.Downloading(progress)) }
@@ -94,7 +92,6 @@ class WallpaperRepositoryImpl(
         }
     }
 
-    /** Removes the change of [photo] from the screen, unless another photo has taken its place. */
     private fun forget(photo: Photo) {
         change.update { current -> current.takeIf { it?.photo?.id != photo.id } }
     }

@@ -3,10 +3,7 @@ package org.kimoteru.wallify.core.designsystem.theme.compositions
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/**
- * [blackOverlayGradient] darkens the bottom of a picture, so text on it is read. [mark] are the strokes of the app icon
- * in the order they are written, each from the top of the letter down.
- */
+/** [mark] are the strokes of the app icon in the order they are written, each from the top of the letter down. */
 data class AppGradient(
     val blackOverlayGradient: List<Color> = listOf(
         Color.Transparent,
@@ -20,5 +17,4 @@ data class AppGradient(
     )
 )
 
-/** Gradients of the theme in the composition, read through `AppTheme.gradient`. */
 val LocalGradients = staticCompositionLocalOf { AppGradient() }

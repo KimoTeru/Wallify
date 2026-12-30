@@ -20,7 +20,6 @@ import org.kimoteru.wallify.core.platform.managers.image.JvmPhotoTopReader
 /** Here and not in `core:platform`: images are decoded by the native library of Compose, and only screens have it. */
 class PhotoTopReaderTest {
 
-    /** The upper tenth of the photo is red, and the rest of it is blue. */
     @OptIn(DelicateCoilApi::class)
     @Test
     fun onlyTheTopOfAPhotoIsRead() = runBlocking {

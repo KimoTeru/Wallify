@@ -2,7 +2,7 @@ package org.kimoteru.wallify.benchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 
-/** The way to a screen from the feed: [before] prepares it, [open] is the press that opens the screen itself. */
+/** The way from the feed. Only [open] is measured, [before] prepares it. */
 enum class Screen(
     internal val before: MacrobenchmarkScope.() -> Unit = {},
     internal val open: MacrobenchmarkScope.() -> Unit

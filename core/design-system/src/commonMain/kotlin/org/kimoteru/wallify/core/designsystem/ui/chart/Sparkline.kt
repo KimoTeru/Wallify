@@ -17,9 +17,8 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 
 /**
- * Line chart without axes for a short series, e.g. views per day; the area under the line fades out. The chart lies
- * on scrolling screens and is drawn again with them: the line, the area and the brush are built once per size and
- * series ([drawWithCache]), not on every frame.
+ * The chart lies on scrolling screens and is drawn again with them: the line, the area and the brush are built once per
+ * size and series ([drawWithCache]), not on every frame.
  */
 @Composable
 fun Sparkline(
@@ -65,7 +64,7 @@ fun Sparkline(
     }
 }
 
-/** The line through at least two [values] across [size], the extremes [verticalInset] away from its edges. */
+/** Needs at least two [values]. */
 private fun linePath(values: List<Long>, size: Size, verticalInset: Float): Path {
     val maxValue = values.max()
     val minValue = values.min()

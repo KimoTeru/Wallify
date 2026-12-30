@@ -9,7 +9,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContr
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiState
 import org.koin.core.component.get
 
-/** The collections tab: keeps its logic and passes a tapped collection to the graph above. */
 class CollectionsDefaultComponent(
     componentContext: ComponentContext,
     private val openCollection: (collectionId: String) -> Unit

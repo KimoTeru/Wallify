@@ -5,8 +5,8 @@ import kotlin.test.assertEquals
 import org.kimoteru.wallify.core.common.response.ResponseErrorType
 
 /**
- * Every error type has its own texts and back. The mapper finds the value by `domain` instead of a `when`, so a type
- * missing in [ResponseErrorTypeUi] fails here, not on the screen.
+ * The mapper finds the value by `domain` instead of a `when`, so a type missing in [ResponseErrorTypeUi] fails here,
+ * not on the screen.
  */
 class ResponseErrorTypeUiTest {
 

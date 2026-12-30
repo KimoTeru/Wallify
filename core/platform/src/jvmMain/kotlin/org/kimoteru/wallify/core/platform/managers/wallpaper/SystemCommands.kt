@@ -4,7 +4,6 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import org.koin.core.annotation.Singleton
 
-/** A command that has not ended by then hangs and is killed. */
 private const val TIMEOUT_SECONDS = 20L
 
 /** Programs of the system the app runs. Behind an interface, so that a test does not change the desktop of its user. */
@@ -13,7 +12,6 @@ fun interface SystemCommands {
     fun run(command: List<String>, picture: File?)
 }
 
-/** Runs the commands as processes of the system. */
 @Singleton
 class ProcessSystemCommands : SystemCommands {
     override fun run(command: List<String>, picture: File?) {

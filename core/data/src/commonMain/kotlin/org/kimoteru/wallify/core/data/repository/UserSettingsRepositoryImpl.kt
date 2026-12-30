@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.domain.repository.UserSettingsRepository
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.koin.core.annotation.Singleton
 
-/** [UserSettingsRepository] over the saved settings; changes are applied one after another. */
 @Singleton
 class UserSettingsRepositoryImpl(
     private val local: UserSettingsLocalDataSource,

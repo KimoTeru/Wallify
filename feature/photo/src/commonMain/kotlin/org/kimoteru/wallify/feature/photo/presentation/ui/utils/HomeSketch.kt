@@ -32,16 +32,13 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.platform.time.DeviceTime
 
-/** The rows of apps that stand over the dock of an upright screen. */
 private val AppRows = listOf(
     listOf(AppIcons.Location, AppIcons.LightMode, AppIcons.Bookmark, AppIcons.Folder),
     listOf(AppIcons.AutoAwesome, AppIcons.Person, AppIcons.Download, AppIcons.Settings)
 )
 
-/** The apps of the dock. */
 private val DockApps = listOf(AppIcons.Phone, AppIcons.Language, AppIcons.Camera, AppIcons.GridView)
 
-/** What lies over a wallpaper on the desktop: the status bar, the apps and the dock. */
 @Composable
 internal fun HomeSketch(time: DeviceTime) {
     val appPadding = AppTheme.padding
@@ -75,7 +72,6 @@ internal fun HomeSketch(time: DeviceTime) {
     }
 }
 
-/** The date and the search of an upright screen. */
 @Composable
 private fun ColumnScope.UprightHeader(time: DeviceTime) {
     val appTypography = AppTheme.typography
@@ -89,7 +85,6 @@ private fun ColumnScope.UprightHeader(time: DeviceTime) {
     SearchBar()
 }
 
-/** The apps of an upright screen over its dock. */
 @Composable
 private fun UprightApps() {
     val appPadding = AppTheme.padding
@@ -105,7 +100,6 @@ private fun UprightApps() {
     }
 }
 
-/** The time and the battery at the top of the screen. */
 @Composable
 private fun StatusBar(time: DeviceTime) {
     val appPadding = AppTheme.padding
@@ -124,7 +118,6 @@ private fun StatusBar(time: DeviceTime) {
     }
 }
 
-/** The sign of the battery. */
 @Composable
 private fun Battery() {
     val appSize = AppTheme.size
@@ -151,7 +144,6 @@ private fun Battery() {
     }
 }
 
-/** The search field of the desktop. */
 @Composable
 private fun SearchBar() {
     val appSize = AppTheme.size
@@ -196,7 +188,6 @@ private fun Dock(isWide: Boolean) {
     }
 }
 
-/** Apps in a line. */
 @Composable
 private fun AppRow(
     modifier: Modifier = Modifier,
@@ -208,7 +199,6 @@ private fun AppRow(
     }
 }
 
-/** One app: its icon on a light tile. */
 @Composable
 private fun RowScope.App(icon: ImageVector) {
     val appSize = AppTheme.size

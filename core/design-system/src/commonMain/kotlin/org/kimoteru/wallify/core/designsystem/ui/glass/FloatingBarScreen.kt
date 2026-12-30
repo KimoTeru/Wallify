@@ -74,7 +74,6 @@ fun FloatingBarScreen(
     }
 }
 
-/** Lays out the bar, the content under it and the action, the bar measured first. */
 @Composable
 private fun FloatingBarLayout(
     modifier: Modifier = Modifier,
@@ -131,7 +130,6 @@ private fun FloatingBarLayout(
     }
 }
 
-/** The [bar] on its glass, and over it the strip that moves the window of a desktop. */
 @Composable
 private fun BarStrip(
     barScroll: BarScroll,
@@ -176,7 +174,6 @@ fun LazyStaggeredGridState.scrolledPx(): Int = when (firstVisibleItemIndex) {
 /** How far a list has scrolled; like in a grid, only while its first item is on screen. */
 fun LazyListState.scrolledPx(): Int = if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset else Int.MAX_VALUE
 
-/** The parts of the screen that are composed one after another in the layout. */
 private enum class FloatingBarSlot {
     Bar,
     Content,

@@ -13,14 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
-/** Place for the content of [ScreenOverlay]; the root screen (`BlurHost`) draws it above everything it owns. */
 @Stable
 class OverlayHost {
-    /** The overlay that a screen wants to be drawn now, `null` without one. */
     var content by mutableStateOf<(@Composable BoxScope.() -> Unit)?>(null)
 }
 
-/** The host of the root screen that an overlay is drawn in, `null` without one. */
 val LocalOverlayHost = staticCompositionLocalOf<OverlayHost?> { null }
 
 /**

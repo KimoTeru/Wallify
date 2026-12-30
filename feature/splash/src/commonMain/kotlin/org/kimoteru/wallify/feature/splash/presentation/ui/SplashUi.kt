@@ -18,20 +18,15 @@ import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiStat
 import org.kimoteru.wallify.feature.splash.presentation.ui.utils.SplashPicture
 import org.kimoteru.wallify.feature.splash.presentation.ui.utils.WRITING_MILLIS
 
-/** State and events of the splash screen. */
 sealed interface SplashContract {
 
-    /** After the splash of the system ([hasSystemSplash]) this screen shows nothing and ends at once. */
     @Immutable
     data class UiState(
-        /** The system has already shown its own splash. */
         val hasSystemSplash: Boolean = false
     ) : BaseContract.UiState
 
-    /** What the splash screen reports. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** The letter is written, the app may go on. */
         data object EndAnimation : UiEvent
     }
 }

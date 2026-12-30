@@ -16,45 +16,35 @@ import org.kimoteru.wallify.core.presentation.components.units.take_permission.p
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.PermissionDeniedDialog
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.RequestPermissionEffect
 
-/** State and events of the question about a permission. */
 interface TakePermissionContract : BaseContract {
-    /** Which permission is asked for and what is on screen about it. */
     data class UiState(
         val isVisibleDialog: Boolean = false,
         val shouldRequestPermission: Boolean = false,
         val permission: Permission? = null
     ) : BaseContract.UiState
 
-    /** Answers of the user and of the system. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** The user has declined the dialog with the reason. */
         data object CloseDialog : UiEvent
 
-        /** A refusal has to be explained: by the own dialog, or without one by the settings at once. */
         data object ShowDialog : UiEvent
 
-        /** The request of the system is being launched, the own dialog goes away. */
         data object StartPermissionRequest : UiEvent
 
-        /** The user agrees in the dialog to allow the permission in the settings. */
         data object RequestAppSettingsPermission : UiEvent
 
-        /** The request of the system is over, so it can be asked for again. */
         data object ResetPermissionRequest : UiEvent
 
-        /** What the system says about the permission now. */
         data class GrantPermission(val isGranted: Boolean) : UiEvent
     }
 }
 
-/** Which permission a screen needs; without the own dialog a refusal leads straight to the settings. */
+/** Without the own dialog a refusal leads straight to the settings. */
 @Serializable
 data class TakePermissionArgs(
     val permission: Permission = Permission.REMOTE_NOTIFICATION,
     val isNeedOpenCustomDialog: Boolean = true
 )
 
-/** Asks for a permission of the system and, once it is refused, shows why it is needed. */
 @Composable
 fun TakePermissionUi(
     uiState: UiState,

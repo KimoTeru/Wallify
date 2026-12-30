@@ -109,10 +109,8 @@ class AndroidPhotoFileStore(
         }
     }.getOrNull()?.toString()?.takeIf { location -> exists(location) }
 
-    /** The folder of the app where the photos lie before Android 10. */
     private fun appFolder() = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), ALBUM)
 
-    /** Saves the photo before Android 10: a file of the app, whole before it gets its name. */
     private fun addToAppFolder(file: File, fileName: String): Uri {
         val folder = appFolder().apply { mkdirs() }
         val target = File(folder, fileName)
@@ -142,10 +140,8 @@ class AndroidPhotoFileStore(
     }
 
     private companion object {
-        /** Folder of the pictures where the photos of the app are found by the user. */
         const val ALBUM = "Wallify"
 
-        /** Type of the saved files, told to the gallery and to the app that opens one. */
         const val JPEG = "image/jpeg"
     }
 }

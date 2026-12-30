@@ -36,10 +36,6 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 
-/**
- * A photo of the author from edge to edge ([backdrop]) with the profile on a glass card over it, then the tab switch
- * and the filters of the photos. The own profile has its actions in the corner of the photo.
- */
 @Composable
 internal fun ProfileHeader(
     modifier: Modifier = Modifier,
@@ -67,7 +63,6 @@ internal fun ProfileHeader(
     }
 }
 
-/** The photo of the author with the own actions and the card of the profile over it. */
 @Composable
 private fun ProfileCover(uiState: UiState, backdrop: PhotoCardUi?, obtainEvent: (UiEvent) -> Unit) {
     val appPadding = AppTheme.padding
@@ -118,7 +113,6 @@ private fun ProfileActionsRow(isOwn: Boolean, obtainEvent: (UiEvent) -> Unit) {
     }
 }
 
-/** The switch of the lists and, for the photos, the chips of orientation and order. */
 @Composable
 private fun ProfileFilters(
     modifier: Modifier = Modifier,
@@ -149,7 +143,6 @@ private fun ProfileFilters(
     }
 }
 
-/** The chips of the orientation and of the order of the photos. */
 @Composable
 private fun PhotoChips(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {
     PhotoFilterChips(
@@ -169,7 +162,6 @@ private fun PhotoChips(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {
     }
 }
 
-/** Editing the own profile and uploading a photo. */
 @Composable
 private fun OwnProfileActions(obtainEvent: (UiEvent) -> Unit) {
     GlassIconButton(

@@ -13,8 +13,6 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 
 /**
- * Ready cards of a paged list for the [quality] of the lists, built in the logic.
- *
  * The rows are cached, because one `PagingData` of a pager may be collected only once and every new quality collects it
  * again. The cards are cached too: a screen that is opened again (a photo over it was closed) takes them on its very
  * first frame only from a shared flow. After any other operator the first frame is empty, the
@@ -49,7 +47,6 @@ fun <T : Any> Flow<PagingData<T>>.cachedForScreen(scope: CoroutineScope): Flow<P
     return shown
 }
 
-/** Waits until a screen collects the flow. */
 private suspend fun MutableSharedFlow<*>.awaitScreen() {
     subscriptionCount.first { count -> count > 0 }
 }

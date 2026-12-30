@@ -44,7 +44,6 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 /** Samples in a row: all eleven colors take two rows on the narrowest phone. */
 private const val COLORS_IN_ROW = 6
 
-/** The filters drawn over the whole screen while they are open. */
 @Composable
 internal fun FeedFiltersLayer(
     uiState: UiState,
@@ -63,7 +62,6 @@ internal fun FeedFiltersLayer(
     }
 }
 
-/** Search filters over the feed: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 private fun FeedFiltersOverlay(
     isSheet: Boolean,
@@ -82,7 +80,6 @@ private fun FeedFiltersOverlay(
     }
 }
 
-/** All the filters one under another, with a note that they work only for a search. */
 @Composable
 private fun FeedFiltersContent(
     uiState: UiState,
@@ -112,7 +109,6 @@ private fun FeedFiltersContent(
     }
 }
 
-/** Reset and apply, kept under the filters while they scroll. */
 @Composable
 private fun FeedFiltersButtons(
     obtainEvent: (UiEvent) -> Unit,
@@ -142,7 +138,6 @@ private fun FeedFiltersButtons(
     }
 }
 
-/** The choice of the shape of the photos. */
 @Composable
 private fun OrientationFilter(
     uiState: UiState,
@@ -168,7 +163,6 @@ private fun OrientationFilter(
     }
 }
 
-/** The choice of the color of the photos, as rows of samples. */
 @Composable
 private fun ColorFilter(
     uiState: UiState,
@@ -201,7 +195,6 @@ private fun ColorFilter(
     }
 }
 
-/** The choice of what comes first among the results. */
 @Composable
 private fun OrderFilter(
     uiState: UiState,
@@ -221,7 +214,6 @@ private fun OrderFilter(
     }
 }
 
-/** The choice of how strictly unsafe content is left out. */
 @Composable
 private fun ContentStrictnessFilter(
     uiState: UiState,
@@ -241,7 +233,6 @@ private fun ContentStrictnessFilter(
     }
 }
 
-/** A filter with its name over it. */
 @Composable
 private fun FilterSection(
     title: String,

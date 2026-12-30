@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextIconButton
 import org.kimoteru.wallify.core.designsystem.ui.image.CachedAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** A picture with a title under it and, optionally, a subtitle and one button. */
 @Composable
 fun ImageTitleLayout(
     modifier: Modifier = Modifier,
@@ -73,7 +72,6 @@ fun ImageTitleLayout(
     }
 }
 
-/** The text under the title: larger and without a gap where the whole content is centered. */
 @Composable
 private fun ImageSubtitle(
     text: String,

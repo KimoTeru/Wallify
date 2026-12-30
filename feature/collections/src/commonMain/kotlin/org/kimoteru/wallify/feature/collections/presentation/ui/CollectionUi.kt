@@ -30,101 +30,70 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.utils.Collection
 
 /** State and events of the screen of one collection. */
 object CollectionContract {
-    /** The lists under the header of the collection. */
     enum class Tab { Photos, Related }
 
-    /** What the screen of a collection shows. */
     @Immutable
     data class UiState(
-        /** The shown collection, `null` until it is loaded. */
+        /** `null` until it is loaded. */
         val collection: PhotoCollection? = null,
-        /** The avatar of the author of [collection]. */
         val author: AvatarUi? = null,
-        /** Who is signed in, `null` while nobody is. */
+        /** `null` while nobody is signed in. */
         val currentUserId: String? = null,
-        /** The list under the header. */
         val selectedTab: Tab = Tab.Photos,
-        /** The orientation chips. */
         val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
-        /** Orientation of the shown photos; `null` shows all of them. */
+        /** `null` shows the photos of every orientation. */
         val orientation: PhotoOrientation? = null,
-        /** The collection is being loaded. */
         val isLoading: Boolean = true,
-        /** Failure of the collection load; the screen picks its text by the type and shows the code. */
         val error: ResponseError? = null,
-        /** The cards of the similar collections. */
         val related: List<CollectionCardUi> = emptyList(),
-        /** The similar collections are being loaded. */
         val isRelatedLoading: Boolean = true,
-        /** Failure of the load of the similar collections. */
         val relatedError: ResponseError? = null,
-        /** The form of the collection while it is open, `null` while it is closed. */
+        /** `null` while the form of the collection is closed. */
         val form: CollectionForm? = null,
-        /** The change of the collection is on its way. */
         val isSaving: Boolean = false,
-        /** The question about the removal is open. */
         val isVisibleDelete: Boolean = false,
-        /** The removal is on its way. */
         val isDeleting: Boolean = false,
-        /** The picture quality of the cards. */
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState {
 
-        /** The collection belongs to the signed-in user, who may change and delete it. */
         val isOwn: Boolean
             get() = collection?.user?.id?.let { authorId -> authorId == currentUserId } == true
     }
 
-    /** What the user does on the screen of a collection. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** Loads the collection again after a failure. */
         data object Retry : UiEvent
 
-        /** Loads the similar collections again after a failure. */
         data object RetryRelated : UiEvent
 
-        /** Shows another list under the header. */
         data class SelectTab(val tab: Tab) : UiEvent
 
-        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
-        /** A tap on a photo. */
         data class OpenPhoto(val photoId: String) : UiEvent
 
-        /** A tap on a similar collection. */
         data class OpenCollection(val collectionId: String) : UiEvent
 
-        /** A tap on the author. */
         data object OpenAuthor : UiEvent
 
-        /** Opens the form of the collection. */
         data object ShowEdit : UiEvent
 
-        /** Closes the form without saving. */
         data object HideEdit : UiEvent
 
-        /** A change of one field of the form. */
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
 
-        /** Saves the form. */
         data object SaveEdit : UiEvent
 
-        /** Asks whether to remove the collection. */
         data object ShowDelete : UiEvent
 
-        /** Closes the question about the removal. */
         data object HideDelete : UiEvent
 
-        /** Removes the collection. */
         data object Delete : UiEvent
 
-        /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
+        /** A `null` [error] means the failure of the refresh is over. */
         data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
-        /** The failed list repeated itself after "Try again". */
         data class ListRefreshRetried(val listKey: Long) : UiEvent
     }
 }
@@ -145,7 +114,6 @@ fun PreviewCollectionUi() {
     }
 }
 
-/** One collection: its header, its photos or similar ones and, for the user's own, its change and removal. */
 @Composable
 fun CollectionUi(
     modifier: Modifier = Modifier,

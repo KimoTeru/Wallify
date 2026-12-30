@@ -6,7 +6,6 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.koin.core.annotation.Singleton
 
-/** Keeps the counters and the last known rate limit with its time as one JSON value. */
 @Singleton
 class DataStoreRequestStatsDataSource(
     private val preferences: DataStorePrefs,
@@ -22,9 +21,7 @@ class DataStoreRequestStatsDataSource(
         preferences.save(key, json.encodeToString(RequestStats.serializer(), stats))
     }
 
-    /** Where the value is kept. */
     private companion object {
-        /** Name of the saved counters in the preferences of the app. */
         val key = stringPreferencesKey("request_stats")
     }
 }

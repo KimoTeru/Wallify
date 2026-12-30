@@ -23,10 +23,8 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 
 /**
- * Column chart of a short series, e.g. requests per day for a month, the oldest value first. Bars are as high as
- * their share of the largest value; [highlightIndex] (the last value by default, e.g. today) is drawn in
- * [highlightColor]. [maxLabel] is shown over the chart, [startLabel] and [endLabel] under its edges. The chart is one
- * element for accessibility: it reads [contentDescription] instead of the labels.
+ * [values] go from the oldest one. The chart is one element for accessibility: it reads [contentDescription] instead of
+ * the labels.
  */
 @Composable
 fun BarChart(
@@ -83,25 +81,16 @@ fun BarChart(
     }
 }
 
-/** What [BarChart] draws and how. */
 private class Bars(
-    /** The series, the oldest value first. */
     val values: List<Long>,
-    /** The bar drawn in [highlightColor]. */
     val highlightIndex: Int,
-    /** The color of a usual bar. */
     val barColor: Color,
-    /** The color of the highlighted bar. */
     val highlightColor: Color,
-    /** The color of the mark that stands for a zero. */
     val trackColor: Color,
-    /** The space between two bars. */
     val gap: Dp,
-    /** The height a zero or a very small value still has. */
     val minHeight: Dp
 )
 
-/** Draws the bars, grown to the [growth] share of their height. */
 private fun DrawScope.drawBars(bars: Bars, growth: Float) {
     val maxValue = bars.values.max().coerceAtLeast(1L).toFloat()
     val gap = bars.gap.toPx()
@@ -124,7 +113,6 @@ private fun DrawScope.drawBars(bars: Bars, growth: Float) {
     }
 }
 
-/** The labels under the two edges of [BarChart]. */
 @Composable
 private fun BarChartEdges(
     startLabel: String,

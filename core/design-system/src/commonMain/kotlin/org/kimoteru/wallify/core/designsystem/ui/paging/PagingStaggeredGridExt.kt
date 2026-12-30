@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.paging.compose.LazyPagingItems
 
-/** An extra item (banner, ad, header) shown at [globalIndex] inside a paged staggered grid. */
 @Immutable
 data class PagingStaggeredInsert(
     val globalIndex: Int,
@@ -16,10 +15,7 @@ data class PagingStaggeredInsert(
     val content: @Composable LazyStaggeredGridItemScope.() -> Unit
 )
 
-/**
- * Adds all [paging] items to a `LazyVerticalStaggeredGrid`, with an optional [insert] placed at its index.
- * [itemKey] must return a stable unique key for the paging item at the given index, see [keyAt].
- */
+/** [itemKey] must return a stable unique key, see [keyAt]. */
 fun <T : Any> LazyStaggeredGridScope.pagingItemsWithInsert(
     paging: LazyPagingItems<T>,
     insert: PagingStaggeredInsert? = null,
@@ -43,7 +39,6 @@ fun <T : Any> LazyStaggeredGridScope.pagingItemsWithInsert(
     }
 }
 
-/** The paged items of [range], each under its own index in the list. */
 private fun LazyStaggeredGridScope.pagingRange(
     range: IntRange,
     itemKey: (index: Int) -> Any,

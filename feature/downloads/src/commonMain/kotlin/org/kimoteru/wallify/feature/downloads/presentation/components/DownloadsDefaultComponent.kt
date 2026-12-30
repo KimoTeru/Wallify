@@ -6,7 +6,6 @@ import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiState
 import org.koin.core.component.get
 
-/** The downloads screen in the root stack: passes the way back and the way to a photo up to the root graph. */
 class DownloadsDefaultComponent(
     componentContext: ComponentContext,
     navigateBack: () -> Unit,

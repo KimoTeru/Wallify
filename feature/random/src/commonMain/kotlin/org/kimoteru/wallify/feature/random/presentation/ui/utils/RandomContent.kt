@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridShimmer
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 
-/** What is under the bar: the placeholders of the first load, the failure without photos, or the set itself. */
 @Composable
 internal fun RandomContent(
     uiState: UiState,

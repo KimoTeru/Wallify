@@ -42,7 +42,7 @@ class UserAvatarTest {
         assertTrue(share in 0.4f..0.65f, "$share")
     }
 
-    /** Share of the avatar from the leftmost to the rightmost point that differs from an avatar without letters. */
+    /** As a share of the width of the avatar. */
     private fun widthOfLetters(initials: String, size: Dp, fontScale: Float = 1f): Float {
         var share = 0f
         componentTest(

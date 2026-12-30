@@ -6,10 +6,7 @@ import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.common.response.Response
 
-/**
- * Paged list of [T] loaded page by page through [loader]. Collect it in the presentation layer with
- * `cachedIn(scope)`, and show it with `collectAsLazyPagingItems()`.
- */
+/** Collect it in the presentation layer with `cachedIn(scope)`. */
 fun <T : Any> createPager(
     pageSize: Int = DEFAULT_PAGE_SIZE,
     prefetchDistance: Int = pageSize,

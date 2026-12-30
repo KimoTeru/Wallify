@@ -92,7 +92,6 @@ class CacheStoreCollectionListTest {
         assertEquals(DEFAULT_PAGE_SIZE, listDao.countEntries(LIST_KEY))
     }
 
-    /** A second page of one collection, as the profile saves it while the user scrolls. */
     private suspend fun saveNextPage() {
         listDao.putEntries(
             listKey = LIST_KEY,

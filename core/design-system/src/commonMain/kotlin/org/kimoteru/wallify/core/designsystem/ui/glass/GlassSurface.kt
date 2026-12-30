@@ -94,7 +94,6 @@ fun Modifier.glassSurface(
     }
 }
 
-/** A plain tone of the [level] with the hairline on the chosen [edges]; nothing under it is sampled but by the dock. */
 @Composable
 private fun Modifier.tonedGlass(
     look: GlassLook,
@@ -131,7 +130,6 @@ private fun Modifier.tonedGlass(
         )
 }
 
-/** The glass of the user's choice. Only a soft shadow lifts it off the photo, there is no line around it. */
 @Composable
 private fun Modifier.realGlass(
     look: GlassLook,
@@ -168,8 +166,8 @@ private fun Modifier.realGlass(
 }
 
 /**
- * The hairline on the chosen [edges]. The outline and the clip of the sides are built once per size
- * ([drawWithCache]): a bar over a scrolling list redraws on every frame and would build them again each time.
+ * The outline and the clip of the sides are built once per size ([drawWithCache]): a bar over a scrolling list redraws
+ * on every frame and would build them again each time.
  */
 private fun Modifier.glassEdges(
     edges: Set<GlassEdge>,
@@ -202,7 +200,6 @@ private fun Modifier.glassEdges(
     }
 }
 
-/** The part of the outline [full] where the hairline of the chosen [edges] is seen. */
 private fun CacheDrawScope.edgesClip(
     edges: Set<GlassEdge>,
     full: Outline,
@@ -221,7 +218,7 @@ private fun CacheDrawScope.edgesClip(
     return path
 }
 
-/** Adds the start and end [edges] to [path], between the corners that the top and bottom ones do not take. */
+/** The side edges stand between the corners that the top and bottom ones do not take. */
 private fun CacheDrawScope.addSideEdges(
     path: Path,
     edges: Set<GlassEdge>,
@@ -240,7 +237,6 @@ private fun CacheDrawScope.addSideEdges(
     }
 }
 
-/** How far down, or up, the rounded corners of this outline reach on its [top] side; zero without rounding. */
 private fun Outline.cornerReach(top: Boolean): Float {
     val rounded = this as? Outline.Rounded ?: return 0f
     val left = if (top) rounded.roundRect.topLeftCornerRadius else rounded.roundRect.bottomLeftCornerRadius
@@ -249,7 +245,6 @@ private fun Outline.cornerReach(top: Boolean): Float {
     return maxOf(left.y, right.y)
 }
 
-/** Card on a glass surface. Clickable when [onClick] is set. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,

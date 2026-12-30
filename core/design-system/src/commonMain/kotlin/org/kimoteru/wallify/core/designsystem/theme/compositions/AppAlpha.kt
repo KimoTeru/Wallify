@@ -2,7 +2,6 @@ package org.kimoteru.wallify.core.designsystem.theme.compositions
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** The scale of opacities, from the faintest tint to fully opaque. */
 data class AppAlphas(
     val smallExtra: Float = 0.05f,
     val smallSpecial: Float = 0.1f,
@@ -17,5 +16,4 @@ data class AppAlphas(
     val transparent: Float = 0f
 )
 
-/** Opacities of the theme in the composition, read through `AppTheme.alpha`. */
 val LocalAlphas = staticCompositionLocalOf { AppAlphas() }

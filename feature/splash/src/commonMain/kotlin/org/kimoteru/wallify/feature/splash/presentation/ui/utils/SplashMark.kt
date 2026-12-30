@@ -13,10 +13,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.withTransform
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/**
- * The ends of the strokes of the letter of the app icon. They and the sizes below are in the units of
- * `ic_launcher_foreground.xml`.
- */
+/** These points and the sizes below are in the units of `ic_launcher_foreground.xml`. */
 private val LetterPoints = listOf(
     Offset(32.4f, 41.04f),
     Offset(43.92f, 66.96f),
@@ -25,19 +22,10 @@ private val LetterPoints = listOf(
     Offset(75.6f, 41.04f)
 )
 
-/** How thick a stroke of the letter is. */
 private const val STROKE_WIDTH = 9.36f
-
-/** Where the letter begins from the left in the icon. */
 private const val LETTER_LEFT = 27.72f
-
-/** Where the letter begins from the top in the icon. */
 private const val LETTER_TOP = 36.36f
-
-/** How wide the letter is in the icon. */
 private const val LETTER_WIDTH = 52.56f
-
-/** How tall the letter is in the icon. */
 private const val LETTER_HEIGHT = 35.28f
 
 /** The strokes that go up lie under the ones that go down. */
@@ -46,12 +34,12 @@ private val DrawingOrder = listOf(1, 3, 0, 2)
 /** A stroke takes a third of the time, and the next one starts a little before it ends: the hand does not stop. */
 private const val STROKE_SHARE = 1f / 3f
 
-/** How long after the previous stroke the next one starts, as a share of the whole time. */
+/** A share of the whole time, not of one stroke. */
 private const val STROKE_STEP = 2f / 9f
 
 /**
- * The letter of the app icon, written stroke after stroke as [progress] goes from 0 to 1, in the way and at the size
- * of the system splash of Android (`ic_splash.xml`). [progress] is read only while drawing.
+ * Written in the way and at the size of the system splash of Android (`ic_splash.xml`). [progress], from 0 to 1, is
+ * read only while drawing.
  */
 @Composable
 internal fun SplashMark(

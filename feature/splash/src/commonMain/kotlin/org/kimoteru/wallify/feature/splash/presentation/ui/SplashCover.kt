@@ -9,10 +9,7 @@ import androidx.compose.ui.Modifier
 import org.kimoteru.wallify.core.presentation.ui.CONTENT_WAIT_MILLIS
 import org.kimoteru.wallify.feature.splash.presentation.ui.utils.FadingSplash
 
-/**
- * The written splash over the first screen. It leaves when the screen has its content ([isContentShown]), or after
- * [waitMillis] if a request hangs.
- */
+/** [waitMillis] keeps a hanging request from holding the splash over the first screen. */
 @Composable
 fun SplashCover(
     modifier: Modifier = Modifier,

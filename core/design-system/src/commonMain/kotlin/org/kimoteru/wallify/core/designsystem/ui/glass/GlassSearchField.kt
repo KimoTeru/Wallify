@@ -34,10 +34,7 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_clear
 
-/**
- * Search capsule: submits with the keyboard search action, shows a clear button while it holds text.
- * Over scrolling content use [GlassLevel.Floating], so the text stays readable.
- */
+/** Over scrolling content use [GlassLevel.Floating], so the text stays readable. */
 @Composable
 fun GlassSearchField(
     modifier: Modifier = Modifier,
@@ -91,7 +88,6 @@ fun GlassSearchField(
     }
 }
 
-/** The line of text of the search, with the [hint] while it is empty. */
 @Composable
 private fun SearchInput(
     modifier: Modifier = Modifier,
@@ -134,7 +130,6 @@ private fun SearchInput(
     }
 }
 
-/** The cross that empties the field. */
 @Composable
 private fun ClearButton(onClear: () -> Unit) {
     val appSize = AppTheme.size

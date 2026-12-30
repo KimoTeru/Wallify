@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_attribution
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** The author, who opens their profile, and everything that is done with the photo. */
 @Composable
 internal fun PhotoSummary(
     modifier: Modifier = Modifier,
@@ -48,7 +47,6 @@ internal fun PhotoSummary(
     }
 }
 
-/** Who made the photo; a press opens their profile. */
 @Composable
 private fun AuthorRow(
     name: String,

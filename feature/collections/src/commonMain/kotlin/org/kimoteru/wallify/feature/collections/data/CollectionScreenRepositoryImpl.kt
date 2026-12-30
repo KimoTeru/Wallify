@@ -15,7 +15,6 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.feature.collections.domain.CollectionScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Joins the collection, the signed-in user and the settings for the screen of one collection. */
 @Factory
 internal class CollectionScreenRepositoryImpl(
     private val collectionRepository: CollectionRepository,

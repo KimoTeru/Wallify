@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiState
 
-/** The navigation over the screens: the dock in a narrow window, the rail in a wider one. */
 @Composable
 internal fun BoxScope.MainNavigation(
     windowType: WindowType,

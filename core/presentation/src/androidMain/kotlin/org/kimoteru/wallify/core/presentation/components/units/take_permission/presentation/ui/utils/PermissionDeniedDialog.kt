@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.permission_denied
 import org.kimoteru.wallify.core.resources.generated.resources.permission_notifications
 import org.kimoteru.wallify.core.resources.generated.resources.permission_notifications_description
 
-/** Says why [permission] is needed and leads to the settings where it can be allowed. */
 @Composable
 internal fun PermissionDeniedDialog(
     permission: Permission,

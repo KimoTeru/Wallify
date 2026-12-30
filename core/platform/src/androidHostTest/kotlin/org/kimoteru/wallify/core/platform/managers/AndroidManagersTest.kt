@@ -43,7 +43,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** What the app asks of Android, seen by the system it runs on: the newest one unless a test names another. */
 @RunWith(RobolectricTestRunner::class)
 class AndroidManagersTest {
 
@@ -149,7 +148,6 @@ class AndroidManagersTest {
         assertEquals("${browser.redirectUri}?code=second", withTimeout(1_000) { second.await() })
     }
 
-    /** The upper tenth of the photo is red, and the rest of it is blue. */
     @OptIn(DelicateCoilApi::class)
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test

@@ -5,7 +5,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 
-/** [text] in [textStyle] with every one of [links] marked by [linkStyle]. */
 internal fun linkedText(
     text: String,
     links: Set<String>,
@@ -21,7 +20,6 @@ internal fun linkedText(
     }
 }
 
-/** Runs the action of the link of [text] that stands at [position], if there is one. */
 internal fun Map<String, () -> Unit>.runLinkAt(text: String, position: Int) {
     forEach { (link, action) ->
         val start = text.indexOf(link)

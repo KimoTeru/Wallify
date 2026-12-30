@@ -22,7 +22,6 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-/** A new logic of the permission of [args] for the screen that asks for it. */
 fun KoinComponent.getTakePermissionLogic(
     args: TakePermissionArgs,
     coroutineScope: CoroutineScope,
@@ -37,7 +36,6 @@ fun KoinComponent.getTakePermissionLogic(
     }
 }
 
-/** Keeps whether one permission is granted and decides when to explain why it is needed. */
 @Factory
 class TakePermissionLogic(
     @InjectedParam private val args: TakePermissionArgs,
@@ -47,7 +45,6 @@ class TakePermissionLogic(
     private val intentNavigator: IntentNavigator
 ) : BaseComponentLogic<UiState, UiEvent, Nothing>() {
 
-    /** Whether the permission is granted now, for the screen that needs it. */
     val isPermissionGranted: StateFlow<Boolean>
         field = MutableStateFlow(false)
 
@@ -89,13 +86,11 @@ class TakePermissionLogic(
         }
     }
 
-    /** Waits for the first answer about the permission and returns it. */
     suspend fun isGrantedInitialPermission(): Boolean {
         isInitialPermissionGranted.awaitUntil { it != null }
         return isInitialPermissionGranted.value ?: false
     }
 
-    /** Opens the page of the system settings where this permission is allowed. */
     fun navigateSettings() {
         when (args.permission) {
             Permission.REMOTE_NOTIFICATION -> intentNavigator.openNotificationSettings()
@@ -103,12 +98,10 @@ class TakePermissionLogic(
         }
     }
 
-    /** Asks the Ui to show the system request. */
     fun requestPermission() {
         updateShouldRequestPermission(true)
     }
 
-    /** Takes what the system or the settings say about the permission now. */
     private fun grantPermission(isGranted: Boolean) {
         val isNotificationsGranted = isGranted && args.permission == Permission.REMOTE_NOTIFICATION
         if (isNotificationsGranted) enablePushNotifications()
@@ -123,32 +116,27 @@ class TakePermissionLogic(
         }
     }
 
-    /** Subscribes to push notifications once the user has allowed them. */
     private fun enablePushNotifications() {
         coroutineScope.launch {
             repository.tryEnablePushNotify()
         }
     }
 
-    /** Keeps what the permission was before the user was asked. */
     private fun saveInitialAnswer(isGranted: Boolean) {
         isPermissionGranted.value = isGranted
         isInitialPermissionGranted.value = isGranted
     }
 
-    /** Closes the dialog with the answer of the user; a refusal is told to the screen. */
     private fun applyAnswer(isGranted: Boolean) {
         updateIsVisibleDialog(false)
         isPermissionGranted.value = isGranted
         if (!isGranted) onDenyPermission()
     }
 
-    /** Shows or hides the dialog with the reason. */
     private fun updateIsVisibleDialog(isVisible: Boolean) {
         uiState.update { it.copy(isVisibleDialog = isVisible) }
     }
 
-    /** Tells the Ui whether the system request is wanted. */
     private fun updateShouldRequestPermission(isRequest: Boolean) {
         uiState.update { it.copy(shouldRequestPermission = isRequest) }
     }

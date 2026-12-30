@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.feature.settings.domain.SettingsScreenRepository
 import org.koin.core.annotation.Factory
 
-/** The settings screen over the shared repositories of the account, the settings and the request numbers. */
 @Factory
 internal class SettingsScreenRepositoryImpl(
     private val authRepository: AuthRepository,

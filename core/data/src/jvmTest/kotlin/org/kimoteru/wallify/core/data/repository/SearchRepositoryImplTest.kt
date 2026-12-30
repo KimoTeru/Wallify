@@ -93,7 +93,6 @@ private class FakeSearchRemoteDataSource : SearchRemoteDataSource {
     var photos: List<Photo> = listOf(photo("a"))
     var users: List<User> = emptyList()
 
-    /** The language of every search for photos, in order. */
     val languages = mutableListOf<String?>()
 
     override suspend fun searchPhotos(

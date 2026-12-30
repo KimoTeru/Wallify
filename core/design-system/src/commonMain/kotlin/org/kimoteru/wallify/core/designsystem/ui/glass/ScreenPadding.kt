@@ -64,19 +64,16 @@ data class ScreenPadding(
     val centeredSide: Dp
         get() = max(headerStart, headerEnd)
 
-    /** Margins of a centered header (the search). The list brings its own margin. */
+    /** The list brings its own margin. */
     val centeredHeader: PaddingValues
         get() = PaddingValues(start = centeredSide, top = centeredTop, end = centeredSide)
 
-    /** Margins of everything inside one scrolling container. */
     val full: PaddingValues
         get() = PaddingValues(start = start, top = top, end = end, bottom = bottom)
 
-    /** Margins of a list under a header: [gap] separates it from the header. */
     fun forList(gap: Dp): PaddingValues = PaddingValues(start = start, top = gap, end = end, bottom = bottom)
 }
 
-/** The [ScreenPadding] of the window as it is now, with [gutter] between the content and whatever bounds it. */
 @Composable
 fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
     val appSize = AppTheme.size

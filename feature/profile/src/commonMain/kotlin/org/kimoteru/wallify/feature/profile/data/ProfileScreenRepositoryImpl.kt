@@ -19,7 +19,6 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.feature.profile.domain.ProfileScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Takes the data of the profile screen from the shared repositories of users and settings. */
 @Factory
 internal class ProfileScreenRepositoryImpl(
     private val userRepository: UserRepository,

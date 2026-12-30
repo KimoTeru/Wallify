@@ -10,10 +10,8 @@ import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEven
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
 import org.koin.core.component.get
 
-/** The component of the topics screen: keeps its logic over recreation and passes a tapped photo to the graph. */
 class TopicsDefaultComponent(
     componentContext: ComponentContext,
-    /** Opens the screen of a photo; the graph above knows the way. */
     private val openPhoto: (photoId: String) -> Unit
 ) : BaseDefaultComponent<TopicsLogic, UiState, UiEvent, TopicsNavigationEvent>(
     componentContext = componentContext

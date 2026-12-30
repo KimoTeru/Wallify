@@ -43,9 +43,8 @@ private const val FRAMES_ONE_WAY = 40
 private const val FROM_THE_EDGE = 200f
 
 /**
- * How long a screen works on its first frame and on every frame of a scroll: composition, layout and drawing by the
- * processor. The scene has no window, so the graphics card, the blur and the loading of pictures are not in the
- * numbers: those are measured by the Android benchmark on a phone.
+ * The scene has no window, so the graphics card, the blur and the loading of pictures are not in the numbers: those
+ * are measured by the Android benchmark on a phone.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @State(Scope.Benchmark)

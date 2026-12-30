@@ -30,13 +30,11 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
 import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 
-/** The widest number of percents, the place of the label is taken by it. */
 private const val WIDEST_PERCENT = "100"
 
 /**
- * Icon and text of a button. When [stage] changes, the new text comes from below; a change within a stage (percents)
- * is not animated, or the label would never stand still. The icon lives apart from the text: while it is the same one,
- * its motion goes on through the stages, and only another icon pops up in its place.
+ * A change within a [stage] (percents) is not animated, or the label would never stand still. The icon lives apart from
+ * the text: while it is the same one, its motion goes on through the stages, and only another icon pops up instead.
  */
 @Composable
 internal fun ButtonLabel(
@@ -153,7 +151,6 @@ private fun String.withWidestPercent(): String {
     return if (start < 0) this else take(start) + WIDEST_PERCENT + drop(start).dropWhile(Char::isDigit)
 }
 
-/** What the label of a button shows now; a new [stage] is what the text is animated by. */
 private data class LabelState(
     val text: String,
     val isPercent: Boolean,

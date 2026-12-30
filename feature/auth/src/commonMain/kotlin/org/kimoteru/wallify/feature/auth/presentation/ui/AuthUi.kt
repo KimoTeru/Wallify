@@ -20,23 +20,17 @@ import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiState
 import org.kimoteru.wallify.feature.auth.presentation.ui.utils.AuthCard
 
-/** State and events of the sign-in screen. */
 object AuthContract {
 
-    /** What the sign-in screen shows. */
     @Immutable
     data class UiState(
-        /** The browser is open and the answer is awaited. */
         val isSigningIn: Boolean = false
     ) : BaseContract.UiState
 
-    /** What the user can do on the sign-in screen. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** Opens the sign-in page in the browser. */
         data object SignIn : UiEvent
 
-        /** Stops waiting for the browser. */
         data object CancelSignIn : UiEvent
     }
 }
@@ -55,7 +49,6 @@ fun PreviewAuthUi() {
     }
 }
 
-/** The sign-in screen: offers to sign in with the account and shows that the browser is awaited. */
 @Composable
 fun AuthUi(
     modifier: Modifier = Modifier,

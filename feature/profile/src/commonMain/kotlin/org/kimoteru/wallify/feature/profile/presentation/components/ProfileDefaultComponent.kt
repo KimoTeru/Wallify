@@ -11,7 +11,6 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiSt
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-/** A profile, the own one or another user's: keeps its logic and passes the presses that lead away upwards. */
 class ProfileDefaultComponent(
     componentContext: ComponentContext,
     target: ProfileTarget,

@@ -5,10 +5,8 @@ import androidx.window.core.layout.computeWindowSizeClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The choice of the layout at both sides of every width boundary. */
 class WindowTypeTest {
 
-    /** The size class of a window of this width, found the way the adaptive library finds it. */
     private fun windowOfWidth(widthDp: Int): WindowSizeClass =
         WindowSizeClass.BREAKPOINTS_V2.computeWindowSizeClass(widthDp, 900)
 

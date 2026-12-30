@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_clear
 
-/** The floating buttons of the screen: back, and clearing the list when something in it has ended. */
 @Composable
 internal fun DownloadsTopBar(
     paddingValues: PaddingValues,

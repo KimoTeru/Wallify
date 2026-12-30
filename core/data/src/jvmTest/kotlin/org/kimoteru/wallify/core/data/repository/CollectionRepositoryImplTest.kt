@@ -149,7 +149,6 @@ private class FakeCollectionRemoteDataSource : CollectionRemoteDataSource {
     var collections: Response<List<PhotoCollection>> = notSet()
     var photos: Response<List<Photo>> = notSet()
 
-    /** The answer to a removal; a test may hold it back. */
     var deletion: suspend () -> Response<Unit> = { Response.Success(Unit) }
 
     override suspend fun getCollections(page: Int, size: Int): Response<List<PhotoCollection>> = collections

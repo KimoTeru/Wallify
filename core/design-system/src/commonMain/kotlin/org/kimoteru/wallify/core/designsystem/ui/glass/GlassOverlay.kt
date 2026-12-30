@@ -34,10 +34,8 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
 
 /**
- * Glass panel over a blurred screen: a sheet floating at the bottom on phones ([isSheet]) and a centered dialog
- * elsewhere. Tapping outside dismisses it, a sheet is also pulled down. [content] gets `close`, which plays the exit
- * animation and then calls [onDismiss]. Put it into [ScreenOverlay]: the root screen draws it above everything, the
- * navigation included.
+ * [content] gets `close`, which plays the exit animation and then calls [onDismiss]. Put it into [ScreenOverlay]: the
+ * root screen draws it above everything, the navigation included.
  *
  * The content scrolls by itself, between the [title] and the [footer] (the buttons that are always in view), and goes
  * under the title: there it is blurred and melts away (`headerGlass`). Without a title a sheet has only its handle.
@@ -79,7 +77,6 @@ fun GlassOverlay(
     }
 }
 
-/** The glass panel itself: the header and the scrolling content, the buttons of [footer] under them. */
 @Composable
 private fun OverlayPanel(
     modifier: Modifier = Modifier,
@@ -124,7 +121,6 @@ private fun OverlayPanel(
     }
 }
 
-/** The buttons that stay in view under the content. */
 @Composable
 private fun OverlayFooter(
     footer: @Composable ColumnScope.(close: () -> Unit) -> Unit,
@@ -144,7 +140,6 @@ private fun OverlayFooter(
     )
 }
 
-/** The [content] starts under the [header] and scrolls behind it. */
 @Composable
 private fun OverlayBody(
     modifier: Modifier = Modifier,

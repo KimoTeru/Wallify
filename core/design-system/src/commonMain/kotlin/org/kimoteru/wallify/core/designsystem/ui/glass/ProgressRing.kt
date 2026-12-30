@@ -19,13 +19,11 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
 
-/** Degrees where an arc starts: at the top. */
+/** In degrees. */
 private const val RING_TOP = -90f
 
-/** Degrees of the whole circle. */
 private const val FULL_TURN = 360f
 
-/** [progress] of a round button, along its edge from the top. */
 @Composable
 internal fun BoxScope.ProgressRing(progress: ButtonProgress, color: Color) {
     val appBorderWidth = AppTheme.borderWidth
@@ -40,7 +38,6 @@ internal fun BoxScope.ProgressRing(progress: ButtonProgress, color: Color) {
     }
 }
 
-/** The ring filled by the known share of the action. */
 @Composable
 private fun BoxScope.ShareRing(progress: ButtonProgress.Share, color: Color) {
     val appAlpha = AppTheme.alpha

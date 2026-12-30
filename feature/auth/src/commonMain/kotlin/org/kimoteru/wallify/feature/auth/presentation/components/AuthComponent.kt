@@ -14,19 +14,17 @@ import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiState
 import org.koin.core.annotation.Factory
 
-/** What the sign-in screen may ask of its component. */
 interface AuthComponent : BaseComponent<UiState, UiEvent>
 
 /**
- * Starts the sign-in in the browser and shows that it is waiting. The screen never leaves by itself: once the
- * token is kept, the root graph sees the signed-in user and replaces this screen (`code/navigation.md`).
+ * The screen never leaves by itself: once the token is kept, the root graph sees the signed-in user and replaces this
+ * screen (`code/navigation.md`).
  */
 @Factory
 class AuthLogic(
     private val repository: AuthScreenRepository
 ) : BaseLogic<UiState, UiEvent, AuthNavigationEvent>() {
 
-    /** The sign-in that waits for the browser; kept to cancel it and not to start a second one. */
     private var signInJob: Job? = null
 
     override val uiState: StateFlow<UiState>
@@ -39,13 +37,11 @@ class AuthLogic(
         }
     }
 
-    /** Starts the sign-in unless one is already waiting. */
     private fun signIn() {
         val isWaiting = signInJob?.isActive == true
         if (!isWaiting) signInJob = coroutineScope.launch { awaitSignIn() }
     }
 
-    /** Waits for the browser and shows a failure; the waiting state is removed even on a cancel. */
     private suspend fun awaitSignIn() {
         updateIsSigningIn(true)
 
@@ -60,7 +56,6 @@ class AuthLogic(
         }
     }
 
-    /** Switches the screen between the sign-in button and the waiting for the browser. */
     private fun updateIsSigningIn(isSigningIn: Boolean) {
         uiState.update { it.copy(isSigningIn = isSigningIn) }
     }

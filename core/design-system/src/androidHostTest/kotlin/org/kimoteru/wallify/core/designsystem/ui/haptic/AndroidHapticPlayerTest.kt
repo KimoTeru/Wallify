@@ -15,7 +15,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** What the motor of the phone is told: the newest Android unless a test names another. */
 @RunWith(RobolectricTestRunner::class)
 class AndroidHapticPlayerTest {
 

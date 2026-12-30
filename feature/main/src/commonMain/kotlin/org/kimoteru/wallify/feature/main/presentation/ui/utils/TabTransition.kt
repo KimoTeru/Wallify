@@ -33,20 +33,18 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent.Child
 import org.kimoteru.wallify.feature.main.presentation.components.toTab
 
-/** How far the wave carries the screens away from the place of the press: only outwards, or their edges would show. */
+/** The screens are pushed only outwards, or their edges would show. */
 private const val PUSH_SHARE = 0.08f
 
-/** How far ahead of the new screen its echo goes over the old one. */
 private const val ECHO_SCALE = 1.12f
 
-/** Where the user has pressed last: a new tab opens from there, be it the dock, the rail or a card of a screen. */
 internal class LastPress {
 
-    /** The place of the press in the navigation; `null` while nothing has been pressed. */
+    /** `null` while nothing has been pressed. */
     var position: Offset? = null
 }
 
-/** Writes every press into [press]; the presses are only watched, not taken from the content. */
+/** The presses are only watched, not taken from the content. */
 internal fun Modifier.remembersPress(press: LastPress): Modifier = pointerInput(press) {
     awaitPointerEventScope {
         while (true) {
@@ -56,10 +54,7 @@ internal fun Modifier.remembersPress(press: LastPress): Modifier = pointerInput(
     }
 }
 
-/**
- * The new tab opens from the [press] in the outline of its icon ([revealShape]) over the old one, which gives way
- * outwards. A clip and not a fade: the dock blurs a screen without the alpha of the layers around it.
- */
+/** A clip and not a fade: the dock blurs a screen without the alpha of the layers around it. */
 @Composable
 internal fun rememberTabTransition(press: LastPress): StackAnimation<Any, Child> {
     val appColor = AppTheme.color
@@ -73,7 +68,6 @@ internal fun rememberTabTransition(press: LastPress): StackAnimation<Any, Child>
     return remember(press, rim, durationMillis) { tabAnimation(press, rim, durationMillis) }
 }
 
-/** The animation of the stack: the screen that comes is revealed, the one that leaves is pushed away. */
 private fun tabAnimation(
     press: LastPress,
     rim: Rim,
@@ -96,30 +90,23 @@ private fun tabAnimation(
     }
 }
 
-/** The line along the outline of an opening screen. */
 private data class Rim(
-    /** The accent color of the theme. */
     val color: Color,
-    /** The thickness of the line. */
     val width: Dp
 )
 
-/** How one new screen opens. */
 private class Reveal(
-    /** The outline the screen is cut by. */
     val shape: RevealShape,
-    /** The press the outline grows from; `null` when the tab was not changed by a press. */
+    /** `null` when the tab was not changed by a press. */
     val origin: Offset?,
-    /** The line drawn along the outline. */
     val rim: Rim
 )
 
-/** Opens the screen in the growing outline and brings it closer to its place. */
 private fun Modifier.revealed(reveal: Reveal, progress: State<Float>): Modifier =
     clippedByOutline(reveal, progress)
         .scaledFrom(reveal.origin) { 1f + PUSH_SHARE * (1f - progress.value) }
 
-/** Cuts the screen by the outline. [progress] is read only while drawing, so a frame composes nothing. */
+/** [progress] is read only while drawing, so a frame composes nothing. */
 private fun Modifier.clippedByOutline(reveal: Reveal, progress: State<Float>): Modifier =
     drawWithCache {
         val path = Path()
@@ -129,7 +116,6 @@ private fun Modifier.clippedByOutline(reveal: Reveal, progress: State<Float>): M
         onDrawWithContent {
             val shown = progress.value
 
-            // An open screen is drawn as is.
             if (shown >= 1f) {
                 drawContent()
             } else {
@@ -140,7 +126,6 @@ private fun Modifier.clippedByOutline(reveal: Reveal, progress: State<Float>): M
         }
     }
 
-/** Draws the outline and its fainter echo over the screen that leaves. */
 private fun ContentDrawScope.drawRim(
     path: Path,
     stroke: Stroke,
@@ -153,11 +138,11 @@ private fun ContentDrawScope.drawRim(
     }
 }
 
-/** Grows the leaving screen away from the press; on the way out the progress goes from one to zero. */
+/** On the way out the progress goes from one to zero. */
 private fun Modifier.pushedFrom(origin: Offset?, progress: State<Float>): Modifier =
     scaledFrom(origin) { 1f + PUSH_SHARE * (1f - progress.value) }
 
-/** Scales the layer around [origin]; [scale] is read only when the layer is updated. */
+/** [scale] is a lambda to be read only when the layer is updated. */
 private fun Modifier.scaledFrom(origin: Offset?, scale: () -> Float): Modifier = graphicsLayer {
     val pivot = origin ?: size.dockPlace
 
@@ -169,6 +154,6 @@ private fun Modifier.scaledFrom(origin: Offset?, scale: () -> Float): Modifier =
     )
 }
 
-/** Where the dock is: used when nothing has been pressed yet, the tab was changed from the keyboard. */
+/** Stands for the press when there was none: the tab was changed from the keyboard. */
 private val Size.dockPlace: Offset
     get() = Offset(x = width / 2, y = height)

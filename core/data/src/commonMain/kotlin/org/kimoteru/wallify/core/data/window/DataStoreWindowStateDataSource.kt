@@ -6,7 +6,7 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.koin.core.annotation.Singleton
 
-/** Keeps the geometry as one JSON value; a value that cannot be read counts as not saved. */
+/** A value that cannot be read counts as not saved. */
 @Singleton
 class DataStoreWindowStateDataSource(
     private val preferences: DataStorePrefs,
@@ -22,9 +22,7 @@ class DataStoreWindowStateDataSource(
         preferences.save(key, json.encodeToString(WindowGeometry.serializer(), geometry))
     }
 
-    /** Where the value is kept. */
     private companion object {
-        /** Name of the saved geometry in the preferences of the app. */
         val key = stringPreferencesKey("window_geometry")
     }
 }

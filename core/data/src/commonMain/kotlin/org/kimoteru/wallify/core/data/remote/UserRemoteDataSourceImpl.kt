@@ -19,7 +19,6 @@ import org.kimoteru.wallify.core.network.model.response.stats.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.toDomain
 import org.koin.core.annotation.Singleton
 
-/** [UserRemoteDataSource] over `UsersApi`: maps the answers to the models of the app. */
 @Singleton
 class UserRemoteDataSourceImpl(
     private val usersApi: UsersApi,

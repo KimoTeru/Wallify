@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.topic.TopicsOrder
 
-/** Topics of the backend and their photos. */
 interface TopicRepository {
 
     /** [ids] limits the list to topics with these ids or slugs. */
@@ -18,7 +17,7 @@ interface TopicRepository {
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend. */
     fun getTopicFlow(idOrSlug: String): Flow<Resource<Topic>>
 
-    /** Photos of one topic, page by page; a `null` filter leaves the order of the backend. */
+    /** A `null` filter leaves the order of the backend. */
     fun getTopicPhotosFlow(
         idOrSlug: String,
         orientation: PhotoOrientation? = null,

@@ -23,10 +23,7 @@ import java.awt.Point
 import java.awt.Rectangle
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/**
- * Moves the window with the pointer, a double click maximizes or restores it. The pointer is read in screen
- * coordinates, as in [ResizeHandle]: the bar moves together with the window. A maximized window stays in its place.
- */
+/** The pointer is read in screen coordinates, as in [ResizeHandle]: the bar moves together with the window. */
 internal fun Modifier.windowDrag(window: java.awt.Window, windowState: WindowState): Modifier =
     pointerInput(window, windowState) {
         detectTapGestures(onDoubleTap = { windowState.toggleMaximized() })
@@ -53,22 +50,15 @@ internal fun Modifier.windowDrag(window: java.awt.Window, windowState: WindowSta
         )
     }
 
-/** Maximizes the window or gives it its size back: the double click on a bar and the button of the frame. */
 internal fun WindowState.toggleMaximized() {
     placement = if (placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
 }
 
-/** Part of the window border or corner that resizes the window in the given directions. */
 private enum class ResizeSide(
-    /** The AWT cursor shown over this part. */
     val cursor: Int,
-    /** Whether dragging moves the left edge. */
     val isLeft: Boolean = false,
-    /** Whether dragging moves the right edge. */
     val isRight: Boolean = false,
-    /** Whether dragging moves the top edge. */
     val isTop: Boolean = false,
-    /** Whether dragging moves the bottom edge. */
     val isBottom: Boolean = false
 ) {
     Top(Cursor.N_RESIZE_CURSOR, isTop = true),
@@ -81,7 +71,7 @@ private enum class ResizeSide(
     BottomRight(Cursor.SE_RESIZE_CURSOR, isRight = true, isBottom = true)
 }
 
-/** Invisible strips along the edges and in the corners; the corners are drawn last, so they win over the edges. */
+/** The corners are drawn last, so they win over the edges. */
 @Composable
 internal fun BoxScope.WindowResizeHandles(
     window: java.awt.Window,
@@ -128,8 +118,8 @@ internal fun BoxScope.WindowResizeHandles(
 }
 
 /**
- * Resizes [window] while dragged. The pointer is read in screen coordinates: a handle on the left or top edge moves
- * together with the window, so coordinates relative to the handle would make the window jitter.
+ * The pointer is read in screen coordinates: a handle on the left or top edge moves together with the window, so
+ * coordinates relative to the handle would make the window jitter.
  */
 @Composable
 private fun ResizeHandle(
@@ -167,7 +157,7 @@ private fun ResizeHandle(
     )
 }
 
-/** The bounds after [side] is dragged by [dx] and [dy]; no side gets shorter than [minimum] (width, height). */
+/** [minimum] holds the smallest width and height as a point. */
 private fun Rectangle.resized(side: ResizeSide, dx: Int, dy: Int, minimum: Point): Rectangle {
     val bounds = Rectangle(this)
 

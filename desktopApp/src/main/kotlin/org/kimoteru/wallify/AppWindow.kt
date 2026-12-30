@@ -45,10 +45,8 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphCompon
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiState
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphUi
 
-/** How long the window must rest before its new size and place are written. */
 private const val WINDOW_SAVE_DELAY_MILLIS = 500L
 
-/** The window of the app: keeps its stored geometry, takes the keys of the commands and draws the root graph. */
 @Composable
 internal fun ApplicationScope.AppWindow(
     rootComponent: RootGraphComponent,
@@ -104,7 +102,6 @@ internal fun ApplicationScope.AppWindow(
     }
 }
 
-/** The root graph in the theme chosen in the settings, with the commands of the window and its frame or menu bar. */
 @Composable
 private fun FrameWindowScope.ThemedContent(
     rootComponent: RootGraphComponent,
@@ -148,10 +145,7 @@ private fun FrameWindowScope.ThemedContent(
     }
 }
 
-/**
- * The corner the window buttons take: the system ones if [hasSystemFrame], where the transparent title bar also
- * moves the window, and the app's own otherwise ([WindowFrame]). The system hides its buttons in full screen.
- */
+/** The system hides its buttons in full screen, and its transparent title bar moves the window by itself. */
 @Composable
 private fun FrameWindowScope.rememberWindowCaption(
     windowState: WindowState,
@@ -181,10 +175,7 @@ private fun FrameWindowScope.rememberWindowCaption(
     }
 }
 
-/**
- * Picking a screen layout in the settings gives the window a width of that layout. The first value read from the
- * settings is only the starting point, so the saved window size is kept at the start.
- */
+/** The first value read from the settings is only the starting point, so the saved window size is kept at the start. */
 @Composable
 private fun WindowWidthByLayoutEffect(
     windowState: WindowState,
@@ -230,9 +221,7 @@ private fun SaveWindowEffect(windowState: WindowState, geometrySaver: WindowGeom
     }
 }
 
-/**
- * The window cannot be made smaller than the screens can lay out; a forced layout needs the room of its navigation.
- */
+/** A forced layout needs the room of its navigation. */
 private fun WindowSizes.minimumWidth(windowType: WindowType?): Dp = when (windowType) {
     WindowType.Medium -> mediumMinWidth
     WindowType.Expanded -> expandedMinWidth
@@ -247,7 +236,6 @@ private fun FrameWindowScope.MinimumSizeEffect(minimumWidth: Dp, minimumHeight: 
     }
 }
 
-/** The title bar is transparent without a title text and the window buttons are in the tone of the scheme. */
 @Composable
 private fun FrameWindowScope.SystemTitleBarEffect(isDarkTheme: Boolean) {
     val rootPane = window.rootPane

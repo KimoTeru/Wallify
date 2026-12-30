@@ -10,7 +10,6 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-/** The screen of one photo: keeps its logic and passes the presses that lead away to the graph above. */
 class PhotoDefaultComponent(
     componentContext: ComponentContext,
     photoId: String,

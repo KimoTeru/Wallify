@@ -35,12 +35,8 @@ import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
 import org.koin.core.annotation.Singleton
 
 /**
- * One [StateFlow] is the truth. The saved counters are read first, then the records of the HTTP client are added one
- * by one (they wait in the collector's queue meanwhile, none is lost), and a moment after the last change the
- * counters are saved, so a burst of requests is one write. Created at start: otherwise nobody reads the queue until
- * the settings screen opens. Every request is also counted to the local day of the user it was answered on; only
- * the last [HISTORY_DAYS] days are kept. The rate limit is reset to the full one at the start of every hour, like the
- * backend does, so [stats] is current without a request.
+ * The saved counters are read first; records of the HTTP client wait in the collector's queue meanwhile, none is lost.
+ * Created at start: otherwise nobody reads the queue until the settings screen opens.
  */
 @Singleton(createdAtStart = true)
 class RequestStatsRepositoryImpl(
@@ -55,7 +51,6 @@ class RequestStatsRepositoryImpl(
     /** Completed once the saved counters are read; a change waits for it, or the reading would overwrite it. */
     private val loaded = CompletableDeferred<Unit>()
 
-    /** One write of the counters at a time. */
     private val writeMutex = Mutex()
 
     override val stats: StateFlow<RequestStats>
@@ -116,12 +111,10 @@ class RequestStatsRepositoryImpl(
         )
     }
 
-    /** Saves [current]; a failure is returned, not thrown. */
     private suspend fun write(current: RequestStats): Response<Unit> = responseOf {
         writeMutex.withLock { local.write(current) }
     }
 
-    /** The counters with one more answered request. */
     private fun RequestStats.record(record: RequestRecord): RequestStats {
         val counted = endpoints.toMutableList()
         val index = counted.indexOfFirst { it.endpoint == record.endpoint }
@@ -144,14 +137,13 @@ class RequestStatsRepositoryImpl(
         )
     }
 
-    /** The local day now, counted from 1970. */
     private fun today(): Long {
         val now = time.nowEpochMillis()
         return localEpochDay(epochMillis = now, offsetMillis = timeZone.offsetMillis(now))
     }
 
     private companion object {
-        /** Quiet time before the counters are written, so a burst of requests is one write. */
+        /** A burst of requests is one write. */
         val SAVE_DELAY = 1.seconds
 
         /** The backend gives the limit per clock hour and resets it at its start. */

@@ -24,10 +24,6 @@ import org.kimoteru.wallify.core.testing.data.asResource
 import org.kimoteru.wallify.core.testing.data.pagingOf
 import org.kimoteru.wallify.core.testing.data.with
 
-/**
- * Users in memory. Nobody is signed in unless [currentUser] says so, like before the first load. The profiles show what
- * is theirs among [savedPhotos] and [savedCollections].
- */
 class FakeUserRepository(
     currentUser: User? = null,
     private val users: List<User> = SampleData.users,
@@ -39,37 +35,28 @@ class FakeUserRepository(
     override val currentUserLoadError = MutableStateFlow<ResponseError?>(null)
     override val uploadPageUrl: String = "https://example.com/upload"
 
-    /** Answers instead of the sample users and collections: loading, a failure, data of the test. */
+    /** Answers instead of the sample users: loading, a failure, a user of the test. */
     val user = MutableStateFlow<Resource<User>?>(null)
 
     /** The collections of the test instead of [savedCollections]; `null` shows the saved ones. */
     val collections = MutableStateFlow<Resource<List<PhotoCollection>>?>(null)
 
-    /** Answers a change of the profile instead of the fake. */
     var updateAnswer: (suspend () -> Response<User>)? = null
 
-    /** Usernames the profile was asked for, in order. */
     val userRequests = mutableListOf<String>()
 
-    /** Usernames the photos were asked for, in order. */
     val photoRequests = mutableListOf<String>()
 
-    /** Usernames the collections were asked for, in order. */
     val collectionRequests = mutableListOf<String>()
 
-    /** Whose statistics were asked for, in order. */
     val statisticsRequests = mutableListOf<String>()
 
-    /** Filters of the requests for photos. */
     val photoFilters = mutableListOf<Pair<PhotoOrientation?, UserPhotosOrder?>>()
 
-    /** Usernames whose saved data was asked to be taken for old. */
     val invalidated = mutableListOf<String>()
 
-    /** The changes of the profile that were asked for, in order. */
     val updates = mutableListOf<UpdateUserParams>()
 
-    /** How many times the load of the current user was asked to be repeated. */
     var retries = 0
 
     override fun retryCurrentUserLoad() {
@@ -134,7 +121,6 @@ class FakeUserRepository(
         return flowOf(Resource.Success(statistics))
     }
 
-    /** The collections this user has made. */
     private fun List<PhotoCollection>.of(username: String): List<PhotoCollection> =
         filter { it.user?.username == username }
 }

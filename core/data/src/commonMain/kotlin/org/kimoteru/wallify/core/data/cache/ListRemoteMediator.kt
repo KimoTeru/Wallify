@@ -14,23 +14,17 @@ import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.database.entity.ListStateEntity
 
 /**
- * Fills the database for a paged list that the screen reads from Room (the list of [entry]).
- *
- * - Opening the list: a list younger than its TTL is shown as it is, one never loaded is loaded, and an older one is
- *   refreshed while the [RequestBudget] of the hour lasts; without it the saved list stays until the user pulls it.
- *   The screen reads the list from the database only; what [source] answers reaches it through [PageSource.save].
- * - Refresh: the first page replaces the head of the saved list, so the list on screen stays until the new data lands.
- *   The same page once more means nothing new, and the pages after it stay as well ([putEntries]).
- *   If the backend fails, the saved list stays and Paging reports the failure through `LoadState.refresh`. A refresh
- *   of the user (`LazyPagingItems.refresh()`) always runs, whatever the age of the list.
- * - Append: the next page is derived from how many rows are saved, so it works after a restart too. Paging asks for it
- *   only when the user scrolls near the end ([OpenEndPagingSource]), so a refresh costs one request.
+ * - An old list is refreshed by itself only while the [RequestBudget] of the hour lasts; a refresh of the user
+ *   (`LazyPagingItems.refresh()`) always runs.
+ * - A refresh replaces the head of the saved list, so the list on screen stays until the new data lands, and stays at
+ *   all if the backend fails.
+ * - The next page is derived from how many rows are saved, so it works after a restart too. Paging asks for it only
+ *   near the end ([OpenEndPagingSource]), so a refresh costs one request.
  * - A request of a source that has not seen all saved rows (it read the table before the last write: Paging queues the
  *   APPEND of an empty source while the REFRESH still runs, or of a source reloaded between two writes of a page) is
- *   answered without a request: a newer source reads those rows, because the write that added them invalidated the
- *   old one, and it asks again only if the user reaches its end.
- * - The last page is the first one shorter than requested (possibly an empty one); it is saved as the end of the list
- *   (`ListStateEntity.isEnded`) and a refresh writes the flag anew, so a list saved to its end asks for nothing more.
+ *   answered without a request: a newer source reads those rows and asks again if the user reaches its end.
+ * - The first page shorter than requested (possibly an empty one) is saved as the end of the list
+ *   (`ListStateEntity.isEnded`), so a list saved to its end asks for nothing more.
  */
 @OptIn(ExperimentalPagingApi::class)
 internal class ListRemoteMediator<E : Any, T : Any>(
@@ -40,10 +34,8 @@ internal class ListRemoteMediator<E : Any, T : Any>(
     private val source: PageSource<T>
 ) : RemoteMediator<Int, E>() {
 
-    /** The orders and the ages of the saved lists. */
     private val listDao = loader.listDao
 
-    /** The key of the list this mediator fills. */
     private val listKey = entry.key
 
     override suspend fun initialize(): InitializeAction {
@@ -62,7 +54,6 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         loadPage(loadType, state)
     }
 
-    /** The work of [load]: there is nothing before the first page, and a failure is a result, not a crash. */
     private suspend fun loadPage(loadType: LoadType, state: PagingState<Int, E>): MediatorResult = try {
         when (loadType) {
             LoadType.PREPEND -> MediatorResult.Success(endOfPaginationReached = true)
@@ -75,7 +66,6 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         MediatorResult.Error(error)
     }
 
-    /** The page after the saved ones, unless the source that asks has not seen all of them yet. */
     private suspend fun append(state: PagingState<Int, E>): MediatorResult {
         // Items, not rows: the source shows a repeated item once, so it would never have seen all the rows.
         val isSourceBehind = listDao.countItems(listKey) > state.loadedCount()
@@ -87,7 +77,6 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         }
     }
 
-    /** Asks for the next page, if the saved list has not reached its end. */
     private suspend fun appendNext(pageSize: Int): MediatorResult {
         val page = nextPage(pageSize)
 
@@ -98,7 +87,6 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         }
     }
 
-    /** Asks the backend for [page] and saves what it answers. */
     private suspend fun fetchPage(page: Int, pageSize: Int, isRefresh: Boolean): MediatorResult {
         return when (val response = source.fetch(page, pageSize)) {
             is Response.Error -> MediatorResult.Error(ResponseException(response.errorData))
@@ -111,10 +99,7 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         }
     }
 
-    /**
-     * Saves the answered page in one transaction: its items, their places, the tail after a refresh and the state of
-     * the list. A list on screen reloads once, and a failed write leaves no half of a page.
-     */
+    /** One transaction, so a list on screen reloads once, and a failed write leaves no half of a page. */
     private suspend fun savePage(
         items: List<T>,
         startPosition: Int,
@@ -147,10 +132,9 @@ internal class ListRemoteMediator<E : Any, T : Any>(
     }
 
     /**
-     * The page after the saved ones, or `null` when the saved list already reached its end: the backend answered with
-     * a short page (the flag of `list_state`, which also covers a list that ends exactly on a page border and an empty
-     * one), or the count is not a whole number of pages. The end is read from the database, so it holds for a new
-     * pager too (another opening of the screen), and the last page is not asked for again.
+     * `null` when the saved list has reached its end: the flag of `list_state` (which also covers a list that ends
+     * exactly on a page border and an empty one), or a count that is not a whole number of pages. Read from the
+     * database, so the last page is not asked for again by a new pager (another opening of the screen).
      */
     private suspend fun nextPage(pageSize: Int): Int? {
         val savedCount = listDao.countEntries(listKey)
@@ -160,12 +144,9 @@ internal class ListRemoteMediator<E : Any, T : Any>(
     }
 }
 
-/** Where the pages of a list come from and how the items of a page are saved. */
 internal class PageSource<T : Any>(
-    /** Asks the backend for a page of this size. */
     val fetch: suspend (page: Int, size: Int) -> Response<List<T>>,
-    /** The id an element has in the order of a list. */
     val itemId: (T) -> String,
-    /** Writes the elements themselves; their order is written by the mediator. */
+    /** Writes the elements only; their order is written by the mediator. */
     val save: suspend (items: List<T>) -> Unit
 )

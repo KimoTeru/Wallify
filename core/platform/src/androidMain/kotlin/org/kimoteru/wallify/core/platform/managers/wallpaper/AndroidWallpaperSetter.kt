@@ -37,7 +37,6 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.koin.core.annotation.Singleton
 
-/** Sets the home and lock screen wallpaper through `WallpaperManager`, reading only the framed part of the photo. */
 @Singleton
 class AndroidWallpaperSetter(
     private val context: Context,
@@ -89,14 +88,12 @@ class AndroidWallpaperSetter(
             }
         }
 
-    /** Decodes only [area] of the photo, [sample] times smaller. */
     private fun BitmapRegionDecoder.read(area: PixelArea, sample: Int): Bitmap {
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
 
         return checkNotNull(decodeRegion(area.toRect(), options)) { "The photo cannot be read" }
     }
 
-    /** The [part] of the photo on its place, fading into the colors of its edge ([WallpaperLayer]). */
     private fun BitmapRegionDecoder.fillAroundPart(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
         val width = screen.x / SURROUND_SHRINK
         val height = screen.y / SURROUND_SHRINK
@@ -108,7 +105,7 @@ class AndroidWallpaperSetter(
         return createBitmap(screen.x, screen.y).also { wallpaper ->
             val canvas = Canvas(wallpaper)
             listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
-                val colors = pixels.layer(layer, whole.width, crop, width, height)
+                val colors = pixels.blurredLayer(layer, whole.width, crop, width, height)
                 val blurred = Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
                 val fades = crop.fades(layer, screen.ratio)
                 canvas.drawFaded(blurred, Rect(0, 0, screen.x, screen.y), fades, screen)
@@ -130,11 +127,9 @@ class AndroidWallpaperSetter(
         restore()
     }
 
-    /** The colors of the bitmap row after row, as the surround is counted on. */
     private fun Bitmap.pixels(): IntArray =
         IntArray(width * height).also { pixels -> getPixels(pixels, 0, width, 0, 0, width, height) }
 
-    /** The paint that keeps a layer where this fade leaves it and takes it away where the fade ends. */
     private fun WallpaperFade.mask(screen: Point): Paint {
         val across = if (isVertical) 0f else screen.x.toFloat()
         val along = if (isVertical) screen.y.toFloat() else 0f
@@ -148,10 +143,9 @@ class AndroidWallpaperSetter(
         }
     }
 
-    /** The same area as a rectangle of Android. */
     private fun PixelArea.toRect() = Rect(left, top, left + width, top + height)
 
-    /** A decoder of parts of the picture, `null` when the format cannot be read by parts. */
+    /** `null` when the format cannot be read by parts. */
     private fun regionDecoder(file: InputStream): BitmapRegionDecoder? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             BitmapRegionDecoder.newInstance(file)
@@ -160,7 +154,6 @@ class AndroidWallpaperSetter(
             BitmapRegionDecoder.newInstance(file, false)
         }
 
-    /** Width / height of a picture as large as this. */
     private val Point.ratio: Float
         get() = x.toFloat() / y
 
@@ -182,7 +175,6 @@ class AndroidWallpaperSetter(
         context.resources.displayMetrics.run { Point(widthPixels, heightPixels) }
     }
 
-    /** The flags `WallpaperManager` takes for these screens. */
     private fun List<WallpaperScreen>.flags(): Int = fold(0) { flags, screen ->
         flags or when (screen) {
             WallpaperScreen.Home -> WallpaperManager.FLAG_SYSTEM

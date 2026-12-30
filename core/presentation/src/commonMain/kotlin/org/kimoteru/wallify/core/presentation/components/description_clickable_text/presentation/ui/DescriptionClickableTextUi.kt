@@ -29,26 +29,19 @@ import org.kimoteru.wallify.core.resources.generated.resources.legal_privacy_pol
 import org.kimoteru.wallify.core.resources.generated.resources.legal_subscription_terms
 import org.kimoteru.wallify.core.resources.generated.resources.legal_terms_of_service
 
-/** State and events of the line about the legal documents. */
 interface DescriptionClickableTextContract : BaseContract {
-    /** The line has nothing to change. */
     @Immutable
     class UiState : BaseContract.UiState
 
-    /** A press on one of the links. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** Opens the page about personal data. */
         data object NavigateOnPrivacyPolicy : UiEvent
 
-        /** Opens the rules of use of the app. */
         data object NavigateOnTermsOfService : UiEvent
 
-        /** Opens the conditions of the paid subscription. */
         data object NavigateOnSubscriptionPolicy : UiEvent
     }
 }
 
-/** The consent line of a sign-in, with the legal documents as links. */
 @Composable
 fun DescriptionClickableText(
     modifier: Modifier = Modifier,

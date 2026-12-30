@@ -29,7 +29,6 @@ import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.koin.core.annotation.Singleton
 
-/** [PhotoRepository] over the cache: the feed, one photo, random sets and the change of the user's photo. */
 @Singleton
 class PhotoRepositoryImpl(
     private val photoRemoteDataSource: PhotoRemoteDataSource,
@@ -55,7 +54,6 @@ class PhotoRepositoryImpl(
         )
     )
 
-    /** Every call asks the backend for a new photo; the answer is saved with the other photos. */
     override suspend fun getRandomPhoto(query: RandomPhotoQuery): Response<Photo> =
         withContext(cache.dispatchers.io) {
             photoRemoteDataSource.getRandomPhoto(query = query)
@@ -90,7 +88,6 @@ class PhotoRepositoryImpl(
         return saved.takeUnless { isDue || it.isEmpty() }
     }
 
-    /** A new set, which takes the place of the saved one, or the saved one if the backend cannot answer. */
     private suspend fun newSet(listKey: String, count: Int, query: RandomPhotoQuery): Response<List<Photo>> =
         when (val response = photoRemoteDataSource.getRandomPhotos(count = count, query = query)) {
             is Response.Success -> {
@@ -103,7 +100,6 @@ class PhotoRepositoryImpl(
             }
         }
 
-    /** The photos saved under [listKey], empty when there are none. */
     private suspend fun savedSet(listKey: String, count: Int): List<Photo> =
         photoDao.getList(listKey, count).map { entity -> entity.toDomain() }
 

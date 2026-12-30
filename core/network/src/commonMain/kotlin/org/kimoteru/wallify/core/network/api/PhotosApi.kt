@@ -14,34 +14,31 @@ import org.kimoteru.wallify.core.network.model.response.photo.PhotoResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints under `photos`. */
 @Singleton
 class PhotosApi(
     private val client: HttpClient
 ) {
 
-    /** Editorial feed, one page. */
     suspend fun getPhotos(page: Int, perPage: Int): Response<List<PhotoResponse>> {
         return executeRequest {
             client.get("photos") { pagination(page, perPage) }
         }
     }
 
-    /** One photo with all its fields. */
     suspend fun getPhoto(id: String): Response<PhotoResponse> {
         return executeRequest {
             client.get("photos/$id")
         }
     }
 
-    /** One random photo. The backend does not allow `collections` / `topics` together with `query`. */
+    /** The backend does not allow `collections` / `topics` together with `query`. */
     suspend fun getRandomPhoto(query: RandomPhotoQuery): Response<PhotoResponse> {
         return executeRequest {
             client.get("photos/random") { randomFilters(query) }
         }
     }
 
-    /** Several random photos: with `count` the backend answers with an array even for one photo. */
+    /** With `count` the backend answers with an array even for one photo. */
     suspend fun getRandomPhotos(count: Int, query: RandomPhotoQuery): Response<List<PhotoResponse>> {
         return executeRequest {
             client.get("photos/random") {
@@ -84,7 +81,6 @@ class PhotosApi(
         }
     }
 
-    /** Query parameters that narrow the pool of random photos. */
     private fun HttpRequestBuilder.randomFilters(query: RandomPhotoQuery) {
         parameter(QueryParam.COLLECTIONS, query.collectionIds.toQueryList())
         parameter(QueryParam.TOPICS, query.topics.toQueryList())

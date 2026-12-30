@@ -25,7 +25,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_photos_emp
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
 
-/** The photos of the chosen topic as equal cards, whatever layout the feed uses, under its description and filters. */
+/** Equal cards, whatever layout the feed uses. */
 @Composable
 internal fun TopicGrid(
     modifier: Modifier = Modifier,
@@ -66,7 +66,6 @@ internal fun TopicGrid(
     }
 }
 
-/** What scrolls above the photos: the description of the topic and the chips of orientation and order. */
 @Composable
 private fun TopicHeader(
     uiState: UiState,

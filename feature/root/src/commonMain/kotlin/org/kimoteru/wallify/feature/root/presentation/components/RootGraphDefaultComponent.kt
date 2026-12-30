@@ -22,10 +22,6 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiSta
 import org.kimoteru.wallify.feature.splash.presentation.components.SplashDefaultComponent
 import org.koin.core.component.get
 
-/**
- * The root graph of the app: the stack of the screens over the splash, the sign-in or the tabs.
- * [finishApp] closes the app when there is nowhere to go back.
- */
 class RootGraphDefaultComponent(
     componentContext: ComponentContext,
     private val finishApp: () -> Unit,
@@ -88,7 +84,7 @@ class RootGraphDefaultComponent(
     }
 
     /**
-     * Shows the tabs after the splash or the sign-in. The session repeats itself (a restore): then the photo or the
+     * The session repeats itself (a restore), so the tabs are shown only after the splash or the sign-in: a photo or a
      * profile over the tabs stays where it is.
      */
     private fun navigateMain() {
@@ -98,7 +94,6 @@ class RootGraphDefaultComponent(
         if (isBeforeMain) navigateClearBackStack(Config.Main)
     }
 
-    /** Replaces every screen with the sign-in: there is no session. */
     private fun navigateAuth() {
         if (stack.value.active.configuration !is Config.Auth) navigateClearBackStack(Config.Auth)
     }
@@ -111,12 +106,10 @@ class RootGraphDefaultComponent(
         onBackClicked(toIndex = 0)
     }
 
-    /** The first screen, which tells the logic when it is over. */
     private fun splashChild(context: ComponentContext) = RootGraphComponent.Child.Splash(
         SplashDefaultComponent(componentContext = context, navigateNext = { logic.onSplashFinished() })
     )
 
-    /** The tabs of the signed-in user. */
     private fun mainChild(context: ComponentContext) = RootGraphComponent.Child.Main(
         MainGraphDefaultComponent(
             componentContext = context,
@@ -127,7 +120,6 @@ class RootGraphDefaultComponent(
         )
     )
 
-    /** The search by a tag of a photo. */
     private fun searchChild(config: Config.Search, context: ComponentContext) = RootGraphComponent.Child.Search(
         FeedDefaultComponent(
             componentContext = context,
@@ -139,7 +131,6 @@ class RootGraphDefaultComponent(
         )
     )
 
-    /** One photo over the screen it was opened from. */
     private fun photoChild(config: Config.Photo, context: ComponentContext) = RootGraphComponent.Child.Photo(
         photoId = config.photoId,
         component = PhotoDefaultComponent(
@@ -152,7 +143,6 @@ class RootGraphDefaultComponent(
         )
     )
 
-    /** The list of the downloads. */
     private fun downloadsChild(context: ComponentContext) = RootGraphComponent.Child.Downloads(
         DownloadsDefaultComponent(
             componentContext = context,
@@ -161,7 +151,6 @@ class RootGraphDefaultComponent(
         )
     )
 
-    /** The profile of a user over the screen it was opened from. */
     private fun profileChild(config: Config.Profile, context: ComponentContext) = RootGraphComponent.Child.Profile(
         ProfileDefaultComponent(
             componentContext = context,
@@ -172,7 +161,6 @@ class RootGraphDefaultComponent(
         )
     )
 
-    /** One collection over the screen it was opened from. */
     private fun collectionChild(config: Config.Collection, context: ComponentContext) =
         RootGraphComponent.Child.Collection(
             CollectionDefaultComponent(
@@ -187,44 +175,34 @@ class RootGraphDefaultComponent(
             )
         )
 
-    /** The sign-in, shown while there is no session. */
     private fun authChild(context: ComponentContext) = RootGraphComponent.Child.Auth(
         AuthDefaultComponent(componentContext = context)
     )
 
-    /** A screen of the root stack with its arguments, saved over a restart of the process. */
     @Serializable
     sealed interface Config : BaseNavigationConfig {
 
-        /** The first screen. */
         @Serializable
         data object Splash : Config
 
-        /** The tabs of the signed-in user. */
         @Serializable
         data object Main : Config
 
-        /** The search for [query]. */
         @Serializable
         data class Search(val query: String) : Config
 
-        /** The photo [photoId]. */
         @Serializable
         data class Photo(val photoId: String) : Config
 
-        /** The profile of the user [username]. */
         @Serializable
         data class Profile(val username: String) : Config
 
-        /** The collection [collectionId]. */
         @Serializable
         data class Collection(val collectionId: String) : Config
 
-        /** The list of the downloads. */
         @Serializable
         data object Downloads : Config
 
-        /** The sign-in. */
         @Serializable
         data object Auth : Config
     }

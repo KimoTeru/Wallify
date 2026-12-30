@@ -17,10 +17,7 @@ import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextIconButton
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 
-/**
- * A dialog that asks to choose an action: a title, an optional description and [content], and up to three buttons.
- * A button is shown when it has both a text and a click.
- */
+/** A button is shown only when it has both a text and a click. */
 @Composable
 fun DefaultDialog(
     modifier: Modifier = Modifier,
@@ -96,7 +93,6 @@ fun DefaultDialog(
     }
 }
 
-/** A dialog that tells something: a title, one or two paragraphs and the buttons of [DefaultDialog]. */
 @Composable
 fun DefaultDescriptionDialog(
     modifier: Modifier = Modifier,
@@ -131,33 +127,21 @@ fun DefaultDescriptionDialog(
     )
 }
 
-/** How one button of [DefaultDialog] looks and what it does. */
 private data class DialogButtonUi(
-    /** The label; `null` means there is no such button. */
     val text: String?,
-    /** A picture next to the label. */
     val icon: @Composable (() -> Unit)?,
-    /** Whether the button answers a press. */
     val isEnabled: Boolean,
-    /** The style of the label. */
     val textStyle: TextStyle,
-    /** The fill of the button. */
     val color: Color,
-    /** The action; `null` means there is no such button. */
     val onClick: (() -> Unit)?
 )
 
-/** The three buttons of [DefaultDialog], from the most important one. */
 private data class DialogButtonsUi(
-    /** The main action of the dialog. */
     val primary: DialogButtonUi,
-    /** Usually the refusal. */
     val secondary: DialogButtonUi,
-    /** A rare third action. */
     val tertiary: DialogButtonUi
 )
 
-/** What stands above the text of a dialog: [headerContent] and the title with its back button. */
 @Composable
 private fun DialogHeader(
     title: String,
@@ -184,7 +168,6 @@ private fun DialogHeader(
     )
 }
 
-/** The short explanation under the title of [DefaultDialog]. */
 @Composable
 private fun DialogDescription(description: String) {
     val appColor = AppTheme.color
@@ -200,7 +183,6 @@ private fun DialogDescription(description: String) {
     )
 }
 
-/** The paragraphs of [DefaultDescriptionDialog]. */
 @Composable
 private fun DialogParagraphs(
     description: String,
@@ -215,7 +197,6 @@ private fun DialogParagraphs(
     }
 }
 
-/** One centered paragraph of body text in a dialog. */
 @Composable
 private fun DialogParagraph(
     text: String,
@@ -233,7 +214,6 @@ private fun DialogParagraph(
     )
 }
 
-/** The buttons of [DefaultDialog] one under another, with more room above the first one that is shown. */
 @Composable
 private fun DialogButtons(
     buttons: DialogButtonsUi,
@@ -256,7 +236,6 @@ private fun DialogButtons(
     DialogButton(button = buttons.tertiary, topPadding = appPadding.small)
 }
 
-/** One full-width button of [DefaultDialog]; without a text or a click there is no button. */
 @Composable
 private fun DialogButton(
     button: DialogButtonUi,

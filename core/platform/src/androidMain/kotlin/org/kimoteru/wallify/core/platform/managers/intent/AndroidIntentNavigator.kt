@@ -9,7 +9,6 @@ import androidx.core.net.toUri
 import org.kimoteru.wallify.core.common.log.log
 import org.koin.core.annotation.Singleton
 
-/** Opens settings pages and addresses through intents of Android. */
 @Singleton
 class AndroidIntentNavigator(
     private val context: Context

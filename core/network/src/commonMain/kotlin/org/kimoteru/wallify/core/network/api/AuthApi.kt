@@ -17,8 +17,6 @@ import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
 /**
- * User authorization (OAuth, authorization code flow): the user signs in on a backend page in the browser, the
- * backend redirects to the redirect address with a code, the code is exchanged for a token that never expires.
  * The redirect address belongs to the platform that receives it, so every call takes it as an argument.
  * The secret key goes only into the token request.
  */
@@ -28,7 +26,6 @@ class AuthApi(
     private val credentials: ApiCredentials
 ) {
 
-    /** Address of the page where the user signs in and grants every permission in [OAUTH_SCOPES]. */
     fun getAuthorizationUrl(
         redirectUri: String,
         state: String
@@ -43,8 +40,8 @@ class AuthApi(
     }
 
     /**
-     * Reads the address the browser was redirected to. Returns `null` when it is not [redirectUri] or does not carry
-     * the [state] of this sign-in: it is not an answer to it, and anybody could have opened it.
+     * `null` when the address is not [redirectUri] or does not carry the [state] of this sign-in: it is not an answer
+     * to it, and anybody could have opened it.
      */
     fun parseRedirect(
         url: String,
@@ -59,7 +56,6 @@ class AuthApi(
         return if (isAnswer) parameters.toRedirect() else null
     }
 
-    /** The code of a granted access, otherwise the reason of the refusal. */
     private fun Parameters.toRedirect(): AuthorizationRedirect {
         val code = get(OAuthField.CODE)?.nullIfBlank()
         val reason = get(OAuthField.ERROR_DESCRIPTION)?.nullIfBlank()
@@ -73,7 +69,6 @@ class AuthApi(
         }
     }
 
-    /** Exchanges the code of a granted access for a token; the only request that carries the secret key. */
     suspend fun requestToken(code: String, redirectUri: String): Response<TokenResponse> {
         return executeRequest {
             client.post(OAUTH_BASE_URL + TOKEN_PATH) {
@@ -91,52 +86,36 @@ class AuthApi(
     }
 }
 
-/** Names of the fields of the sign-in, in the address of the pages and in the token request. */
 private object OAuthField {
-    /** The key that names the app. */
     const val CLIENT_ID = "client_id"
 
-    /** The secret key of the app. */
     const val CLIENT_SECRET = "client_secret"
 
-    /** Where the browser returns with the answer. */
     const val REDIRECT_URI = "redirect_uri"
 
-    /** Which flow of the sign-in is asked. */
     const val RESPONSE_TYPE = "response_type"
 
-    /** The permissions asked from the user. */
     const val SCOPE = "scope"
 
-    /** The one-time code of a granted access. */
     const val CODE = "code"
 
-    /** What is exchanged for the token. */
     const val GRANT_TYPE = "grant_type"
 
-    /** Short name of a refusal. */
     const val ERROR = "error"
 
-    /** Text of a refusal. */
     const val ERROR_DESCRIPTION = "error_description"
 
-    /** The mark of one sign-in: sent to the authorization page and returned by it with the answer. */
     const val STATE = "state"
 }
 
-/** The page where the user grants the access, after the OAuth address. */
 private const val AUTHORIZE_PATH = "authorize"
 
-/** The endpoint that gives the token, after the OAuth address. */
 private const val TOKEN_PATH = "token"
 
-/** Asks to answer the sign-in with a code, not with a token. */
 private const val RESPONSE_TYPE_CODE = "code"
 
-/** Says that the token is asked in exchange for a code. */
 private const val GRANT_TYPE_AUTHORIZATION_CODE = "authorization_code"
 
-/** The reason of a refusal that came without one. */
 private const val DEFAULT_DENIED_REASON = "access_denied"
 
 /**

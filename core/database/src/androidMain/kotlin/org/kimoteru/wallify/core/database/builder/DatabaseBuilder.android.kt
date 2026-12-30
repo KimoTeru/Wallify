@@ -6,7 +6,6 @@ import androidx.room.RoomDatabase
 import org.kimoteru.wallify.core.database.AppDatabase
 import org.koin.core.annotation.Singleton
 
-/** The database file in the databases folder of the Android app. */
 @Singleton
 actual class DatabaseBuilder(
     private val context: Context

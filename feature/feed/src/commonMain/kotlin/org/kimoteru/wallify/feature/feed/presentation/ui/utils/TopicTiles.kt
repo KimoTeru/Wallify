@@ -23,7 +23,6 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 /** Topics beside the photo of the day on a wide window: whole rows of both two and three columns. */
 private const val TOPIC_COUNT = 6
 
-/** The first topics as equal tiles that fill the place beside the photo of the day. */
 @Composable
 internal fun TopicMosaic(
     modifier: Modifier = Modifier,
@@ -58,7 +57,6 @@ internal fun TopicMosaic(
     }
 }
 
-/** One row of the mosaic, its tiles share the width. */
 @Composable
 private fun MosaicRow(
     modifier: Modifier = Modifier,
@@ -83,7 +81,6 @@ private fun MosaicRow(
     }
 }
 
-/** The topics as a strip that scrolls, where there is no place beside the photo of the day. */
 @Composable
 internal fun TopicRow(
     topics: LazyPagingItems<TopicCardUi>,
@@ -108,7 +105,6 @@ internal fun TopicRow(
     }
 }
 
-/** The tile of a topic; a shimmer until its [card] is loaded. */
 @Composable
 private fun TopicItem(
     modifier: Modifier = Modifier,

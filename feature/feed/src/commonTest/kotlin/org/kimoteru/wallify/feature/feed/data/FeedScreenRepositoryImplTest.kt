@@ -84,7 +84,6 @@ class FeedScreenRepositoryImplTest {
         assertEquals(ImageQuality.Low, repository.listImageQuality.first())
     }
 
-    /** Reads the items of a ready list, as a screen would. */
     private fun <T : Any> TestScope.itemsOf(paging: PagingData<T>): List<T> {
         val presenter = object : PagingDataPresenter<T>(mainContext = backgroundScope.coroutineContext) {
             override suspend fun presentPagingDataEvent(event: PagingDataEvent<T>) = Unit

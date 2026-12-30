@@ -9,7 +9,6 @@ import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.koin.core.annotation.Singleton
 
-/** Reads the upper strip of a photo from the Android bitmap the image loader gives. */
 @Singleton
 class AndroidPhotoTopReader(
     private val context: Context,

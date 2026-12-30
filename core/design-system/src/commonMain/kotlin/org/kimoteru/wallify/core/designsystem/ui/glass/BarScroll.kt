@@ -26,7 +26,7 @@ internal class BarScroll(
     initialHeight: Float = 0f
 ) : NestedScrollConnection {
 
-    /** How far the list under the bar is from its top; the screen that owns the list sets it. */
+    /** The screen that owns the list sets it. */
     var scrolledPx: () -> Int = { 0 }
 
     /**
@@ -35,16 +35,14 @@ internal class BarScroll(
      */
     var height by mutableFloatStateOf(initialHeight)
 
-    /** How far the list has gone from its top, added up from the drags once its first item has left. */
-    private var passed by mutableFloatStateOf(initialPassed)
+    private var listPassedPx by mutableFloatStateOf(initialPassed)
 
-    /** How many pixels of the bar are moved off the screen. */
     private var hidden by mutableFloatStateOf(initialHidden)
 
     /** Changes with every move: a finger takes the bar away from its own way to the end. */
     private var turn = 0
 
-    /** How much of the bar has left the screen. The top of the list is reached without a drag too. */
+    /** The top of the list is reached without a drag too. */
     val hiddenPx: Float
         get() = if (scrolledPx() == 0) 0f else hidden
 
@@ -55,18 +53,18 @@ internal class BarScroll(
 
             return when {
                 isUnseen -> 0f
-                passed == 0f -> scrolledPx().toFloat()
-                else -> passed - hidden
+                listPassedPx == 0f -> scrolledPx().toFloat()
+                else -> listPassedPx - hidden
             }
         }
 
     /** The list may have been moved without a drag, so every drag starts from where it is now. */
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (scrolledPx() == 0) {
-            passed = 0f
+            listPassedPx = 0f
             hidden = 0f
-        } else if (passed == 0f) {
-            passed = scrolledPx().toFloat()
+        } else if (listPassedPx == 0f) {
+            listPassedPx = scrolledPx().toFloat()
         }
 
         return Offset.Zero
@@ -78,23 +76,21 @@ internal class BarScroll(
         return Offset.Zero
     }
 
-    /** Moves the bar with a list that has scrolled by [consumedY] pixels. */
     private fun follow(consumedY: Float) {
         turn++
         val known = scrolledPx()
-        passed = if (known == Int.MAX_VALUE) (passed - consumedY).coerceAtLeast(0f) else known.toFloat()
-        hidden = (hidden - consumedY).coerceIn(0f, minOf(height, passed))
+        listPassedPx = if (known == Int.MAX_VALUE) (listPassedPx - consumedY).coerceAtLeast(0f) else known.toFloat()
+        hidden = (hidden - consumedY).coerceIn(0f, minOf(height, listPassedPx))
     }
 
     /** A bar let go halfway goes to its nearer end. At the start of the page it stays with the list. */
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        val isHalfway = hidden > 0f && hidden < height && passed >= height
+        val isHalfway = hidden > 0f && hidden < height && listPassedPx >= height
         if (isHalfway) moveTo(if (hidden < height / 2) 0f else height)
 
         return Velocity.Zero
     }
 
-    /** Takes the bar by itself to the [target], unless a finger moves it again. */
     private suspend fun moveTo(target: Float) {
         val ownTurn = ++turn
         animate(initialValue = hidden, targetValue = target, animationSpec = tween(settleMillis)) { value, _ ->
@@ -103,9 +99,8 @@ internal class BarScroll(
     }
 
     companion object {
-        /** Keeps the place of the bar when the screen is created again. */
         fun saver(settleMillis: Int): Saver<BarScroll, Any> = listSaver(
-            save = { listOf(it.passed, it.hidden, it.height) },
+            save = { listOf(it.listPassedPx, it.hidden, it.height) },
             restore = { (passed, hidden, height) -> BarScroll(settleMillis, passed, hidden, height) }
         )
     }

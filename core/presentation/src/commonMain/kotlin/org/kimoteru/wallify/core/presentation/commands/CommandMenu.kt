@@ -39,11 +39,7 @@ import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 
-/**
- * The menus of the app in one panel, for a window without a menu bar (Windows, Linux). It lies over the whole window:
- * a press beside the panel, Esc and any item close it. [contentPadding] puts the panel under its button. An item whose
- * command nobody on screen has is dimmed.
- */
+/** For a window without a menu bar (Windows, Linux). */
 @Composable
 fun CommandMenu(
     modifier: Modifier = Modifier,
@@ -77,7 +73,6 @@ fun CommandMenu(
     }
 }
 
-/** The panel of the menu: the name of each menu with its commands under it. */
 @Composable
 private fun CommandMenuPanel(
     commands: AppCommands,
@@ -123,7 +118,6 @@ private fun CommandMenuPanel(
     }
 }
 
-/** One command of the menu with its keys, dimmed while nobody on screen has it. */
 @Composable
 private fun CommandItem(
     label: String,

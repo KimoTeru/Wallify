@@ -27,7 +27,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_d
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** The layout of the feed and its number of columns; the list has only one column, so there it is not offered. */
 @Composable
 internal fun PhotoLayoutSection(
     uiState: UiState,
@@ -59,7 +58,6 @@ internal fun PhotoLayoutSection(
     }
 }
 
-/** The number of columns of the photo lists, `Auto` among them. */
 @Composable
 private fun PhotoColumnsChoice(
     uiState: UiState,
@@ -79,7 +77,6 @@ private fun PhotoColumnsChoice(
     )
 }
 
-/** The quality of the pictures in lists, on the photo screen and in downloaded files. */
 @Composable
 internal fun ImageQualitySection(
     uiState: UiState,
@@ -111,7 +108,6 @@ internal fun ImageQualitySection(
     }
 }
 
-/** Where the photos are saved and the way to their list. */
 @Composable
 internal fun DownloadsSection(obtainEvent: (UiEvent) -> Unit) {
     SettingsSection(title = stringResource(Res.string.downloads_title)) {

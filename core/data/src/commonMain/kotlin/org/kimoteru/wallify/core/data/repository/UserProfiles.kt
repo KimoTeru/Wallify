@@ -17,7 +17,6 @@ import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.User
 import org.koin.core.annotation.Factory
 
-/** The profile of any user and its statistics, and the page of the site to upload a photo to. */
 @Factory
 class UserProfiles(
     private val userRemoteDataSource: UserRemoteDataSource,
@@ -26,10 +25,8 @@ class UserProfiles(
     private val cache: BackendCache
 ) {
 
-    /** The page of the site where a photo is uploaded. */
     val uploadPageUrl: String get() = userRemoteDataSource.uploadPageUrl
 
-    /** The profile of [username]. */
     fun getUserFlow(username: String): Flow<Resource<User>> = cache.refreshableFlow(
         entry = CacheEntry(ItemKeys.user(username), CacheTtl.Item),
         source = ItemSource(
@@ -40,7 +37,6 @@ class UserProfiles(
         )
     )
 
-    /** The views and downloads of the photos of [username] for the last [quantity] days. */
     fun getStatisticsFlow(username: String, quantity: Int?): Flow<Resource<Statistics>> {
         val key = StatisticsKeys.user(username, quantity)
 

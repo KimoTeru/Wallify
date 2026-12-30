@@ -24,40 +24,30 @@ import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.
 import org.kimoteru.wallify.feature.downloads.presentation.ui.utils.DownloadsList
 import org.kimoteru.wallify.feature.downloads.presentation.ui.utils.DownloadsTopBar
 
-/** The state and the events of the downloads screen. */
 object DownloadsContract {
-    /** What the downloads screen draws. */
     @Immutable
     data class UiState(
-        /** The downloads, the last started first. */
+        /** The last started first. */
         val downloads: List<PhotoDownload> = emptyList(),
-        /** The system can show a saved file in its folder. */
         val canReveal: Boolean = false
     ) : BaseContract.UiState {
 
-        /** At least one download is over, so there is something to clear from the list. */
         val hasEnded: Boolean
             get() = downloads.any { !it.isActive }
     }
 
-    /** What the user does on the downloads screen. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** Opens the screen of the downloaded photo. */
         data class OpenPhoto(val photoId: String) : UiEvent
 
-        /** Opens the saved file. */
         data class OpenFile(val id: String) : UiEvent
 
-        /** Shows the saved file in its folder. */
         data class RevealFile(val id: String) : UiEvent
 
-        /** Downloads a failed photo again. */
         data class Retry(val id: String) : UiEvent
 
         /** Stops a running download, an ended one only leaves the list. */
         data class Remove(val id: String) : UiEvent
 
-        /** Clears everything that has ended from the list. */
         data object RemoveEnded : UiEvent
     }
 }
@@ -75,7 +65,6 @@ fun PreviewDownloadsUi() {
     }
 }
 
-/** The downloads screen: the photos the app is saving or has saved, and what can be done with each. */
 @Composable
 fun DownloadsUi(
     modifier: Modifier = Modifier,

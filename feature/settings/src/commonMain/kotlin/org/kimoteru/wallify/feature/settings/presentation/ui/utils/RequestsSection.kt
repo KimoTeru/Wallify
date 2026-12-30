@@ -24,7 +24,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_requests
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** The numbers of the app's requests to the photo service and what is left of its limit. */
 @Composable
 internal fun RequestsSection(
     uiState: UiState,
@@ -60,7 +59,6 @@ internal fun RequestsSection(
     }
 }
 
-/** The most requested endpoints with their shares, or the note that nothing is counted yet. */
 @Composable
 private fun TopEndpoints(uiState: UiState) {
     val appColor = AppTheme.color
@@ -83,7 +81,6 @@ private fun TopEndpoints(uiState: UiState) {
     }
 }
 
-/** What is left of the limit out of the whole, as text. */
 @Composable
 private fun remainingValue(rateLimit: RateLimit?): String = if (rateLimit == null) {
     stringResource(Res.string.settings_requests_remaining_unknown)
@@ -95,7 +92,6 @@ private fun remainingValue(rateLimit: RateLimit?): String = if (rateLimit == nul
     )
 }
 
-/** The caption under what is left; it says when the number is only an estimate. */
 @Composable
 private fun remainingLabel(rateLimit: RateLimit?): String = stringResource(
     if (rateLimit?.isEstimated == true) {

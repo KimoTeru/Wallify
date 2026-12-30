@@ -2,5 +2,5 @@ package org.kimoteru.wallify.core.network.client
 
 import io.ktor.client.HttpClient
 
-/** Marker wrapper for the plain download client, see [HttpClientFactory.createPlain]. */
+/** A type of its own, so DI does not take it for the API client. */
 class DownloadHttpClient(val client: HttpClient)

@@ -18,7 +18,7 @@ class UserDaoTest {
     @Test
     fun `the search by username uses its index`() = runTest {
         val plan = database.useReaderConnection { connection ->
-            connection.usePrepared(PLAN) { statement ->
+            connection.usePrepared(USERNAME_SEARCH_PLAN) { statement ->
                 statement.bindText(1, "jane")
                 buildList { while (statement.step()) add(statement.getText(DETAIL_COLUMN)) }
             }
@@ -28,10 +28,10 @@ class UserDaoTest {
     }
 
     private companion object {
-        /** The query of `UserDao.getByUsername`. */
-        const val PLAN = "EXPLAIN QUERY PLAN SELECT * FROM user WHERE username = ? COLLATE NOCASE LIMIT 1"
+        /** Repeats the query of `UserDao.getByUsername`: change them together. */
+        const val USERNAME_SEARCH_PLAN =
+            "EXPLAIN QUERY PLAN SELECT * FROM user WHERE username = ? COLLATE NOCASE LIMIT 1"
 
-        /** The column of the plan that says how a table is read. */
         const val DETAIL_COLUMN = 3
     }
 }

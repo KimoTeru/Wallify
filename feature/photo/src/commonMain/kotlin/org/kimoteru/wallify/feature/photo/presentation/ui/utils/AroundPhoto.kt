@@ -30,11 +30,7 @@ import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.kimoteru.wallify.core.model.wallpaper.rows
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 
-/**
- * What a photo that does not cover the screen goes on with: the colors of its edge, matte near the photo and even
- * further out. The photo itself fades into it with [fadeIntoSurround]. The file is written in the same way, by the
- * setter of the platform.
- */
+/** The setter of the platform writes the file in the same way: change the two together. */
 @Composable
 internal fun AroundPhoto(
     modifier: Modifier = Modifier,
@@ -48,7 +44,7 @@ internal fun AroundPhoto(
                     .fillMaxSize()
                     .fadeIntoSurround(layer, zoomState)
                     .blur(maxWidth * layer.blurShare)
-                    .drawnOut(layer, zoomState),
+                    .drawnInBands(layer, zoomState),
                 color = image.colorArgb?.let(::Color),
                 lowUrl = null,
                 highUrl = image.lowUrl,
@@ -60,8 +56,7 @@ internal fun AroundPhoto(
     }
 }
 
-/** The whole photo, stretched over this place, is drawn in the bands of [layer]. */
-private fun Modifier.drawnOut(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
+private fun Modifier.drawnInBands(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
     val crop = state.visiblePart().toCrop()
 
     crop.rows(layer).forEach { row ->
@@ -83,15 +78,13 @@ private fun Modifier.drawnOut(layer: WallpaperLayer, state: ZoomState): Modifier
     }
 }
 
-/** How much the part of the photo in this band is stretched to fill it. */
 private val PhotoBand.scale: Float
     get() = (to - from) / (photoTo - photoFrom)
 
-/** Where the stretched photo starts, so that its part falls into this band. */
 private val PhotoBand.shift: Float
     get() = from - photoFrom * scale
 
-/** The edges of [layer] of the framed photo fade out. Read while drawing: they follow the fingers. */
+/** The fades are read while drawing: they follow the fingers. */
 internal fun Modifier.fadeIntoSurround(layer: WallpaperLayer, state: ZoomState): Modifier = this
     .graphicsLayer {
         val isFading = state.fades(layer, size).isNotEmpty()
@@ -102,11 +95,9 @@ internal fun Modifier.fadeIntoSurround(layer: WallpaperLayer, state: ZoomState):
         state.fades(layer, size).forEach { fade -> drawRect(brush = fade.brush(size), blendMode = BlendMode.DstIn) }
     }
 
-/** The edges of [layer] that fade out in [place] with the photo framed as it is now. */
 private fun ZoomState.fades(layer: WallpaperLayer, place: Size): List<WallpaperFade> =
     if (place.isEmpty()) emptyList() else visiblePart().toCrop().fades(layer, place.width / place.height)
 
-/** The gradient that takes this edge away. */
 private fun WallpaperFade.brush(place: Size): Brush {
     val colors = WALLPAPER_FADE_CURVE.map { alpha -> Color.Black.withAlpha(alpha) }
 
@@ -117,5 +108,4 @@ private fun WallpaperFade.brush(place: Size): Brush {
     }
 }
 
-/** The visible part of a zoomed photo in the shape the wallpaper is set from. */
 internal fun Rect.toCrop() = WallpaperCrop(left = left, top = top, right = right, bottom = bottom)

@@ -45,7 +45,6 @@ class PhotoZoomEdgeScreenTest {
         author = null
     )
 
-    /** Gives the striped picture for every address. */
     @BeforeTest
     fun showStripes() = SingletonImageLoader.setUnsafe(
         ImageLoader.Builder(PlatformContext.INSTANCE)
@@ -77,14 +76,12 @@ class PhotoZoomEdgeScreenTest {
         assertEquals(Color.Red, onRoot().captureToImage().toPixelMap()[1, 300])
     }
 
-    /** The picture: red at the left edge, green in the rest. */
     private fun stripes(): Bitmap = Bitmap().apply {
         allocN32Pixels(400, 500)
         erase(Color.Green.toArgb())
         erase(Color.Red.toArgb(), IRect.makeXYWH(0, 0, 40, 500))
     }
 
-    /** The photo screen before anything about the photo is read. */
     private object LoadingPhoto : PhotoComponent {
         override val collections = loaded<PhotoCollection>()
 

@@ -23,18 +23,13 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridLayout
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
 
-/** Key of the header in the grid, so it is not taken for a photo. */
+/** So the header is not taken for a photo. */
 private const val HEADER_KEY = "header"
 
 /**
- * Grid of equal cards with a [header] over them. The header stays the same item while the list under it loads, fails,
- * is empty or is replaced by another one, so its filters can always be changed back. [paging] is the list on screen
- * (`null` when it is not a paged one): a pull refreshes it, its failed refresh goes to [onRefreshError] like in
- * `PagingPhotoGrid`. [items] adds the cards: [photoItems], [collectionItems], [statusItems].
- *
- * The photos reach the edges of the window, the text of the header does not: it gets the sides of [contentPadding] and
- * a gap under it. A header of photos ([isHeaderEdgeToEdge]) starts at the very top, under the bar of the screen, and
- * reaches the edges too, so it pads its own text; the top of [contentPadding] is then only the height of that bar.
+ * The header stays the same item while the list under it loads, fails, is empty or is replaced by another one, so its
+ * filters can always be changed back. [paging] is `null` when the list on screen is not a paged one. With
+ * [isHeaderEdgeToEdge] the header pads its own text, and the top of [contentPadding] is only the height of the bar.
  */
 @Composable
 fun HeaderPhotoGrid(
@@ -101,7 +96,6 @@ private fun Modifier.raised(by: Dp): Modifier = layout { measurable, constraints
     layout(placeable.width, placeable.height - shift) { placeable.place(0, -shift) }
 }
 
-/** Keeps the text of a header off the edges of the mosaic and off the first photos under it. */
 @Composable
 fun Modifier.mosaicHeaderPadding(contentPadding: PaddingValues): Modifier {
     val appPadding = AppTheme.padding

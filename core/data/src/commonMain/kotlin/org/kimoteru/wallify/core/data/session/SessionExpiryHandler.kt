@@ -18,10 +18,8 @@ class SessionExpiryHandler(
     private val session: SessionRepository,
     private val scope: CoroutineScope
 ) {
-    /** Reads the rejected tokens while the handler is started. */
     private var job: Job? = null
 
-    /** Starts to watch for rejected tokens; a second call does nothing. */
     fun start() {
         if (job?.isActive != true) {
             job = scope.launch {

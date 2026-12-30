@@ -15,7 +15,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_haptic_p
 import org.kimoteru.wallify.core.resources.generated.resources.settings_haptic_results
 import org.kimoteru.wallify.core.resources.generated.resources.settings_haptic_strong
 
-/** Label of the strength and its share of the full force of the motor. */
+/** [factor] is the share of the full force of the motor. */
 enum class HapticStrengthUi(
     internal val domain: HapticStrength,
     val label: StringResource,
@@ -27,13 +27,10 @@ enum class HapticStrengthUi(
     Strong(HapticStrength.Strong, Res.string.settings_haptic_strong, factor = 1f)
 }
 
-/** The strength as the settings keep it, for saving a choice. */
 fun HapticStrengthUi.toDomain(): HapticStrength = domain
 
-/** The saved strength with its label, for the screen. */
 fun HapticStrength.toPresentation(): HapticStrengthUi = HapticStrengthUi.entries.first { it.domain == this }
 
-/** One kind of vibration the user may turn off: its label, what it feels like and its field of the settings. */
 enum class HapticKindUi(
     val label: StringResource,
     val sample: Haptic,
@@ -65,14 +62,11 @@ enum class HapticKindUi(
         write = { haptics, isOn -> haptics.copy(isEnabledResults = isOn) }
     );
 
-    /** Whether the user left this kind of vibration on. */
     fun isOn(haptics: HapticSettings): Boolean = read(haptics)
 
-    /** The settings with this kind turned on or off, for saving. */
     fun change(haptics: HapticSettings, isOn: Boolean): HapticSettings = write(haptics, isOn)
 }
 
-/** The vibration the design system plays by the saved settings. */
 fun HapticSettings.toHapticLook(): HapticLook = HapticLook(
     strength = strength.toPresentation().factor,
     isEnabledPresses = isEnabledPresses,

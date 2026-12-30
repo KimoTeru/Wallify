@@ -29,28 +29,22 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** How many blades the shutter has. */
 private const val BLADES = 6
 
-/** Turn after which the shutter looks the same, so a loop of the rotation has no seam. */
+/** A turn after which the shutter looks the same, so a loop of the rotation has no seam. */
 internal const val SHUTTER_SYMMETRY_DEGREES = 360f / BLADES
 
-/** Turn of the shutter over a pull to the threshold: two of its blades. */
 private const val PULL_ROTATION = SHUTTER_SYMMETRY_DEGREES * 2
 
-/** The shutter "clicks" to this size at the point where letting go asks for a refresh. */
 private const val ARMED_SCALE = 1.2f
 
-/** The radius of the hole of a closed shutter, as a share of the whole. */
 private const val CLOSED_RADIUS = 0.12f
 
-/** The radius of the hole of an open shutter. */
 private const val OPEN_RADIUS = 0.72f
 
 /**
- * Shutter of a lens: six blades around a hole. [openness] (0…1) is the size of the hole, [rotationDegrees] turns the
- * blades. Both are read only while drawing, and the paths are built again in place, so a moving shutter composes,
- * measures and allocates nothing.
+ * [openness] is 0…1. It and [rotationDegrees] are read only while drawing, and the paths are built again in place, so a
+ * moving shutter composes, measures and allocates nothing.
  */
 @Composable
 internal fun Shutter(
@@ -88,7 +82,6 @@ internal fun Shutter(
     )
 }
 
-/** The blades of an indicator: led by [fraction] while pulled, turning on their own while [isRunning]. */
 @Composable
 internal fun MovingShutter(
     fraction: () -> Float,
@@ -112,15 +105,14 @@ internal fun MovingShutter(
             scaleX = scale.value * shown
             scaleY = scale.value * shown
         },
-        openness = { loop?.let { breath(it.value) } ?: fraction() },
+        openness = { loop?.let { loopOpenness(it.value) } ?: fraction() },
         rotationDegrees = { loop?.let { it.value * SHUTTER_SYMMETRY_DEGREES * 2 } ?: (fraction() * PULL_ROTATION) }
     )
 }
 
-/** Open at both ends of the loop, where the pull has left the blades, and almost closed in the middle. */
-private fun breath(progress: Float): Float = (0.55f + 0.45f * cos(2 * PI * progress)).toFloat()
+/** Open at both ends of the loop, where the pull has left the blades. */
+private fun loopOpenness(progress: Float): Float = (0.55f + 0.45f * cos(2 * PI * progress)).toFloat()
 
-/** The progress of the endless motion of a running shutter, from 0 to 1 every [durationMillis]. */
 @Composable
 private fun rememberShutterLoop(durationMillis: Int): State<Float> =
     rememberInfiniteTransition(label = "shutterLoop").animateFloat(
@@ -133,10 +125,7 @@ private fun rememberShutterLoop(durationMillis: Int): State<Float> =
         label = "shutterLoopProgress"
     )
 
-/**
- * [blades] is the disc without the hexagonal hole; [edges] are the sides of the hole, each drawn on past its corner to
- * the rim: that is what makes blades of a plain hexagon.
- */
+/** The sides of the hole are drawn on past their corners to the rim: that makes blades of a plain hexagon. */
 private fun buildShutter(blades: Path, edges: Path, center: Offset, radius: Float, holeRadius: Float) {
     blades.rewind()
     edges.rewind()
@@ -158,7 +147,6 @@ private fun buildShutter(blades: Path, edges: Path, center: Offset, radius: Floa
     blades.close()
 }
 
-/** Point at [radius] in the direction of the [step]-th corner. */
 private fun polar(radius: Float, step: Int): Offset {
     val angle = 2 * PI / BLADES * step
     return Offset(x = (radius * cos(angle)).toFloat(), y = (radius * sin(angle)).toFloat())

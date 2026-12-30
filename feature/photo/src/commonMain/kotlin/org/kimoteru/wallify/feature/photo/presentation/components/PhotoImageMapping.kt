@@ -12,7 +12,6 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoIma
 /** Proportions of a photo the backend sent no size for. */
 private const val SQUARE_RATIO = 1f
 
-/** The image of the screen: its color, the small version, the chosen one and the one from the list. */
 internal fun Photo.toImageUi(detailQuality: ImageQuality, listQuality: ImageQuality): PhotoImageUi = PhotoImageUi(
     photoId = id,
     lowUrl = urls.forQuality(ImageQuality.Low),
@@ -23,10 +22,7 @@ internal fun Photo.toImageUi(detailQuality: ImageQuality, listQuality: ImageQual
     aspectRatio = aspectRatioOrNull() ?: SQUARE_RATIO
 )
 
-/**
- * The image of the card the photo was opened from, shown while the photo is read. The feed shows the photo of the day
- * in its large version: from the small one it would open blurred.
- */
+/** The feed shows the photo of the day in its large version: from the small one it would open blurred. */
 internal fun PhotoCardUi.toImageUi(): PhotoImageUi = PhotoImageUi(
     photoId = id,
     lowUrl = lowImageUrl,

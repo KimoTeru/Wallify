@@ -17,7 +17,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiEvent
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiState
 
-/** The title of the screen and a card for every download. */
 @Composable
 internal fun DownloadsList(
     uiState: UiState,

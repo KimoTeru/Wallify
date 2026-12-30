@@ -20,10 +20,8 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaul
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphUi
 import org.koin.android.ext.android.inject
 
-/** The only activity of the Android app: hosts the root screen graph and takes the sign-in link back. */
 class MainActivity : ComponentActivity() {
 
-    /** Hands the address the browser came back with to the sign-in that waits for it. */
     private val authRedirectBus: AuthRedirectBus by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,7 +45,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The app in the theme and layout chosen in the settings, with the splash and the system bars following it. */
     @Composable
     private fun App(rootComponent: RootGraphComponent) {
         val uiState = rootComponent.getUiState()
@@ -76,7 +73,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The system bars follow the scheme chosen in the app, not the one of the device. */
     @Composable
     private fun SystemBarsEffect(isDarkTheme: Boolean) {
         DisposableEffect(isDarkTheme) {

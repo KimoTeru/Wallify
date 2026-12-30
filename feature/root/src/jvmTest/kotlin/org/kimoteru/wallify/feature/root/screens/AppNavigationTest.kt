@@ -46,7 +46,6 @@ import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.user
 
-/** Where every press and command leads, and the way back. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AppNavigationTest : AppTest() {
 
@@ -537,7 +536,6 @@ class AppNavigationTest : AppTest() {
         }
     }
 
-    /** What the menu bar and the keys of a computer do. */
     private fun SkikoComposeUiTest.run(command: AppCommand) {
         assertTrue(runOnIdle { commands.run(command) })
         settle()

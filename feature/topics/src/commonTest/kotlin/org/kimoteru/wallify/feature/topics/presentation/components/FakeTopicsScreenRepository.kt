@@ -11,14 +11,12 @@ import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.feature.topics.domain.TopicsScreenRepository
 
-/** The data of the topics screen in memory: the test reads which photos were asked for. */
 class FakeTopicsScreenRepository : TopicsScreenRepository {
 
     override val listImageQuality = MutableStateFlow(UserSettings.Default.listImageQuality)
 
     override val topics: Flow<PagingData<Topic>> = flowOf(PagingData.empty())
 
-    /** Slugs whose photos were asked for, in order, and the filters of the same requests. */
     val photoRequests = mutableListOf<String>()
     val photoFilters = mutableListOf<Pair<PhotoOrientation?, PhotosOrder>>()
 

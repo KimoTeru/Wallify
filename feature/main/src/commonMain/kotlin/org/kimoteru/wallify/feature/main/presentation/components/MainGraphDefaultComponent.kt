@@ -22,11 +22,7 @@ import org.kimoteru.wallify.feature.topics.presentation.components.TopicsDefault
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent as TopicsUiEvent
 import org.koin.core.component.get
 
-/**
- * The screens of the signed-in user behind one navigation: feed, curated topics, collections, random photos, the user's
- * own profile and the settings. The tabs keep their state while the user switches between them; opening a photo, a
- * collection or an author is left to the root graph, which puts it over the whole navigation.
- */
+/** Photos, collections and authors are opened by the root graph, which puts them over the whole navigation. */
 class MainGraphDefaultComponent(
     componentContext: ComponentContext,
     private val openPhoto: (photoId: String) -> Unit,
@@ -88,7 +84,6 @@ class MainGraphDefaultComponent(
         is Config.Settings -> createSettings(componentContext)
     }
 
-    /** The feed, which also sends the user to the tab of a topic. */
     private fun createFeed(context: ComponentContext): Child = Child.Feed(
         FeedDefaultComponent(
             componentContext = context,
@@ -99,19 +94,15 @@ class MainGraphDefaultComponent(
         )
     )
 
-    /** The curated topics. */
     private fun createTopics(context: ComponentContext): Child =
         Child.Topics(TopicsDefaultComponent(componentContext = context, openPhoto = openPhoto))
 
-    /** The collections. */
     private fun createCollections(context: ComponentContext): Child =
         Child.Collections(CollectionsDefaultComponent(componentContext = context, openCollection = openCollection))
 
-    /** The random photos. */
     private fun createRandom(context: ComponentContext): Child =
         Child.Random(RandomDefaultComponent(componentContext = context, openPhoto = openPhoto))
 
-    /** The profile of the signed-in user; as a tab it has no way back. */
     private fun createStudio(context: ComponentContext): Child = Child.Studio(
         ProfileDefaultComponent(
             componentContext = context,
@@ -122,19 +113,17 @@ class MainGraphDefaultComponent(
         )
     )
 
-    /** The settings. */
     private fun createSettings(context: ComponentContext): Child =
         Child.Settings(SettingsDefaultComponent(componentContext = context, openDownloads = openDownloads))
 
-    /** The tab of the topics opens with the tapped one chosen; the stack switches at once, so it is already there. */
     private fun openTopic(slug: String) {
         navigation.bringToFront(Config.Topics)
         (stack.value.active.instance as? Child.Topics)
+        // The stack switches at once, so the tab of the topics is already there.
             ?.component
             ?.obtainUiEvent(TopicsUiEvent.SelectTopic(slug))
     }
 
-    /** The configuration of the stack that shows this tab. */
     private fun Tab.toConfig(): Config = when (this) {
         Tab.Feed -> Config.Feed
         Tab.Topics -> Config.Topics
@@ -144,31 +133,24 @@ class MainGraphDefaultComponent(
         Tab.Settings -> Config.Settings
     }
 
-    /** What the stack saves about a tab to create its screen again. */
     @Serializable
     sealed interface Config : BaseNavigationConfig {
 
-        /** The feed, the start tab. */
         @Serializable
         data object Feed : Config
 
-        /** The curated topics. */
         @Serializable
         data object Topics : Config
 
-        /** The collections. */
         @Serializable
         data object Collections : Config
 
-        /** The random photos. */
         @Serializable
         data object Random : Config
 
-        /** The user's own profile. */
         @Serializable
         data object Studio : Config
 
-        /** The settings. */
         @Serializable
         data object Settings : Config
     }

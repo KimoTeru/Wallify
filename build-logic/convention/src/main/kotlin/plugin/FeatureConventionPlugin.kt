@@ -10,7 +10,6 @@ import org.kimoteru.wallify.buildlogic.config.PluginIds
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 
-/** The modules of the project every feature sees. */
 private val featureProjects = listOf(
     ":core:common",
     ":core:model",
@@ -20,7 +19,6 @@ private val featureProjects = listOf(
     ":core:presentation"
 )
 
-/** The libraries every screen is built with. */
 private val featureLibraries = listOf(
     "decompose",
     "decompose-compose",
@@ -31,7 +29,6 @@ private val featureLibraries = listOf(
     "kotlinx-serialization"
 )
 
-/** Makes a module a feature: a multiplatform library with Compose, Koin and the dependencies of a screen. */
 class FeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(PluginIds.KMP_LIBRARY)

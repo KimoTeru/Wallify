@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.designsystem.theme.compositions
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** The colors of one theme, grouped by what they paint. */
 data class AppColors(
     val basic: BasicColors,
     val icons: IconColors,
@@ -12,7 +11,6 @@ data class AppColors(
     val photo: PhotoColors = PhotoColors()
 ) {
     companion object {
-        /** The day theme. */
         val LightColors = AppColors(
             basic = BasicColors(
                 background = Color(0xFFF1F2F5),
@@ -121,10 +119,7 @@ data class AppColors(
     }
 }
 
-/**
- * The background, the accent, the surfaces and the pure colors. [dark] is what photos and loaders are darkened with;
- * unlike [black] it follows the tone of the theme.
- */
+/** [dark] is what photos and loaders are darkened with; unlike [black] it follows the tone of the theme. */
 data class BasicColors(
     val background: Color,
     val primary: Color,
@@ -137,7 +132,6 @@ data class BasicColors(
     val button: ButtonColors
 )
 
-/** The opaque surfaces: a card, a card on a surface and one of the opposite tone. */
 data class CardColors(
     val basic: Color,
     val onSurface: Color,
@@ -152,7 +146,7 @@ data class ButtonColors(
 )
 
 /**
- * The colors of text by its role and by what it lies on: [common] is body text, [fieldType] is what the user types,
+ * [common] is body text, [fieldType] is what the user types,
  * [reversed] lies on a fill of the opposite tone such as the primary button, [onReversed] on a reversed card,
  * [onSegment] on the selected part of a segmented control.
  */
@@ -168,8 +162,8 @@ data class TextColors(
 )
 
 /**
- * The colors of icons that are not painted as text: [care] is a secondary mark that is still to be noticed (the handle
- * of a sheet, a pulsing placeholder), [nav] a faint one (dividers, an unchecked checkbox).
+ * [care] is a secondary mark that is still to be noticed (the handle of a sheet, a pulsing placeholder), [nav] a faint
+ * one (dividers, an unchecked checkbox).
  */
 data class IconColors(
     val care: Color,
@@ -202,10 +196,7 @@ data class GlassColors(
     val divider: Color
 )
 
-/**
- * Samples of the dominant colors the search filters photos by, the same on both schemes: they show a color, they do
- * not paint the interface. Used only by `ColorSwatch`.
- */
+/** The same on both schemes: they show a color of the search filter, they do not paint the interface. */
 data class PhotoColors(
     val black: Color = Color(0xFF15171D),
     val white: Color = Color(0xFFF5F5F2),
@@ -219,5 +210,4 @@ data class PhotoColors(
     val blue: Color = Color(0xFF3569E6)
 )
 
-/** Colors of the current theme in the composition, read through `AppTheme.color`. */
 val LocalColors = staticCompositionLocalOf { AppColors.DarkColors }

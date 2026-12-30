@@ -22,13 +22,9 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Edit
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 
-/** The height of the empty field of the text about the user. */
 private const val BIO_MIN_LINES = 3
-
-/** The field of the text about the user scrolls past this height. */
 private const val BIO_MAX_LINES = 6
 
-/** Form to change the own profile: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun ProfileEditOverlay(
     isSheet: Boolean,
@@ -51,7 +47,6 @@ internal fun ProfileEditOverlay(
     }
 }
 
-/** All fields of the form, in the column they stand in. */
 @Composable
 private fun ColumnScope.ProfileEditFields(
     form: EditForm,
@@ -62,7 +57,6 @@ private fun ColumnScope.ProfileEditFields(
     ProfileAboutFields(form = form, enabled = enabled, onChange = onChange)
 }
 
-/** The login, the names and the mail. */
 @Composable
 private fun ColumnScope.ProfileNameFields(
     form: EditForm,
@@ -103,7 +97,6 @@ private fun ColumnScope.ProfileNameFields(
     )
 }
 
-/** What the user tells about themselves: the links, the place and the text. */
 @Composable
 private fun ColumnScope.ProfileAboutFields(
     form: EditForm,

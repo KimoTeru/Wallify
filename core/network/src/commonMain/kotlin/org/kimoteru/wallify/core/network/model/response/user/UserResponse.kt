@@ -78,7 +78,6 @@ data class UserResponse(
     val links: UserLinksResponse? = null
 )
 
-/** Accounts of the user outside the backend. */
 @Serializable
 data class UserSocialResponse(
     @SerialName("instagram_username")
@@ -91,7 +90,6 @@ data class UserSocialResponse(
     val twitterUsername: String? = null
 )
 
-/** Addresses of the avatar as the backend sends them. */
 @Serializable
 data class ProfileImageResponse(
     @SerialName("small")
@@ -104,7 +102,6 @@ data class ProfileImageResponse(
     val large: String? = null
 )
 
-/** A badge of the backend on a profile. */
 @Serializable
 data class UserBadgeResponse(
     @SerialName("title")
@@ -120,7 +117,6 @@ data class UserBadgeResponse(
     val link: String? = null
 )
 
-/** Addresses of a user as the backend sends them. */
 @Serializable
 data class UserLinksResponse(
     @SerialName("self")
@@ -142,7 +138,7 @@ data class UserLinksResponse(
     val following: String? = null
 )
 
-/** The user of the app; the short form inside photos has no counters. */
+/** The short form inside photos has no counters. */
 fun UserResponse.toDomain(): User = User(
     id = id,
     username = username,

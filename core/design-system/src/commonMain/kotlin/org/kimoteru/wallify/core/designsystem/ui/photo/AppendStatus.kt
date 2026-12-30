@@ -24,10 +24,7 @@ import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.AppendIndicator
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_retry
 
-/**
- * The end of a paged grid, over its whole width: a loader while the next page of [paging] loads, and the failure with
- * "Try again" when it did not come, or the list would look finished.
- */
+/** Without the failure shown, a list whose next page did not come would look finished. */
 fun LazyStaggeredGridScope.appendStatusItem(paging: LazyPagingItems<*>) {
     val error = paging.appendError
 
@@ -40,7 +37,6 @@ fun LazyStaggeredGridScope.appendStatusItem(paging: LazyPagingItems<*>) {
     }
 }
 
-/** Why the next page did not come and the button that asks for it again. */
 @Composable
 private fun AppendError(
     error: ResponseError?,

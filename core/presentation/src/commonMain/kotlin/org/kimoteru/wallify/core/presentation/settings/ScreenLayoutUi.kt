@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_l
 import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_layout_expanded
 import org.kimoteru.wallify.core.resources.generated.resources.settings_screen_layout_medium
 
-/** Label of a screen arrangement. [windowType] is null when the window width decides. */
+/** A `null` [windowType] leaves it to the window width. */
 enum class ScreenLayoutUi(
     internal val domain: ScreenLayout,
     val label: StringResource,
@@ -21,8 +21,6 @@ enum class ScreenLayoutUi(
     Expanded(ScreenLayout.Expanded, Res.string.settings_screen_layout_expanded, WindowType.Expanded)
 }
 
-/** The arrangement as the settings keep it, for saving a choice. */
 fun ScreenLayoutUi.toDomain(): ScreenLayout = domain
 
-/** The saved arrangement with its label, for the screen. */
 fun ScreenLayout.toPresentation(): ScreenLayoutUi = ScreenLayoutUi.entries.first { it.domain == this }

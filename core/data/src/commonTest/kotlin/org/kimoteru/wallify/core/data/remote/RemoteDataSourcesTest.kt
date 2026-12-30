@@ -35,10 +35,8 @@ import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollectorImpl
 import org.kimoteru.wallify.core.network.stats.RequestStatsCollectorImpl
 
-/** What the backend answers reaches the app as its own models, the same for every source. */
 class RemoteDataSourcesTest {
 
-    /** The answer of the backend to the next requests. */
     private var answer = ""
     private var status = HttpStatusCode.OK
 

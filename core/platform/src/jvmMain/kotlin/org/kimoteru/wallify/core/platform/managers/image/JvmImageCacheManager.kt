@@ -6,7 +6,6 @@ import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.koin.core.annotation.Singleton
 
-/** Empties the caches of the Coil loader of the Desktop app. */
 @Singleton
 class JvmImageCacheManager(
     private val dispatchers: AppDispatchers

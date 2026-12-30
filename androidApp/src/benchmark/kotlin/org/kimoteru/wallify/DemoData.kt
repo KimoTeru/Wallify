@@ -22,22 +22,18 @@ import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.topic
 import org.kimoteru.wallify.core.testing.data.user
 
-/** Photos of the feed: enough for a long scroll. */
+/** Enough for a long scroll. */
 private const val PHOTOS = 120
 
-/** Days of the statistics charts. */
 private const val DAYS = 30
 
-/** The first day of the request history, counted from 1970. */
+/** In days counted from 1970. */
 private const val FIRST_DAY = 20_000L
 
-/** Bytes in a megabyte, for the sizes of the downloads. */
 private const val MEGABYTE = 1_000_000L
 
-/** Where a demo photo was taken. */
 private class Place(val name: String, val latitude: Double, val longitude: Double)
 
-/** Places the photos take in turn. */
 private val Places = listOf(
     Place("Oslo, Norway", latitude = 59.9139, longitude = 10.7522),
     Place("Bishkek, Kyrgyzstan", latitude = 42.8746, longitude = 74.5698),
@@ -45,19 +41,16 @@ private val Places = listOf(
     Place("Lisbon, Portugal", latitude = 38.7223, longitude = -9.1393)
 )
 
-/** Descriptions of the photos and collections, taken in turn. */
 private val Descriptions = listOf(
     "A lake before the rain", "Morning over the mountains", "Lights of the night city", "Waves on the shore",
     "A road through the forest", "Snow on the peaks"
 )
 
-/** Sets of tags, taken in turn, for the search to find. */
 private val Subjects = listOf(
     listOf("lake", "rain", "morning"), listOf("mountains", "snow"), listOf("city", "night", "street"),
     listOf("sea", "waves"), listOf("forest", "road"), listOf("winter", "peaks")
 )
 
-/** Titles of the many collections that make their lists long. */
 private val CollectionNames = listOf(
     "Mountains", "Night city", "Forest", "Winter morning", "Architecture", "Minimalism", "Flowers", "Roads", "Desert",
     "Autumn", "Animals", "Textures", "Stars", "Rain", "Coffee", "Old streets", "Bridges", "Sunsets", "Islands", "Fog"
@@ -70,7 +63,6 @@ private val CollectionNames = listOf(
  */
 internal class DemoData(pictures: DemoPictures) {
 
-    /** The signed-in user of the demo. */
     val currentUser: User = SampleData.currentUser.copy(
         totalPhotos = PHOTOS / 2,
         totalCollections = CollectionNames.size,
@@ -84,10 +76,8 @@ internal class DemoData(pictures: DemoPictures) {
         user("u4", "maya", "Maya Specimen", bio = "Lakes of Kyrgyzstan", location = "Bishkek", totalPhotos = 20)
     ).mapIndexed { index, user -> user.copy(profileImage = pictures.avatar(index + 1)) }
 
-    /** Everyone a screen can open. */
     val users: List<User> = listOf(currentUser) + others
 
-    /** The photos of the feed, the search, the topics and the profiles. */
     val photos: List<Photo> = List(PHOTOS) { index ->
         val place = Places[index % Places.size]
         val day = (index % 28 + 1).toString().padStart(2, '0')
@@ -115,7 +105,7 @@ internal class DemoData(pictures: DemoPictures) {
         ).copy(urls = pictures.photo(index % DemoPictures.PHOTOS))
     }
 
-    /** A few collections with meant cases (private, empty) and many for a long list. */
+    /** A few with meant cases (private, empty) and many for a long list. */
     val collections: List<PhotoCollection> = listOf(
         collection("7", "Sea", "Waves and boats", totalPhotos = 24, coverPhoto = photos[3], user = currentUser),
         collection("8", "Drafts", totalPhotos = 5, isPrivate = true, coverPhoto = photos[5], user = currentUser),
@@ -134,7 +124,6 @@ internal class DemoData(pictures: DemoPictures) {
         )
     }
 
-    /** The topics of the topics screen. */
     val topics: List<Topic> = listOf(
         "Nature" to "Forests and lakes", "Travel" to "Roads and far places", "Architecture" to "Lines and light",
         "Street" to "People of the city", "Winter" to "Snow and silence", "Textures" to "Patterns up close",
@@ -149,18 +138,15 @@ internal class DemoData(pictures: DemoPictures) {
         )
     }
 
-    /** Downloads and views of the profile statistics. */
     val statistics: Statistics = Statistics(
         downloads = series(total = 1_234_567, perDay = 900),
         views = series(total = 98_765_432, perDay = 42_000)
     )
 
-    /** Requests of each day, for the chart of the request statistics. */
     val days: List<DailyRequests> = List(DAYS) { index ->
         DailyRequests(day = FIRST_DAY + index, count = 4L + index * 7 % 23)
     }
 
-    /** The request statistics of the settings. */
     val requestStats: RequestStats = RequestStats(
         total = 486,
         endpoints = listOf(
@@ -174,7 +160,6 @@ internal class DemoData(pictures: DemoPictures) {
         daily = days
     )
 
-    /** One of every state. */
     val downloads: List<PhotoDownload> = listOf(
         download(photos[1], DownloadStatus.Running, receivedBytes = 3 * MEGABYTE),
         download(photos[2], DownloadStatus.Failed),
@@ -182,7 +167,6 @@ internal class DemoData(pictures: DemoPictures) {
         download(photos[6], DownloadStatus.Done, receivedBytes = 8 * MEGABYTE)
     )
 
-    /** Camera facts of the photo at [index]. */
     private fun exif(index: Int): PhotoExif = PhotoExif(
         make = "Sample",
         model = if (index % 2 == 0) "One" else "Two",
@@ -192,7 +176,6 @@ internal class DemoData(pictures: DemoPictures) {
         iso = 100 * (index % 4 + 1)
     )
 
-    /** A download of [photo] in the given state. */
     private fun download(photo: Photo, status: DownloadStatus, receivedBytes: Long = 0L) = PhotoDownload(
         id = PhotoDownload.idOf(photo.id, ImageQuality.High),
         photoId = photo.id,
@@ -204,7 +187,7 @@ internal class DemoData(pictures: DemoPictures) {
         totalBytes = 8 * MEGABYTE
     )
 
-    /** A chart of [DAYS] days around [perDay], uneven so that it looks alive. */
+    /** Uneven, so that the chart looks alive. */
     private fun series(total: Long, perDay: Long): StatSeries {
         val values = List(DAYS) { index ->
             val day = (index + 1).toString().padStart(2, '0')

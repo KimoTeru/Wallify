@@ -34,21 +34,15 @@ import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photo
 
-/** The tallest a card may be, width to height. */
 private const val MIN_ASPECT_RATIO = 0.6f
 
-/** The widest a card may be, width to height. */
 private const val MAX_ASPECT_RATIO = 1.6f
 
 /**
- * Piece of the photo mosaic: nothing but the photo. Every value comes ready
- * from the logic of the screen (`PhotoCardUi` of `core:presentation`): the card computes nothing while a list scrolls.
- * [colorArgb] is the dominant color of the photo (`0xFFRRGGBB`), shown first; then [lowImageUrl] (the smallest
- * version), then [imageUrl] (see [ProgressiveAsyncImage]).
- * The card takes the proportions of the photo ([aspectRatio], width / height; `null` is a square) in the masonry and
- * the list; extreme ones are limited, so one very tall or wide photo does not break the grid. Only the large cards of
- * the list have room for a pill with the author; elsewhere [authorName] names the card for a screen reader, and the
- * author is on the screen of the photo.
+ * Every value comes ready from the logic of the screen: the card computes nothing while a list scrolls. [colorArgb] is
+ * `0xFFRRGGBB`; [aspectRatio] is width / height, `null` is a square. Extreme ratios are limited, so one very tall or
+ * wide photo does not break the grid. Only the large cards of the list have room for the author, elsewhere
+ * [authorName] only names the card for a screen reader.
  */
 @Composable
 fun PhotoCard(
@@ -98,7 +92,6 @@ fun PhotoCard(
     }
 }
 
-/** The author of a large card: the avatar and the name on a dark capsule, readable over any photo. */
 @Composable
 private fun AuthorPill(
     modifier: Modifier = Modifier,
@@ -143,11 +136,8 @@ private fun AuthorPill(
 }
 
 /**
- * Card-sized stand-in for an item of a paged list that is not loaded yet (the list from the database has `null`
- * items in place of unloaded ones). An item with no height would let a staggered grid place hundreds of them into
- * the visible area and load the whole list; the stand-in has the height of a card, so only the visible ones are
- * drawn. [aspectRatio] is the proportion of the real card when the list knows it, otherwise the default of the
- * current [PhotoGridMode].
+ * An item with no height would let a staggered grid place hundreds of them into the visible area and load the whole
+ * list, so the stand-in has the height of a card.
  */
 @Composable
 fun PhotoCardPlaceholder(

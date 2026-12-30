@@ -24,7 +24,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.collection_edit
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
 
-/** Under the bar: the failure that takes the whole screen, otherwise the grid of the collection. */
 @Composable
 internal fun CollectionContent(
     uiState: UiState,
@@ -58,7 +57,6 @@ internal fun CollectionContent(
     }
 }
 
-/** The form of the collection and the question about its removal, while they are open. */
 @Composable
 internal fun CollectionOverlays(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {
     val isSheet = rememberWindowType() == WindowType.Compact
@@ -80,7 +78,6 @@ internal fun CollectionOverlays(uiState: UiState, obtainEvent: (UiEvent) -> Unit
     if (uiState.isVisibleDelete) DeleteCollectionOverlay(isSheet = isSheet, obtainEvent = obtainEvent)
 }
 
-/** Asks to confirm the removal of the collection. */
 @Composable
 private fun DeleteCollectionOverlay(isSheet: Boolean, obtainEvent: (UiEvent) -> Unit) {
     ScreenOverlay {

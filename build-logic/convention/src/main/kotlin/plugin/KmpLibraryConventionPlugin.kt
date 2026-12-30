@@ -13,10 +13,8 @@ import org.kimoteru.wallify.buildlogic.extension.androidNamespace
 import org.kimoteru.wallify.buildlogic.extension.library
 import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 
-/** The task that runs the Android tests of a module on the computer. */
 private const val ANDROID_TEST_TASK = "testAndroidHostTest"
 
-/** Makes a module a multiplatform library for Android and the desktop, with its tests and checks. */
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("kotlinMultiplatform"))
@@ -46,7 +44,6 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The Android side of the library: namespace, versions and, if there are any, its own tests. */
     private fun Project.configureAndroidTarget(kotlin: KotlinMultiplatformExtension) {
         val targets = (kotlin as ExtensionAware).extensions
         targets.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
@@ -68,7 +65,6 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** What the common tests and, if there are any, the Android ones are written with. */
     private fun Project.addTestLibraries(kotlin: KotlinMultiplatformExtension) {
         kotlin.sourceSets.named("commonTest").configure {
             dependencies {
@@ -78,7 +74,6 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         if (hasAndroidTests()) addAndroidTestLibraries(kotlin)
     }
 
-    /** The libraries of the Android tests and how their task runs. */
     private fun Project.addAndroidTestLibraries(kotlin: KotlinMultiplatformExtension) {
         kotlin.sourceSets.named("androidHostTest").configure {
             dependencies {
@@ -92,5 +87,4 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     }
 }
 
-/** Android code is tested on the computer by Robolectric, in the modules that have such tests. */
 private fun Project.hasAndroidTests(): Boolean = file("src/androidHostTest").isDirectory

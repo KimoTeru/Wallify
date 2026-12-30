@@ -10,10 +10,8 @@ import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
 import org.koin.core.annotation.Factory
 
 /**
- * Every place where the app saves something about the user: the tables of the database (photos, users, collections,
- * topics, statistics, lists), the files in the cache, the list of the downloads (the photos saved to the folder of the
- * user are the user's and stay), the signed-in user, the request counters and the cached images (memory and disk of
- * the image loader). The settings of the app (theme, layouts, language) are not user data.
+ * Every place where the app saves something about the user must be erased here. The photos saved to the folder of the
+ * user are theirs and stay; the settings of the app (theme, layouts, language) are not user data.
  */
 @Factory
 class SavedUserData(
@@ -25,10 +23,8 @@ class SavedUserData(
     private val imageCacheManager: ImageCacheManager
 ) {
 
-    /** Drops what was not loaded for a long time ([CacheDatabaseCleaner.pruneStale]). */
     suspend fun pruneStale() = attempt { databaseCleaner.pruneStale() }
 
-    /** Erases everything. */
     suspend fun wipe() {
         userRepository.clearCurrentUser()
         attempt { databaseCleaner.clearAll() }

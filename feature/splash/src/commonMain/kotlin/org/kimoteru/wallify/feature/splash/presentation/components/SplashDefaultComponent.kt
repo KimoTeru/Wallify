@@ -6,7 +6,6 @@ import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiEven
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiState
 import org.koin.core.component.get
 
-/** The splash screen as the root graph creates it; [navigateNext] is called when the screen has ended. */
 class SplashDefaultComponent(
     componentContext: ComponentContext,
     private val navigateNext: () -> Unit

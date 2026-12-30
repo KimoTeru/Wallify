@@ -13,13 +13,9 @@ import org.kimoteru.wallify.core.resources.generated.resources.collection_form_p
 import org.kimoteru.wallify.core.resources.generated.resources.collection_form_title
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 
-/** The height of the empty field of the description. */
 private const val DESCRIPTION_MIN_LINES = 3
-
-/** The field of the description scrolls past this height. */
 private const val DESCRIPTION_MAX_LINES = 6
 
-/** Form of a collection under [title]: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun CollectionFormOverlay(
     isSheet: Boolean,

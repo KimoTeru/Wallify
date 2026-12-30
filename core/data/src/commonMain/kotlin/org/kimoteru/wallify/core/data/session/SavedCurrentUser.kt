@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.model.user.User
 import org.koin.core.annotation.Singleton
 
-/** The signed-in user in the database, together with the mark of the session the user was loaded for. */
 @Singleton
 class SavedCurrentUser(
     private val userDao: UserDao,
@@ -20,7 +19,6 @@ class SavedCurrentUser(
     private val cache: BackendCache
 ) {
 
-    /** The saved user, `null` without one. */
     val user: Flow<User?> = userDao.observeCurrent().map { entity -> entity?.toDomain() }
 
     /**
@@ -36,8 +34,8 @@ class SavedCurrentUser(
         ?.toDomain()
 
     /**
-     * Saves the answer of `/me` loaded with [authorization]. It is the full profile, so it also counts as the load of
-     * that user: the own profile does not ask for the same user once more.
+     * The answer of `/me` is the full profile, so it also counts as the load of that user: the own profile does not ask
+     * for the same user once more.
      */
     internal suspend fun saveLoaded(user: User, authorization: String) {
         update(user)
@@ -45,12 +43,11 @@ class SavedCurrentUser(
         cache.loader.saveQuietly { preferences.save(sessionKey, authorization.sessionId()) }
     }
 
-    /** Saves what the user has changed in the profile. */
     internal suspend fun update(user: User) {
         cache.loader.saveQuietly { cache.store.saveCurrentUser(user) }
     }
 
-    /** Erases the user and the mark. A failing write is ignored: the sign-out empties the whole table anyway. */
+    /** A failing write is ignored: the sign-out empties the whole table anyway. */
     internal suspend fun delete() {
         cache.loader.saveQuietly { userDao.deleteCurrent() }
         cache.loader.saveQuietly { preferences.remove(sessionKey) }
@@ -60,7 +57,6 @@ class SavedCurrentUser(
     private fun String.sessionId(): Int = hashCode()
 
     private companion object {
-        /** The session the saved current user was loaded for. */
         val sessionKey = intPreferencesKey("current_user_session")
     }
 }

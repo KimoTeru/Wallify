@@ -36,9 +36,8 @@ import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_date
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_weekdays
 
 /*
- * What lies over a wallpaper: enough to see whether the clock or an icon covers the face on the photo. It is drawn as
- * large as on the real screen and made smaller together with it. A screen reader hears the names of the screens, not
- * what is drawn on them.
+ * Drawn only to see whether the clock or an icon covers the face on the photo, as large as on the real screen and made
+ * smaller together with it. A screen reader hears the names of the screens, not what is drawn on them.
  */
 
 /** Height of the clock as a share of the width of an upright screen. */
@@ -50,10 +49,8 @@ private const val WIDE_CLOCK_SHARE = 0.11f
 /** Where the clock starts, as a share of the height of the screen. */
 private const val CLOCK_TOP_SHARE = 0.1f
 
-/** Hours a 12-hour clock counts. */
 private const val HOURS_OF_HALF_DAY = 12
 
-/** What lies over a wallpaper on the lock screen: the clock, the date and two buttons. */
 @Composable
 internal fun LockSketch(time: DeviceTime) {
     val appPadding = AppTheme.padding
@@ -79,7 +76,6 @@ internal fun LockSketch(time: DeviceTime) {
     }
 }
 
-/** The lock sign, the clock and the date on a screen of [width] by [height]. */
 @Composable
 private fun LockClock(
     time: DeviceTime,
@@ -112,7 +108,6 @@ private fun LockClock(
     }
 }
 
-/** A round button of the lock screen. */
 @Composable
 private fun LockButton(icon: ImageVector) {
     val appSize = AppTheme.size
@@ -129,7 +124,6 @@ private fun LockButton(icon: ImageVector) {
     }
 }
 
-/** The line at the lower edge that takes the user home. */
 @Composable
 internal fun HomeIndicator(modifier: Modifier = Modifier) {
     val appSize = AppTheme.size
@@ -166,14 +160,12 @@ internal fun SketchText(
     )
 }
 
-/** The time as the clock of the device writes it. */
 internal fun DeviceTime.toText(): String {
     val shownHour = if (is24Hour) hour else (hour + HOURS_OF_HALF_DAY - 1) % HOURS_OF_HALF_DAY + 1
 
     return "$shownHour:${minute.toString().padStart(2, '0')}"
 }
 
-/** The day of the week and the date in the language of the app. */
 @Composable
 internal fun DeviceTime.toDateText(): String {
     // The names may not be read yet on the first frame.

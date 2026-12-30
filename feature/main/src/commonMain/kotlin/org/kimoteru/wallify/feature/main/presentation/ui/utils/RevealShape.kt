@@ -16,23 +16,18 @@ import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 /** On a screen of 4K a side of the outline is still too short to be seen as a straight one. */
 private const val OUTLINE_POINTS = 180
 
-/** A whole circle in radians, for walking around the outline. */
 private const val FULL_TURN = 2 * PI.toFloat()
 
-/**
- * The outline a screen opens in: a circle with [lobes] waves on it, as deep as the share [depth] of its radius. While
- * it grows, it turns by [turn] radians and straightens into a circle that covers the screen.
- */
+/** A circle with [lobes] waves that turns while it grows and straightens into a circle covering the screen. */
 @Immutable
 internal data class RevealShape(
-    /** How many waves the outline has. */
     private val lobes: Int,
     /** The height of a wave as a share of the radius. */
     private val depth: Float,
-    /** How far the outline turns while it grows, in radians. */
+    /** In radians. */
     private val turn: Float
 ) {
-    /** Distance from [origin] to the outline in the direction of [angle]; [progress] is 0…1. */
+    /** [progress] is 0…1. */
     fun radius(angle: Float, progress: Float, size: Size, origin: Offset): Float {
         val reach = hypot(
             x = max(abs(origin.x), abs(size.width - origin.x)),
@@ -43,7 +38,7 @@ internal data class RevealShape(
         return reach * progress * (1f + wave)
     }
 
-    /** Writes the outline into [path], which is used again on every frame. */
+    /** [path] is passed in to be used again on every frame. */
     fun writeTo(path: Path, progress: Float, size: Size, origin: Offset) {
         path.rewind()
 

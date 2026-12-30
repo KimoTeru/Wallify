@@ -104,7 +104,6 @@ class GlassTest {
         }
     }
 
-    /** A part that does not read the look ([onBystander]) with a part inside it that does ([onReading]). */
     @Composable
     private fun LookWatchers(onBystander: () -> Unit, onReading: (GlassLook) -> Unit) {
         SideEffect(onBystander)
@@ -335,7 +334,6 @@ class GlassTest {
         }
     }
 
-    /** The dock gets smaller with the scroll, and the button beside it does the same. Its corner stays in place. */
     @Test
     fun actionButtonGetsSmallerWithTheDock() {
         var squeeze by mutableFloatStateOf(0f)

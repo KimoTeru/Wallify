@@ -29,10 +29,6 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 /** The first photo of the editorial feed is the photo of the day: a photo of its own would cost one more request. */
 private const val HERO_COUNT = 1
 
-/**
- * One mosaic from edge to edge: the photo of the day, the topics, the colors and the collections of the photo service,
- * then the endless feed. The search floats over the photo.
- */
 @Composable
 internal fun FeedHome(
     uiState: UiState,
@@ -80,7 +76,7 @@ internal fun FeedHome(
 
 /**
  * Holds the splash until the photo of the day is drawn: the first thing the user sees is the photo, not its color.
- * A failed one is not waited for. Returns what the photo calls once it is drawn.
+ * A failed one is not waited for.
  */
 @Composable
 private fun rememberOnPhotoOfTheDaySettled(photos: LazyPagingItems<*>): () -> Unit {
@@ -90,5 +86,4 @@ private fun rememberOnPhotoOfTheDaySettled(photos: LazyPagingItems<*>): () -> Un
     return { isSettled = true }
 }
 
-/** Whether the feed has finished loading without a single photo. */
 private fun hasNoPhotoToWaitFor(photos: LazyPagingItems<*>): Boolean = photos.itemCount == 0 && !photos.isRefreshing

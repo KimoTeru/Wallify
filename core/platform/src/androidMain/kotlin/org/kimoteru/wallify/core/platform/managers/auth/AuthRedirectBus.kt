@@ -9,11 +9,10 @@ import org.koin.core.annotation.Singleton
 @Singleton
 class AuthRedirectBus {
 
-    /** The waiting of the current sign-in, `null` while there is none. */
+    /** `null` while no sign-in is waiting. */
     @Volatile
     internal var pending: AwaitedRedirect? = null
 
-    /** Offers [url] to the current sign-in, which takes only its own answer. */
     fun publish(url: String) {
         pending?.offer(url)
     }

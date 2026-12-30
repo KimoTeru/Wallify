@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.feature.collections.domain.CollectionScreenRepository
 import org.kimoteru.wallify.feature.collections.domain.CollectionsScreenRepository
 
-/** The data of the collections screen over the collections in memory. */
 class FakeCollectionsScreenRepository(
     private val stored: FakeCollectionRepository
 ) : CollectionsScreenRepository {
@@ -29,7 +28,6 @@ class FakeCollectionsScreenRepository(
     ): Response<PhotoCollection> = stored.createCollection(title, description, isPrivate)
 }
 
-/** The data of the screen of a collection over the collections in memory; the test signs a user in. */
 class FakeCollectionScreenRepository(
     private val stored: FakeCollectionRepository
 ) : CollectionScreenRepository {

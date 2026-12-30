@@ -28,9 +28,7 @@ import org.kimoteru.wallify.core.presentation.components.default_components.defa
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.animateSheetOffset
 import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 
-/** State and events of the bottom sheet. */
 interface DefaultBottomSheetContract : BaseContract {
-    /** Whether the sheet is up and where it stands. */
     @Immutable
     data class UiState(
         val isVisible: Boolean = false,
@@ -40,26 +38,21 @@ interface DefaultBottomSheetContract : BaseContract {
         val isEnabledPrimaryButton: Boolean = true
     ) : BaseContract.UiState
 
-    /** What happens to the sheet: opening, closing and dragging. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** Raises the sheet. */
         data object Show : UiEvent
 
-        /** Takes the sheet away. */
         data object Close : UiEvent
 
         /** A drag starts (`false`: the sheet follows the finger) or ends (`true`: it goes to an edge by itself). */
         data class UpdateIsRefreshAnimatedOffset(val isRefresh: Boolean) : UiEvent
 
-        /** The finger has moved by [delta] down the screen. */
+        /** A positive [delta] is down the screen. */
         data class DragBy(val delta: Dp) : UiEvent
 
-        /** The sheet is measured. */
         data class UpdateSheetHeight(val height: Dp) : UiEvent
     }
 }
 
-/** A sheet that rises from the bottom over the screen; it closes with "back", its button or a drag down. */
 @Composable
 fun DefaultBottomSheet(
     modifier: Modifier = Modifier,

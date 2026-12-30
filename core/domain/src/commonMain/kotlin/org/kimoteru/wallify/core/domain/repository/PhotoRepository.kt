@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 
-/** Photos of the backend: the feed, one photo, random ones, and the changes of the user's own. */
 interface PhotoRepository {
 
     /** Editorial feed. */

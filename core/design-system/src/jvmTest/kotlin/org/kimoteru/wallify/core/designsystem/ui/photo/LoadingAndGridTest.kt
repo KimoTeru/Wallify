@@ -112,7 +112,6 @@ class LoadingAndGridTest {
         PhotoGridMode.entries.forEach { onNodeWithTag(it.name).assertIsDisplayed() }
     }
 
-    /** A finger that goes back up before it lets go has changed its mind. */
     @Test
     fun listIsRefreshedByAPullButNotByOneTakenBack() {
         var refreshes = 0

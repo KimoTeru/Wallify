@@ -32,11 +32,7 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 
-/**
- * Permanent navigation panel of a large window, as high as the window: the title, the destinations and [content] under
- * them (they scroll in a low window), and the last [footerCount] destinations at the bottom. On a desktop the window
- * buttons stand in its corner, and its title moves the window.
- */
+/** The last [footerCount] destinations stand at the bottom, the others and [content] scroll in a low window. */
 @Composable
 fun GlassDrawer(
     modifier: Modifier = Modifier,
@@ -88,7 +84,6 @@ fun GlassDrawer(
     }
 }
 
-/** The name at the top of the drawer; it stands clear of the window buttons and moves the window. */
 @Composable
 private fun DrawerTitle(title: String) {
     val appColor = AppTheme.color
@@ -112,7 +107,6 @@ private fun DrawerTitle(title: String) {
     )
 }
 
-/** Rows of a part of the destinations, [firstIndex] is the place of its first one among all of them. */
 @Composable
 private fun DrawerRows(
     items: List<GlassNavItem>,
@@ -129,7 +123,6 @@ private fun DrawerRows(
     }
 }
 
-/** One row of a menu: a destination ([Role.Tab]) or something else that the panel opens ([role]). */
 @Composable
 fun GlassDrawerItem(
     modifier: Modifier = Modifier,

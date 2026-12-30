@@ -27,17 +27,13 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract.UiState
 import org.kimoteru.wallify.core.presentation.extensions.toSnackbarDuration
 
-/** State and events of the snackbar of the root. */
 interface NotifierManagerContract {
-    /** The snackbar on screen, `null` for none. */
     @Immutable
     data class UiState(
         val notifierModel: NotifierModel? = null
     ) : BaseContract.UiState
 
-    /** What the user did with the snackbar. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** The button of the snackbar was pressed. */
         data object PerformAction : UiEvent
     }
 }
@@ -50,7 +46,6 @@ private class NotifierVisuals(val model: NotifierModel) : SnackbarVisuals {
     override val duration: SnackbarDuration = model.duration.toSnackbarDuration()
 }
 
-/** Snackbar of the root over every screen, always drawn as [GlassSnackbar]. */
 @Composable
 fun NotifierManagerUi(
     modifier: Modifier = Modifier,

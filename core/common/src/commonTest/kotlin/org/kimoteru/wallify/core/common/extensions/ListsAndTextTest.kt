@@ -45,7 +45,7 @@ class ListsAndTextTest {
     fun signsAreWhatTheyAreCalled() {
         val signs = String.run {
             listOf(Question, Dot, SemicolonSpace, Comma, CommaSpace, NewLine, X, Slash, Dash, Dollar, Percent) +
-                listOf(Bullet, Star, StartComma, EndComma, Nbsp, Unknown, Hash, At)
+                listOf(Bullet, Star, OpenParenthesis, CloseParenthesis, Nbsp, Unknown, Hash, At)
         }
 
         assertEquals("?.; ,, \nx/-$%•*()\u00A0unknown#@", signs.joinToString(String.Empty))

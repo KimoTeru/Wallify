@@ -7,7 +7,7 @@ import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.feature.downloads.domain.DownloadsScreenRepository
 import org.koin.core.annotation.Factory
 
-/** The downloads screen over the shared [DownloadRepository]: the downloads belong to the app, not to the screen. */
+/** The downloads belong to the app, not to the screen. */
 @Factory
 internal class DownloadsScreenRepositoryImpl(
     private val downloadRepository: DownloadRepository

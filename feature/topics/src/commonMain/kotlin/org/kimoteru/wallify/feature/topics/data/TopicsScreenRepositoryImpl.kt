@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.model.topic.TopicsOrder
 import org.kimoteru.wallify.feature.topics.domain.TopicsScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Takes the topics, their photos and the settings of the topics screen from the shared repositories. */
 @Factory
 internal class TopicsScreenRepositoryImpl(
     private val topicRepository: TopicRepository,

@@ -34,7 +34,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.profile_stat_phot
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 
-/** The card of the profile: a shimmer while the user is loaded, then who it is and the counters. */
 @Composable
 internal fun ProfileCard(
     modifier: Modifier = Modifier,
@@ -56,7 +55,6 @@ internal fun ProfileCard(
     }
 }
 
-/** The glass panel with the loaded user or the failure; a wide window has the parts in one row. */
 @Composable
 private fun ProfilePanel(
     uiState: UiState,
@@ -90,7 +88,6 @@ private fun ProfilePanel(
     }
 }
 
-/** Who it is beside the counters. */
 @Composable
 private fun WideProfile(user: User, uiState: UiState) {
     val appSize = AppTheme.size
@@ -115,7 +112,6 @@ private fun WideProfile(user: User, uiState: UiState) {
     }
 }
 
-/** Who it is over the counters. */
 @Composable
 private fun NarrowProfile(user: User, uiState: UiState) {
     val appPadding = AppTheme.padding
@@ -136,7 +132,6 @@ private fun NarrowProfile(user: User, uiState: UiState) {
     }
 }
 
-/** The avatar and beside it the name, the line under it and the bio. */
 @Composable
 private fun ProfileAbout(
     modifier: Modifier = Modifier,
@@ -162,7 +157,6 @@ private fun ProfileAbout(
     }
 }
 
-/** The name, the line under it and the bio. */
 @Composable
 private fun ProfileTexts(user: User, subtitle: String, modifier: Modifier = Modifier) {
     val appColor = AppTheme.color

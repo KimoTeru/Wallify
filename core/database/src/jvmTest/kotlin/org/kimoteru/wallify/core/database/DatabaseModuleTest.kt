@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
 import org.kimoteru.wallify.core.database.builder.DatabaseBuilder
 import org.kimoteru.wallify.core.database.entity.ListEntryEntity
 
-/** The database of the app itself, only in a home of its own. */
 class DatabaseModuleTest {
 
     private val realHome: String = System.getProperty(HOME)

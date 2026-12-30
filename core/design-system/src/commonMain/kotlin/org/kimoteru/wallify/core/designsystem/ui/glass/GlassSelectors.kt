@@ -37,10 +37,7 @@ import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/**
- * Pebble chip: glass when idle, solid inverted when [selected]. [leading] is drawn before the text. Over photos pass
- * [GlassLevel.Floating] as [level], so the chip is dense enough to stay readable.
- */
+/** Over photos pass [GlassLevel.Floating] as [level], so the chip is dense enough to stay readable. */
 @Composable
 fun GlassChip(
     modifier: Modifier = Modifier,
@@ -88,10 +85,7 @@ fun GlassChip(
     }
 }
 
-/**
- * Capsule with equal segments. The selected fill flows from one segment to the next like a drop. Over photos pass
- * [GlassLevel.Floating] as [level].
- */
+/** Over photos pass [GlassLevel.Floating] as [level]. */
 @Composable
 fun GlassSegmentedControl(
     modifier: Modifier = Modifier,
@@ -137,7 +131,6 @@ fun GlassSegmentedControl(
     }
 }
 
-/** The fill of the chosen segment, it flows to the next one as a drop. */
 @Composable
 private fun SegmentDrop(
     selectedIndex: Int,
@@ -160,7 +153,6 @@ private fun SegmentDrop(
     )
 }
 
-/** The color of the text of the segment at [index]: it changes while the drop comes to it or leaves it. */
 @Composable
 private fun Transition<Int>.segmentColor(index: Int, level: GlassLevel): State<Color> {
     val appColor = AppTheme.color
@@ -175,7 +167,6 @@ private fun Transition<Int>.segmentColor(index: Int, level: GlassLevel): State<C
     }
 }
 
-/** One choice of the control: its text over the drop. */
 @Composable
 private fun Segment(
     modifier: Modifier = Modifier,

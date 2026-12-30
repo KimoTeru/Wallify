@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.testing.data.photo
 
-/** One page of a list is saved whole or not at all, on the real database. */
 @OptIn(ExperimentalPagingApi::class)
 class ListPageTransactionTest {
 

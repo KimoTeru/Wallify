@@ -23,24 +23,18 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.appendStatusItem
 import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 
-/** Content type of a photo card: the grid reuses its nodes for another one. */
 private const val PHOTO_CONTENT_TYPE = "photo"
 
-/** Content type of a collection card: the grid reuses its nodes for another one. */
 private const val COLLECTION_CONTENT_TYPE = "collection"
 
 /** Enough to fill the first screen of a wide window. */
 private const val PLACEHOLDER_COUNT = 12
 
 /*
- * Items of a grid that puts its own header above a list (`HeaderPhotoGrid`: a profile, a collection, a topic). A screen
- * with nothing but the list uses `PagingPhotoGrid`, which has all of this inside.
+ * For `HeaderPhotoGrid`; a screen with nothing but the list uses `PagingPhotoGrid`, which has all of this inside.
  */
 
-/**
- * Cards of the [photos], equal ones unless [mode] says otherwise. The header of the grid may show the first [skip] of
- * them itself.
- */
+/** The header of the grid may show the first [skip] photos itself. */
 fun LazyStaggeredGridScope.photoItems(
     photos: KnownItems<PhotoCardUi>,
     mode: PhotoGridMode = PhotoGridMode.Grid,
@@ -71,7 +65,6 @@ fun LazyStaggeredGridScope.photoItems(
     }
 }
 
-/** Cards of the [collections]. */
 fun LazyStaggeredGridScope.collectionItems(
     collections: KnownItems<CollectionCardUi>,
     onOpen: (collectionId: String) -> Unit
@@ -102,11 +95,7 @@ fun LazyStaggeredGridScope.collectionItems(
     }
 }
 
-/**
- * What stands in place of the cards or after them: placeholders while the first page loads, a loader or a failure with
- * retry for the next one and [emptyText] when the list is empty. With [onRetry] a failed first page is shown too; a
- * screen whose header already shows the failure passes none.
- */
+/** With [onRetry] a failed first page is shown too; a screen whose header already shows the failure passes none. */
 fun LazyStaggeredGridScope.statusItems(
     paging: LazyPagingItems<*>,
     emptyText: String,
@@ -132,7 +121,6 @@ fun LazyStaggeredGridScope.statusItems(
     }
 }
 
-/** Placeholders of the cards while the first of them load. */
 fun LazyStaggeredGridScope.placeholderItems(mode: PhotoGridMode = PhotoGridMode.Grid) {
     items(
         count = PLACEHOLDER_COUNT,
@@ -142,7 +130,6 @@ fun LazyStaggeredGridScope.placeholderItems(mode: PhotoGridMode = PhotoGridMode.
     }
 }
 
-/** A message over the whole width of the grid in place of its cards. */
 fun LazyStaggeredGridScope.emptyItem(text: String) {
     item(span = StaggeredGridItemSpan.FullLine) {
         val appColor = AppTheme.color

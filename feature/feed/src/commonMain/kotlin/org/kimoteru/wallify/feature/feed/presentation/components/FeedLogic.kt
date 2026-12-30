@@ -60,40 +60,31 @@ class FeedLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState(queryInput = initialQuery, query = initialQuery))
 
-    /** The lists with a pressed "Try again", until they repeat themselves. */
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
-    /** The submitted search text, so that the lists restart only when it changes. */
+    /** So that the lists restart only when the submitted text changes. */
     private val query: Flow<String> = uiState.mapDistinctBy { state -> state.query }
 
-    /** The quality the cards of the lists are built with. */
     private val listImageQuality: Flow<ImageQuality> = uiState.mapDistinctBy { state -> state.listImageQuality }
 
-    /**
-     * The cards of the feed or of the found photos. They are built here, not in the Ui: the addresses for the quality,
-     * the color, the proportions and the initials of the author.
-     */
+    /** The cards are built here, not in the Ui. */
     val photos: Flow<PagingData<PhotoCardUi>> = uiState
         .mapDistinctBy { state -> state.filters.toQuery(state.query) }
         .flatMapLatest { request -> repository.getPhotosFlow(request) }
         .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCard(quality) }
 
-    /** The cards of the found collections. */
     val collections: Flow<PagingData<CollectionCardUi>> = query
         .flatMapLatest { query -> repository.getCollectionsFlow(query) }
         .cachedCards(coroutineScope, listImageQuality) { collection, quality -> collection.toCardUi(quality) }
 
-    /** The cards of the found authors. */
     val users: Flow<PagingData<UserCardUi>> = query
         .flatMapLatest { query -> repository.getUsersFlow(query) }
         .map { users -> users.map { user -> user.toCardUi() } }
         .cachedForScreen(coroutineScope)
 
-    /** The tiles of the topics over the feed. */
     val topics: Flow<PagingData<TopicCardUi>> = repository.featuredTopics
         .cachedCards(coroutineScope, listImageQuality) { topic, quality -> topic.toCardUi(quality) }
 
-    /** The tiles of the collections of the photo service over the feed. */
     val showcase: Flow<PagingData<CollectionCardUi>> = repository.showcaseCollections
         .cachedCards(coroutineScope, listImageQuality) { collection, quality -> collection.toCardUi(quality) }
 
@@ -128,105 +119,89 @@ class FeedLogic(
         }
     }
 
-    /** Puts the chosen order into the draft of the filters. */
     private fun selectOrder(event: UiEvent.SelectOrder) {
         updateDraftFilters(uiState.value.draftFilters.copy(order = event.order))
     }
 
-    /** Puts the chosen strictness of the content into the draft of the filters. */
     private fun selectContentFilter(event: UiEvent.SelectContentFilter) {
         updateDraftFilters(uiState.value.draftFilters.copy(contentFilter = event.contentFilter))
     }
 
-    /** Tells the user that the refresh of a list on screen has failed, with a button to try again. */
     private fun showRefreshError(event: UiEvent.ListRefreshError) {
         showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
     }
 
-    /** Opens the search in [color]; the other filters were chosen for another search and are dropped. */
+    /** The other filters were chosen for another search and are dropped. */
     private fun searchByColor(color: PhotoColor) {
         uiState.update {
             it.copy(queryInput = COLOR_QUERY, query = COLOR_QUERY, filters = SearchFilters(color = color))
         }
     }
 
-    /** Returns to the feed; without a search text there is only it, so the next search starts from the photos too. */
+    /** Without a search text there is only the feed, so the next search starts from the photos too. */
     private fun clearQuery() {
         uiState.update { it.copy(queryInput = String.Empty, query = String.Empty, selectedTab = Tab.Photos) }
     }
 
-    /** Leaves the results together with everything that was chosen for them. */
     private fun closeSearch() {
         clearQuery()
         updateFilters(SearchFilters())
     }
 
-    /** Opens the filters; the draft starts from the applied ones every time. */
+    /** The draft starts from the applied filters every time. */
     private fun showFilters() {
         uiState.update { it.copy(isVisibleFilters = true, draftFilters = it.filters) }
     }
 
-    /** Chooses the orientation; the chosen one, tapped again, leaves it to the backend. */
     private fun toggleOrientation(orientation: PhotoOrientation) {
         val draftFilters = uiState.value.draftFilters
         updateDraftFilters(draftFilters.copy(orientation = orientation.toggled(draftFilters.orientation)))
     }
 
-    /** Chooses the color; the chosen one, tapped again, leaves it to the backend. */
     private fun toggleColor(color: PhotoColor) {
         val draftFilters = uiState.value.draftFilters
         val chosen = color.takeIf { it != draftFilters.color }
         updateDraftFilters(draftFilters.copy(color = chosen))
     }
 
-    /** Keeps the text of the search field while it is typed. */
     private fun updateQueryInput(queryInput: String) {
         uiState.update { it.copy(queryInput = queryInput) }
     }
 
-    /** Submits the search text, which restarts the lists of the results. */
     private fun updateQuery(query: String) {
         uiState.update { it.copy(query = query) }
     }
 
-    /** Shows the list of another kind of results. */
     private fun updateSelectedTab(tab: Tab) {
         uiState.update { it.copy(selectedTab = tab) }
     }
 
-    /** Opens or closes the filters. */
     private fun updateIsVisibleFilters(isVisible: Boolean) {
         uiState.update { it.copy(isVisibleFilters = isVisible) }
     }
 
-    /** Keeps what is chosen in the filters before it is applied. */
     private fun updateDraftFilters(draftFilters: SearchFilters) {
         uiState.update { it.copy(draftFilters = draftFilters) }
     }
 
-    /** Applies the filters to the search. */
     private fun updateFilters(filters: SearchFilters) {
         uiState.update { it.copy(filters = filters) }
     }
 
-    /** Follows the picture quality chosen in the settings. */
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** Puts the lists that have to repeat themselves into the state. */
     private fun updateListRetries(retries: Set<Long>) {
         uiState.update { it.copy(listRetries = retries) }
     }
 
-    /** The card of a photo with its addresses for the grid, the placeholder and the full screen. */
     private fun Photo.toCard(quality: ImageQuality): PhotoCardUi = toCardUi(
         imageUrl = urls.forQuality(quality),
         lowImageUrl = urls.forQuality(ImageQuality.Low),
         largeImageUrl = urls.forScreen(ImageQuality.High)
     )
 
-    /** The search for [query] with these filters; what tells one list of photos from another. */
     private fun SearchFilters.toQuery(query: String) = SearchPhotosQuery(
         query = query,
         order = order,

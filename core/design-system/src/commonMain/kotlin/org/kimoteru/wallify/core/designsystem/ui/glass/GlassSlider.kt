@@ -37,16 +37,14 @@ import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
 /** A drag stops at every fifth percent: finer steps are not seen and each of them is saved. */
 private const val PERCENT_STEP = 5
 
-/** The right end of the slider. */
 private const val MAX_PERCENT = 100
 
 /** The saved value follows a released slider within this time; until then the slider keeps its own. */
 private val SaveTime = 300.milliseconds
 
 /**
- * Slider of a strength in percent with its [label] and the value over it. [onChange] is called on every step of the
- * drag, so the result is seen at once. The slider shows its own value while it is dragged: the saved one comes back a
- * little later and would pull the thumb from under the finger.
+ * [onChange] is called on every step of the drag, so the result is seen at once. The slider shows its own value while
+ * it is dragged: the saved one comes back a little later and would pull the thumb from under the finger.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,7 +89,6 @@ fun GlassSlider(
     }
 }
 
-/** The name of the slider and the value it shows, over it. */
 @Composable
 private fun SliderLabel(
     label: String,
@@ -125,7 +122,6 @@ private fun SliderLabel(
     }
 }
 
-/** The round handle of the slider. */
 @Composable
 private fun SliderThumb(isDragging: Boolean) {
     val appSize = AppTheme.size
@@ -153,7 +149,6 @@ private fun SliderThumb(isDragging: Boolean) {
     )
 }
 
-/** The line of the slider, filled up to the [fraction] of its value. */
 @Composable
 private fun SliderTrack(fraction: Float) {
     val appSize = AppTheme.size

@@ -8,7 +8,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
 
-/** The large name of the screen, which scrolls away with the list. */
 @Composable
 internal fun DownloadsTitle(modifier: Modifier = Modifier) {
     val appColor = AppTheme.color

@@ -12,10 +12,7 @@ import org.kimoteru.wallify.core.common.paging.DEFAULT_PAGE_SIZE
 import org.kimoteru.wallify.core.common.response.Response
 
 /**
- * Paged list that the screen reads from Room: [rows] reads the saved rows ([E]) in the order of the list
- * [CacheEntry.key], [ListRemoteMediator] fills them from [fetch], and the layers above get them as [T].
- * Collect it in the presentation layer with `cachedIn(scope)`. The mediator loads, decodes and saves the pages on
- * `dispatchers.io` of the repository, not on the main thread that collects the list.
+ * Collect it in the presentation layer with `cachedIn(scope)`.
  *
  * Paging calls the mediator for the next page whenever a load of the source returns `nextKey = null`
  * (`PageFetcherSnapshot`, not `prefetchDistance`), and Room does so right after the first page is saved, so a refresh
@@ -44,7 +41,6 @@ internal fun <E : Any, T : Any> BackendCache.pager(
     pagingSourceFactory = { openEndSource(entry.key, rows) }
 ).flow.map { data -> data.map(rows.toDomain) }
 
-/** The saved rows of the list [listKey], with their end hidden while the backend has more pages. */
 private fun <E : Any, T : Any> BackendCache.openEndSource(listKey: String, rows: ListRows<E, T>): PagingSource<Int, E> =
     OpenEndPagingSource(
         source = rows.pagingSource(listKey),
@@ -52,10 +48,8 @@ private fun <E : Any, T : Any> BackendCache.openEndSource(listKey: String, rows:
         isEnded = { loader.listDao.isEnded(listKey) == true }
     )
 
-/** The next page is asked for this many items before the end of the saved ones. */
 private const val PREFETCH_DISTANCE = 3
 
-/** Pages of the size of the backend's, with placeholders (see [pager]). */
 private val pagingConfig = PagingConfig(
     pageSize = DEFAULT_PAGE_SIZE,
     prefetchDistance = PREFETCH_DISTANCE,

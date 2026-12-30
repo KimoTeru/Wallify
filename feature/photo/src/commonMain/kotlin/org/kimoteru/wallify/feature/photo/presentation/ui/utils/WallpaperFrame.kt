@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomViewport
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperLayer
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 
-/** The photo covers the frame, whatever proportions it has, and over it lies what the user will see there. */
 @Composable
 internal fun WallpaperFrame(
     modifier: Modifier = Modifier,

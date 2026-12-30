@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 
-/** A row of dots that shows which page of several is open. */
 @Composable
 fun DefaultPageIndicator(
     modifier: Modifier = Modifier,
@@ -50,7 +49,6 @@ fun DefaultPageIndicator(
     }
 }
 
-/** One dot of [DefaultPageIndicator]; the one of the open page is longer. */
 @Composable
 private fun PageIndicatorView(
     modifier: Modifier = Modifier,

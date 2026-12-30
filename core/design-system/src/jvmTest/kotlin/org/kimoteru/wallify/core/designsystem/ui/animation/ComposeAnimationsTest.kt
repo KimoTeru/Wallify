@@ -121,7 +121,6 @@ class ComposeAnimationsTest {
         listOf("height", "width", "size", "collapsible").forEach { assertEquals(BLOCK, size(it).height, it) }
     }
 
-    /** A block that is hidden from the start knows its height when it is opened. */
     @Test
     fun hiddenBlockOpensToItsHeight() {
         isVisible = false

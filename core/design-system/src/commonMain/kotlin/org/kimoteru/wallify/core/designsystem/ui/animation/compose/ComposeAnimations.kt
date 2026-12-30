@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 // The labels are constant: one that follows the target stops the animation, and the screen keeps the old value until
 // something else composes it again (`AnimatedValuesTest`).
 
-/** The color on its way to [targetValue]; without [visible] on its way to [defaultValue] or to nothing. */
 @Composable
 fun animateColor(
     targetValue: Color,
@@ -34,7 +33,6 @@ fun animateColor(
     animationSpec = animationSpec
 ).value
 
-/** The size on its way to [targetValue]; without [visible] on its way to zero. */
 @Composable
 fun animateDp(
     targetValue: Dp,
@@ -48,7 +46,6 @@ fun animateDp(
     finishedListener = finishedListener
 ).value
 
-/** The number on its way to [targetValue], with the duration of the theme. */
 @Composable
 fun animateFloat(
     targetValue: Float,
@@ -61,7 +58,6 @@ fun animateFloat(
     finishedListener = finishedListener
 ).value
 
-/** The whole number on its way to [targetValue], with the duration of the theme. */
 @Composable
 fun animateInt(
     targetValue: Int,
@@ -72,7 +68,7 @@ fun animateInt(
     animationSpec = animationSpec
 ).value
 
-/** The shift in pixels on its way to [x] and [y]. */
+/** In pixels. */
 @Composable
 fun animateOffset(
     x: Dp = 0.dp,
@@ -92,7 +88,7 @@ fun animateOffset(
     ).value
 }
 
-/** The size in pixels on its way to [target]. */
+/** In pixels. */
 @Composable
 fun animateSize(
     target: Size,
@@ -105,7 +101,6 @@ fun animateSize(
     finishedListener = finishedListener
 ).value
 
-/** A scale that goes to 1 when [visible] and to 0 when not. */
 @Composable
 fun animateScaleVisible(
     visible: Boolean,
@@ -118,7 +113,6 @@ fun animateScaleVisible(
     finishedListener = finishedListener
 ).value
 
-/** An opacity that goes to [targetValue] when [visible] and to 0 when not. */
 @Composable
 fun animateAlpha(
     targetValue: Float = 1f,

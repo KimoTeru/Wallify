@@ -29,19 +29,12 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
-/** The gap between the cards of the small picture, as a share of its width. */
 private const val GAP_FRACTION = 0.07f
 
-/** The corner of a card of the small picture, as a share of its width. */
 private const val CORNER_FRACTION = 0.06f
 
-/** The share of one of three equal cards in a column. */
 private const val THIRD = 1f / 3f
 
-/**
- * Choice of a photo layout shown as a small picture of that layout, so the user sees what the names mean.
- * The chosen card is outlined and brighter.
- */
 @Composable
 fun PhotoLayoutCard(
     modifier: Modifier = Modifier,
@@ -87,7 +80,6 @@ fun PhotoLayoutCard(
     }
 }
 
-/** The name of a layout under its picture, in one line. */
 @Composable
 private fun PhotoLayoutLabel(
     label: String,
@@ -106,7 +98,7 @@ private fun PhotoLayoutLabel(
     )
 }
 
-/** Columns of cards, every card given as its share of the column height; the shares of a column sum to 1. */
+/** The shares of a column sum to 1. */
 @Composable
 private fun PhotoLayoutPreview(
     modifier: Modifier = Modifier,
@@ -124,7 +116,6 @@ private fun PhotoLayoutPreview(
     }
 }
 
-/** Draws the columns of [PhotoLayoutPreview] over the whole canvas. */
 private fun DrawScope.drawColumns(columns: List<List<Float>>, color: Color) {
     val gap = size.width * GAP_FRACTION
     val columnWidth = (size.width - gap * (columns.size - 1)) / columns.size

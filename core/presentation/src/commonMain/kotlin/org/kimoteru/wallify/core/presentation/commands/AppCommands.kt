@@ -9,20 +9,15 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import org.kimoteru.wallify.core.common.extensions.Empty
 
 /**
- * The commands that can be run now. A screen adds its own while it is shown ([CommandHandler]), the menu bar and the
- * keys run them, so nobody has to know which screen is open. [modifierName] and [shiftName] are the names of the keys
- * on this computer.
+ * A screen adds its own commands while it is shown, so the menu bar and the keys need not know which screen is open.
  */
 @Stable
 class AppCommands(private val modifierName: String, private val shiftName: String) {
 
-    /** The commands on screen now, the last added one last. */
     private val handlers = mutableStateListOf<Handler>()
 
-    /** The command to run as soon as a screen brings it. */
     private var awaited: AppCommand? = null
 
-    /** Whether anything on screen can do [command]: the menu dims the item without it. */
     fun isAvailable(command: AppCommand): Boolean = handlers.any { it.command == command }
 
     /** `false` if nothing on screen has [command]. */
@@ -35,16 +30,13 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
         return true
     }
 
-    /** Runs [command] as soon as the screen that is being opened has it. */
     fun runWhenOpened(command: AppCommand) {
         awaited = command
     }
 
-    /** The keys of [command] as they are written on this computer. */
     fun shortcutOf(command: AppCommand): String =
         modifierName + (if (command.isShift) shiftName else String.Empty) + command.keyName
 
-    /** Takes the command of a screen that is shown; an awaited one runs at once. */
     internal fun add(handler: Handler) {
         handlers += handler
 
@@ -55,12 +47,10 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
         }
     }
 
-    /** Drops the command of a screen that has left. */
     internal fun remove(handler: Handler) {
         handlers -= handler
     }
 
-    /** One command as a screen does it. */
     internal class Handler(val command: AppCommand, val isFallback: Boolean, val onRun: () -> Unit)
 }
 
@@ -68,8 +58,8 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
 val LocalAppCommands = staticCompositionLocalOf<AppCommands?> { null }
 
 /**
- * [onRun] does [command] while this is on screen and [isEnabled]. Of several handlers the last added one runs: a dialog
- * goes before the screen under it. A handler of the whole app is a fallback ([isFallback]): any screen goes before it.
+ * Of several handlers the last added one runs: a dialog goes before the screen under it. A handler of the whole app is
+ * a fallback ([isFallback]): any screen goes before it.
  */
 @Composable
 fun CommandHandler(

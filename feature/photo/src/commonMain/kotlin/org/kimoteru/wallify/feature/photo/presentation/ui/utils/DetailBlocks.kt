@@ -29,7 +29,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_color
 import org.kimoteru.wallify.core.resources.generated.resources.photo_date
 import org.kimoteru.wallify.core.resources.generated.resources.photo_months
 
-/** One card of the panel: a title and what belongs to it. */
 @Composable
 internal fun DetailSection(
     title: String,
@@ -51,7 +50,6 @@ internal fun DetailSection(
     }
 }
 
-/** A line of a table; [leading] stands before the value. */
 @Composable
 internal fun DetailRow(
     label: String,
@@ -78,7 +76,6 @@ internal fun DetailRow(
     }
 }
 
-/** A fact that stands out: an icon, the value in large letters and what it is under it. */
 @Composable
 internal fun PhotoFact(
     icon: ImageVector,
@@ -103,7 +100,6 @@ internal fun PhotoFact(
     }
 }
 
-/** A line with a day; nothing if [date] is absent or is not a date. */
 @Composable
 internal fun DateRow(label: String, date: String?) {
     val day = date?.toPhotoDate()
@@ -116,7 +112,6 @@ internal fun DateRow(label: String, date: String?) {
     }
 }
 
-/** The main color of the photo: its sample and its code [name]. */
 @Composable
 internal fun ColorRow(name: String, color: Color) {
     val appSize = AppTheme.size

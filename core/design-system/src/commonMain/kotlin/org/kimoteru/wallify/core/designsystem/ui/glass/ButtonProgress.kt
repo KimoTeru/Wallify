@@ -23,18 +23,16 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 /** Width of the wave of an endless progress as a share of the button. */
 private const val WAVE_SHARE = 0.5f
 
-/** What a [GlassButton] shows while its action runs. */
 @Immutable
 sealed interface ButtonProgress {
 
-    /** The action knows how much of it is done, 0…1: the button is filled. The number in its text is percents. */
+    /** The done part, 0…1. The number in the text of the button is percents. */
     data class Share(val value: Float) : ButtonProgress
 
-    /** The length is unknown: a wave goes over the button, and a circle turns in place of the icon. */
     data object Endless : ButtonProgress
 }
 
-/** A screen reader hears the progress; the endless one is a wave too. Only drawing changes on a frame of it. */
+/** Only drawing changes on a frame of the wave. */
 @Composable
 internal fun Modifier.buttonProgress(progress: ButtonProgress, contentColor: Color): Modifier = when (progress) {
     is ButtonProgress.Share -> semantics {
@@ -44,7 +42,6 @@ internal fun Modifier.buttonProgress(progress: ButtonProgress, contentColor: Col
     is ButtonProgress.Endless -> waving(contentColor)
 }
 
-/** A light wave of [contentColor] that runs over the button again and again. */
 @Composable
 private fun Modifier.waving(contentColor: Color): Modifier {
     val appAlpha = AppTheme.alpha

@@ -19,10 +19,8 @@ import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiState
 import org.koin.core.annotation.Factory
 
-/** What the downloads screen asks of its component: the state to draw and a way to send events. */
 interface DownloadsComponent : BaseComponent<UiState, UiEvent>
 
-/** The list of the downloads. They belong to the app: the screen only shows and drives them. */
 @Factory
 class DownloadsLogic(
     private val repository: DownloadsScreenRepository,
@@ -56,14 +54,11 @@ class DownloadsLogic(
         }
     }
 
-    /** Keeps the list on screen in step with the downloads of the app. */
     private fun updateDownloads(downloads: List<PhotoDownload>) {
         uiState.update { it.copy(downloads = downloads) }
     }
 }
 
-/** Where the downloads screen asks its component to go. */
 sealed interface DownloadsNavigationEvent : BaseNavigationEvent {
-    /** To the screen of the photo that was downloaded. */
     data class OpenPhoto(val photoId: String) : DownloadsNavigationEvent
 }

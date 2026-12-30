@@ -17,15 +17,12 @@ import kotlinx.coroutines.flow.first
  */
 const val CONTENT_WAIT_MILLIS = 10_000L
 
-/** Whether the first screen has something to show. The root keeps it for the splash that the app draws itself. */
 @Stable
 class ContentShown {
 
-    /** The splash may go. */
     var isShown by mutableStateOf(false)
         private set
 
-    /** Called by the first screen once it has something to show. */
     fun report() {
         isShown = true
     }
@@ -34,10 +31,7 @@ class ContentShown {
 /** `null` where nobody waits (a preview, a test of a screen). */
 val LocalContentShown = staticCompositionLocalOf<ContentShown?> { null }
 
-/**
- * Tells the splash that the screen has something to show once [isShown] is `true`, both the one of Android and the one
- * of the app ([LocalContentShown]). [isShown] reads states and is asked again when they change.
- */
+/** [isShown] reads states and is asked again when they change. */
 @Composable
 fun ReportContentShown(isShown: () -> Boolean) {
     val content = LocalContentShown.current
@@ -53,6 +47,5 @@ fun ReportContentShown(isShown: () -> Boolean) {
     ReportToSystem(isShown)
 }
 
-/** Passes the same moment on to the system, where it has a use for it. */
 @Composable
 internal expect fun ReportToSystem(isShown: () -> Boolean)

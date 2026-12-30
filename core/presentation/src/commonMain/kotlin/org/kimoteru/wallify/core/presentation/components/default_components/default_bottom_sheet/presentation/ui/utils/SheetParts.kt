@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextButton
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 
-/** The handle the sheet is dragged by and the bar with [title] and the close button. */
 @Composable
 internal fun ColumnScope.SheetHeader(
     title: String?,
@@ -45,7 +44,6 @@ internal fun ColumnScope.SheetHeader(
     )
 }
 
-/** The button under the content; it is there only with both a [text] and an [onClick]. */
 @Composable
 internal fun SheetButton(
     text: String?,

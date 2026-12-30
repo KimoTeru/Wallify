@@ -38,7 +38,6 @@ import org.kimoteru.wallify.core.designsystem.extensions.times2
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** The text field of the app: a hint, optional icons at the sides and a limit of length. */
 @Composable
 fun DefaultTextField(
     modifier: Modifier = Modifier,
@@ -103,7 +102,6 @@ fun DefaultTextField(
     }
 }
 
-/** The background of the field with the row of its parts; a field of one line has a fixed height. */
 @Composable
 private fun FieldSurface(
     modifier: Modifier = Modifier,
@@ -132,7 +130,6 @@ private fun FieldSurface(
     }
 }
 
-/** The value cut to [max] characters, with the cursor at its end if it had to be cut. */
 private fun TextFieldValue.limitTo(max: Int): TextFieldValue {
     val shortened = text.take(max)
 
@@ -143,10 +140,7 @@ private fun TextFieldValue.limitTo(max: Int): TextFieldValue {
     }
 }
 
-/**
- * The text the field holds itself. [value] from outside does not replace it while the field [isFocused]: that would
- * reset the keyboard.
- */
+/** [value] from outside does not replace the text while the field [isFocused]: that would reset the keyboard. */
 @Composable
 private fun rememberFieldValue(
     value: TextFieldValue,
@@ -165,7 +159,6 @@ private fun rememberFieldValue(
     return fieldValue
 }
 
-/** The content of the field: the typed text, with [hint] under it while there is none. */
 @Composable
 private fun FieldDecoration(
     isEmpty: Boolean,

@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** The round spinner of the app. */
 @Composable
 fun DefaultCircularProgressIndicator(
     modifier: Modifier = Modifier,

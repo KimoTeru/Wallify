@@ -1,6 +1,5 @@
 package org.kimoteru.wallify.benchmark.functions
 
-/** What a control is called on screen, in both languages of the app. */
 internal enum class Word(val english: String, val russian: String) {
     AllPhotos("All photos", "Все фото"),
     Curated("Curated", "Подборки"),

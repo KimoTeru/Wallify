@@ -39,7 +39,6 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNullComposable
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
-import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.CommandMenu
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -49,13 +48,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.window_maximize
 import org.kimoteru.wallify.core.resources.generated.resources.window_minimize
 import org.kimoteru.wallify.core.resources.generated.resources.window_restore
 
-/**
- * Frame of a window without the system decorations: the app takes the whole window, and its own window buttons in the
- * colors of the theme lie over the top end corner and the button of the menu over the start one ([WindowCaption]). The
- * strip above the headers drags the window and a double click maximizes it, the bars of the screens do the same
- * ([windowDrag]). A window without a frame has no edges to grab, so [WindowResizeHandles] bring them back.
- * [minSize] is the smallest the window can be resized to.
- */
+/** A window without a frame has no edges to grab, so [WindowResizeHandles] bring them back. */
 @Composable
 internal fun FrameWindowScope.WindowFrame(
     windowState: WindowState,
@@ -108,7 +101,6 @@ internal fun FrameWindowScope.WindowFrame(
     }
 }
 
-/** The button of the menu in the start corner and the commands of the app it opens. */
 @Composable
 private fun BoxScope.WindowMenu(commands: AppCommands) {
     val appSize = AppTheme.size
@@ -134,7 +126,6 @@ private fun BoxScope.WindowMenu(commands: AppCommands) {
     )
 }
 
-/** Opens the commands of the app ([CommandMenu]). */
 @Composable
 private fun MenuButton(
     modifier: Modifier = Modifier,
@@ -205,7 +196,6 @@ private fun WindowButtons(
     }
 }
 
-/** One button of the frame, lit while the pointer is over it; [isClose] lights it in the color of a danger. */
 @Composable
 private fun WindowButton(
     icon: ImageVector,

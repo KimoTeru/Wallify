@@ -23,10 +23,8 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditFiel
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 
-/** How many lines of the description are seen at once. */
 private const val DESCRIPTION_MAX_LINES = 6
 
-/** Form to change an own photo: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun PhotoEditOverlay(
     isSheet: Boolean,
@@ -55,7 +53,6 @@ internal fun PhotoEditOverlay(
     }
 }
 
-/** The name of the field over its text. */
 private val EditField.label: StringResource
     get() = when (this) {
         EditField.Description -> Res.string.photo_edit_description

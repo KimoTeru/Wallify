@@ -44,17 +44,11 @@ import org.kimoteru.wallify.core.resources.generated.resources.nav_menu
 /** The mouse may slip off the edge of the open menu for a moment, so the menu waits before it folds. */
 private const val HOVER_FOLD_DELAY_MILLIS = 200L
 
-/** The open menu comes out of the corner where its button stands. */
 private const val MENU_START_SCALE = 0.92f
 
-/** The bottom start corner, where the button of the menu stands. */
 private val MenuCorner = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 1f)
 
 /**
- * Menu in the bottom corner of a wide window. Folded ([isExpanded] is `false`) it is one round button with the icon of
- * the current destination, so it covers almost nothing. A panel with the names opens over it while the mouse is there
- * or on a tap. [header] sits above the destinations of the panel.
- *
  * The button and the panel are two pieces of glass, each of its own constant size. One piece that grows from the
  * button to the panel passes through squarish shapes, and its blur is built anew for every size, so it drops out on
  * some frames.
@@ -131,7 +125,6 @@ private fun rememberIsHeldOpen(
     return isHeldOpen
 }
 
-/** The round button of the folded menu with the icon of the current destination [item]. */
 @Composable
 private fun RailButton(
     item: GlassNavItem?,
@@ -161,7 +154,6 @@ private fun RailButton(
     }
 }
 
-/** The open menu: [header] and a row for every destination. */
 @Composable
 private fun RailPanel(
     items: List<GlassNavItem>,

@@ -31,7 +31,7 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import kotlin.math.roundToInt
 
-/** Opens and closes the element in height; its own height is measured once. */
+/** The height of the element is measured only once. */
 @Composable
 fun Modifier.animatedHeight(
     visible: Boolean,
@@ -70,7 +70,7 @@ fun Modifier.animatedHeight(
         }
 }
 
-/** Opens and closes the element in width; its own width is measured once. */
+/** The width of the element is measured only once. */
 @Composable
 fun Modifier.animatedWidth(
     visible: Boolean,
@@ -100,7 +100,6 @@ fun Modifier.animatedWidth(
         }
 }
 
-/** Moves the element smoothly to the shift of [x] and [y]. */
 @Composable
 fun Modifier.animatedOffset(
     x: Dp = 0.dp,
@@ -118,7 +117,6 @@ fun Modifier.animatedOffset(
     this.offset { IntOffset(animOffset.x.roundToInt(), animOffset.y.roundToInt()) }
 }
 
-/** Grows the element from nothing to its measured size and back. */
 @Composable
 fun Modifier.animatedSize(
     visible: Boolean,
@@ -148,7 +146,6 @@ fun Modifier.animatedSize(
         }
 }
 
-/** Scales the element in and out together with the room it takes. */
 @Composable
 fun Modifier.animatedScale(
     visible: Boolean,
@@ -181,7 +178,7 @@ fun Modifier.animatedScale(
         }
 }
 
-/** Folds and unfolds the element in height, following content whose height changes. */
+/** Unlike [animatedHeight], follows content whose height changes. */
 @Composable
 fun Modifier.animatedCollapsibleHeight(
     visible: Boolean,

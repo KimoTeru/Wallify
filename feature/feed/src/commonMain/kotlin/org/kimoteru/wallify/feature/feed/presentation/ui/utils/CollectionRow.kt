@@ -15,7 +15,6 @@ import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.collection.CollectionTile
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
-/** The collections of the photo service as a strip that scrolls; shimmers while they are being loaded. */
 @Composable
 internal fun CollectionRow(
     collections: LazyPagingItems<CollectionCardUi>,

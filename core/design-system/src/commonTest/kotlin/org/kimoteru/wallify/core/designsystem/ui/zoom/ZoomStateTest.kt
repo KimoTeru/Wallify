@@ -13,13 +13,11 @@ import kotlin.test.assertTrue
 
 class ZoomStateTest {
 
-    /** An upright photo in the middle of a square window. */
     private val state = ZoomState().apply {
         viewport = Size(1000f, 1000f)
         content = Size(500f, 1000f)
     }
 
-    /** Where a point of the content, given from its center, is drawn in the window. */
     private fun drawn(point: Offset): Offset = Offset(500f, 500f) + state.offset + point * state.scale
 
     @Test
@@ -95,7 +93,6 @@ class ZoomStateTest {
         assertFalse(framed.hasGap)
     }
 
-    /** Neither a side nor the lower edge opens, however far the photo is led. */
     @Test
     fun framedPhotoStaysAtTheSidesAndAtTheBottom() {
         listOf(Offset(9_000f, 0f), Offset(-9_000f, 0f), Offset(0f, -9_000f)).forEach { pan ->
@@ -130,7 +127,6 @@ class ZoomStateTest {
         assertTrue(hasGap)
     }
 
-    /** All the free place is over it, wherever it is led: it lies on the lower edge from side to side. */
     @Test
     fun smallerFramedPhotoLiesAtTheBottom() {
         framed.transform(centroid = Offset(250f, 500f), zoom = 0.95f, pan = Offset.Zero)

@@ -24,15 +24,15 @@ class NumbersTest {
     fun missingNumberIsNoNumber() {
         val missing: Int? = null
 
-        assertFalse(missing.isPair || missing.isMoreZero || missing.isMoreOne || missing.isZero || missing.isOne)
-        assertTrue(2.isPair && 1.isMoreZero && 2.isMoreOne && 0.isZero && 1.isOne)
-        assertFalse(3.isPair || 0.isMoreZero || 1.isMoreOne || 1.isZero || 2.isOne)
+        assertFalse(missing.isEven || missing.isPositive || missing.isMoreThanOne || missing.isZero || missing.isOne)
+        assertTrue(2.isEven && 1.isPositive && 2.isMoreThanOne && 0.isZero && 1.isOne)
+        assertFalse(3.isEven || 0.isPositive || 1.isMoreThanOne || 1.isZero || 2.isOne)
     }
 
     @Test
     fun unfitNumberBecomesNull() {
-        assertEquals(listOf(1, 2, 0), listOf(1.isMoreZeroValue, 2.isMoreOneValue, 0.isZeroValue))
-        assertEquals(listOf(null, null, null), listOf(0.isMoreZeroValue, 1.isMoreOneValue, 1.isZeroValue))
+        assertEquals(listOf(1, 2, 0), listOf(1.positiveOrNull, 2.moreThanOneOrNull, 0.isZeroValue))
+        assertEquals(listOf(null, null, null), listOf(0.positiveOrNull, 1.moreThanOneOrNull, 1.isZeroValue))
         assertNull(0.zeroToNull())
         assertEquals(4, 4.zeroToNull())
         assertNull(4.toNullIf { it > 3 })

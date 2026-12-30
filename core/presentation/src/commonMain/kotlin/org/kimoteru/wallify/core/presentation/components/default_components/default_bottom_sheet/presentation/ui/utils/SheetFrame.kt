@@ -33,10 +33,7 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiState
 
-/**
- * How far the sheet is pushed down now: it follows the finger and, once let go, moves to an edge. At the bottom edge
- * it asks to close.
- */
+/** Sends [UiEvent.Close] once the sheet has reached the bottom edge. */
 @Composable
 internal fun animateSheetOffset(
     uiState: UiState,
@@ -55,7 +52,6 @@ internal fun animateSheetOffset(
     return if (uiState.isRefreshAnimatedOffset) animatedOffsetY else uiState.offsetY
 }
 
-/** The layer of the sheet over the screen: it blurs what is behind, the less the lower the sheet is. */
 @Composable
 internal fun SheetOverlay(
     uiState: UiState,
@@ -94,7 +90,6 @@ internal fun SheetOverlay(
     }
 }
 
-/** The surface of the sheet: tells its height once, stands [offsetY] lower and is dragged with a finger. */
 @Composable
 internal fun SheetSurface(
     uiState: UiState,
@@ -130,7 +125,6 @@ internal fun SheetSurface(
     )
 }
 
-/** Moves the sheet with a finger; on release it goes to an edge. */
 private fun Modifier.dragSheet(obtainUiEvent: (UiEvent) -> Unit): Modifier = pointerInput(Unit) {
     detectDragGestures(
         onDragStart = { obtainUiEvent(UiEvent.UpdateIsRefreshAnimatedOffset(false)) },

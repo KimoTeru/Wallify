@@ -27,42 +27,31 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.utils.Collection
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionButton
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.NewCollectionOverlay
 
-/** State and events of the screen of the collections. */
 object CollectionsContract {
-    /** What the screen of the collections shows. */
     @Immutable
     data class UiState(
-        /** The form of a new collection while it is open, `null` while it is closed. */
+        /** `null` while the form of a new collection is closed. */
         val form: CollectionForm? = null,
-        /** The creation is on its way. */
         val isSaving: Boolean = false,
-        /** The picture quality of the cards. */
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState
 
-    /** What the user does on the screen of the collections. */
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** A tap on a card. */
         data class OpenCollection(val collectionId: String) : UiEvent
 
-        /** Opens the form of a new collection. */
         data object ShowForm : UiEvent
 
-        /** Closes the form without creating anything. */
         data object HideForm : UiEvent
 
-        /** A change of one field of the form. */
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
 
-        /** Creates the collection of the form. */
         data object SaveForm : UiEvent
 
-        /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
+        /** A `null` [error] means the failure of the refresh is over. */
         data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
-        /** The failed list repeated itself after "Try again". */
         data class ListRefreshRetried(val listKey: Long) : UiEvent
     }
 }
@@ -83,7 +72,6 @@ fun PreviewCollectionsUi() {
     }
 }
 
-/** The collections of the photo service as a grid, with the button of a new one. */
 @Composable
 fun CollectionsUi(
     modifier: Modifier = Modifier,

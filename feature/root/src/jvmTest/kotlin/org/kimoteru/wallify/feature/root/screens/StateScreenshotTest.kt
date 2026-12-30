@@ -6,10 +6,7 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract
 
-/**
- * Loading, emptiness and failure of every screen that has them, against the accepted pictures: one each, on a phone at
- * night. A loading picture does not move: a test runs no endless animation, the shimmer and the spinners stand still.
- */
+/** A loading picture does not move: a test runs no endless animation, the shimmer and the spinners stand still. */
 class StateScreenshotTest {
 
     @Test

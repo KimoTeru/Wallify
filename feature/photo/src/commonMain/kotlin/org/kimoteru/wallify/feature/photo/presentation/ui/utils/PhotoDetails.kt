@@ -56,7 +56,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_weight_valu
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** Everything else about the photo, a card for each subject. */
 @Composable
 internal fun PhotoDetails(
     modifier: Modifier = Modifier,
@@ -85,7 +84,6 @@ internal fun PhotoDetails(
     }
 }
 
-/** The words about the photo, its place, its days and what may be done with it. */
 @Composable
 private fun AboutSection(photo: Photo) {
     DetailSection(title = stringResource(Res.string.photo_about)) {
@@ -111,7 +109,6 @@ private fun AboutSection(photo: Photo) {
     }
 }
 
-/** What the author wrote about the photo and what is seen on it. */
 @Composable
 private fun ColumnScope.Description(photo: Photo) {
     val appColor = AppTheme.color
@@ -135,7 +132,6 @@ private fun ColumnScope.Description(photo: Photo) {
     }
 }
 
-/** Under which license the photo is given. */
 @Composable
 private fun LicenseRow(isPublicDomain: Boolean) {
     val license = if (isPublicDomain) Res.string.photo_license_public else Res.string.photo_license_service
@@ -143,7 +139,6 @@ private fun LicenseRow(isPublicDomain: Boolean) {
     DetailRow(label = stringResource(Res.string.photo_license), value = stringResource(license))
 }
 
-/** The numbers of the file. */
 @Composable
 private fun FileSection(photo: Photo, originalSizeBytes: Long?) {
     DetailSection(title = stringResource(Res.string.photo_file)) {
@@ -170,7 +165,7 @@ private fun FileSection(photo: Photo, originalSizeBytes: Long?) {
     }
 }
 
-/** The sides of the photo and what follows from them; nothing if the backend left the size out. */
+/** Nothing if the backend left the size out. */
 @Composable
 private fun SizeRows(width: Int, height: Int) {
     val ratio = ratioName(width, height)
@@ -199,7 +194,6 @@ private fun SizeRows(width: Int, height: Int) {
     }
 }
 
-/** The camera and its settings, one under another like a table; nothing if the author did not share them. */
 @Composable
 private fun CameraSection(exif: PhotoExif?) {
     val camera = exif?.cameraName()
@@ -221,7 +215,6 @@ private fun CameraSection(exif: PhotoExif?) {
     }
 }
 
-/** The settings of the shot that are known, each as its name and its value. */
 @Composable
 private fun cameraSettings(exif: PhotoExif?): List<Pair<String, String>> = listOfNotNull(
     exif?.aperture?.let {
@@ -236,7 +229,6 @@ private fun cameraSettings(exif: PhotoExif?): List<Pair<String, String>> = listO
     }
 )
 
-/** The tags of the photo; a press searches for one. */
 @Composable
 private fun TagsSection(tags: List<String>, onClick: (String) -> Unit) {
     val appPadding = AppTheme.padding

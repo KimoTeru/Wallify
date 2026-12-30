@@ -8,24 +8,21 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 
-/** Which sides of synced elements are made equal. */
 enum class SyncMode {
     WIDTH,
     HEIGHT,
     BOTH
 }
 
-/** Which of the two synced elements. */
 enum class SyncedSizeSlotType2 {
     FIRST,
     SECOND
 }
 
-/** The measured size of an element, `null` until it is measured. */
+/** `null` until the element is measured. */
 @Immutable
 data class MeasuredSize(val value: DpSize? = null)
 
-/** Two elements that take the size of the larger one. */
 @Immutable
 data class SyncedSizeGroup2(
     val first: MeasuredSize = MeasuredSize(),
@@ -33,26 +30,22 @@ data class SyncedSizeGroup2(
     val synced: DpSize? = null,
     val mode: SyncMode = SyncMode.BOTH
 ) {
-    /** The group after the first element is measured. */
     fun updateFirst(size: DpSize): SyncedSizeGroup2 {
         val next = copy(first = first.copy(value = size))
         return next.copy(synced = maxSyncedSizeOf(next.first, next.second))
     }
 
-    /** The group after the second element is measured. */
     fun updateSecond(size: DpSize): SyncedSizeGroup2 {
         val next = copy(second = second.copy(value = size))
         return next.copy(synced = maxSyncedSizeOf(next.first, next.second))
     }
 
-    /** The group after the element of [slot] is measured. */
     fun update(slot: SyncedSizeSlotType2, size: DpSize): SyncedSizeGroup2 = when (slot) {
         SyncedSizeSlotType2.FIRST -> updateFirst(size)
         SyncedSizeSlotType2.SECOND -> updateSecond(size)
     }
 }
 
-/** The largest width and height among the measured sizes. */
 fun maxSyncedSizeOf(vararg measured: MeasuredSize): DpSize? {
     val filtered = measured.mapNotNull { it.value }
 
@@ -63,7 +56,6 @@ fun maxSyncedSizeOf(vararg measured: MeasuredSize): DpSize? {
     }
 }
 
-/** Reports the own size of the element while it is not known yet. */
 fun Modifier.trackMeasuredSize(
     measured: MeasuredSize,
     density: Density,
@@ -74,7 +66,6 @@ fun Modifier.trackMeasuredSize(
     }
 }
 
-/** Gives the element the [synced] size on the sides of [mode]. */
 fun Modifier.applySyncedSize(
     synced: DpSize?,
     mode: SyncMode = SyncMode.BOTH
@@ -90,7 +81,6 @@ fun Modifier.applySyncedSize(
     }
 }
 
-/** Measures the element and then gives it the size synced with the others. */
 fun Modifier.syncedSize(
     measured: MeasuredSize,
     synced: DpSize?,
@@ -105,7 +95,6 @@ fun Modifier.syncedSize(
     )
     .applySyncedSize(synced, applyMode)
 
-/** [syncedSize] for one of the two elements of a [group]. */
 fun Modifier.syncedSize2(
     group: SyncedSizeGroup2,
     slot: SyncedSizeSlotType2,

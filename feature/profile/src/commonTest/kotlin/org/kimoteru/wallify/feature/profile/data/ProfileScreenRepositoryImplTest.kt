@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 
-/** What the profile screen takes out of the shared repositories. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileScreenRepositoryImplTest {
 

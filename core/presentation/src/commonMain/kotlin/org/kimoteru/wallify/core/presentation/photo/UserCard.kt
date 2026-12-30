@@ -18,17 +18,14 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.profile_collection_photos
 
-/** A user in a list, ready to draw. */
 @Immutable
 data class UserCardUi(
     val username: String,
     val avatar: AvatarUi,
-    /** The line under the name: `@jane • Oslo`. */
     val subtitle: String,
     val totalPhotos: Int
 )
 
-/** The card of the user for a list. */
 fun User.toCardUi(): UserCardUi = UserCardUi(
     username = username,
     avatar = toAvatarUi(imageUrl = profileImage?.medium),
@@ -36,7 +33,6 @@ fun User.toCardUi(): UserCardUi = UserCardUi(
     totalPhotos = totalPhotos
 )
 
-/** Row of a user in search results: the avatar, the name with the line under it and the number of photos. */
 @Composable
 fun UserCard(
     modifier: Modifier = Modifier,
@@ -68,7 +64,6 @@ fun UserCard(
     }
 }
 
-/** The name of the user with the line under it and the number of photos, each on one line. */
 @Composable
 private fun UserCardText(
     modifier: Modifier = Modifier,

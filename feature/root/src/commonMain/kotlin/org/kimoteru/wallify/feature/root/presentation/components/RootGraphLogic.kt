@@ -39,23 +39,7 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEve
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiState
 import org.koin.core.annotation.Factory
 
-/**
- * Root-level logic shared by every screen:
- * - hosts the snackbar: no internet while the device is offline, and a failed load of the signed-in user while it
- *   is online,
- * - tracks internet availability while the app is in the foreground,
- * - passes the color scheme, the screen layout and the photo layout chosen in the settings to the apps and
- *   screens,
- * - tells the desktop app what the system gives its window ([SystemFeatures]),
- * - guards the app: after the splash the user without a session sees the sign-in screen, the signed-in user sees
- *   the main screens, and the screen follows every later change of the session (sign-in, sign-out, expired token),
- * - tells how every download and every change of the wallpaper has ended, whatever screen is open,
- * - tells the user when the signed-in user's data could not be loaded, with a repeat. Offline needs no extra notice:
- *   the snackbar is already up, and the data is loaded again when the connection returns.
- *
- * An expired session needs nothing here: the data layer ends it on a rejected token, and the screen follows
- * `isSignedIn`.
- */
+/** An expired session needs nothing here: the data layer ends it on a rejected token, and `isSignedIn` follows. */
 @Factory
 class RootGraphLogic(
     private val repository: RootGraphScreenRepository,
@@ -63,13 +47,10 @@ class RootGraphLogic(
     private val systemFeatures: SystemFeatures
 ) : BaseNavigationLogicCore<UiState, UiEvent, RootGraphNavigationEvent, Nothing>() {
 
-    /** Set once: until then the splash is on screen and the session opens nothing. */
     private val isSplashFinished = MutableStateFlow(false)
 
-    /** The snackbar that the root screen draws over every screen. */
     private val notifierManagerLogic = getNotifierManagerLogic(coroutineScope)
 
-    /** The snackbar on screen is the no-internet one, so coming back online may dismiss it. */
     private var isVisibleOfflineNotice = false
 
     override val uiState: StateFlow<UiState> = combineState(
@@ -121,15 +102,11 @@ class RootGraphLogic(
         }
     }
 
-    /** The splash is over (or the app was restored past it): from now on the session decides the screen. */
     fun onSplashFinished() {
         isSplashFinished.value = true
     }
 
-    /**
-     * The state until the settings are read: what the system gives is known at once, the frame of a window cannot be
-     * changed after it is shown.
-     */
+    /** What the system gives is known before the settings are read: a window frame cannot change after it is shown. */
     private fun getInitialState() = UiState(
         hasSystemFrame = systemFeatures.hasSystemFrame,
         hasCommandKey = systemFeatures.hasCommandKey,
@@ -138,7 +115,6 @@ class RootGraphLogic(
         motion = UserSettings.Default.toAppMotion(systemFeatures.deviceTier)
     )
 
-    /** The state by the saved [settings]; a line per field of the state. */
     private fun toUiState(
         notifierManagerState: NotifierManagerContract.UiState,
         settings: UserSettings
@@ -160,17 +136,15 @@ class RootGraphLogic(
         )
     }
 
-    /** Shows the snackbar a screen asked for. Offline has its own one, so a failed action adds no second one. */
+    /** Offline has its own snackbar, so a failed action adds no second one. */
     private fun showRequestedSnackbar(model: NotifierModel) {
         if (repository.isOnline.value) notifierManagerLogic.show(model)
     }
 
-    /** Holds the no-internet snackbar while the device is offline. */
     private suspend fun updateOfflineNotice(isOnline: Boolean) {
         if (isOnline) hideOfflineNotice() else showOfflineNotice()
     }
 
-    /** Dismisses the no-internet snackbar, and no other one. */
     private fun hideOfflineNotice() {
         if (isVisibleOfflineNotice) {
             isVisibleOfflineNotice = false
@@ -178,7 +152,6 @@ class RootGraphLogic(
         }
     }
 
-    /** The no-internet snackbar stays until the connection returns. */
     private suspend fun showOfflineNotice() {
         isVisibleOfflineNotice = true
         notifierManagerLogic.show(
@@ -197,7 +170,6 @@ class RootGraphLogic(
         }
     }
 
-    /** The snackbar of a saved photo leads to its file. */
     private suspend fun showSavedDownload(result: DownloadResult.Saved) {
         notifierManager.showWithAction(
             message = getString(Res.string.downloads_saved),
@@ -208,7 +180,7 @@ class RootGraphLogic(
         }
     }
 
-    /** Offers a repeat. The data layer ends the session on 401 itself, and the root shows the sign-in. */
+    /** The data layer ends the session on 401 itself, and the root shows the sign-in. */
     private suspend fun showFailedDownload(result: DownloadResult.Failed) {
         if (!result.error.isUnauthorized) {
             showErrorWithRetry(result.error) { repository.retryDownload(result.download.id) }
@@ -227,14 +199,13 @@ class RootGraphLogic(
         }
     }
 
-    /** Offers to set the wallpaper again the same way; a rejected session is handled by the data layer. */
+    /** A rejected session is handled by the data layer. */
     private suspend fun showFailedWallpaper(result: WallpaperResult.Failed) {
         if (!result.error.isUnauthorized) {
             showErrorWithRetry(result.error) { repository.setWallpaper(result.photo, result.placement) }
         }
     }
 
-    /** Shows the saved file of the download [id], or tells that it is gone. */
     private fun showDownloadedFile(id: String) {
         coroutineScope.launch {
             repository.showDownload(id)
@@ -254,18 +225,13 @@ class RootGraphLogic(
     }
 }
 
-/** Where the root graph goes when its logic says so. */
 sealed interface RootGraphNavigationEvent : BaseNavigationEvent {
 
-    /** The screens of the signed-in user. */
     data object Main : RootGraphNavigationEvent
 
-    /** The sign-in. */
     data object Auth : RootGraphNavigationEvent
 
-    /** The tabs with [tab] chosen, from any screen over them. */
     data class OpenTab(val tab: Tab) : RootGraphNavigationEvent
 
-    /** The list of the downloads. */
     data object OpenDownloads : RootGraphNavigationEvent
 }

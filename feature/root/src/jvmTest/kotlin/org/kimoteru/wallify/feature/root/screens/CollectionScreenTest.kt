@@ -15,7 +15,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContra
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
 
-/** One collection of the signed-in user: its photos, change and removal. */
 @OptIn(ExperimentalTestApi::class)
 class CollectionScreenTest {
 

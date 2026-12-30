@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
 
-/** Back, the title and, for the user's own collection, its change and removal. */
 @Composable
 internal fun CollectionBar(
     uiState: UiState,
@@ -59,7 +58,6 @@ internal fun CollectionBar(
     }
 }
 
-/** The name of the collection on a glass pill. */
 @Composable
 private fun CollectionTitle(title: String) {
     val appSize = AppTheme.size
@@ -84,7 +82,6 @@ private fun CollectionTitle(title: String) {
     }
 }
 
-/** The change and the removal of the user's own collection. */
 @Composable
 private fun OwnerActions(obtainEvent: (UiEvent) -> Unit) {
     GlassIconButton(

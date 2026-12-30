@@ -52,11 +52,9 @@ class JvmPhotoFileStore(
         }
     }
 
-    /** The folder of the app inside the downloads of the user. */
     private fun folder() = File(System.getProperty("user.home"), FOLDER)
 
     private companion object {
-        /** Where the photos of the app lie, relative to the home of the user. */
         val FOLDER = "Downloads${File.separator}Wallify"
     }
 }
@@ -82,7 +80,6 @@ internal fun File.writeWhole(write: (part: File) -> Unit) {
     }
 }
 
-/** Renames in one step; where the file system cannot do that, moves the usual way. */
 private fun File.moveTo(target: File) {
     try {
         Files.move(toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)

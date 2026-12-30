@@ -55,7 +55,6 @@ internal fun Modifier.pulledDown(onDismiss: () -> Unit): Modifier {
         .graphicsLayer { translationY = pull.offset }
 }
 
-/** Where the pulled sheet is, moved by its own drags and by what a scrolling content has left of its ones. */
 @Stable
 private class SheetPull(
     private val threshold: Float,
@@ -63,7 +62,7 @@ private class SheetPull(
     private val onDismiss: () -> Unit
 ) : NestedScrollConnection {
 
-    /** How far the sheet is below its place, in pixels; read while the layer is drawn. */
+    /** Below its place, in pixels. */
     var offset by mutableFloatStateOf(0f)
         private set
 
@@ -76,7 +75,6 @@ private class SheetPull(
         return offset - old
     }
 
-    /** The finger has left the sheet at [velocity]: it closes or goes back to its place. */
     suspend fun release(velocity: Float) {
         if (offset + velocity * FLING_SECONDS > threshold) {
             onDismiss()

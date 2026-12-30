@@ -15,17 +15,13 @@ import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.user.User
 
-/** The table that holds the elements of a paged list: how the [pager] reads them ([E]) and writes them ([T]). */
 internal class ListRows<E : Any, T : Any>(
-    /** The saved rows of the list with this key, in its order. */
     val pagingSource: (listKey: String) -> PagingSource<Int, E>,
     val toDomain: (E) -> T,
-    /** The id an element has in the order of a list. */
     val itemId: (T) -> String,
     val save: suspend (items: List<T>) -> Unit
 )
 
-/** Lists of photos: what a list brings is a summary, the details saved earlier stay. */
 internal fun BackendCache.photoRows(dao: PhotoDao): ListRows<PhotoEntity, Photo> = ListRows(
     pagingSource = dao::pagingSource,
     toDomain = { entity -> entity.toDomain() },
@@ -33,7 +29,6 @@ internal fun BackendCache.photoRows(dao: PhotoDao): ListRows<PhotoEntity, Photo>
     save = store::savePhotoSummaries
 )
 
-/** Lists of collections. */
 internal fun BackendCache.collectionRows(dao: CollectionDao): ListRows<CollectionEntity, PhotoCollection> = ListRows(
     pagingSource = dao::pagingSource,
     toDomain = { entity -> entity.toDomain() },
@@ -41,7 +36,6 @@ internal fun BackendCache.collectionRows(dao: CollectionDao): ListRows<Collectio
     save = store::saveCollections
 )
 
-/** Lists of topics. */
 internal fun BackendCache.topicRows(dao: TopicDao): ListRows<TopicEntity, Topic> = ListRows(
     pagingSource = dao::pagingSource,
     toDomain = { entity -> entity.toDomain() },
@@ -49,7 +43,6 @@ internal fun BackendCache.topicRows(dao: TopicDao): ListRows<TopicEntity, Topic>
     save = store::saveTopics
 )
 
-/** Lists of users: summaries, like [photoRows]. */
 internal fun BackendCache.userRows(dao: UserDao): ListRows<UserEntity, User> = ListRows(
     pagingSource = dao::pagingSource,
     toDomain = { entity -> entity.toDomain() },

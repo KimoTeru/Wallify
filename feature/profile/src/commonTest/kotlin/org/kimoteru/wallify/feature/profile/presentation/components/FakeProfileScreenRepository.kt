@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.feature.profile.domain.ProfileScreenRepository
 
-/** The data of the profile screen over the users in memory; the test reads what [users] was asked. */
 class FakeProfileScreenRepository(
     private val users: FakeUserRepository
 ) : ProfileScreenRepository {

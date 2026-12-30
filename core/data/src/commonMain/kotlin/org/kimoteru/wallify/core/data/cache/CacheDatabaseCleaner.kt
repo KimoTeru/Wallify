@@ -15,8 +15,6 @@ import org.koin.core.annotation.Singleton
  * a new table must be added to [clearAll], otherwise a signed-out user's data would survive in it.
  *
  * The order drops the lists first, so a screen that is still reading never meets entries without their items.
- *
- * It also keeps the database from growing for ever: [pruneStale] drops what was not loaded for [CacheTtl.Retention].
  */
 @Singleton
 class CacheDatabaseCleaner(
@@ -29,11 +27,7 @@ class CacheDatabaseCleaner(
     private val time: TimeProvider
 ) {
 
-    /**
-     * Removes the lists and items not loaded for [CacheTtl.Retention] (old searches, profiles seen once), then the
-     * photos, users, collections, topics and statistics that no remaining list or item refers to. Run it while no
-     * screen reads the database (at the start of the app). The signed-in user and the counters stay.
-     */
+    /** Run it while no screen reads the database (at the start of the app). The signed-in user and counters stay. */
     suspend fun pruneStale() {
         val threshold = time.nowEpochMillis() - CacheTtl.Retention.inWholeMilliseconds
         listDao.deleteEntriesOfStatesBefore(threshold)

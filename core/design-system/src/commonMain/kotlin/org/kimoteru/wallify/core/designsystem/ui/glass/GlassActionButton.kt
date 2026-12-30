@@ -21,11 +21,6 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
  */
 val LocalDockSqueeze = staticCompositionLocalOf { { 0f } }
 
-/**
- * The main action of a list (a new collection, another set), which floats at its lower corner over the dock: the
- * `action` of [FloatingBarScreen]. It stays there while the list is scrolled and gets smaller together with the dock.
- * With [isBusy] the action is running: the icon moves, and the button cannot be pressed.
- */
 @Composable
 fun GlassActionButton(
     modifier: Modifier = Modifier,

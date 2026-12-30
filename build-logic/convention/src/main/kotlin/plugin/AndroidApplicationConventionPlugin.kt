@@ -17,7 +17,6 @@ import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 import org.kimoteru.wallify.buildlogic.extension.releaseDirectory
 import org.kimoteru.wallify.buildlogic.graph.applyAppGraph
 
-/** Makes a module the Android application: its identity, checks, build types and the copy of the release build. */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("androidApplication"))
@@ -38,7 +37,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         addApplicationDependencies()
     }
 
-    /** Who the application is, which Android it runs on and what goes into its package. */
     private fun ApplicationExtension.configureIdentity() {
         namespace = ProjectConfig.APPLICATION_ID
         compileSdk {
@@ -61,7 +59,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
-    /** What Android Lint checks and fails on. */
     private fun ApplicationExtension.configureLint() {
         lint {
             // The modules are checked through the application: their Android code gets into it.
@@ -74,7 +71,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The release build: shrunk and optimized. */
     private fun ApplicationExtension.configureReleaseBuild() {
         buildTypes.getByName("release") {
             isMinifyEnabled = true
@@ -84,9 +80,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The builds of the `:benchmark` module: one to measure and one to write the baseline profile from. */
     private fun ApplicationExtension.configureMeasuredBuilds() {
-        // The release build for the `:benchmark` module. It stands on a phone beside the app of the user.
         buildTypes.create(ProjectConfig.BENCHMARK_BUILD_TYPE) {
             initWith(buildTypes.getByName("release"))
             applicationIdSuffix = ProjectConfig.BENCHMARK_ID_SUFFIX
@@ -101,7 +95,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** Which sources the measured builds take. */
     private fun ApplicationExtension.configureProfileSources() {
         // The accepted profile lies in `release`, not in `main`: the build a new one is written from must not know
         // it, or everything in it would be taken for code that has run.
@@ -115,7 +108,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`. */
+    /** `buildRelease` (root) collects the release builds into `build/release/`. */
     private fun Project.registerReleaseApkCopy() {
         extensions.configure<ApplicationAndroidComponentsExtension> {
             onVariants(selector().withBuildType("release")) { variant ->
@@ -131,7 +124,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The libraries only the application itself needs. */
     private fun Project.addApplicationDependencies() {
         dependencies {
             implementation(library("androidx-activity-compose"))

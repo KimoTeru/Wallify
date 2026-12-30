@@ -13,12 +13,10 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-/** A new logic of a bottom sheet for the screen that has one. */
 fun KoinComponent.getDefaultBottomSheetLogic(): DefaultBottomSheetLogic {
     return get { parametersOf() }
 }
 
-/** Keeps whether the sheet is up and follows the finger that drags it. */
 @Factory
 class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
 
@@ -36,14 +34,12 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
         }
     }
 
-    /** Raises the sheet with its button enabled. */
     fun open() {
         uiState.update {
             it.copy(isVisible = true, offsetY = Dp.Hairline, isEnabledPrimaryButton = true)
         }
     }
 
-    /** Hides the sheet. */
     fun close() {
         uiState.update {
             it.copy(
@@ -53,21 +49,18 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
         }
     }
 
-    /** Lets the screen disable the button, for example while the form is not valid. */
     fun updatePrimaryButtonEnabled(enabled: Boolean) {
         uiState.update {
             it.copy(isEnabledPrimaryButton = enabled)
         }
     }
 
-    /** Moves the sheet with the finger, never above its place. */
     private fun dragBy(delta: Dp) {
         uiState.update {
             it.copy(offsetY = (it.offsetY + delta).coerceAtLeast(Dp.Hairline))
         }
     }
 
-    /** A sheet let go far enough down goes away, otherwise it comes back up. */
     private fun snapToEdge() {
         uiState.update {
             val target = if (it.offsetY > it.sheetHeight.quarter) it.sheetHeight else Dp.Hairline
@@ -75,14 +68,12 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
         }
     }
 
-    /** Keeps the measured height, from which the drag is judged. */
     private fun updateSheetHeight(height: Dp) {
         uiState.update {
             it.copy(sheetHeight = height)
         }
     }
 
-    /** Turns the animation of the offset off while the finger drags the sheet. */
     private fun updateIsRefreshAnimatedOffset(isRefreshing: Boolean) {
         uiState.update {
             it.copy(isRefreshAnimatedOffset = isRefreshing)

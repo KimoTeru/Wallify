@@ -9,11 +9,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** The directory of downloaded files on Android: where it is and that it comes back. */
 @RunWith(RobolectricTestRunner::class)
 class CacheDirectoryProviderTest {
 
-    /** The app of the test, its cache directory is the parent of the checked one. */
     private val context: Application = RuntimeEnvironment.getApplication()
 
     @Test

@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.topic.TopicsOrder
 import org.koin.core.annotation.Singleton
 
-/** [TopicRepository] over the cache: the topics and their photos are read from the database. */
 @Singleton
 class TopicRepositoryImpl(
     private val topicRemoteDataSource: TopicRemoteDataSource,

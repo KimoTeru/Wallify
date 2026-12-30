@@ -34,10 +34,7 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
 
-/**
- * One collection: its photos, similar collections and, for a collection of the signed-in user, its change and
- * removal. The similar ones cost a request, so they are loaded only when their tab is opened.
- */
+/** The similar collections cost a request, so they are loaded only when their tab is opened. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class CollectionLogic(
@@ -48,19 +45,15 @@ class CollectionLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    /** The lists with a pressed "Try again", until they repeat themselves. */
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
     /** Every change follows the collection in the database again, and the backend is asked again (a retry). */
     private val reloadKey = MutableStateFlow(0)
 
-    /** The same for the similar collections. */
     private val relatedReloadKey = MutableStateFlow(0)
 
-    /** The quality the cards of the screen are built with. */
     private val listImageQuality: Flow<ImageQuality> = uiState.mapDistinctBy { state -> state.listImageQuality }
 
-    /** The cards of the photos of the collection in the chosen orientation. */
     val photos: Flow<PagingData<PhotoCardUi>> = uiState
         .mapDistinctBy { state -> state.orientation }
         .flatMapLatest { orientation -> repository.getPhotosFlow(id = collectionId, orientation = orientation) }
@@ -116,30 +109,26 @@ class CollectionLogic(
             is UiEvent.SaveEdit -> saveEdit()
             is UiEvent.ShowDelete -> updateIsVisibleDelete(true)
             is UiEvent.HideDelete -> updateIsVisibleDelete(false)
-            is UiEvent.Delete -> delete()
+            is UiEvent.Delete -> deleteCollection()
             is UiEvent.ListRefreshError ->
                 showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
             is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
         }
     }
 
-    /** Opens the profile of the author, when the collection has one. */
     private fun openAuthor() {
         val username = uiState.value.collection?.user?.username
         if (username != null) navigate(CollectionNavigationEvent.OpenProfile(username))
     }
 
-    /** Opens the form filled with what the collection has now. */
     private fun showEdit() {
         updateForm(uiState.value.collection?.let(CollectionForm::of))
     }
 
-    /** The chosen orientation chip, tapped again, shows the photos of every orientation. */
     private fun toggleOrientation(orientation: PhotoOrientation) {
         uiState.update { it.copy(orientation = orientation.toggled(it.orientation)) }
     }
 
-    /** Sends the change of an open and valid form, unless one is already on its way. */
     private fun saveEdit() {
         val form = uiState.value.form ?: return
         val canSave = !uiState.value.isSaving && form.isValid
@@ -147,7 +136,6 @@ class CollectionLogic(
         if (canSave) sendEdit(form)
     }
 
-    /** Sends [form] to the backend and closes it on success. */
     private fun sendEdit(form: CollectionForm) {
         coroutineScope.launch {
             updateIsSaving(true)
@@ -170,15 +158,14 @@ class CollectionLogic(
         }
     }
 
-    /** Asks to remove the collection, unless it is already being removed. */
-    private fun delete() {
+    private fun deleteCollection() {
         updateIsVisibleDelete(false)
         val isIdle = !uiState.value.isDeleting
 
         if (isIdle) sendDelete()
     }
 
-    /** Removes the collection and closes exactly its screen: another one may lie over it by the time of the answer. */
+    /** Closes exactly its screen: another one may lie over it by the time of the answer. */
     private fun sendDelete() {
         coroutineScope.launch {
             updateIsDeleting(true)
@@ -186,14 +173,13 @@ class CollectionLogic(
             handleResponse<Unit, CollectionApiError>(
                 request = { repository.deleteCollection(collectionId) },
                 onSuccess = { navigate(CollectionNavigationEvent.Close) },
-                onRetry = { delete() }
+                onRetry = { deleteCollection() }
             )
 
             updateIsDeleting(false)
         }
     }
 
-    /** Puts the answer about the collection into the state. */
     private fun showResource(resource: Resource<PhotoCollection>) {
         when (resource) {
             is Resource.Loading -> showLoading()
@@ -202,7 +188,6 @@ class CollectionLogic(
         }
     }
 
-    /** Puts the answer about the similar collections into the state. */
     private fun showRelatedResource(resource: Resource<List<PhotoCollection>>, quality: ImageQuality) {
         when (resource) {
             is Resource.Loading -> showRelatedLoading()
@@ -211,17 +196,14 @@ class CollectionLogic(
         }
     }
 
-    /** Nothing is saved yet: the header waits for the backend, a failure of the last try is over. */
     private fun showLoading() {
         uiState.update { it.copy(isLoading = true, error = null) }
     }
 
-    /** Nothing is saved and the backend failed: the failure takes the screen. */
     private fun showLoadError(error: ResponseError) {
         uiState.update { it.copy(isLoading = false, error = error) }
     }
 
-    /** Fills the header with the collection and the avatar of its author. */
     private fun showCollection(collection: PhotoCollection) {
         uiState.update {
             it.copy(
@@ -233,58 +215,47 @@ class CollectionLogic(
         }
     }
 
-    /** The tab of the similar collections waits for the backend. */
     private fun showRelatedLoading() {
         uiState.update { it.copy(isRelatedLoading = true, relatedError = null) }
     }
 
-    /** Puts the cards of the similar collections on their tab. */
     private fun showRelated(related: List<PhotoCollection>, quality: ImageQuality) {
         val cards = related.map { collection -> collection.toCardUi(quality) }
         uiState.update { it.copy(related = cards, isRelatedLoading = false, relatedError = null) }
     }
 
-    /** The similar collections could not be loaded: their tab shows the failure. */
     private fun showRelatedError(error: ResponseError) {
         uiState.update { it.copy(isRelatedLoading = false, relatedError = error) }
     }
 
-    /** Remembers who is signed in, which decides whether the collection is their own. */
     private fun updateCurrentUserId(userId: String?) {
         uiState.update { it.copy(currentUserId = userId) }
     }
 
-    /** Shows the photos or the similar collections. */
     private fun updateSelectedTab(tab: Tab) {
         uiState.update { it.copy(selectedTab = tab) }
     }
 
-    /** Opens, changes or closes (`null`) the form of the collection. */
     private fun updateForm(form: CollectionForm?) {
         uiState.update { it.copy(form = form) }
     }
 
-    /** Blocks the form while the change is on its way. */
     private fun updateIsSaving(isSaving: Boolean) {
         uiState.update { it.copy(isSaving = isSaving) }
     }
 
-    /** Opens or closes the question about the removal. */
     private fun updateIsVisibleDelete(isVisible: Boolean) {
         uiState.update { it.copy(isVisibleDelete = isVisible) }
     }
 
-    /** Keeps a second removal from being sent while the first is on its way. */
     private fun updateIsDeleting(isDeleting: Boolean) {
         uiState.update { it.copy(isDeleting = isDeleting) }
     }
 
-    /** Follows the picture quality chosen in the settings. */
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** Puts the lists that have to repeat themselves into the state. */
     private fun updateListRetries(retries: Set<Long>) {
         uiState.update { it.copy(listRetries = retries) }
     }

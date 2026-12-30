@@ -14,16 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** The scale an entering element starts from. */
 private const val START_SCALE = 0.96f
 
-/** The delay between two blocks of a screen that enter one after another. */
-private const val STEP_MILLIS = 60
+private const val BLOCK_DELAY_MILLIS = 60
 
-/**
- * The element rises into its place and fades in after [delayMillis]; `null` shows it at once. Without [isRising] it
- * only fades in. Only its layer changes: a cascade of cards composes and measures nothing on a frame.
- */
+/** `null` [delayMillis] shows at once. Only the layer changes: a cascade of cards composes and measures nothing. */
 @Composable
 internal fun Modifier.entering(delayMillis: Int?, isRising: Boolean = true): Modifier {
     val appMotion = AppTheme.motion
@@ -60,14 +55,11 @@ internal fun Modifier.entering(delayMillis: Int?, isRising: Boolean = true): Mod
     }
 }
 
-/**
- * [entering] for the blocks of a screen that is no list: the [order]-th one comes after those before it. It happens
- * once, when the screen opens, not after a rotation or on the way back to it.
- */
+/** Happens once, when the screen opens, not after a rotation or on the way back to it. */
 @Composable
 fun Modifier.enteringBlock(order: Int = 0): Modifier {
     var wasShown by rememberSaveable { mutableStateOf(false) }
-    val delayMillis = remember { if (wasShown) null else order * STEP_MILLIS }
+    val delayMillis = remember { if (wasShown) null else order * BLOCK_DELAY_MILLIS }
 
     LaunchedEffect(Unit) { wasShown = true }
 

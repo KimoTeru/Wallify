@@ -10,7 +10,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 
 /**
- * Topic. Owners, contributors, cover and preview photos come with the list and detail endpoints.
+ * Owners, contributors, cover and preview photos come with the list and detail endpoints.
  * `currentUserContributions` and `totalCurrentUserSubmissions` have no documented shape, so they stay raw JSON.
  */
 @Serializable
@@ -76,7 +76,6 @@ data class TopicResponse(
     val previewPhotos: List<PhotoResponse> = emptyList()
 )
 
-/** Addresses of a topic as the backend sends them. */
 @Serializable
 data class TopicLinksResponse(
     @SerialName("self")
@@ -89,7 +88,6 @@ data class TopicLinksResponse(
     val photos: String? = null
 )
 
-/** The topic of the app, with the mark of a topic of drawings. */
 fun TopicResponse.toDomain(): Topic = Topic(
     id = id,
     slug = slug,

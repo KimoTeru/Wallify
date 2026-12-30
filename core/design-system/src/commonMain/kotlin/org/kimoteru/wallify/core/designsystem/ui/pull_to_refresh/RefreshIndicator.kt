@@ -41,36 +41,22 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_refreshing
 
-/** Key and content type of the indicator item of a grid. */
 private const val REFRESH_INDICATOR_KEY = "refresh_indicator"
 
-/** The pause that ends a pull when the animations are off and give no duration to take. */
+/** For when the animations are off and give no duration to take. */
 private const val FALLBACK_IDLE_MILLIS = 200
 
-/**
- * The shutter of a lens at the top of a list that shows a refresh: an item of the grid whose height grows with the
- * pull, stays while the list refreshes (whoever started it: the user or the age of the list) and shrinks to nothing
- * when it is done. Made by [rememberRefreshIndicator], drawn by `PhotoGridLayout`.
- */
 @Stable
 class RefreshIndicator internal constructor(
-    /** Takes the pull from the scroll of the list. */
     internal val modifier: Modifier,
-    /** How much of its area the indicator takes: 0…1, and a little more while the list is pulled past the threshold. */
+    /** 0…1 of its area, and a little more while the list is pulled past the threshold. */
     internal val fraction: State<Float>,
-    /** The list is pulled far enough: letting go now asks for a refresh. */
+    /** Letting go now asks for a refresh. */
     internal val isArmed: State<Boolean>,
-    /** Whether the list is refreshing now. */
     internal val isRefreshing: State<Boolean>
 )
 
-/**
- * Pull to refresh as an item of a list. A downward scroll the list cannot take at its top edge pulls the indicator
- * ([PullTracker]); letting go past the threshold asks for a refresh, a shorter pull collapses back. A touch gesture
- * lets go at its fling; a desktop wheel or trackpad has no such end, so the pull is let go when no scroll arrives for
- * a moment ([isPullReleasedOnIdle]). [isRefreshing] is the state of the list, so a refresh by age of the list shows
- * the same indicator. The keys of the desktop window come through [LocalRefreshRequests].
- */
+/** [isRefreshing] is the state of the list, so a refresh by age of the list shows the same indicator. */
 @Composable
 fun rememberRefreshIndicator(
     isRefreshing: Boolean,
@@ -104,18 +90,14 @@ fun rememberRefreshIndicator(
     return indicator
 }
 
-/** What the pull writes to and asks, one object for the life of the indicator; its states are read when used. */
+/** One object for the life of the indicator: its states are read when used. */
 @Stable
 private class PullSource(
-    /** How far the list is pulled, written by the pull. */
     val pullFraction: MutableFloatState,
-    /** Whether the list is refreshing now. */
     val isRefreshing: State<Boolean>,
-    /** Asks the list for a refresh. */
     val onRefresh: State<() -> Unit>
 )
 
-/** The connection that pulls the indicator by the scroll of the list, made anew with the size or the speed. */
 @Composable
 private fun rememberPullConnection(source: PullSource): PullConnection {
     val appSize = AppTheme.size
@@ -144,7 +126,6 @@ private fun rememberPullConnection(source: PullSource): PullConnection {
     }
 }
 
-/** Vibrates when the pull crosses the threshold. */
 @Composable
 private fun ArmedHapticEffect(indicator: RefreshIndicator) {
     val haptics = LocalHaptics.current
@@ -156,7 +137,6 @@ private fun ArmedHapticEffect(indicator: RefreshIndicator) {
     }
 }
 
-/** Refreshes the list by the keys of the desktop window, unless it is refreshing already. */
 @Composable
 private fun RefreshRequestsEffect(source: PullSource) {
     val refreshRequests = LocalRefreshRequests.current
@@ -169,9 +149,8 @@ private fun RefreshRequestsEffect(source: PullSource) {
 }
 
 /**
- * The indicator as the first item of a grid: zero high while idle, so it never has to be inserted above the cards.
- * [topInset] is what lies over the top of the grid (a floating bar over a photo that starts at the edge): the pulled
- * list opens that much more, and the shutter comes out from under it.
+ * Zero high while idle, so it never has to be inserted above the cards. [topInset] is what lies over the top of the
+ * grid: the pulled list opens that much more, and the shutter comes out from under it.
  */
 internal fun LazyStaggeredGridScope.refreshIndicatorItem(indicator: RefreshIndicator, topInset: Dp) {
     item(
@@ -195,10 +174,6 @@ internal fun LazyStaggeredGridScope.refreshIndicatorItem(indicator: RefreshIndic
     }
 }
 
-/**
- * The shutter at the end of a list while its next page loads: the same one as at the top, it opens as it grows and
- * pushes the end of the list up instead of appearing at once.
- */
 @Composable
 fun AppendIndicator() {
     val appDuration = AppTheme.durationAnim
@@ -216,10 +191,6 @@ fun AppendIndicator() {
     )
 }
 
-/**
- * The shutter in an area as high as [fraction] of it. While the list is pulled the blades open and turn after the
- * finger, and "click" once when [isArmed]; while [isRunning] they turn and breathe by themselves.
- */
 @Composable
 private fun ShutterIndicator(
     modifier: Modifier = Modifier,

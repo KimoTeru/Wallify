@@ -46,9 +46,8 @@ private val BackdropSaver = listSaver<PhotoCardUi?, Any?>(
 )
 
 /**
- * Photos and collections of one profile in a single grid of equal cards, whatever layout the feed uses. The header
- * stays the same item when the tab changes, so the segmented control slides instead of being created again on the
- * selected tab.
+ * The header stays the same item when the tab changes, so the segmented control slides instead of being created again
+ * on the selected tab.
  */
 @Composable
 internal fun ProfileGrid(

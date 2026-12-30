@@ -31,7 +31,6 @@ import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-/** What a grid with a header shows after its cards. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class StatusItemsTest {
 
@@ -63,9 +62,7 @@ class StatusItemsTest {
         onNodeWithText("river").assertIsDisplayed()
     }
 
-    /** The first page comes, the second one fails once and comes when asked again. */
     private class NextPageFailingOnce : PagingSource<Int, String>() {
-        /** Whether the second page was already refused. */
         private var isRefused = false
 
         override fun getRefreshKey(state: PagingState<Int, String>): Int? = null

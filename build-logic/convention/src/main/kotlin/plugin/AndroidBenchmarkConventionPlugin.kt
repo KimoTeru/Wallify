@@ -11,10 +11,6 @@ import org.kimoteru.wallify.buildlogic.extension.androidNamespace
 import org.kimoteru.wallify.buildlogic.extension.implementation
 import org.kimoteru.wallify.buildlogic.extension.library
 
-/**
- * A module that drives the application on a phone from outside and measures it (Macrobenchmark). It installs the
- * `benchmark` build of the application: the release one, open to a profiler, under a name of its own.
- */
 class AndroidBenchmarkConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.test")
@@ -29,7 +25,6 @@ class AndroidBenchmarkConventionPlugin : Plugin<Project> {
         addBenchmarkDependencies()
     }
 
-    /** The name of the module and the Android it is built for. */
     private fun TestExtension.configureSdk(moduleNamespace: String) {
         namespace = moduleNamespace
         compileSdk {
@@ -48,7 +43,6 @@ class AndroidBenchmarkConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** Which application is driven and which builds of it are installed. */
     private fun TestExtension.configureTestedBuilds() {
         listOf(ProjectConfig.BENCHMARK_BUILD_TYPE, ProjectConfig.PROFILE_BUILD_TYPE).forEach { buildType ->
             buildTypes.create(buildType) {
@@ -61,7 +55,6 @@ class AndroidBenchmarkConventionPlugin : Plugin<Project> {
         experimentalProperties["android.experimental.self-instrumenting"] = true
     }
 
-    /** The libraries the measurements are written with. */
     private fun Project.addBenchmarkDependencies() {
         dependencies {
             implementation(library("androidx-benchmark-macro"))

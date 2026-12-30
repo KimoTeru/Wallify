@@ -10,8 +10,8 @@ import org.kimoteru.wallify.core.model.photo.PhotoUrls
 import org.kimoteru.wallify.core.model.user.User
 
 /**
- * Saved photo. [isDetailed] is `true` for a photo loaded by its own request, `false` for the summary that list
- * endpoints send (no [downloads], [exif], [tags], [location]); a summary never overwrites a detailed photo.
+ * [isDetailed] is `false` for the summary that list endpoints send (no [downloads], [exif], [tags], [location]); a
+ * summary never overwrites a detailed photo.
  */
 @Entity(tableName = "photo")
 data class PhotoEntity(
@@ -44,7 +44,6 @@ data class PhotoEntity(
     val isDetailed: Boolean
 )
 
-/** The row that saves this photo; [isDetailed] as in [PhotoEntity]. */
 fun Photo.toEntity(isDetailed: Boolean): PhotoEntity = PhotoEntity(
     id = id,
     width = width,
@@ -75,7 +74,6 @@ fun Photo.toEntity(isDetailed: Boolean): PhotoEntity = PhotoEntity(
     isDetailed = isDetailed
 )
 
-/** The saved photo as the layers above read it. */
 fun PhotoEntity.toDomain(): Photo = Photo(
     id = id,
     width = width,

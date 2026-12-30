@@ -21,10 +21,7 @@ import androidx.compose.ui.unit.IntOffset
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
 
-/**
- * A number whose digits roll like the ones of an odometer: up when it grows, down when it gets less. Only the digits
- * that have changed move; what is not a digit ("1.2k", "45%") stands still. [value] tells which way to roll.
- */
+/** [value] tells which way the digits roll. */
 @Composable
 fun RollingNumber(
     modifier: Modifier = Modifier,
@@ -61,5 +58,4 @@ fun RollingNumber(
     }
 }
 
-/** A character of the number and the number it is a part of, which tells the way it rolls. */
 private data class Digit(val char: Char, val value: Long)

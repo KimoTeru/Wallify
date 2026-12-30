@@ -6,7 +6,6 @@ import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
 import org.kimoteru.wallify.feature.downloads.domain.DownloadsScreenRepository
 
-/** The data of the screen over the shared fake list, which the test fills and reads. */
 class FakeDownloadsScreenRepository(private val shared: FakeDownloadRepository) : DownloadsScreenRepository {
 
     override val downloads: StateFlow<List<PhotoDownload>>

@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.presentation.photo.PhotoColorUi
 import org.kimoteru.wallify.core.presentation.photo.toDomain
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
-/** A strip of all the colors: they share a wide window, on a phone the strip scrolls. */
 @Composable
 internal fun ColorRow(
     colors: List<PhotoColorUi>,

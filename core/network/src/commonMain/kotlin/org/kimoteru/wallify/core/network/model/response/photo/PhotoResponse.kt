@@ -14,10 +14,7 @@ import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.model.response.user.toDomain
 import org.kimoteru.wallify.core.network.model.response.withReferral
 
-/**
- * Photo as the backend sends it. List endpoints return a summary, so the detail-only fields are `null` there.
- * [urls] are the hotlinked image URLs.
- */
+/** List endpoints return a summary, so the detail-only fields are `null` there. */
 @Serializable
 data class PhotoResponse(
     @SerialName("id")
@@ -81,7 +78,6 @@ data class PhotoResponse(
     val statistics: PhotoStatisticsResponse? = null
 )
 
-/** Hotlinked addresses of the photo in the sizes of the backend. */
 @Serializable
 data class PhotoUrlsResponse(
     @SerialName("raw")
@@ -100,7 +96,6 @@ data class PhotoUrlsResponse(
     val thumb: String? = null
 )
 
-/** Addresses of a photo: its page and the download endpoints. */
 @Serializable
 data class PhotoLinksResponse(
     @SerialName("self")
@@ -116,7 +111,6 @@ data class PhotoLinksResponse(
     val downloadLocation: String? = null
 )
 
-/** Camera and shooting settings as the backend sends them. */
 @Serializable
 data class ExifResponse(
     @SerialName("make")
@@ -141,7 +135,6 @@ data class ExifResponse(
     val iso: Int? = null
 )
 
-/** Where the photo was taken. */
 @Serializable
 data class PhotoLocationResponse(
     @SerialName("name")
@@ -157,7 +150,6 @@ data class PhotoLocationResponse(
     val position: PositionResponse? = null
 )
 
-/** Coordinates of the place. */
 @Serializable
 data class PositionResponse(
     @SerialName("latitude")
@@ -167,21 +159,18 @@ data class PositionResponse(
     val longitude: Double? = null
 )
 
-/** A tag of a photo, only its word is used. */
 @Serializable
 data class TagResponse(
     @SerialName("title")
     val title: String
 )
 
-/** Answer of the download tracking endpoint: the URL of the file to download. */
 @Serializable
 data class PhotoDownloadResponse(
     @SerialName("url")
     val url: String
 )
 
-/** The photo of the app; the description falls back to the one written for screen readers. */
 fun PhotoResponse.toDomain(): Photo = Photo(
     id = id,
     width = width ?: 0,
@@ -206,7 +195,6 @@ fun PhotoResponse.toDomain(): Photo = Photo(
     user = user?.toDomain()
 )
 
-/** Camera data of the app, empty texts count as missing. */
 fun ExifResponse.toDomain(): PhotoExif = PhotoExif(
     make = make?.nullIfBlank(),
     model = model?.nullIfBlank(),
@@ -224,6 +212,5 @@ private fun PositionResponse.toDomain(): PhotoCoordinates? = if (latitude != nul
     null
 }
 
-/** The place as one line: its name, else the city and the country. */
 private fun PhotoLocationResponse.toDisplayName(): String? =
     name?.nullIfBlank() ?: listOfNotNull(city, country).joinToString(String.CommaSpace).nullIfBlank()

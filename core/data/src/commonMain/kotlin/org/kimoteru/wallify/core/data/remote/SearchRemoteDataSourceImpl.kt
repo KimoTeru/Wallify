@@ -10,7 +10,6 @@ import org.kimoteru.wallify.core.network.api.SearchApi
 import org.kimoteru.wallify.core.network.model.response.search.toDomain
 import org.koin.core.annotation.Singleton
 
-/** [SearchRemoteDataSource] over `SearchApi`: maps the answers to the models of the app. */
 @Singleton
 class SearchRemoteDataSourceImpl(
     private val searchApi: SearchApi

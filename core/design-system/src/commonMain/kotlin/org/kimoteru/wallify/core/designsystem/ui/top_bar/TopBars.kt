@@ -19,7 +19,6 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.IconBack
 import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
 
-/** Top bar with an optional back button on the left and close button on the right. */
 @Composable
 fun DefaultTopBar(
     modifier: Modifier = Modifier,
@@ -59,7 +58,6 @@ fun DefaultTopBar(
     )
 }
 
-/** Title sits after the left actions and fills the space up to the right ones. */
 @Composable
 fun DefaultTopBar(
     modifier: Modifier = Modifier,

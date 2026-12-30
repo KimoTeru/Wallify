@@ -16,34 +16,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** How long the indicator waits for the list to report the refresh it has asked for. */
 private const val REFRESH_START_WAIT_MILLIS = 1_000L
 
-/**
- * Feeds [tracker] with the scroll the list does not take: pulls on a downward one at the top edge, retracts on an
- * upward one while pulled, and lets go at a fling (a touch) or after the idle time (a wheel, a trackpad).
- */
 internal class PullConnection(
-    /** How far the list is pulled. */
     private val tracker: PullTracker,
-    /** Runs the release and the way back. */
     private val scope: CoroutineScope,
-    /** What the indicator draws by: the share of the threshold. */
     private val pullFraction: MutableFloatState,
-    /** How long the way back takes. */
     private val settleMillis: Int,
-    /** Whether the list is refreshing now. */
     private val isRefreshing: () -> Boolean,
-    /** Asks the list to refresh. */
     private val onRefresh: () -> Unit,
-    /** The time the pauses between scrolls are counted by. */
     private val nowMillis: () -> Long
 ) : NestedScrollConnection {
 
-    /** The running way back of the indicator. */
     private var settleJob: Job? = null
 
-    /** Waits for the pause that lets a pull without an end of gesture go. */
     private var idleJob: Job? = null
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -66,7 +52,6 @@ internal class PullConnection(
         return if (isPulled) Velocity(0f, available.y) else Velocity.Zero
     }
 
-    /** Moves the indicator by what [take] takes of a scroll and gives that part back to the list as used. */
     private fun move(take: () -> Float): Offset {
         settleJob?.cancel()
         val taken = take()
@@ -76,7 +61,6 @@ internal class PullConnection(
         return Offset(0f, taken)
     }
 
-    /** Lets the pull go after a pause, where the gesture has no end of its own. */
     private fun scheduleIdleRelease() {
         idleJob?.cancel()
 
@@ -88,7 +72,6 @@ internal class PullConnection(
         }
     }
 
-    /** Ends the pull, unless the indicator is already on its way back. */
     private fun release() {
         idleJob?.cancel()
 
@@ -97,7 +80,6 @@ internal class PullConnection(
         if (!isSettling && tracker.distance > 0f) finishPull()
     }
 
-    /** Asks for a refresh if the pull was long enough and leads the indicator back. */
     private fun finishPull() {
         val isTriggered = tracker.release()
 
@@ -114,7 +96,6 @@ internal class PullConnection(
         }
     }
 
-    /** Moves the indicator smoothly to the [target] share of the threshold. */
     private suspend fun settle(target: Float) {
         animate(
             initialValue = tracker.fraction,

@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.card.DefaultRowCard
 
-/** A card with a spinner, shown while something is being done. */
 @Composable
 fun DefaultLoadingCard(modifier: Modifier = Modifier) {
     var isAnimating by remember { mutableStateOf(false) }

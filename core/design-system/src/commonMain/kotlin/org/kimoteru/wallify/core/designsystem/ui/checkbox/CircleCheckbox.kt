@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
-/** A round checkbox: a ring that gets a filled mark inside when [checked]. */
 @Composable
 fun CircleCheckbox(
     modifier: Modifier = Modifier,

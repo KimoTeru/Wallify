@@ -11,7 +11,6 @@ import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContr
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditForm
 import org.koin.core.annotation.Factory
 
-/** Remembers the form of an own photo while it is open. */
 @Factory
 class PhotoEditLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
 
@@ -27,17 +26,15 @@ class PhotoEditLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
         }
     }
 
-    /** Opens the form filled with what [photo] has now. */
     fun show(photo: Photo) {
         updateForm(EditForm.of(photo))
     }
 
-    /** Closes the form. */
     fun hide() {
         updateForm(null)
     }
 
-    /** Marks the changes as being sent, so that a second press sends nothing. */
+    /** While saving, a second press sends nothing. */
     fun updateIsSaving(isSaving: Boolean) {
         uiState.update { it.copy(isSaving = isSaving) }
     }
@@ -57,7 +54,6 @@ class PhotoEditLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() {
         return changes.takeUnless { isUnchanged }
     }
 
-    /** The one place the form changes. */
     private fun updateForm(form: EditForm?) {
         uiState.update { it.copy(form = form) }
     }

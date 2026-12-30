@@ -86,7 +86,6 @@ internal fun SkikoComposeUiTest.scrollAndPress(name: String) {
     press(name)
 }
 
-/** Remembers what a screen asked its logic for. */
 internal class RecordedEvents {
     private val events = mutableListOf<Any>()
 

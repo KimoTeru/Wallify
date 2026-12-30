@@ -4,7 +4,6 @@ import android.content.Context
 import android.text.format.DateFormat
 import org.koin.core.annotation.Singleton
 
-/** The 12 or 24 hour choice of the Android settings. */
 @Singleton
 class AndroidClockFormat(
     private val context: Context

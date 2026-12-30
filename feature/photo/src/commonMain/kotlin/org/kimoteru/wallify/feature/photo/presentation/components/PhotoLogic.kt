@@ -42,9 +42,8 @@ import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
 
 /**
- * Loads the whole photo and the signed-in user's collections independently, so a failing extra never hides the photo.
- * The download and the wallpaper belong to the app: they go on when the screen is closed, and the root tells how they
- * ended.
+ * The photo and the collections load apart, so a failing extra never hides the photo. The download and the wallpaper
+ * belong to the app: they go on when the screen is closed, and the root tells how they ended.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
@@ -57,7 +56,6 @@ class PhotoLogic(
     private val notifierManager: NotifierManager
 ) : BaseLogic<UiState, UiEvent, PhotoNavigationEvent>() {
 
-    /** What this logic keeps itself; the wallpaper choice and the form are kept by their own logics. */
     private val screenState = MutableStateFlow(UiState(canReveal = repository.canReveal))
 
     override val uiState: StateFlow<UiState> = combineState(
@@ -70,10 +68,10 @@ class PhotoLogic(
         screen.copy(wallpaper = setup.wallpaper, edit = edit)
     }
 
-    /** Every change follows the photo in the database again, and the backend is asked again (a retry). */
+    /** A new value makes `flatMapLatest` drop the failed subscription and follow the photo again: the retry. */
     private val photoReloadKey = MutableStateFlow(0)
 
-    /** The collections of the signed-in user, read only while the panel is on screen. */
+    /** Read only while the panel is on screen. */
     val collections: Flow<PagingData<PhotoCollection>> = repository.myCollections.cachedForScreen(coroutineScope)
 
     override fun onCreate() {
@@ -132,12 +130,10 @@ class PhotoLogic(
         }
     }
 
-    /** "Try again": `flatMapLatest` drops the failed subscription and follows the photo again. */
     private fun reloadPhoto() {
         photoReloadKey.update { it.inc() }
     }
 
-    /** The button follows the download: it starts it, then leads to the list, then shows the file. */
     private fun download() {
         val download = screenState.value.download
 
@@ -148,7 +144,6 @@ class PhotoLogic(
         }
     }
 
-    /** Puts the shown photo into the downloads of the app. */
     private fun startDownload() {
         screenState.value.photo?.let { photo -> coroutineScope.launch { repository.download(photo) } }
     }
@@ -173,12 +168,10 @@ class PhotoLogic(
         }
     }
 
-    /** Sets the photo as it was framed. */
     private fun setWallpaper(placement: WallpaperPlacement) {
         screenState.value.photo?.let { photo -> repository.setWallpaper(photo, placement) }
     }
 
-    /** Leads to the page of the system where the lock screen is set. */
     private fun openLockScreenSettings() {
         coroutineScope.launch {
             repository.openLockScreenSettings()
@@ -186,22 +179,18 @@ class PhotoLogic(
         }
     }
 
-    /** Gives the link of the shown photo away. */
     private fun share() {
         screenState.value.photo?.let { photo -> coroutineScope.launch { sharing.share(photo) } }
     }
 
-    /** Opens the page of the photo on the site of the photo service. */
     private fun openSource() {
         screenState.value.photo?.htmlUrl?.let(intentNavigator::openUrl)
     }
 
-    /** Opens the profile of the author. */
     private fun navigateProfile() {
         screenState.value.photo?.user?.username?.let { name -> navigate(PhotoNavigationEvent.OpenProfile(name)) }
     }
 
-    /** Puts the photo into the collection or takes it out, one press at a time for each collection. */
     private fun toggleCollection(collectionId: String) {
         val isPending = collectionId in screenState.value.pendingCollectionIds
 
@@ -232,12 +221,10 @@ class PhotoLogic(
         removePendingCollection(collectionId)
     }
 
-    /** Opens the form of an own photo. */
     private fun showEdit() {
         screenState.value.photo?.let(editLogic::show)
     }
 
-    /** Sends what the form has changed. */
     private fun saveEdit() {
         val photo = screenState.value.photo ?: return
         val changes = editLogic.submit(photo)
@@ -263,36 +250,43 @@ class PhotoLogic(
         editLogic.updateIsSaving(false)
     }
 
-    /** The photo is asked for again: the failure of the last try is over. */
-    private fun showLoading() = screenState.update { it.copy(isLoading = true, error = null) }
+    private fun showLoading() {
+        screenState.update { it.copy(isLoading = true, error = null) }
+    }
 
-    /** Nothing is saved and the backend failed: the failure takes the screen. */
-    private fun showLoadError(error: ResponseError) = screenState.update { it.copy(isLoading = false, error = error) }
+    /** The error arrives only when nothing is saved, so it takes the whole screen. */
+    private fun showLoadError(error: ResponseError) {
+        screenState.update { it.copy(isLoading = false, error = error) }
+    }
 
-    /** Draws the loaded photo. */
-    private fun showPhoto(photo: Photo) = screenState.update { it.withPhoto(photo) }
+    private fun showPhoto(photo: Photo) {
+        screenState.update { it.withPhoto(photo) }
+    }
 
-    /** Keeps who is signed in, to tell an own photo apart. */
-    private fun updateCurrentUserId(userId: String?) = screenState.update { it.copy(currentUserId = userId) }
+    private fun updateCurrentUserId(userId: String?) {
+        screenState.update { it.copy(currentUserId = userId) }
+    }
 
-    /** Keeps the download the button follows. */
-    private fun updateDownload(download: PhotoDownload?) = screenState.update { it.copy(download = download) }
+    private fun updateDownload(download: PhotoDownload?) {
+        screenState.update { it.copy(download = download) }
+    }
 
-    /** Keeps the step of the wallpaper the button follows. */
-    private fun updateWallpaperStage(stage: WallpaperStage?) = screenState.update { it.copy(wallpaperStage = stage) }
+    private fun updateWallpaperStage(stage: WallpaperStage?) {
+        screenState.update { it.copy(wallpaperStage = stage) }
+    }
 
-    /** Keeps the weight of the original file. */
-    private fun updateOriginalSize(bytes: Long?) = screenState.update { it.copy(originalSizeBytes = bytes) }
+    private fun updateOriginalSize(bytes: Long?) {
+        screenState.update { it.copy(originalSizeBytes = bytes) }
+    }
 
-    /** Marks a collection as being changed. */
-    private fun addPendingCollection(id: String) =
+    private fun addPendingCollection(id: String) {
         screenState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds + id) }
 
-    /** Takes the mark of a change off a collection. */
-    private fun removePendingCollection(id: String) =
+    }
+    private fun removePendingCollection(id: String) {
         screenState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds - id) }
 
-    /** Follows the qualities chosen in the settings. */
-    private fun updateImageQualities(detail: ImageQuality, listQuality: ImageQuality) =
+    }
+    private fun updateImageQualities(detail: ImageQuality, listQuality: ImageQuality) {
         screenState.update { it.withImageQualities(detailQuality = detail, listQuality = listQuality) }
-}
+}    }

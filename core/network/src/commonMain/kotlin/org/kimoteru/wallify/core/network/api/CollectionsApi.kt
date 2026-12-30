@@ -17,27 +17,24 @@ import org.kimoteru.wallify.core.network.model.response.photo.PhotoResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints under `collections`. Create, update, delete, add and remove need the user token with the write scope. */
+/** Create, update, delete, add and remove need the user token with the write scope. */
 @Singleton
 class CollectionsApi(
     private val client: HttpClient
 ) {
 
-    /** One page of the public collections. */
     suspend fun getCollections(page: Int, perPage: Int): Response<List<CollectionResponse>> {
         return executeRequest {
             client.get("collections") { pagination(page, perPage) }
         }
     }
 
-    /** One collection by its id. */
     suspend fun getCollection(id: String): Response<CollectionResponse> {
         return executeRequest {
             client.get("collections/$id")
         }
     }
 
-    /** One page of the photos of a collection. */
     suspend fun getCollectionPhotos(
         id: String,
         page: Int,
@@ -54,21 +51,18 @@ class CollectionsApi(
         }
     }
 
-    /** Collections the backend finds similar to this one. */
     suspend fun getRelatedCollections(id: String): Response<List<CollectionResponse>> {
         return executeRequest {
             client.get("collections/$id/related")
         }
     }
 
-    /** Creates a collection of the signed-in user. */
     suspend fun createCollection(request: CollectionRequest): Response<CollectionResponse> {
         return executeRequest {
             client.post("collections") { setBody(request.toForm()) }
         }
     }
 
-    /** Changes the fields of the user's collection that [request] carries. */
     suspend fun updateCollection(id: String, request: CollectionRequest): Response<CollectionResponse> {
         return executeRequest {
             client.put("collections/$id") { setBody(request.toForm()) }
@@ -91,7 +85,6 @@ class CollectionsApi(
         }
     }
 
-    /** Takes a photo out of the user's collection. */
     suspend fun removePhoto(collectionId: String, photoId: String): Response<CollectionPhotoChangeResponse> {
         return executeRequest {
             client.delete("collections/$collectionId/remove") {
@@ -100,7 +93,6 @@ class CollectionsApi(
         }
     }
 
-    /** Form fields of the collection, the ones left `null` are not sent. */
     private fun CollectionRequest.toForm() = formContent(
         "title" to title,
         "description" to description,

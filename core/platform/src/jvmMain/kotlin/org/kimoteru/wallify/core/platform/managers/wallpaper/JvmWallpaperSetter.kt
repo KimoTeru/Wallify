@@ -46,7 +46,6 @@ class JvmWallpaperSetter(
     private val commands: SystemCommands
 ) : WallpaperSetter {
 
-    /** The name of the system, which decides how the wallpaper is set. */
     private val osName: String = System.getProperty("os.name")
 
     override val lockScreen: LockScreenWallpaper = lockScreenOf(osName)
@@ -87,10 +86,8 @@ class JvmWallpaperSetter(
     }
 
     private companion object {
-        /** Folder of the app for its copies of the pictures. */
         const val DIRECTORY = "wallpapers"
 
-        /** 16:10, taken when the system does not tell the size of its screen. */
         const val USUAL_SCREEN_RATIO = 1.6f
 
         /** The empty name is the title of the window `start` would open. */
@@ -133,10 +130,8 @@ private const val PICTURE_QUALITY = 0.95f
 /** A picture with a surround is as large as the photo in it, but not larger than the best screens. */
 private const val MAX_SURROUNDED_SIDE = 5_120f
 
-/** The settings schema of GNOME that holds the wallpaper. */
 private const val GNOME_BACKGROUND = "org.gnome.desktop.background"
 
-/** Reads only [area] of the first picture of the file, keeping every [sample]-th pixel. */
 private fun ImageReader.read(area: PixelArea, sample: Int = 1): BufferedImage = read(
     0,
     defaultReadParam.apply {
@@ -145,7 +140,6 @@ private fun ImageReader.read(area: PixelArea, sample: Int = 1): BufferedImage = 
     }
 )
 
-/** The [part] of the photo on its place in its own pixels, fading into the colors of its edge ([WallpaperLayer]). */
 private fun ImageReader.fillAroundPart(part: BufferedImage, crop: WallpaperCrop): BufferedImage {
     val size = surroundedSize(crop)
 
@@ -156,7 +150,6 @@ private fun ImageReader.fillAroundPart(part: BufferedImage, crop: WallpaperCrop)
     }
 }
 
-/** The size of the picture that holds the whole [crop], the part past the edges of the photo too. */
 private fun ImageReader.surroundedSize(crop: WallpaperCrop): Dimension {
     val fullWidth = (crop.right - crop.left) * getWidth(0)
     val fullHeight = (crop.bottom - crop.top) * getHeight(0)
@@ -168,7 +161,6 @@ private fun ImageReader.surroundedSize(crop: WallpaperCrop): Dimension {
     )
 }
 
-/** Draws the colors that go on past the photo of [reader], counted on a small copy of it and stretched to [size]. */
 private fun Graphics2D.drawSurroundLayers(reader: ImageReader, crop: WallpaperCrop, size: Dimension) {
     val smallWidth = size.width / SURROUND_SHRINK
     val smallHeight = size.height / SURROUND_SHRINK
@@ -178,7 +170,7 @@ private fun Graphics2D.drawSurroundLayers(reader: ImageReader, crop: WallpaperCr
 
     listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
         val blurred = BufferedImage(smallWidth, smallHeight, BufferedImage.TYPE_INT_RGB)
-        val colors = pixels.layer(layer, whole.width, crop, smallWidth, smallHeight)
+        val colors = pixels.blurredLayer(layer, whole.width, crop, smallWidth, smallHeight)
         blurred.setRGB(0, 0, smallWidth, smallHeight, colors, 0, smallWidth)
         val fades = crop.fades(layer, screenRatio = smallWidth / smallHeight.toFloat())
         val faded = fadedPicture(smallWidth, smallHeight, fades) { drawImage(blurred, 0, 0, null) }
@@ -186,7 +178,6 @@ private fun Graphics2D.drawSurroundLayers(reader: ImageReader, crop: WallpaperCr
     }
 }
 
-/** Lays grain over the stretched colors, so that they do not look flat beside the photo. */
 private fun Graphics2D.drawGrain(size: Dimension) {
     val specks = BufferedImage(GRAIN_SIDE, GRAIN_SIDE, BufferedImage.TYPE_INT_ARGB)
     specks.setRGB(0, 0, GRAIN_SIDE, GRAIN_SIDE, grain(), 0, GRAIN_SIDE)
@@ -194,7 +185,6 @@ private fun Graphics2D.drawGrain(size: Dimension) {
     fillRect(0, 0, size.width, size.height)
 }
 
-/** Draws the framed [part] of the photo on its place over the colors, with its edges faded into them. */
 private fun Graphics2D.drawPart(part: BufferedImage, crop: WallpaperCrop, size: Dimension) {
     val place = crop.photoPlace(size.width, size.height)
     val fades = crop.fades(WallpaperLayer.Photo, screenRatio = size.width / size.height.toFloat())
@@ -219,7 +209,6 @@ private fun fadedPicture(
     }
 }
 
-/** The paint that keeps a layer where this fade leaves it and takes it away where the fade ends. */
 private fun WallpaperFade.gradient(width: Int, height: Int): LinearGradientPaint {
     val steps = WALLPAPER_FADE_CURVE.lastIndex.toFloat()
 
@@ -231,7 +220,6 @@ private fun WallpaperFade.gradient(width: Int, height: Int): LinearGradientPaint
     )
 }
 
-/** A new picture filled by [draw], which scales what it draws smoothly. */
 private fun picture(width: Int, height: Int, type: Int, draw: Graphics2D.() -> Unit): BufferedImage =
     BufferedImage(width, height, type).apply {
         createGraphics().run {

@@ -30,13 +30,10 @@ private const val MIN_GAP = 0.001f
  */
 enum class WallpaperLayer(val blurShare: Float) {
 
-    /** The colors of the edge, blurred until they are almost one. */
     Fill(blurShare = 1f),
 
-    /** The photo and, past its edges, what they are drawn out into. */
     Extension(blurShare = 0.2f),
 
-    /** The chosen part of the photo itself, sharp. */
     Photo(blurShare = 0f)
 }
 
@@ -49,7 +46,7 @@ data class WallpaperFade(val isVertical: Boolean, val from: Float, val to: Float
 /** The part [from]…[to] of a side of the screen shows the part [photoFrom]…[photoTo] of the photo, or turned over. */
 data class PhotoBand(val from: Float, val to: Float, val photoFrom: Float, val photoTo: Float)
 
-/** The fades of [layer] on a screen of [screenRatio] (width / height). Without a gap there are none. */
+/** [screenRatio] is width / height. */
 fun WallpaperCrop.fades(layer: WallpaperLayer, screenRatio: Float): List<WallpaperFade> {
     val shorterSide = minOf(screenRatio, 1f)
 
@@ -57,13 +54,11 @@ fun WallpaperCrop.fades(layer: WallpaperLayer, screenRatio: Float): List<Wallpap
         fadesOf(layer, start = top, end = bottom, unit = shorterSide, isVertical = true)
 }
 
-/** The vertical stripes [layer] is drawn from, left to right. */
 fun WallpaperCrop.columns(layer: WallpaperLayer): List<PhotoBand> = bandsOf(layer, start = left, end = right)
 
-/** The horizontal stripes [layer] is drawn from, top to bottom. */
 fun WallpaperCrop.rows(layer: WallpaperLayer): List<PhotoBand> = bandsOf(layer, start = top, end = bottom)
 
-/** The fades of [layer] along one side; [unit] is the shorter side of the screen in shares of this one. */
+/** [unit] is the shorter side of the screen in shares of this one. */
 private fun fadesOf(
     layer: WallpaperLayer,
     start: Float,
@@ -94,7 +89,6 @@ private fun fadesOf(
 /** How much of the screen is empty before the first edge of the photo or, [inwards] of −1, after the last one. */
 private fun gapOf(edge: Float, inwards: Float): Float = if (inwards > 0f) edge else 1f - edge
 
-/** The stripes along one side, where the photo takes the part [start]…[end] of the screen or goes past it. */
 private fun bandsOf(layer: WallpaperLayer, start: Float, end: Float): List<PhotoBand> {
     val first = -start / (end - start)
     val last = (1f - start) / (end - start)
@@ -126,8 +120,6 @@ private fun bandsOf(layer: WallpaperLayer, start: Float, end: Float): List<Photo
     }
 }
 
-/** The edge of the photo drawn out, turned over, from the start of the side up to [to]. */
 private fun startBand(to: Float) = PhotoBand(from = 0f, to = to, photoFrom = EDGE_STRIP, photoTo = 0f)
 
-/** The edge of the photo drawn out, turned over, from [from] to the end of the side. */
 private fun endBand(from: Float) = PhotoBand(from = from, to = 1f, photoFrom = 1f, photoTo = 1f - EDGE_STRIP)

@@ -8,7 +8,6 @@ import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 
-/** What lies under the bar: the results while searching or over another screen, otherwise the feed. */
 @Composable
 internal fun FeedContent(
     uiState: UiState,
@@ -36,7 +35,7 @@ internal fun FeedContent(
     }
 }
 
-/** What the back button of the bar does; `null` in the feed itself, where there is no button. */
+/** `null` in the feed itself, where there is no back button. */
 internal fun feedBackAction(
     component: FeedComponent,
     isSearching: Boolean,

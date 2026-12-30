@@ -6,7 +6,6 @@ import android.os.Build
 import org.koin.core.annotation.Singleton
 import android.content.ClipboardManager as SystemClipboardManager
 
-/** The clipboard of Android. */
 @Singleton
 class AndroidClipboardManager(
     private val context: Context

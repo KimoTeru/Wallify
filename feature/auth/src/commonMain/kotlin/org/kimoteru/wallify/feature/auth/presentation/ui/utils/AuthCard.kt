@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.auth_description
 import org.kimoteru.wallify.core.resources.generated.resources.auth_title
 
-/** The card of the sign-in screen: what the account is for and the button that starts or cancels the sign-in. */
 @Composable
 internal fun AuthCard(
     modifier: Modifier = Modifier,
@@ -54,7 +53,6 @@ internal fun AuthCard(
     }
 }
 
-/** The title of the sign-in and what the account is needed for. */
 @Composable
 private fun ColumnScope.AuthHeading() {
     val appColor = AppTheme.color

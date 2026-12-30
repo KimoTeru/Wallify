@@ -14,16 +14,12 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-/** The feed inside the navigation: keeps its logic and passes the presses that lead away to the graph above. */
 class FeedDefaultComponent(
     componentContext: ComponentContext,
     initialQuery: String = String.Empty,
     navigateBack: (() -> Unit)? = null,
-    /** Shows the screen of a photo. */
     private val openPhoto: (photoId: String) -> Unit,
-    /** Shows the screen of a collection. */
     private val openCollection: (collectionId: String) -> Unit,
-    /** Shows the profile of an author. */
     private val openProfile: (username: String) -> Unit,
     /** The tiles of the topics are only in the feed itself; the search opened over another screen has none. */
     private val openTopic: (slug: String) -> Unit = {}

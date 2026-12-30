@@ -31,7 +31,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_collections
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** The user's collections in one row; scrolling to its end brings the next page of them. */
 @Composable
 internal fun CollectionsSection(
     collections: Flow<PagingData<PhotoCollection>>,
@@ -56,7 +55,6 @@ internal fun CollectionsSection(
     }
 }
 
-/** A chip per collection and, after a page that did not load, the way to ask for it again. */
 @Composable
 private fun CollectionChips(
     paging: LazyPagingItems<PhotoCollection>,
@@ -115,7 +113,6 @@ private fun PointerEvent.scrollRow(state: LazyListState, notchPx: Float) {
     }
 }
 
-/** A tap on a collection puts the photo into it or takes it out. */
 @Composable
 private fun CollectionChip(
     collection: PhotoCollection?,

@@ -37,9 +37,8 @@ enum class GlassButtonStyle {
 }
 
 /**
- * [progress] is shown while the action of the button runs. A button that goes through several labels (start, running,
- * done) gives its [stage]: the label then changes with an animation. The button itself is not dimmed meanwhile, the
- * screen decides what a press on it does.
+ * A button that goes through several labels (start, running, done) gives its [stage]: the label then changes with an
+ * animation. The button itself is not dimmed while [progress] runs, the screen decides what a press on it does.
  */
 @Composable
 fun GlassButton(
@@ -99,7 +98,6 @@ fun GlassButton(
     }
 }
 
-/** What a button of the [style] stands on, before the fill of its progress. */
 @Composable
 private fun Modifier.buttonSurface(
     style: GlassButtonStyle,
@@ -118,10 +116,6 @@ private fun Modifier.buttonSurface(
     }
 }
 
-/**
- * Round glass button with an icon, for actions on top of photos and in bars. It has no text, so a screen reader names
- * it by [contentDescription]. While its action runs, a ring around it shows the [progress] and the icon moves.
- */
 @Composable
 fun GlassIconButton(
     modifier: Modifier = Modifier,

@@ -22,7 +22,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContr
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiState
 import org.koin.core.annotation.Factory
 
-/** Collections of the whole photo service, and the form of a new one, which opens once the backend has created it. */
 @Factory
 class CollectionsLogic(
     private val repository: CollectionsScreenRepository
@@ -31,10 +30,8 @@ class CollectionsLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    /** The lists with a pressed "Try again", until they repeat themselves. */
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
-    /** The cards of the collections of the photo service. */
     val collections: Flow<PagingData<CollectionCardUi>> = repository.collections.cachedCards(
         scope = coroutineScope,
         quality = uiState.mapDistinctBy { state -> state.listImageQuality }
@@ -54,22 +51,20 @@ class CollectionsLogic(
             is UiEvent.ShowForm -> updateForm(CollectionForm())
             is UiEvent.HideForm -> updateForm(null)
             is UiEvent.UpdateForm -> updateForm(uiState.value.form?.with(event.change))
-            is UiEvent.SaveForm -> create()
+            is UiEvent.SaveForm -> createCollection()
             is UiEvent.ListRefreshError ->
                 showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
             is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
         }
     }
 
-    /** Creates the collection of an open and valid form, unless one is already on its way. */
-    private fun create() {
+    private fun createCollection() {
         val form = uiState.value.form ?: return
         val canCreate = !uiState.value.isSaving && form.isValid
 
         if (canCreate) sendForm(form)
     }
 
-    /** Sends [form] to the backend and opens the created collection. */
     private fun sendForm(form: CollectionForm) {
         coroutineScope.launch {
             updateIsSaving(true)
@@ -83,36 +78,31 @@ class CollectionsLogic(
                         isPrivate = form.isPrivate
                     )
                 },
-                onSuccess = { collection -> openCreated(collection.id) },
-                onRetry = { create() }
+                onSuccess = { collection -> navigateCreatedCollection(collection.id) },
+                onRetry = { createCollection() }
             )
 
             updateIsSaving(false)
         }
     }
 
-    /** Closes the form and shows the new collection [collectionId]. */
-    private fun openCreated(collectionId: String) {
+    private fun navigateCreatedCollection(collectionId: String) {
         updateForm(null)
         navigate(CollectionsNavigationEvent.OpenCollection(collectionId))
     }
 
-    /** Opens, changes or closes (`null`) the form of a new collection. */
     private fun updateForm(form: CollectionForm?) {
         uiState.update { it.copy(form = form) }
     }
 
-    /** Blocks the form while the creation is on its way. */
     private fun updateIsSaving(isSaving: Boolean) {
         uiState.update { it.copy(isSaving = isSaving) }
     }
 
-    /** Follows the picture quality chosen in the settings. */
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** Puts the lists that have to repeat themselves into the state. */
     private fun updateListRetries(retries: Set<Long>) {
         uiState.update { it.copy(listRetries = retries) }
     }

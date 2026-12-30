@@ -9,13 +9,11 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.domain.repository.SessionRepository
 import org.koin.core.annotation.Singleton
 
-/** [SessionRepository] that keeps the token in the preferences. */
 @Singleton
 class SessionRepositoryImpl(
     private val preferences: DataStorePrefs,
     private val dispatchers: AppDispatchers
 ) : SessionRepository {
-    /** The key of the token in the preferences. */
     private val tokenKey = stringPreferencesKey("auth_token")
 
     override val authToken: Flow<String?> = preferences.getNullableFlow(tokenKey).flowOn(dispatchers.io)

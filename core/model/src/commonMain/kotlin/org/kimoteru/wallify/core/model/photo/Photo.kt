@@ -4,15 +4,14 @@ import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.model.user.User
 
 /**
- * Photo with what the app shows and needs for a download. List endpoints send a summary, so [downloads], [exif],
+ * List endpoints send a summary, so [downloads], [exif],
  * [location], [coordinates] and [isPublicDomain] are `null` and [tags] and [currentUserCollectionIds] are empty there:
  * use `PhotoRepository.getPhoto` for the full photo.
  * [description] is the text of the author or, without one, [altDescription], what is seen in the photo.
  * [createdAt], [updatedAt] and [promotedAt] (when the editors chose it) are ISO 8601 dates.
  * [htmlUrl] is the photo page that attribution links to. [downloadLocation] is the address that must be requested
  * whenever the app downloads the photo (`PhotoRepository.trackDownload`).
- * [currentUserCollectionIds] are the collections of the signed-in user that already hold the photo.
- * [color] (`#RRGGBB`) and [blurHash] stand in for the picture while it loads.
+ * [color] is `#RRGGBB`.
  */
 @Serializable
 data class Photo(
@@ -39,14 +38,13 @@ data class Photo(
     val user: User?
 )
 
-/** Where the photo was taken, in degrees. */
 @Serializable
 data class PhotoCoordinates(
     val latitude: Double,
     val longitude: Double
 )
 
-/** Camera data of a photo; every field is `null` when the photographer did not share it. */
+/** Every field is `null` when the photographer did not share it. */
 @Serializable
 data class PhotoExif(
     val make: String?,
@@ -60,7 +58,6 @@ data class PhotoExif(
 /**
  * Hotlinked image URLs. Use them as they are; build other sizes from [raw] and keep its `ixid` parameter. [large] is
  * such a size, for a photo that fills a window: [regular] is stretched there and [full] is many times heavier.
- * [small] and [thumb] are for cards and tiny previews.
  */
 @Serializable
 data class PhotoUrls(

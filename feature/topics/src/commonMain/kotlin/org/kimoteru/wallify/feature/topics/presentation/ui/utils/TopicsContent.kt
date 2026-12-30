@@ -17,7 +17,6 @@ import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
 
-/** What is under the bar: the failure or the placeholders while there are no topics, then the chosen topic. */
 @Composable
 internal fun TopicsContent(
     uiState: UiState,

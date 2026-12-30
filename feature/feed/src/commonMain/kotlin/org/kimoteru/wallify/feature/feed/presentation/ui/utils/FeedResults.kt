@@ -24,20 +24,15 @@ import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
-/** What the lists of all tabs share: the failures of a refresh and the place on the screen. */
 @Immutable
 internal data class ResultsPlace(
-    /** The lists whose failed refresh is to be repeated. */
     val listRetries: Set<Long>,
-    /** The scroll position of the screen. */
     val gridState: LazyStaggeredGridState,
-    /** The paddings that keep the list clear of the bars over it. */
     val contentPadding: PaddingValues,
-    /** Where the presses and the failures of the list go. */
     val obtainEvent: (UiEvent) -> Unit
 )
 
-/** The list of the chosen tab. Each is collected only while it is shown, so the other searches cost no requests. */
+/** Each list is collected only while it is shown, so the other searches cost no requests. */
 @Composable
 internal fun FeedResults(
     selectedTab: Tab,
@@ -51,7 +46,6 @@ internal fun FeedResults(
     }
 }
 
-/** The found photos, in the layout the user has chosen for photos. */
 @Composable
 private fun PhotoResults(
     component: FeedComponent,
@@ -73,7 +67,6 @@ private fun PhotoResults(
     }
 }
 
-/** The found collections. */
 @Composable
 private fun CollectionResults(
     component: FeedComponent,
@@ -93,7 +86,6 @@ private fun CollectionResults(
     }
 }
 
-/** The found authors, one in a row. */
 @Composable
 private fun UserResults(
     component: FeedComponent,
@@ -114,7 +106,6 @@ private fun UserResults(
     }
 }
 
-/** The grid of one list of results, with what every tab shares taken from [place]. */
 @Composable
 private fun <T : Any> ResultsGrid(
     paging: LazyPagingItems<T>,

@@ -47,7 +47,6 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperTargetUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperUi
 
-/** The largest share of the window the panel takes: the rest stays to the photo. */
 private const val PANEL_MAX_SHARE = 0.5f
 
 /** The larger part of the window stays to the photo: with a large font the notes are scrolled, the button is not. */
@@ -97,7 +96,6 @@ internal fun SetupPanel(
     }
 }
 
-/** What can be done about the lock screen on this system: choose it, know it follows, or go to the settings. */
 @Composable
 private fun LockScreenChoice(
     wallpaper: WallpaperUi,
@@ -168,7 +166,6 @@ private fun ColumnScope.SameFrameRow(
     }
 }
 
-/** A line of explanation in the panel. */
 @Composable
 private fun SetupNote(text: String) {
     val appColor = AppTheme.color

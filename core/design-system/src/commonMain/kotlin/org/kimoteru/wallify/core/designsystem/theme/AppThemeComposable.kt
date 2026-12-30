@@ -42,12 +42,8 @@ import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 
 /**
- * The one global provider of the app: the tokens, the language ([languageTag], `null` keeps the default locale) and
- * the choices of the user on the whole app that the root passes in ([animationFactor] is the length of the transitions,
- * zero turns them off, [motion] is what of them is left on, [haptics] is the vibration, [glassLook] is the glass,
- * [refreshRequests] are the keys of the desktop window that refresh the list on screen, `null` where there are no such
- * keys, and [windowCaption] is the corner its buttons take). Nested providers are only for a part of the tree (a forced
- * scheme, the blur of a screen, the padding of the navigation).
+ * The one global provider of the app, nested providers are only for a part of the tree. `null` [languageTag] keeps the
+ * default locale, zero [animationFactor] turns transitions off, [refreshRequests] is `null` without refresh keys.
  */
 @Composable
 fun AppTheme(
@@ -111,7 +107,6 @@ fun AppTheme(
     }
 }
 
-/** The vibration of the platform, narrowed to the strength and the kinds of [look]. */
 @Composable
 private fun rememberAppHaptics(look: HapticLook): AppHaptics {
     val player = rememberHapticPlayer()
@@ -121,7 +116,6 @@ private fun rememberAppHaptics(look: HapticLook): AppHaptics {
     }
 }
 
-/** Gives a part of the tree the colors of the day, whatever the theme of the app. */
 @Composable
 fun LightAppTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalColors provides AppColors.LightColors) {
@@ -129,7 +123,6 @@ fun LightAppTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Gives a part of the tree the colors of the night, whatever the theme of the app. */
 @Composable
 fun DarkAppTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalColors provides AppColors.DarkColors) {

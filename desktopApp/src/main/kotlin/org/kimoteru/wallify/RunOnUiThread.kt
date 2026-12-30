@@ -11,7 +11,6 @@ import javax.swing.SwingUtilities
 internal fun <T> runOnUiThread(block: () -> T): T =
     if (SwingUtilities.isEventDispatchThread()) block() else waitForUiThread(block)
 
-/** Sends [block] to the UI thread from another one and waits for its result. */
 private fun <T> waitForUiThread(block: () -> T): T {
     val task = FutureTask(block)
     SwingUtilities.invokeAndWait(task)

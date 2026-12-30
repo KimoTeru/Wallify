@@ -16,16 +16,12 @@ import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
 
-/**
- * Data layer wiring. Repositories and data sources are annotated where they are declared;
- * what cannot carry an annotation (third-party types, classes started with Koin) is provided here.
- * Add repository bindings for the backend API next to the other implementations.
- */
+/** Only what cannot carry an annotation is provided here: third-party types and classes started with Koin. */
 @Module
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.data")
 class DataModule {
-    /** The JSON of the saved values: a field added later does not break an old value. */
+    /** A field added to a saved value later does not break an old one. */
     @Singleton
     fun json(): Json = Json {
         ignoreUnknownKeys = true

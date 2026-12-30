@@ -30,7 +30,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The left half of the photo is red, the right one is blue: the picture the system gets shows what was framed. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AndroidWallpaperSetterTest {
@@ -62,7 +61,6 @@ class AndroidWallpaperSetterTest {
         assertEquals(Color.BLUE, middleOf(manager.getBitmap(WallpaperManager.FLAG_LOCK)))
     }
 
-    /** Above and under a photo that is not high enough there is its own blurred copy, not an empty place. */
     @Test
     fun photoPastItsEdgeIsSurroundedWithItself() {
         set(WallpaperCrop(left = 0f, top = -1f, right = 0.5f, bottom = 2f), WallpaperScreen.Home)
@@ -73,7 +71,6 @@ class AndroidWallpaperSetterTest {
         assertTrue(Color.alpha(wallpaper.getPixel(2, 2)) == 255)
     }
 
-    /** Over the red half the wallpaper goes on red, over the blue one blue, and no line is seen at the edge. */
     @Test
     fun photoGoesOnPastItsEdgeWithoutASeam() {
         set(WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f), WallpaperScreen.Home)

@@ -19,15 +19,12 @@ import org.kimoteru.wallify.core.testing.data.asResource
 import org.kimoteru.wallify.core.testing.data.pagingOf
 import org.kimoteru.wallify.core.testing.data.with
 
-/** Topics in memory that record what a screen asks for. */
 class FakeTopicRepository(
     private val topics: List<Topic> = SampleData.topics,
     private val photos: List<Photo> = SampleData.photos
 ) : TopicRepository {
-    /** Orders the list of topics was asked for, in order. */
     val topicOrders = mutableListOf<TopicsOrder?>()
 
-    /** Slugs whose photos were asked for, in order. */
     val photoRequests = mutableListOf<String>()
 
     /** Orientation and order of each of [photoRequests]. */
@@ -52,19 +49,15 @@ class FakeTopicRepository(
     }
 }
 
-/** Finds by the text of the sample data, whatever its case. */
 class FakeSearchRepository(
     private val photos: List<Photo> = SampleData.photos,
     private val collections: List<PhotoCollection> = SampleData.collections,
     private val users: List<User> = SampleData.users
 ) : SearchRepository {
-    /** Searches for photos, in order. */
     val queries = mutableListOf<SearchPhotosQuery>()
 
-    /** Texts collections were searched by, in order. */
     val collectionQueries = mutableListOf<String>()
 
-    /** Texts users were searched by, in order. */
     val userQueries = mutableListOf<String>()
 
     override fun searchPhotosFlow(query: SearchPhotosQuery): Flow<PagingData<Photo>> {

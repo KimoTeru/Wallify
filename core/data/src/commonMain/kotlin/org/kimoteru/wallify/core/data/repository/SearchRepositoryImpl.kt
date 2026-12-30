@@ -25,7 +25,6 @@ import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
 import org.kimoteru.wallify.core.model.user.User
 import org.koin.core.annotation.Singleton
 
-/** [SearchRepository] over the cache: every search is a saved list of its own. */
 @Singleton
 class SearchRepositoryImpl(
     private val searchRemoteDataSource: SearchRemoteDataSource,
@@ -36,7 +35,6 @@ class SearchRepositoryImpl(
     private val cache: BackendCache
 ) : SearchRepository {
 
-    /** Searches in the language chosen in the settings and starts over when the choice changes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun searchPhotosFlow(query: SearchPhotosQuery): Flow<PagingData<Photo>> {
         return userSettingsRepository.observe()
@@ -44,7 +42,6 @@ class SearchRepositoryImpl(
             .flatMapLatest { languageTag -> photosIn(query, languageTag) }
     }
 
-    /** The photos found for [query] in the language of [languageTag]. */
     private fun photosIn(query: SearchPhotosQuery, languageTag: String?): Flow<PagingData<Photo>> = cache.pager(
         entry = CacheEntry(ListKeys.searchPhotos(query, languageTag), CacheTtl.Feed),
         rows = cache.photoRows(photoDao),

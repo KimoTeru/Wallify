@@ -14,10 +14,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/**
- * The written splash that fades out once [isContentShown] or after [waitMillis], and then calls [onGone] for the
- * caller to remove it.
- */
 @Composable
 internal fun FadingSplash(
     modifier: Modifier = Modifier,

@@ -13,13 +13,12 @@ import org.kimoteru.wallify.core.model.photo.PhotosOrder
 /** Create, update, delete, add and remove need the user token with the collections write scope. */
 interface CollectionRepository {
 
-    /** The public collections of the backend, page by page. */
     fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>>
 
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend. */
     fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>>
 
-    /** Photos of one collection, page by page; a `null` filter leaves the order of the backend. */
+    /** A `null` filter leaves the order of the backend. */
     fun getCollectionPhotosFlow(
         id: String,
         orientation: PhotoOrientation? = null,
@@ -29,7 +28,6 @@ interface CollectionRepository {
     /** Behaves like [getCollectionFlow]. */
     fun getRelatedCollectionsFlow(id: String): Flow<Resource<List<PhotoCollection>>>
 
-    /** Creates a collection of the signed-in user. */
     suspend fun createCollection(
         title: String,
         description: String? = null,
@@ -44,12 +42,11 @@ interface CollectionRepository {
         isPrivate: Boolean? = null
     ): Response<PhotoCollection>
 
-    /** Deletes the collection of the user; the photos in it stay. */
+    /** The photos of the deleted collection stay. */
     suspend fun deleteCollection(id: String): Response<Unit>
 
     /** Adding a photo that is already in the collection has no effect. */
     suspend fun addPhotoToCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange>
 
-    /** Takes the photo out of the user's collection; the photo itself stays. */
     suspend fun removePhotoFromCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange>
 }

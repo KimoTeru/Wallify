@@ -30,17 +30,14 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 
 /**
- * A small photo service in memory: what the fake repositories answer with when a test sets nothing else. The parts fit
- * together (the author of a photo is one of [users], its collections are among [collections]) and cover the edges: a
- * photo without anything optional, very tall and very wide ones, a private collection, a topic of drawings, a user
- * without a picture. Everything is made up; no real account, token or address is here.
+ * The parts fit together (the author of a photo is one of [users], its collections are among [collections]) and cover
+ * the edges: a photo without anything optional, very tall and very wide ones, a private collection, a topic of
+ * drawings, a user without a picture. Everything is made up; no real account, token or address is here.
  */
 object SampleData {
 
-    /** A token of a signed-in session, not a real one. */
     const val AUTH_TOKEN: String = "sample-token"
 
-    /** The signed-in user: the only one whose email the service tells. */
     val currentUser: User = User(
         id = "u1",
         username = "jane",
@@ -58,7 +55,6 @@ object SampleData {
         profileUrl = "https://example.com/@jane"
     )
 
-    /** Every user the service knows, the signed-in one first. */
     val users: List<User> = listOf(
         currentUser,
         user(id = "u2", username = "kim", name = "Kim Sample", profileImage = profileImage("u2")),
@@ -66,7 +62,6 @@ object SampleData {
         user(id = "u4", username = "nobody", name = "No Body")
     )
 
-    /** Photos of every shape, the last one without anything optional. */
     val photos: List<Photo> = listOf(
         photo(
             id = "lake",
@@ -99,11 +94,9 @@ object SampleData {
         photo(id = "wall", width = 3000, height = 3000, color = "#C0C0C0", description = "A wall", user = users[1]),
         photo(id = "tower", width = 1000, height = 5000, color = "#0B0B0B", downloads = 7, user = users[2]),
         photo(id = "horizon", width = 9000, height = 1500, color = "#F3F3F3", downloads = 900, user = users[2]),
-        // Nothing the service may leave out.
         photo(id = "bare")
     )
 
-    /** Collections: a full one, a private one, one of another user and an empty one. */
     val collections: List<PhotoCollection> = listOf(
         collection(
             id = "7",
@@ -118,20 +111,17 @@ object SampleData {
         collection(id = "Y2TLaTf4YAs", title = "Empty")
     )
 
-    /** Topics of photos and one of drawings. */
     val topics: List<Topic> = listOf(
         topic("nature", title = "Nature", description = "Forests and lakes", totalPhotos = 3, coverPhoto = photos[0]),
         topic("travel", title = "Travel", totalPhotos = 2, coverPhoto = photos[4]),
         topic("drawings", title = "Drawings", isIllustration = true)
     )
 
-    /** Downloads and views of a photo or a user over a month. */
     val statistics: Statistics = Statistics(
         downloads = series(total = 1_234_567, perDay = 10),
         views = series(total = 98_765_432, perDay = 1_000)
     )
 
-    /** Requests the app has made: by endpoint, by day and against the limit. */
     val requestStats: RequestStats = RequestStats(
         total = 13,
         endpoints = listOf(
@@ -166,17 +156,14 @@ object SampleData {
         downloadImageQuality = ImageQuality.High
     )
 
-    /** A desktop window the user has moved and resized. */
     val windowGeometry: WindowGeometry = WindowGeometry(width = 1_100f, height = 800f, x = 40f, y = 60f)
 
-    /** Avatar addresses of a sample user. */
     private fun profileImage(id: String): ProfileImage = ProfileImage(
         small = "https://images.example.com/$id/small",
         medium = "https://images.example.com/$id/medium",
         large = "https://images.example.com/$id/large"
     )
 
-    /** Thirty days of statistics with the same number each day. */
     private fun series(total: Long, perDay: Long): StatSeries {
         val values = List(30) { index ->
             val day = (index + 1).toString().padStart(2, '0')

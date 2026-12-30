@@ -35,10 +35,7 @@ private const val FULL_PHOTO_SCALE = 1.5f
 /** How much larger than its place the full photo is decoded. */
 private const val FULL_PHOTO_ENLARGEMENT = 2.5f
 
-/**
- * The photo not cut, in the middle of what [photoPadding] leaves beside the panel. The same photo, blurred, fills the
- * rest of the window, so there are no empty bars around it.
- */
+/** The same photo, blurred, fills the rest of the window, so there are no empty bars around the sharp one. */
 @Composable
 internal fun WholePhoto(
     modifier: Modifier = Modifier,
@@ -73,7 +70,6 @@ internal fun WholePhoto(
     }
 }
 
-/** The blurred photo that fills the place around the sharp one. */
 @Composable
 internal fun SoftPhoto(
     modifier: Modifier = Modifier,
@@ -93,11 +89,6 @@ internal fun SoftPhoto(
     )
 }
 
-/**
- * The photo in the quality chosen for this screen: its color, then the small version, then the chosen one. While it
- * loads, the image from the list the photo was opened from (already in memory) stands in. The addresses come ready
- * from the logic ([PhotoImageUi]). The full photo is loaded over it only when the user enlarges it.
- */
 @Composable
 internal fun PhotoImage(
     modifier: Modifier = Modifier,

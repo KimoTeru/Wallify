@@ -63,7 +63,6 @@ internal fun SheetHeader(
     }
 }
 
-/** The title is in the middle, as in a sheet, and the cross follows the corner of the panel. */
 @Composable
 internal fun DialogHeader(
     title: String,
@@ -93,7 +92,6 @@ internal fun DialogHeader(
     }
 }
 
-/** The name of a sheet or a dialog, told to a screen reader as a heading. */
 @Composable
 private fun HeaderTitle(
     modifier: Modifier = Modifier,

@@ -8,25 +8,20 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Writes `ApiBuildConfig.kt` with both backend keys into the generated sources of `core:network`.
  * The file lives in the build directory, so the keys never reach version control.
  * The keys are checked earlier, when `wallify.api.config` is applied, so Gradle Sync already fails without them.
  * It is not cacheable on purpose, so the keys never end up in a build cache entry.
  */
 abstract class GenerateApiConfigTask : DefaultTask() {
-    /** The public key to write; a change of it writes the file anew. */
     @get:Input
     abstract val accessKey: Property<String>
 
-    /** The secret key to write. */
     @get:Input
     abstract val secretKey: Property<String>
 
-    /** The source directory the file is generated into. */
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
-    /** Writes the file with the keys. */
     @TaskAction
     fun generate() {
         val directory = outputDir.get().asFile.resolve(PACKAGE_PATH)
@@ -44,18 +39,13 @@ abstract class GenerateApiConfigTask : DefaultTask() {
         )
     }
 
-    /** The text as it is written inside a Kotlin string literal. */
     private fun String.asKotlinString(): String = replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
 
-    /** Where the generated file goes. */
     private companion object {
-        /** The package of the generated object. */
         const val PACKAGE_NAME = "org.kimoteru.wallify.core.network.config"
 
-        /** The same package as folders. */
         const val PACKAGE_PATH = "org/kimoteru/wallify/core/network/config"
 
-        /** The name of the generated file. */
         const val FILE_NAME = "ApiBuildConfig.kt"
     }
 }

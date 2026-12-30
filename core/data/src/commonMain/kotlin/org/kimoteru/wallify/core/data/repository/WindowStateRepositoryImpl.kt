@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.koin.core.annotation.Singleton
 
-/** [WindowStateRepository] over the saved window. */
 @Singleton
 class WindowStateRepositoryImpl(
     private val local: WindowStateLocalDataSource,

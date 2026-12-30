@@ -2,7 +2,6 @@ package org.kimoteru.wallify.feature.auth.domain
 
 import org.kimoteru.wallify.core.common.response.Response
 
-/** Data of the sign-in screen: the sign-in with the user's account. */
 interface AuthScreenRepository {
 
     /**

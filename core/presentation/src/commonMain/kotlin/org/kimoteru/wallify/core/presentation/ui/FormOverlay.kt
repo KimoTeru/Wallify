@@ -15,10 +15,6 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_save
 
-/**
- * Form under [title]: a bottom sheet on phones, a dialog on wider windows. The [fields] scroll between the title and
- * the save button, which both stay in view.
- */
 @Composable
 fun FormOverlay(
     isSheet: Boolean,

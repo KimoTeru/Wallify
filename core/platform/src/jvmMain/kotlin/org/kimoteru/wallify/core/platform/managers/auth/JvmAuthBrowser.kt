@@ -34,7 +34,7 @@ class JvmAuthBrowser(
         awaitRedirect(isAnswer) { browser.browse(URI(authorizationUrl)) }
     }
 
-    /** The answer the browser comes back with after [openBrowser], or `null` when the user does not finish. */
+    /** `null` when the user does not finish. */
     internal suspend fun awaitRedirect(
         isAnswer: (String) -> Boolean,
         openBrowser: () -> Unit
@@ -52,14 +52,12 @@ class JvmAuthBrowser(
         }
     }
 
-    /** A server on the return address; fails with [ReturnAddressBusyException] when the port is taken. */
     private fun createServer(): HttpServer = try {
         HttpServer.create(InetSocketAddress(InetAddress.getByName(LOOPBACK_HOST), PORT), 0)
     } catch (error: BindException) {
         throw ReturnAddressBusyException(error)
     }
 
-    /** Passes a request to the waiting sign-in; only the answer to it gets the page that says it is done. */
     private fun receive(
         exchange: HttpExchange,
         redirect: AwaitedRedirect
@@ -69,7 +67,6 @@ class JvmAuthBrowser(
         }
     }
 
-    /** Tells the user in the browser tab that they can go back to the app. */
     private fun showDonePage(exchange: HttpExchange) {
         val body = DONE_PAGE.toByteArray(Charsets.UTF_8)
         exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
@@ -77,14 +74,13 @@ class JvmAuthBrowser(
         exchange.responseBody.use { it.write(body) }
     }
 
-    /** Answers a foreign request with "not found": `-1` means a response without a body. */
+    /** `-1` means a response without a body. */
     private fun reject(exchange: HttpExchange) {
         exchange.sendResponseHeaders(404, -1)
         exchange.close()
     }
 
     private companion object {
-        /** The loopback address: no other machine can reach the server. */
         const val LOOPBACK_HOST = "127.0.0.1"
 
         /**
@@ -93,7 +89,6 @@ class JvmAuthBrowser(
          */
         const val PORT = 38721
 
-        /** The path of the return address. */
         const val CALLBACK_PATH = "/oauth/callback"
 
         /** A page of the browser, not of the app, so it cannot use the app resources. */

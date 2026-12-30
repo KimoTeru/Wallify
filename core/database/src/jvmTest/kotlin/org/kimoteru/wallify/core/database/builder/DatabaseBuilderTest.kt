@@ -27,7 +27,6 @@ class DatabaseBuilderTest {
         directory.deleteRecursively()
     }
 
-    /** The database holds only a copy of the backend's data, so another schema starts it anew. */
     @Test
     fun databaseOfAnotherSchemaIsCreatedAnew() = runTest {
         val connection = BundledSQLiteDriver().open(file.absolutePath)

@@ -19,10 +19,8 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 
 /**
- * Fades the content out under the status bar and the navigation bar, so their icons stay readable over any photo
- * ([system bar protection](https://developer.android.com/develop/ui/compose/system/system-bars)). `BlurHost` draws it
- * once over every root screen, under the sheets. A desktop window has no such bars: the height is zero there and
- * nothing is drawn.
+ * Keeps the icons of the system bars readable over any photo
+ * ([system bar protection](https://developer.android.com/develop/ui/compose/system/system-bars)).
  */
 @Composable
 internal fun BoxScope.SystemBarsGradient() {

@@ -18,13 +18,8 @@ private const val FRONT_SHIFT = 0.12f
 private const val BACK_SHIFT = 0.04f
 
 /**
- * Transition of the root screens: the new screen comes from the right and fades in over the old one, which moves
- * aside a little; back runs the same way in reverse. Only the layers of the two screens change on a frame, nothing is
- * composed or measured again.
- *
- * With a [flight] the screen is the list a photo flies out of, and it grows around the pressed card in step with the
- * photo. One animator does both: the list is the same screen before a flight and after it, and another one would build
- * it anew.
+ * Only the layers change on a frame. One animator serves the plain transition and the list a photo flies out of:
+ * another one would build the list anew.
  */
 internal fun screenTransition(durationMillis: Int, flight: PhotoFlight?): StackAnimator = stackAnimator(
     animationSpec = tween(

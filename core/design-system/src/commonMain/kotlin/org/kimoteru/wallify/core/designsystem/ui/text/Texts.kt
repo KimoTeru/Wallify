@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withColor
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** A text with something before and after it in one row. */
 @Composable
 fun TextIcon(
     modifier: Modifier = Modifier,
@@ -43,7 +42,6 @@ fun TextIcon(
     }
 }
 
-/** An item of a list in running text: a bullet and the text. */
 @Composable
 fun TextBullet(
     modifier: Modifier = Modifier,

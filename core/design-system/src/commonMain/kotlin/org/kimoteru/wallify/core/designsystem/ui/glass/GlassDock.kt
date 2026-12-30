@@ -34,9 +34,8 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 private const val SQUEEZED_ICON_SCALE = 0.86f
 
 /**
- * Floating capsule at the bottom of a phone screen. The screen reserves the room under its content. The items share
- * the width on a narrow phone; a soft platter slides under the chosen one. [squeeze] makes the dock smaller, 0 is the
- * whole one and 1 the smallest ([DockScroll]); it is read only in the layout and the layers, nothing is composed.
+ * The screen reserves the room under its content. [squeeze] makes the dock smaller, 0 is the whole one and 1 the
+ * smallest ([DockScroll]); it is read only in the layout and the layers, nothing is composed.
  */
 @Composable
 fun GlassDock(
@@ -106,7 +105,6 @@ internal fun Modifier.sized(
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
-/** The soft platter under the chosen item of the dock, it flows to the next one as a drop. */
 @Composable
 private fun DockPlatter(drop: SlidingDrop, itemWidth: () -> Dp) {
     val appAlpha = AppTheme.alpha
@@ -121,7 +119,6 @@ private fun DockPlatter(drop: SlidingDrop, itemWidth: () -> Dp) {
     )
 }
 
-/** One destination of the dock: its icon, which tells whether it is the chosen one. */
 @Composable
 private fun GlassNavIcon(
     modifier: Modifier = Modifier,

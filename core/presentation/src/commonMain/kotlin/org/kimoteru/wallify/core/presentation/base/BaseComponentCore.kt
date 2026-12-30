@@ -22,32 +22,25 @@ import org.kimoteru.wallify.core.presentation.extensions.collectAsEffect
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** What the Ui of a screen sees of its component: the state and the way to send events. */
 interface BaseComponentCore<
     UiState : BaseContract.UiState,
     UiEvent : BaseContract.UiEvent,
     ComponentEvent : BaseContract.ComponentEvent
 > {
-    /** The state of the screen for drawing. */
     @Composable
     fun getUiState(): UiState
 
-    /** The state every screen has, for drawing. */
     @Composable
     fun getBaseUiState(): BaseUiState = BaseUiState()
 
-    /** Gives the one-time commands of the logic to the Ui. */
     @Composable
     fun collectComponentEvents(onEvent: (ComponentEvent) -> Unit) = Unit
 
-    /** Events of this screen. */
     fun obtainUiEvent(event: UiEvent) = Unit
 
-    /** Events that every screen has. */
     fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = Unit
 }
 
-/** Base of the component of a screen: ties its logic to the lifecycle and to navigation. */
 abstract class BaseDefaultComponentCore<
     Logic : BaseLogicCore<UiState, UiEvent, NavigationEvent, ComponentEvent>,
     UiState : BaseContract.UiState,
@@ -61,16 +54,12 @@ abstract class BaseDefaultComponentCore<
     BaseComponentCore<UiState, UiEvent, ComponentEvent>,
     KoinComponent {
 
-    /** The logic of the screen, made by [retainedLogic]. */
     protected abstract val logic: Logic
 
-    /** Threads for the coroutines of the component, replaced in tests. */
     protected val dispatchers by inject<AppDispatchers>()
 
-    /** Runs while the component lives. */
     protected val coroutineScope = coroutineScope(SupervisorJob() + dispatchers.main)
 
-    /** One-time commands of the logic on their way to the Ui. */
     val componentEvents: StateEventFlowWithContent<ComponentEvent>
         field = MutableStateEventFlowWithContent()
 
@@ -106,15 +95,12 @@ abstract class BaseDefaultComponentCore<
         }
     }
 
-    /** Leaves the screen; [result] is for the previous one. */
     fun navigateBack(result: ScreenBackResult? = null) {
         navigateBack?.invoke()
     }
 
     /**
-     * The logic of the screen, kept across configuration changes like a ViewModel. [factory] runs only when there is
-     * no kept instance yet, so [BaseLogicCore.onCreate] runs there, once per logic, and not on every recreated
-     * component.
+     * [factory] runs only when no instance is kept, so [BaseLogicCore.onCreate] runs once per logic, not per component.
      */
     protected inline fun <reified L : Logic> retainedLogic(factory: () -> L): L =
         retainedInstance { factory().apply { onCreate() } }
@@ -131,7 +117,6 @@ abstract class BaseDefaultComponentCore<
         return baseUiState
     }
 
-    /** Opens the screen the logic asked for. */
     protected open fun obtainNavigateEvent(event: NavigationEvent) = Unit
 
     override fun obtainUiEvent(event: UiEvent) = logic.obtainUiEvent(event)

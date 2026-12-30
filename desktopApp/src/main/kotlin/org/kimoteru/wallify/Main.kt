@@ -34,10 +34,8 @@ private val liveResizeProperties = listOf(
 /** macOS names the first menu after it; without it an app started by Gradle is called by its main class, «MainKt». */
 private const val MAC_APP_NAME_PROPERTY = "apple.awt.application.name"
 
-/** The name macOS shows for the app. */
 private const val APP_NAME = "Wallify"
 
-/** Entry point of the Desktop app: starts the dependency graph and opens the window. */
 fun main() {
     // Both are read when the first window is created.
     System.setProperty(MAC_APP_NAME_PROPERTY, APP_NAME)

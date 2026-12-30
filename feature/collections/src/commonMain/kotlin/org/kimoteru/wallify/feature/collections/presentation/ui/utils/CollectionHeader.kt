@@ -32,7 +32,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContra
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
 
-/** The author, the description, the number of photos and the choice of what the grid shows. */
 @Composable
 internal fun CollectionHeader(
     uiState: UiState,
@@ -63,7 +62,6 @@ internal fun CollectionHeader(
     }
 }
 
-/** The author, the number of photos and the mark of a private collection. */
 @Composable
 private fun CollectionFacts(collection: PhotoCollection, author: AvatarUi?, obtainEvent: (UiEvent) -> Unit) {
     val appColor = AppTheme.color
@@ -93,7 +91,6 @@ private fun CollectionFacts(collection: PhotoCollection, author: AvatarUi?, obta
     }
 }
 
-/** The avatar and the name of the author, which open their profile. */
 @Composable
 private fun CollectionAuthor(author: AvatarUi, onClick: () -> Unit) {
     val appColor = AppTheme.color
@@ -118,7 +115,6 @@ private fun CollectionAuthor(author: AvatarUi, onClick: () -> Unit) {
     }
 }
 
-/** The text of the author about the collection, when there is one. */
 @Composable
 private fun CollectionDescription(description: String?) {
     val appSize = AppTheme.size
@@ -135,7 +131,6 @@ private fun CollectionDescription(description: String?) {
     }
 }
 
-/** The choice between the photos and the similar collections. */
 @Composable
 private fun ColumnScope.CollectionTabs(selectedTab: Tab, obtainEvent: (UiEvent) -> Unit) {
     val appSize = AppTheme.size

@@ -13,16 +13,15 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import org.kimoteru.wallify.core.designsystem.ui.blur.LocalScreenCover
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlightProgress
 
-/** Leaves at once and lands softly: the emphasized easing of Material. */
+/** The emphasized easing of Material. */
 internal val FlightEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-/** From this share of the flight on the screen of the photo closes the list: before it the list is seen to part. */
+/** The share of the flight from which the photo screen closes the list: before it the list is seen to part. */
 private const val COVER_START = 0.55f
 
 /**
- * Transition of the screen of a photo. When [isFlying], its photo flies from the pressed card and back to it, solid all
- * the way, and the screen appears around it; otherwise the screen comes like any other. One animator does both, so the
- * open screen is not built anew when the window is resized and the way back is no longer a flight.
+ * One animator serves the flight and the plain transition, so the open screen is not built anew when the window is
+ * resized and the way back is no longer a flight.
  */
 internal fun photoTransition(isFlying: Boolean, durationMillis: Int): StackAnimator = stackAnimator(
     animationSpec = tween(

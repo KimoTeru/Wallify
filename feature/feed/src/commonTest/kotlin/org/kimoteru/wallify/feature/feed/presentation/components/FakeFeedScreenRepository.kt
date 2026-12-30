@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.feature.feed.domain.FeedScreenRepository
 
-/** Remembers what the logic of the feed asked for; every list is empty. */
 internal class FakeFeedScreenRepository : FeedScreenRepository {
     val photoQueries = mutableListOf<SearchPhotosQuery>()
     val collectionQueries = mutableListOf<String>()

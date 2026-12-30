@@ -15,22 +15,16 @@ import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.kimoteru.wallify.core.model.window.WindowPlacementMode
 
-/** Width of a window nobody has sized yet, in dp. */
-private const val DEFAULT_WIDTH = 1100f
+private const val DEFAULT_WIDTH_DP = 1100f
 
-/** Height of a window nobody has sized yet, in dp. */
-private const val DEFAULT_HEIGHT = 800f
+private const val DEFAULT_HEIGHT_DP = 800f
 
 /** So much of the title bar must be on a screen for the window to be grabbed by it. */
 private const val MIN_VISIBLE_WIDTH = 100
 
-/**
- * [minSize] is the smallest window allowed: a stored size below it (or no stored geometry) is replaced by the
- * default.
- */
 internal fun WindowGeometry?.orDefault(minSize: DpSize): WindowGeometry =
     this?.takeIf { it.width >= minSize.width.value && it.height >= minSize.height.value }
-        ?: WindowGeometry(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT)
+        ?: WindowGeometry(width = DEFAULT_WIDTH_DP, height = DEFAULT_HEIGHT_DP)
 
 /** A monitor can be gone since the last launch: a position outside every screen is dropped. */
 @Composable
@@ -72,12 +66,10 @@ internal fun WindowGeometry.updatedFrom(state: WindowState): WindowGeometry {
     }
 }
 
-/** Keeps the last geometry written, which the next one is built on (see [updatedFrom]). */
 internal class WindowGeometrySaver(
     private var geometry: WindowGeometry,
     private val repository: WindowStateRepository
 ) {
-    /** Writes where the window is now. */
     suspend fun save(state: WindowState) {
         geometry = geometry.updatedFrom(state)
         repository.save(geometry)

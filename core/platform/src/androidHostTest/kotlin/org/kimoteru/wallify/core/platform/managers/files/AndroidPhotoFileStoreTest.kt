@@ -159,13 +159,11 @@ class AndroidPhotoFileStoreTest {
         }
     }
 
-    /** The scanner of the system: it only remembers what it was told to look at. */
     // Robolectric takes only a class as a shadow, not an object.
     @Suppress("UtilityClassWithPublicConstructor")
     @Implements(MediaScannerConnection::class)
     class FakeMediaScanner {
         companion object {
-            /** The last file the scanner was told about. */
             var scanned: String? = null
                 private set
 

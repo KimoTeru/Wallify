@@ -127,7 +127,6 @@ class WallpaperRepositoryImplTest {
         assertTrue(setter.setFiles.isEmpty())
     }
 
-    /** Even, striped, and one that cannot be loaded. */
     @Test
     fun topOfThePhotoIsLookedAt() = test { repository ->
         val photo = photo("lake")

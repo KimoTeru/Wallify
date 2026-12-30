@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.presentation.extensions
 import androidx.compose.material3.SnackbarDuration
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierDuration
 
-/** How long the logic keeps a snackbar of this duration on screen. */
 fun NotifierDuration.toMillis(): Long =
     when (this) {
         NotifierDuration.Indefinite -> Long.MAX_VALUE

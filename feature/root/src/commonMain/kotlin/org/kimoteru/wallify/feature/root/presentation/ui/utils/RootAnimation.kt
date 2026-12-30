@@ -17,10 +17,7 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 
-/**
- * A photo flies out of its card, every other screen slides in. The splash only fades: the first screen is where it
- * belongs from the start. Turned off, the screens change at once.
- */
+/** The splash only fades: the first screen is where it belongs from the start. */
 // Only this overload tells the selector about the other screen; it is marked for `movableContentOf` inside.
 @OptIn(FaultyDecomposeApi::class)
 @Composable
@@ -41,7 +38,6 @@ internal fun rememberRootAnimation(flight: PhotoFlight): StackAnimation<Any, Chi
     }
 }
 
-/** Whether this change of screens is a flight of a photo: its card is known and lies in the [window]. */
 private fun isFlying(
     flight: PhotoFlight,
     child: Created<Any, Child>,
@@ -56,7 +52,7 @@ private fun isFlying(
     return flyingId != null && flight.hasStart(photoId = flyingId, window = window)
 }
 
-/** How [child] moves while it changes places with [otherChild]; [flight] is set while a photo flies. */
+/** [flight] is set only while a photo flies. */
 private fun rootAnimator(
     child: Created<Any, Child>,
     otherChild: Created<Any, Child>,

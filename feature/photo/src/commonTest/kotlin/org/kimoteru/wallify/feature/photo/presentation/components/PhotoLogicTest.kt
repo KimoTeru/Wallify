@@ -76,7 +76,6 @@ class PhotoLogicTest {
     private val notifierManager = FakeNotifierManager()
     private val photoRepository = FakePhotoRepository(photos = listOf(photo()))
 
-    /** The collections of the signed-in user, as the backend has them. */
     private val ownCollections = MutableStateFlow<List<PhotoCollection>>(emptyList())
     private val userRepository = FakeUserRepository(savedCollections = ownCollections)
     private val collectionRepository = FakeCollectionRepository(
@@ -167,7 +166,7 @@ class PhotoLogicTest {
         assertTrue(shown().isEmpty())
     }
 
-    /** The ids of the collections the panel lists, the way Compose would get them. */
+    /** A presenter collects the pages the way Compose would. */
     private fun TestScope.shownCollections(logic: PhotoLogic): () -> List<String> {
         val presenter = object : PagingDataPresenter<PhotoCollection>(mainContext = dispatcher) {
             override suspend fun presentPagingDataEvent(event: PagingDataEvent<PhotoCollection>) = Unit

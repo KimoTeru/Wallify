@@ -30,50 +30,39 @@ import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsBar
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsContent
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsEffects
 
-/** What the topics screen shows and what the user can do on it. */
 object TopicsContract {
 
-    /** Everything the screen draws besides the two lists. */
     @Immutable
     data class UiState(
-        /** The chosen topic; `null` until the list of topics shows its first one. */
+        /** `null` until the list of topics shows its first one. */
         val selectedSlug: String? = null,
-        /** The orientation chips offered. */
         val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
-        /** Orientation of the shown photos; `null` shows all of them. */
+        /** `null` shows the photos of every orientation. */
         val orientation: PhotoOrientation? = null,
-        /** The order chips offered. */
         val orders: List<PhotosOrderUi> = PhotosOrderUi.entries,
         /** The backend sorts by the date too when it is not told the order. */
         val order: PhotosOrder = PhotosOrder.Latest,
-        /** Quality of the pictures of the cards, as chosen in the settings. */
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
         /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
         val listRetries: Set<Long> = emptySet()
     ) : BaseContract.UiState
 
-    /** Actions of the user and facts about the drawn lists. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** A tap on a topic chip, or a topic chosen on another screen. */
+        /** Also sent for a topic chosen on another screen. */
         data class SelectTopic(val slug: String) : UiEvent
 
-        /** The list of topics shows its first topic; the logic picks it while no topic is chosen. */
         data class FirstTopicShown(val slug: String) : UiEvent
 
-        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
-        /** A tap on an order chip. */
         data class SelectOrder(val order: PhotosOrder) : UiEvent
 
-        /** A tap on a card. */
         data class OpenPhoto(val photoId: String) : UiEvent
 
-        /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
+        /** A `null` [error] means that the failure is over. */
         data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
-        /** The failed list repeated itself after "Try again". */
         data class ListRefreshRetried(val listKey: Long) : UiEvent
     }
 }
@@ -95,7 +84,6 @@ fun PreviewTopicsUi() {
     }
 }
 
-/** The topics screen: a row of topics and under it the photos of the chosen one with filters. */
 @Composable
 fun TopicsUi(
     modifier: Modifier = Modifier,

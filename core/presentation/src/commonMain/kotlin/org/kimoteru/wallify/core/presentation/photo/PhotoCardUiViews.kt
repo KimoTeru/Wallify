@@ -10,10 +10,6 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.LocalPhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCard
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 
-/**
- * [PhotoCard] of a card the logic has built: the screen passes the model and the click, nothing else. A pressed photo
- * flies from here to its own screen ([PhotoFlight]).
- */
 @Composable
 fun PhotoCard(
     modifier: Modifier = Modifier,
@@ -40,7 +36,6 @@ fun PhotoCard(
     )
 }
 
-/** [UserAvatar] of an avatar the logic has built. */
 @Composable
 fun UserAvatar(
     modifier: Modifier = Modifier,

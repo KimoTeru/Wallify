@@ -27,39 +27,27 @@ import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiStat
 import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomBar
 import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomContent
 
-/** What the random screen shows and what the user can do on it. */
 object RandomContract {
 
-    /** Everything the screen draws. */
     @Immutable
     data class UiState(
-        /** Cards of the set, ready for the quality of the lists. */
         val photos: List<PhotoCardUi> = emptyList(),
-        /** The orientation chips offered. */
         val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
-        /** Orientation of the photos of a set; `null` takes all of them. */
+        /** `null` takes the photos of every orientation. */
         val orientation: PhotoOrientation? = null,
-        /** The set has no photos that may be unsuitable for younger audiences. */
         val isStrictContent: Boolean = false,
-        /** A set is on the way. */
         val isLoading: Boolean = false,
-        /** Failure of the last load; the screen picks its text by the type and shows the code. */
         val error: ResponseError? = null
     ) : BaseContract.UiState
 
-    /** Actions of the user on the screen. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** Asks for a new set: the button, a pull of the grid, the retry after a failure. */
         data object Shuffle : UiEvent
 
-        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
-        /** A tap on the content chip. */
         data object ToggleStrictContent : UiEvent
 
-        /** A tap on a card. */
         data class OpenPhoto(val photoId: String) : UiEvent
     }
 }
@@ -78,7 +66,6 @@ fun PreviewRandomUi() {
     }
 }
 
-/** The random screen: one set of photos under its filters, with a button that brings a new one. */
 @Composable
 fun RandomUi(
     modifier: Modifier = Modifier,

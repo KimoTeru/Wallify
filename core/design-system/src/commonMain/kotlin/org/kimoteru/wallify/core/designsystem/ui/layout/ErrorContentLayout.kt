@@ -22,11 +22,7 @@ import org.kimoteru.wallify.core.designsystem.ui.network.networkErrorTitle
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_retry
 
-/**
- * Failed load of a screen or a list that has nothing to show: the text by the type of [error] with its HTTP status
- * code and "Try again". Takes the whole content of the screen; when there is content, the failure goes to the
- * snackbar instead.
- */
+/** Only for a screen or a list with nothing to show: with content the failure goes to the snackbar instead. */
 @Composable
 fun ErrorContentLayout(
     modifier: Modifier = Modifier,
@@ -43,9 +39,8 @@ fun ErrorContentLayout(
 }
 
 /**
- * Centered message on the whole content of a screen with an optional action: a failed load ([ErrorContentLayout]) or
- * an empty list (only [title]). It scrolls when the window is lower than the text (a phone on its side, a large font);
- * inside a scrolling list, where the height is endless, the list scrolls it and it takes its own height.
+ * It scrolls when the window is lower than the text (a phone on its side, a large font); inside a scrolling list, where
+ * the height is endless, the list scrolls it and it takes its own height.
  */
 @Composable
 fun ContentMessageLayout(

@@ -19,7 +19,6 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.feature.root.domain.RootGraphScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Takes the data of the root screen from the shared repositories. */
 @Factory
 internal class RootGraphScreenRepositoryImpl(
     authRepository: AuthRepository,

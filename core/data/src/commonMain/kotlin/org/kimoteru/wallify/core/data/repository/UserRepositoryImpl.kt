@@ -17,11 +17,7 @@ import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.koin.core.annotation.Singleton
 
-/**
- * [UserRepository] over its parts: the signed-in user ([SignedInUser]), the profiles ([UserProfiles]) and the lists
- * of any user ([UserLists]). Created with Koin, so the signed-in user follows the session from the start of the app,
- * before any screen asks.
- */
+/** Created at start, so the signed-in user follows the session before any screen asks. */
 @Singleton(createdAtStart = true)
 class UserRepositoryImpl(
     private val signedInUser: SignedInUser,

@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.network.model.response.collection.toDomain
 import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.koin.core.annotation.Singleton
 
-/** [CollectionRemoteDataSource] over `CollectionsApi`: maps the answers to the models of the app. */
 @Singleton
 class CollectionRemoteDataSourceImpl(
     private val collectionsApi: CollectionsApi

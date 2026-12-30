@@ -61,7 +61,6 @@ import org.kimoteru.wallify.feature.topics.presentation.components.TopicsCompone
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
-/** The curated topics, the random photos and the screen of one photo. */
 @OptIn(ExperimentalTestApi::class)
 class BrowseScreensTest {
 
@@ -378,7 +377,6 @@ class BrowseScreensTest {
             .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
     }
 
-    /** The form of an own photo: every field is named, and the text goes to its own one. */
     @Test
     fun ownPhotoIsEdited() = screenTest(
         height = 1400f,
@@ -438,7 +436,6 @@ class BrowseScreensTest {
         control("Download").assertIsDisplayed()
     }
 
-    /** A wide photo stands apart from the edge of the window the way it stands apart from the panel. */
     @Test
     fun photoBesideThePanelDoesNotTouchTheWindow() = screenTest(
         window = TestWindow.Desktop,

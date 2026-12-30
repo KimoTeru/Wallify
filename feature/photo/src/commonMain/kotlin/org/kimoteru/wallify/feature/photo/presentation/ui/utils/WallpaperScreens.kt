@@ -40,29 +40,24 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoIma
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperTargetUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperUi
 
-/** What moves the screens of the setup; its values are read while drawing. */
+/** Its values are read while drawing. */
 private class ScreensMovement(
-    /** The change from one choice of screens to another. */
     val transition: Transition<WallpaperTargetUi>,
-    /** How every value of the change goes. */
     val spec: FiniteAnimationSpec<Float>,
     /** 0 is one screen in the middle, 1 is two side by side. */
     val pair: State<Float>,
-    /** The opening and closing of the whole setup. */
     val motion: SetupMotion,
-    /** Where the screens are drawn, `null` until the room for them is measured. */
+    /** `null` until the room for the screens is measured. */
     val place: () -> ScreensPlace?
 ) {
 
-    /** Read while drawing: how far the screen still is from its place while the setup opens. */
     fun slideOffsetX(position: ScreenPosition, screen: WallpaperScreen): Float =
-        (place()?.outside(position.scale) ?: 0f) * (1f - motion.progress) * screen.edge
+        (place()?.hiddenShift(position.scale) ?: 0f) * (1f - motion.progress) * screen.edge
 }
 
 /**
- * The screens change with the choice in one movement: they move apart, come together or go out to their side. Every
- * frame is laid out as large as the real screen and only its layer changes, so all of them frame the same part of the
- * photo and nothing is measured on the way. Where the lock screen cannot be chosen, only the desktop is shown.
+ * Every frame is laid out as large as the real screen and only its layer changes, so all of them frame the same part of
+ * the photo and nothing is measured on the way.
  */
 @Composable
 internal fun WallpaperScreens(
@@ -108,7 +103,6 @@ internal fun WallpaperScreens(
     }
 }
 
-/** One screen of the setup, its frame and its name, while any of it is seen. */
 @Composable
 private fun BoxScope.MovingScreen(
     screen: WallpaperScreen,
@@ -158,7 +152,6 @@ private fun BoxScope.MovingScreen(
     }
 }
 
-/** The movement of the screens to the choice of [wallpaper], in the speed the user has chosen. */
 @Composable
 private fun rememberScreensMovement(
     wallpaper: WallpaperUi,
@@ -176,21 +169,19 @@ private fun rememberScreensMovement(
     return ScreensMovement(transition = transition, spec = spec, pair = pair, motion = motion, place = place)
 }
 
-/** The lock screen is on the left of the desktop, and each comes and goes on its own side. */
+/** The lock screen is on the left of the desktop. */
 private val WallpaperScreen.edge: Float
     get() = if (this == WallpaperScreen.Lock) -1f else 1f
 
-/** Where the screen stands with the choice [target]: in the middle, on its side or out of sight. */
+/** 0 is the middle, [edge] the side of the screen, twice that is out of sight. */
 private fun WallpaperScreen.sideIn(target: WallpaperTargetUi): Float = when {
     target == WallpaperTargetUi.Both -> edge
     this in target.screens -> 0f
     else -> edge * 2
 }
 
-/** How much of the screen is seen with the choice [target]. */
 private fun WallpaperScreen.shownIn(target: WallpaperTargetUi): Float = if (this in target.screens) 1f else 0f
 
-/** The name of the screen under its frame. */
 @Composable
 private fun ScreenLabel(
     modifier: Modifier = Modifier,

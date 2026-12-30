@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.model.response.user.toDomain
 
-/** Collection. `coverPhoto` and `user` are `null` where the backend sends a short form (e.g. inside a photo). */
+/** `coverPhoto` and `user` are `null` where the backend sends a short form (e.g. inside a photo). */
 @Serializable
 data class CollectionResponse(
     @SerialName("id")
@@ -52,7 +52,6 @@ data class CollectionResponse(
     val links: CollectionLinksResponse? = null
 )
 
-/** Addresses of a collection as the backend sends them. */
 @Serializable
 data class CollectionLinksResponse(
     @SerialName("self")
@@ -68,7 +67,6 @@ data class CollectionLinksResponse(
     val related: String? = null
 )
 
-/** Answer of the add and remove photo endpoints. */
 @Serializable
 data class CollectionPhotoChangeResponse(
     @SerialName("photo")
@@ -84,7 +82,7 @@ data class CollectionPhotoChangeResponse(
     val createdAt: String? = null
 )
 
-/** The collection of the app; a missing counter is zero and a missing mark is a public one. */
+/** A missing counter is zero, a missing `private` mark is a public collection. */
 fun CollectionResponse.toDomain(): PhotoCollection = PhotoCollection(
     id = id,
     title = title,
@@ -95,7 +93,6 @@ fun CollectionResponse.toDomain(): PhotoCollection = PhotoCollection(
     user = user?.toDomain()
 )
 
-/** The photo and the collection as they are after the change. */
 fun CollectionPhotoChangeResponse.toDomain(): CollectionPhotoChange = CollectionPhotoChange(
     photo = photo.toDomain(),
     collection = collection.toDomain()

@@ -24,18 +24,12 @@ import org.kimoteru.wallify.core.designsystem.ui.haptic.Haptic
 import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
 import org.kimoteru.wallify.core.designsystem.ui.icon.playIcons
 
-/** What is inside a control becomes a little smaller under the finger. */
 internal const val PRESSED_CONTROL_SCALE = 0.95f
 
 /** A photo grows inside its frame instead: made smaller, it would show the background at the edges of the card. */
 const val PRESSED_CARD_SCALE = 1.04f
 
-/**
- * Response of everything that is pressed: the content changes its scale to [pressedScale] and gets a light tint; the
- * pointer over the control and the keyboard focus leave the tint alone. The animated values are read only while
- * drawing, so a press composes and measures nothing. A press that is let go is also felt ([haptic]). The icons inside
- * the control play their motion when it is pressed or the pointer comes.
- */
+/** The animated values are read only while drawing, so a press composes and measures nothing. */
 internal data class PressIndication(
     private val pressedScale: Float,
     private val haptic: Haptic
@@ -44,26 +38,20 @@ internal data class PressIndication(
         PressIndicationNode(interactionSource, pressedScale, haptic)
 }
 
-/** Draws the press response of one element from its [interactionSource]. */
 private class PressIndicationNode(
     private val interactionSource: InteractionSource,
     private val pressedScale: Float,
     private val haptic: Haptic
 ) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
 
-    /** The scale of the content now. */
     private val scale = Animatable(1f)
 
-    /** The strength of the tint now. */
     private val tint = Animatable(0f)
 
-    /** Whether the pointer is over the element. */
     private var isHovered = false
 
-    /** Whether the element has the keyboard focus. */
     private var isFocused = false
 
-    /** The way into the pressed look, awaited before the way back. */
     private var pressJob: Job? = null
 
     override fun onAttach() {
@@ -99,7 +87,6 @@ private class PressIndicationNode(
         if (tint.value > 0f) drawRect(color = currentValueOf(LocalColors).text.title, alpha = tint.value)
     }
 
-    /** Goes into the pressed look. */
     private fun press() {
         val duration = currentValueOf(LocalDurationAnim).smallExtra / 2
         val pressedTint = currentValueOf(LocalAlphas).smallSpecial
@@ -122,7 +109,6 @@ private class PressIndicationNode(
         }
     }
 
-    /** Changes the tint after the pointer or the focus has come or gone. */
     private fun updateTint(isHovered: Boolean = this.isHovered, isFocused: Boolean = this.isFocused) {
         this.isHovered = isHovered
         this.isFocused = isFocused
@@ -132,7 +118,6 @@ private class PressIndicationNode(
         }
     }
 
-    /** The tint of an element that is not pressed. */
     private fun restTint(): Float {
         val alphas = currentValueOf(LocalAlphas)
 

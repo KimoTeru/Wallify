@@ -54,7 +54,6 @@ class DockScroll internal constructor(
     /** Another tab is opened: its content is at another place, and the dock says where the user is. */
     suspend fun expand() = moveTo(0f)
 
-    /** Takes the dock by itself to the [target] size, unless a finger moves it again. */
     private suspend fun moveTo(target: Float) {
         if (squeeze != target) {
             val ownTurn = ++turn

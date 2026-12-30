@@ -42,7 +42,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.feed_photo_of_the
 /** How much of the scroll the photo of the day lags behind. */
 private const val PARALLAX_SHARE = 0.35f
 
-/** The big photo at the top of the feed; a shimmer until [card] is loaded. */
 @Composable
 internal fun PhotoOfTheDay(
     modifier: Modifier = Modifier,
@@ -66,7 +65,6 @@ internal fun PhotoOfTheDay(
     }
 }
 
-/** The loaded photo of the day: it moves slower than the feed, and a press flies it to its own screen. */
 @Composable
 private fun PhotoOfTheDayCard(
     modifier: Modifier = Modifier,
@@ -116,7 +114,6 @@ private fun PhotoOfTheDayCard(
     }
 }
 
-/** The name of the block and the author over the darkened bottom of the photo. */
 @Composable
 private fun PhotoOfTheDayTitle(
     modifier: Modifier = Modifier,

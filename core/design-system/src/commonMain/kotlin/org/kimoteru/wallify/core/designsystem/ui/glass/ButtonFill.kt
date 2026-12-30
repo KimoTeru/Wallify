@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 /** The fill of a wide button would jump at its end with the usual threshold of one percent. */
 internal const val FILL_THRESHOLD = 0.001f
 
-/** The share of the fading rest look at which the label takes its other color. */
 private const val HALF = 0.5f
 
 /**
@@ -42,33 +41,28 @@ internal class ButtonFill(
     private val onFill: Color,
     private val onTrack: Color
 ) {
-    /** The fill covers the whole button. */
     private val isFull by derivedStateOf { share.value >= 1f || rest.value >= 1f }
 
     /** Only a part of the button is filled, so the label needs a layer to be painted in two colors. */
     val isSplit by derivedStateOf { !isFull && (share.value > 0f || rest.value > 0f) }
 
-    /** The color of the whole label while it has one. */
     val contentColor by derivedStateOf { if (isFull) onFill else onTrack }
 
-    /** Draws the fill under the label. */
     fun drawOn(scope: DrawScope) = scope.draw(color, restAlpha = rest.value, blendMode = BlendMode.SrcOver)
 
     /** The label takes its other color halfway: fading with the button, it would be gray on gray for a moment. */
     fun drawOnLabel(scope: DrawScope) =
         scope.draw(onFill, restAlpha = if (rest.value >= HALF) 1f else 0f, blendMode = BlendMode.SrcAtop)
 
-    /** The rest look and the filled share of the button in one [color]. */
     private fun DrawScope.draw(color: Color, restAlpha: Float, blendMode: BlendMode) {
         if (restAlpha > 0f) drawRect(color = color, alpha = restAlpha, blendMode = blendMode)
         drawRect(color = color, size = size.copy(width = size.width * share.value), blendMode = blendMode)
     }
 }
 
-/** Paints the [fill] of a button behind its content. */
 internal fun Modifier.buttonFill(fill: ButtonFill): Modifier = drawBehind { fill.drawOn(this) }
 
-/** Paints what is already drawn of the label: the letters are cut by the edge of the fill, not doubled. */
+/** Repaints the drawn label: the letters are cut by the edge of the fill, not doubled. */
 internal fun Modifier.splitColor(fill: ButtonFill): Modifier = applyIf(fill.isSplit) {
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         drawContent()

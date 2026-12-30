@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_p
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_presses
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_transitions
 
-/** One kind of motion the user may turn off: its label and its field of the settings. */
 enum class MotionUi(
     val label: StringResource,
     /** Cards that come one after another and a photo that lags take a layer each while the list scrolls. */
@@ -43,18 +42,14 @@ enum class MotionUi(
         write = { motion, isOn -> motion.copy(isEnabledParallax = isOn) }
     );
 
-    /** Whether the user left this kind of motion on. */
     fun isOn(motion: MotionSettings): Boolean = read(motion)
 
-    /** The settings with this kind turned on or off, for saving. */
     fun change(motion: MotionSettings, isOn: Boolean): MotionSettings = write(motion, isOn)
 }
 
-/** What of the motion is left to choose on a device of [tier]. */
 fun motionsOn(tier: DeviceTier): List<MotionUi> =
     MotionUi.entries.filterNot { motion -> motion.isHeavy && tier == DeviceTier.Low }
 
-/** The motion the design system draws by the saved settings; with the animations off there is none. */
 fun UserSettings.toAppMotion(tier: DeviceTier): AppMotion {
     val shown = if (animationSpeed == AnimationSpeed.Off) {
         emptyList()

@@ -91,7 +91,6 @@ class SessionDataCleanerTest {
         assertEquals(0, imageCacheManager.clearCalls)
     }
 
-    /** The app was closed in the middle of a wipe. */
     @Test
     fun wipeStoppedHalfwayIsFinishedByTheNextStart() = runTest(dispatcher) {
         saveData()

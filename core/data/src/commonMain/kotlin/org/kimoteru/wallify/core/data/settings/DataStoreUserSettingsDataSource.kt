@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.koin.core.annotation.Singleton
 
-/** Keeps the settings as one JSON value; a value that cannot be read counts as [UserSettings.Default]. */
 @Singleton
 class DataStoreUserSettingsDataSource(
     private val preferences: DataStorePrefs,
@@ -25,7 +24,6 @@ class DataStoreUserSettingsDataSource(
         preferences.save(key, json.encodeToString(UserSettings.serializer(), settings))
     }
 
-    /** The settings in the saved text, the default ones without it or when it cannot be read. */
     private fun String?.toSettings(): UserSettings {
         if (this.isNullOrBlank()) return UserSettings.Default
         return runCatching { json.decodeFromString(UserSettings.serializer(), this) }.getOrElse { exception ->
@@ -34,9 +32,7 @@ class DataStoreUserSettingsDataSource(
         }
     }
 
-    /** Where the settings are kept. */
     private companion object {
-        /** The key of the settings in the preferences. */
         val key = stringPreferencesKey("user_settings")
     }
 }

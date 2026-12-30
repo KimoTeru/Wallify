@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.koin.core.annotation.Factory
 
-/** The photos and collections of any user. */
 @Factory
 class UserLists(
     private val userRemoteDataSource: UserRemoteDataSource,
@@ -35,7 +34,6 @@ class UserLists(
     private val cache: BackendCache
 ) {
 
-    /** The photos of [username], paged. */
     fun getPhotosFlow(
         username: String,
         order: UserPhotosOrder?,
@@ -54,13 +52,11 @@ class UserLists(
         }
     )
 
-    /** Forgets the age of the photos and the profile of [username], so both are loaded again. */
     suspend fun invalidatePhotos(username: String): Unit = withContext(cache.dispatchers.io) {
         cache.store.invalidateLists(ListKeys.userPhotosPrefix(username))
         cache.store.invalidateLists(ItemKeys.userPrefix(username))
     }
 
-    /** The collections of [username], paged. */
     fun getCollectionsFlow(username: String): Flow<PagingData<PhotoCollection>> = cache.pager(
         entry = CacheEntry(ListKeys.userCollections(username), CacheTtl.UserCollections),
         rows = cache.collectionRows(collectionDao),
@@ -69,7 +65,6 @@ class UserLists(
         }
     )
 
-    /** The first page of the collections of [username] as one list. */
     fun getCollectionListFlow(username: String): Flow<Resource<List<PhotoCollection>>> {
         val listKey = ListKeys.userCollections(username)
 
@@ -84,7 +79,6 @@ class UserLists(
         )
     }
 
-    /** The first page of the collections of [username] from the backend. */
     private suspend fun firstCollections(username: String) =
         userRemoteDataSource.getUserCollections(username = username, page = FIRST_PAGE, size = DEFAULT_PAGE_SIZE)
 }

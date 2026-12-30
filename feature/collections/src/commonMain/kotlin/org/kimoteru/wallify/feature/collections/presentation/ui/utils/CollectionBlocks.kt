@@ -27,7 +27,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContra
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
 
-/** The header and the list of the chosen tab in a single grid of equal cards, like the one of a profile. */
 @Composable
 internal fun CollectionGrid(
     modifier: Modifier = Modifier,
@@ -68,7 +67,6 @@ internal fun CollectionGrid(
     }
 }
 
-/** The tab of the similar collections: their cards, the failure, the placeholders or the empty text. */
 private fun LazyStaggeredGridScope.relatedItems(
     uiState: UiState,
     emptyText: String,

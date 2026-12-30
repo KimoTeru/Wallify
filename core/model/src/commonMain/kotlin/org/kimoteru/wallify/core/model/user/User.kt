@@ -3,7 +3,7 @@ package org.kimoteru.wallify.core.model.user
 import kotlinx.serialization.Serializable
 
 /**
- * User. Inside photos and collections the backend sends a short form, where the counters are 0.
+ * Inside photos and collections the backend sends a short form, where the counters are 0.
  * [email] comes only for the current user. [profileUrl] is the profile page that attribution links to.
  */
 @Serializable
@@ -24,7 +24,6 @@ data class User(
     val profileUrl: String?
 )
 
-/** Addresses of the user's avatar in three sizes. */
 @Serializable
 data class ProfileImage(
     val small: String,
@@ -32,7 +31,7 @@ data class ProfileImage(
     val large: String
 )
 
-/** Changes of the current user's profile; `null` fields stay as they are. */
+/** `null` fields stay as they are. */
 data class UpdateUserParams(
     val username: String? = null,
     val firstName: String? = null,

@@ -37,7 +37,6 @@ class AndroidAuthBrowser(
     }
 
     private companion object {
-        /** The app link that `MainActivity` receives, the same as in the redirect URI list on the backend. */
         const val REDIRECT_URI = "wallify://oauth/callback"
     }
 }

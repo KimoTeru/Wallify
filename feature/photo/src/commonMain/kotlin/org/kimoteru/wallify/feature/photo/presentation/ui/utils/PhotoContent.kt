@@ -57,10 +57,7 @@ private const val SHEET_TOP_SHARE = 0.72f
 /** The panel leaves the larger part of a narrow window to the photo. */
 private const val PANEL_MAX_SHARE = 0.42f
 
-/**
- * An upright window: the photo stays in place behind a sheet, which goes up over it. An upright photo fills the window,
- * the way it will look as a wallpaper; a wide one is shown whole above the sheet.
- */
+/** An upright photo fills the window, as it will look as a wallpaper; a wide one is shown whole above the sheet. */
 @Composable
 internal fun PhotoSheetContent(
     modifier: Modifier = Modifier,
@@ -108,7 +105,6 @@ internal fun PhotoSheetContent(
     }
 }
 
-/** What lies behind the sheet: an upright photo fills the window, a wide one is whole above [sheetHeight]. */
 @Composable
 private fun SheetBackdrop(
     image: PhotoImageUi,
@@ -138,7 +134,6 @@ private fun SheetBackdrop(
     }
 }
 
-/** The glass sheet the facts lie on, at least [minHeight] high and clear of the system bars. */
 @Composable
 private fun Modifier.asSheet(minHeight: Dp): Modifier {
     val appSize = AppTheme.size
@@ -159,7 +154,6 @@ private fun Modifier.asSheet(minHeight: Dp): Modifier {
         .padding(appPadding.mediumSpecial)
 }
 
-/** A window wider than high: the whole photo beside a floating panel with its own scroll. */
 @Composable
 internal fun PhotoBesidePanelContent(
     modifier: Modifier = Modifier,
@@ -196,7 +190,6 @@ internal fun PhotoBesidePanelContent(
     }
 }
 
-/** The whole photo with its zoom buttons, in what [photoPadding] leaves, and [panel] over it. */
 @Composable
 private fun PhotoBehindPanel(
     image: PhotoImageUi,
@@ -226,7 +219,6 @@ private fun PhotoBehindPanel(
     }
 }
 
-/** The glass panel with its own scroll, shown when the photo has flown into its place. */
 @Composable
 private fun Modifier.asSidePanel(scroll: ScrollState): Modifier {
     val appCorner = AppTheme.corner
@@ -238,7 +230,6 @@ private fun Modifier.asSidePanel(scroll: ScrollState): Modifier {
         .padding(appPadding.mediumSpecial)
 }
 
-/** The zoom buttons at the bottom of the place the photo has beside the panel. */
 @Composable
 private fun ZoomControlsUnderPhoto(
     padding: PaddingValues,
@@ -256,7 +247,7 @@ private fun ZoomControlsUnderPhoto(
     }
 }
 
-/** Everything about the photo. While it is read ([photo] is `null`), the image is on the screen already. */
+/** While the photo is read ([photo] is `null`), the image is on the screen already. */
 @Composable
 private fun PhotoPanel(
     modifier: Modifier = Modifier,
@@ -281,7 +272,6 @@ private fun PhotoPanel(
     }
 }
 
-/** Stands where the author, the buttons and the first card will be. */
 @Composable
 private fun PanelShimmer() {
     val appSize = AppTheme.size

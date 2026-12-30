@@ -22,10 +22,6 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphCompon
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashUi
 
-/**
- * The stack of the root screens with its transitions. [flight] carries a photo out of its card, [content] learns when
- * the first screen has something to show.
- */
 @Composable
 internal fun RootScreens(
     component: RootGraphComponent,
@@ -48,7 +44,6 @@ internal fun RootScreens(
     }
 }
 
-/** One screen of the root stack; a photo gets the card it has flown out of. */
 @Composable
 private fun RootScreen(
     screen: Child,

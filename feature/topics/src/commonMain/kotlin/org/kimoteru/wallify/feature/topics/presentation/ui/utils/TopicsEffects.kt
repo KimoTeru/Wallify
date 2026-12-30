@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 
-/** Tells the logic what only the drawn list of topics knows: its failed refresh and its first topic. */
+/** Only the drawn list of topics knows its failed refresh and its first topic. */
 @Composable
 internal fun TopicsEffects(
     topics: LazyPagingItems<Topic>,

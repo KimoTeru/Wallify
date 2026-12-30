@@ -40,7 +40,6 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 
-/** The search with its filters and, while results are shown, the choice of what is searched. */
 @Composable
 internal fun FeedBar(
     uiState: UiState,
@@ -72,7 +71,6 @@ internal fun FeedBar(
     }
 }
 
-/** The back button where there is somewhere to go, the search field and the button of the filters. */
 @Composable
 private fun SearchRow(
     modifier: Modifier = Modifier,
@@ -113,7 +111,6 @@ private fun SearchRow(
     }
 }
 
-/** What is searched: the tabs open under the search when it is sent, and the results move down after them. */
 @Composable
 private fun ResultTabs(
     uiState: UiState,
@@ -146,7 +143,6 @@ private fun ResultTabs(
     }
 }
 
-/** Opens the filters and shows how many of them are applied. */
 @Composable
 private fun FiltersButton(
     uiState: UiState,

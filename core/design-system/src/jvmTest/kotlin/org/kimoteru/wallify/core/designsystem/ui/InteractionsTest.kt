@@ -66,7 +66,6 @@ import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomGestures
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomViewport
 
-/** What components do on a press, a key and a double tap. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class InteractionsTest {
 
@@ -248,9 +247,7 @@ class InteractionsTest {
             }
     }
 
-    /** The first page comes, the second one fails once and comes when asked again. */
     private class NextPageFailingOnce : PagingSource<Int, String>() {
-        /** Whether the second page was already refused. */
         private var isRefused = false
 
         override fun getRefreshKey(state: PagingState<Int, String>): Int? = null

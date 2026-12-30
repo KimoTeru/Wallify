@@ -36,7 +36,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-/** The list with the form of a new collection, and one collection with its change and removal. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CollectionLogicsTest {
 

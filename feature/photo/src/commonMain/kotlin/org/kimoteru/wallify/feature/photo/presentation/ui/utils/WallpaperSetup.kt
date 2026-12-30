@@ -33,22 +33,18 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoIma
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperUi
 
-/** The frames of the photo on the two screens: how the user has moved and enlarged it on each. */
 private class SetupFrames(
     /** The frame on the desktop, and on both screens while they are framed together. */
     val home: ZoomState,
-    /** The frame of the lock screen while it has its own. */
     val lock: ZoomState
 ) {
 
-    /** The frame [screen] shows. */
     fun of(screen: WallpaperScreen, hasSameFrame: Boolean): ZoomState {
         val hasOwnFrame = screen == WallpaperScreen.Lock && !hasSameFrame
 
         return if (hasOwnFrame) lock else home
     }
 
-    /** The parts of the photo in the frames, as they are to be set on the chosen screens. */
     fun placement(wallpaper: WallpaperUi): WallpaperPlacement {
         val crops = wallpaper.target.screens.associateWith { screen ->
             of(screen, wallpaper.hasSameFrame).visiblePart().toCrop()
@@ -58,11 +54,6 @@ private class SetupFrames(
     }
 }
 
-/**
- * The user frames the photo here: drags and enlarges it on a small copy of the real screen, and what is seen there is
- * what is set. With both screens chosen there are two copies side by side. They move together, or each by itself, as
- * the user chooses ([WallpaperUi.hasSameFrame]).
- */
 @Composable
 internal fun WallpaperSetup(
     image: PhotoImageUi,
@@ -105,7 +96,6 @@ internal fun WallpaperSetup(
     }
 }
 
-/** The softened photo behind the setup and the column its parts stand in. */
 @Composable
 private fun SetupBackground(
     image: PhotoImageUi,
@@ -131,7 +121,6 @@ private fun SetupBackground(
     }
 }
 
-/** The title of the setup and the way to close it. */
 @Composable
 private fun SetupBar(
     motion: SetupMotion,
@@ -159,7 +148,7 @@ private fun SetupBar(
     )
 }
 
-/** The frames of the photo [photoId]; [hasRoomOver] lets the photo be moved down to open a place over it. */
+/** [hasRoomOver] lets the photo be moved down to open a place over it. */
 @Composable
 private fun rememberSetupFrames(photoId: String, hasRoomOver: Boolean): SetupFrames {
     val frames = SetupFrames(home = rememberFrame(photoId), lock = rememberFrame(photoId))
@@ -169,7 +158,7 @@ private fun rememberSetupFrames(photoId: String, hasRoomOver: Boolean): SetupFra
     return frames
 }
 
-/** The frame of the photo [photoId] on one screen. It outlives a turn of the phone. */
+/** Saveable: the frame outlives a turn of the phone. */
 @Composable
 private fun rememberFrame(photoId: String): ZoomState =
     rememberSaveable(photoId, saver = ZoomState.Saver) { ZoomState(isFraming = true) }

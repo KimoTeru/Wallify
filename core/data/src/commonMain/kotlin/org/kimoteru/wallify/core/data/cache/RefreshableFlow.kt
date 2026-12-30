@@ -11,16 +11,13 @@ import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 
-/** Where one item ([Domain]) comes from: its saved row ([Entity]) and the answer of the backend ([Remote]). */
 internal class ItemSource<Entity : Any, Domain : Any, Remote : Any>(
-    /** The saved row, emitted again on every change; `null` while there is none. */
     val roomFlow: () -> Flow<Entity?>,
     val remoteCall: suspend () -> Response<Remote>,
     val save: suspend (Remote) -> Unit,
     val toDomain: (Entity) -> Domain
 )
 
-/** Where a short list comes from, the same way as [ItemSource]; an empty list of rows is "none saved". */
 internal class ListSource<Entity : Any, Domain : Any, Remote : Any>(
     val roomFlow: () -> Flow<List<Entity>>,
     val remoteCall: suspend () -> Response<List<Remote>>,
@@ -29,19 +26,8 @@ internal class ListSource<Entity : Any, Domain : Any, Remote : Any>(
 )
 
 /**
- * One item with the database as the single source of truth: the screen only ever sees what the database holds.
- *
- * The saved row is emitted at once ([Resource.Success]) or, if there is none yet, [Resource.Loading]. Unless the row
- * was loaded less than [CacheEntry.ttl] ago (see [ItemKeys]) or [CacheEntry.policy] saves the request
- * ([CacheLoader.tryTakeLoad]), the backend is asked and the answer is written into the database, which makes the
- * source emit the new row. Every later change of the row (a refresh, a write from another screen) is emitted the
- * same way.
- *
- * A failing backend does not touch what is shown: with a saved row the screen keeps it (offline works), without one
- * it gets [Resource.Error] and retries by collecting the flow again.
- *
- * The request, the decoding, the saving and the mapping run on `dispatchers.io` of the repository (`flowOn`); the
- * screen only gets the result.
+ * The screen only sees what the database holds. A failing backend keeps a saved row on screen (offline works); without
+ * one it is [Resource.Error], and collecting the flow again retries.
  */
 internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshableFlow(
     entry: CacheEntry,
@@ -60,9 +46,8 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshable
 }.flowOn(dispatchers.io)
 
 /**
- * A short list with the database as the single source of truth, the same way as [refreshableFlow]. An empty saved
- * list counts as "nothing yet" until the backend has answered, unless the empty list itself is fresh; an empty answer
- * is then emitted as an empty list.
+ * An empty saved list counts as "nothing yet" until the backend has answered, unless the empty list itself is fresh;
+ * an empty answer is then emitted as an empty list.
  */
 internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshableListFlow(
     entry: CacheEntry,
@@ -80,7 +65,6 @@ internal fun <Entity : Any, Domain : Any, Remote : Any> BackendCache.refreshable
     }
 }.flowOn(dispatchers.io)
 
-/** The first answer of an item: the saved row, and a request next to it if the row is due. */
 private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Resource<Domain>>.startItem(
     cache: BackendCache,
     entry: CacheEntry,
@@ -100,7 +84,6 @@ private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Res
     }
 }
 
-/** The first answer of a list: the saved rows, and a request next to them if the list is due. */
 private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Resource<List<Domain>>>.startList(
     cache: BackendCache,
     entry: CacheEntry,
@@ -121,7 +104,6 @@ private suspend fun <Entity : Any, Domain : Any, Remote : Any> ProducerScope<Res
     }
 }
 
-/** Saves the answer of the backend; a failure is sent as [Resource.Error] only if nothing is shown yet. */
 private suspend fun <Remote : Any, Domain : Any> ProducerScope<Resource<Domain>>.refresh(
     hasSaved: Boolean,
     remoteCall: suspend () -> Response<Remote>,

@@ -21,13 +21,10 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.card.DefaultRowCard
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** A thing that can be offered by [DefaultSelector]: it has a text to show. */
 interface LabeledOption {
-    /** The text of the row. */
     val label: String
 }
 
-/** A column of rows to choose one of; the chosen one is tinted and marked. */
 @Composable
 fun <T> DefaultSelector(
     modifier: Modifier = Modifier,
@@ -72,7 +69,7 @@ fun <T> DefaultSelector(
                     if (isSelected) selectedColor.copy(alpha = appAlpha.smallSpecial)
                     else unselectedColor
             ) {
-                DefaultCheckbox(selected = isSelected)
+                SelectionMark(selected = isSelected)
 
                 Text(
                     modifier = Modifier.padding(start = appPadding.small),
@@ -87,9 +84,8 @@ fun <T> DefaultSelector(
     }
 }
 
-/** The round mark of a row of [DefaultSelector]. */
 @Composable
-private fun DefaultCheckbox(
+private fun SelectionMark(
     modifier: Modifier = Modifier,
     selected: Boolean,
     onClick: (() -> Unit)? = null

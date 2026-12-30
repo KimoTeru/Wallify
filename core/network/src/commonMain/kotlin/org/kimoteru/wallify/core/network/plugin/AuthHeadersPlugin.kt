@@ -9,21 +9,16 @@ import org.kimoteru.wallify.core.network.config.OAUTH_BASE_URL
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepository
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
 
-/** What [AuthHeadersPlugin] is given when a client installs it. */
 internal class AuthHeadersConfig {
-    /** Where the headers of the session are read. */
     lateinit var headersCollector: HeadersCollectorRepository
 
-    /** Where a refused token is reported. */
     lateinit var sessionExpiryCollector: SessionExpiryCollector
 }
 
 /**
- * Adds session-dependent headers to every request and notices when the backend stops accepting the session.
- * Sets `Authorization` when the session has a user token (replacing the static header from the config)
- * and `Accept-Language` when a language is known. A 401 to a request that went with the user's token (`Bearer`)
- * goes to [AuthHeadersConfig.sessionExpiryCollector]; a 401 to the anonymous client or to the OAuth pages (the
- * exchange of the sign-in code is answered with 401 when the app itself is rejected) is not an expired session.
+ * A user token replaces the static `Authorization` header from the config. Only a 401 to a `Bearer` request is an
+ * expired session: not one to the anonymous client or to the OAuth pages (the exchange of the sign-in code is answered
+ * with 401 when the app itself is rejected).
  */
 internal val AuthHeadersPlugin = createClientPlugin("AuthHeaders", ::AuthHeadersConfig) {
     val collector = pluginConfig.headersCollector

@@ -9,12 +9,11 @@ import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
 
-/** Koin module of the storage of single values. */
 @Module
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.datastore")
 class DataStoreModule {
-    /** The one preferences store of the app: two of them over one file would break it. */
+    /** Two stores over one file would break it. */
     @Singleton
     fun preferencesDataStore(pathProvider: DataStorePathProvider): DataStore<Preferences> =
         createDataStore(pathProvider)

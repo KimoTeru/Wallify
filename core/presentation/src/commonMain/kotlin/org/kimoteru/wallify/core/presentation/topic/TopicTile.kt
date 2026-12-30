@@ -25,7 +25,6 @@ import org.kimoteru.wallify.core.presentation.photo.forQuality
 /** A longer title is cut, so it does not cover the cover. */
 private const val TITLE_MAX_LINES = 2
 
-/** A topic ready to draw: the logic of the screen picks the address of the cover for its quality. */
 @Immutable
 data class TopicCardUi(
     val slug: String,
@@ -33,14 +32,12 @@ data class TopicCardUi(
     val coverUrl: String?
 )
 
-/** The card of the topic with the cover of [quality]. */
 fun Topic.toCardUi(quality: ImageQuality): TopicCardUi = TopicCardUi(
     slug = slug,
     title = title,
     coverUrl = coverPhoto?.urls?.forQuality(quality)
 )
 
-/** Piece of a mosaic with a topic: its cover with the title over the bottom edge. The place gives the size. */
 @Composable
 fun TopicTile(
     modifier: Modifier = Modifier,

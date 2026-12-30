@@ -4,7 +4,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** The scale of paddings and gaps, on the 4 dp grid. */
 data class AppPaddings(
     val smallExtra: Dp = 4.dp,
     val smallSpecial: Dp = 6.dp,
@@ -16,5 +15,4 @@ data class AppPaddings(
     val largeExtra: Dp = 48.dp
 )
 
-/** Paddings of the theme in the composition, read through `AppTheme.padding`. */
 val LocalPaddings = staticCompositionLocalOf { AppPaddings() }

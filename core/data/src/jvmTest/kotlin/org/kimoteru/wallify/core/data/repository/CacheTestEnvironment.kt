@@ -52,7 +52,6 @@ internal class CacheTestEnvironment(dispatcher: CoroutineDispatcher? = null) {
         time = time
     )
 
-    /** The cache as a repository takes it. */
     fun backend(dispatchers: AppDispatchers) = BackendCache(loader = loader, store = store, dispatchers = dispatchers)
 }
 

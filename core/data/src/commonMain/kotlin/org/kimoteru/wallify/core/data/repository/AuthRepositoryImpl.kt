@@ -20,7 +20,6 @@ import org.kimoteru.wallify.core.platform.managers.auth.AuthBrowser
 import org.kimoteru.wallify.core.platform.managers.auth.ReturnAddressBusyException
 import org.koin.core.annotation.Singleton
 
-/** [AuthRepository] that signs in through the system browser and keeps the token in the session. */
 @Singleton
 class AuthRepositoryImpl(
     private val authRemoteDataSource: AuthRemoteDataSource,
@@ -52,7 +51,7 @@ class AuthRepositoryImpl(
         sessionRepository.clear()
     }
 
-    /** The answer from the browser; a taken return address is an error the screen can tell from the others. */
+    /** A taken return address is an error the screen can tell from the others. */
     private suspend fun awaitRedirect(
         authorizationUrl: String,
         isAnswer: (String) -> Boolean
@@ -65,7 +64,6 @@ class AuthRepositoryImpl(
         }
     }.flatMap { it }
 
-    /** Turns the code of a granted access into the token of the new session. */
     private suspend fun exchangeCode(code: String, redirectUri: String): Response<Boolean> {
         return authRemoteDataSource.requestToken(code = code, redirectUri = redirectUri)
             .onSuccess { token -> sessionRepository.updateAuthToken(token) }

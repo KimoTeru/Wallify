@@ -40,29 +40,22 @@ import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.refreshIndicato
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 
-/** Content type of a loaded card of [PagingPhotoGrid]. */
 private const val ITEM_CONTENT_TYPE = "item"
 
-/** Content type of a placeholder in a lazy grid, so the grid reuses the nodes of one for another. */
 const val PLACEHOLDER_CONTENT_TYPE = "placeholder"
 
 /**
- * Scroll state of a grid that shows one list at a time. It survives a rotation and the screen leaving the stack, and
- * starts again at the top when any of [keys] changes: the list is another one (a topic, a search, a tab, a new set),
- * and the position in the old one means nothing there. Without the keys a new list opens already scrolled.
+ * Starts again at the top when any of [keys] changes: a position in the old list means nothing in the new one, and
+ * without the keys a new list opens already scrolled.
  */
 @Composable
 fun rememberPhotoGridState(vararg keys: Any?): LazyStaggeredGridState =
     rememberSaveable(*keys, saver = LazyStaggeredGridState.Saver) { LazyStaggeredGridState() }
 
 /**
- * Mosaic of photo cards: columns by window width and by [mode], a hairline between the cards. [mode] is the
- * user's choice from the root by default; a screen that always shows equal cards passes [PhotoGridMode.Grid].
- * The photos reach the edges of the window, under the floating navigation too, so only the top and the bottom of
- * [contentPadding] are taken; a header in the grid keeps its text off the edges itself. Cards of text pass
- * [isEdgeToEdge] `false`. [refreshIndicator] makes the grid pull to refresh: it is the first item of the grid, and
- * [refreshTopInset] is the height of a bar that lies over a photo at the very top. Cards
- * wrapped in [EnteringItem] come in a cascade when the list is shown for the first time.
+ * With [isEdgeToEdge] the photos reach the edges of the window, under the floating navigation too, so only the top and
+ * the bottom of [contentPadding] are taken, and a header in the grid keeps its text off the edges itself.
+ * [refreshTopInset] is the height of a bar that lies over a photo at the very top.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -116,7 +109,6 @@ fun PhotoGridLayout(
     }
 }
 
-/** Placeholder grid shown while the first page loads. */
 @Composable
 fun PhotoGridShimmer(
     modifier: Modifier = Modifier,
@@ -153,13 +145,8 @@ fun PhotoGridShimmer(
 }
 
 /**
- * Photo masonry over a paged list with every state: shimmer while loading, an error with retry on the whole content
- * while there are no photos, an empty message, a loader or a failure with retry under the list for the next page and
- * pull to refresh, which asks the backend whatever the age of the list. A failed refresh over shown photos goes to
- * [onRefreshError] and is repeated when its key gets into [refreshRetries] ([RefreshErrorEffect], answered with
- * [onRefreshRetried]). [itemContent] draws one item,
- * usually a [PhotoCard] with the same [mode]; an item that is not loaded yet is a [PhotoCardPlaceholder].
- * [isEdgeToEdge] is the one of [PhotoGridLayout].
+ * A pull to refresh asks the backend whatever the age of the list. [onRefreshError], [refreshRetries] and
+ * [onRefreshRetried] are those of [RefreshErrorEffect].
  */
 @Composable
 fun <T : Any> PagingPhotoGrid(
@@ -224,7 +211,6 @@ fun <T : Any> PagingPhotoGrid(
     }
 }
 
-/** The cards of [knownItems]; a place whose item is not loaded holds a placeholder. */
 private fun <T : Any> LazyStaggeredGridScope.cardItems(
     knownItems: KnownItems<T>,
     mode: PhotoGridMode,

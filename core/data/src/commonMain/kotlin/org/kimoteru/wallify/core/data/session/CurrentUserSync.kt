@@ -18,14 +18,11 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.model.user.User
 
 /**
- * The loading of the signed-in user that [SignedInUser] owns: a separate class only so it is tested without the
- * database. [refresh] loads the user into the database, [clear] removes it.
+ * A class apart from [SignedInUser] only so it is tested without the database.
  *
  * It follows the `Authorization` of [SessionSignals.headersCollector], not the stored token: the user is requested only
  * once the HTTP client really sends the new token, otherwise the request would go out with the old one and fail.
- * A new token loads the user, a missing token clears it once the storage has none either (a sign-out).
- * Any other failure goes to [loadError] and the load is repeated when the connection returns after a drop or the user
- * asks for it ([retry]). A 401 is not a failure here: `SessionExpiryHandler` ends the session.
+ * A 401 is not a failure here: `SessionExpiryHandler` ends the session.
  */
 internal class CurrentUserSync(
     private val signals: SessionSignals,
@@ -33,14 +30,12 @@ internal class CurrentUserSync(
     private val clear: () -> Unit
 ) {
 
-    /** Why the last load failed, `null` while there is no failure. */
     val loadError: StateFlow<ResponseError?>
         field = MutableStateFlow<ResponseError?>(null)
 
-    /** Repeats the user asked for; conflated: several presses while the load waits are one more load. */
+    /** Conflated: several presses while the load waits are one more load. */
     private val retryRequests = Channel<Unit>(Channel.CONFLATED)
 
-    /** Follows the token in [scope] for as long as that lives. */
     fun start(scope: CoroutineScope) {
         scope.launch {
             signals.headersCollector.headersFlow
@@ -56,7 +51,6 @@ internal class CurrentUserSync(
         }
     }
 
-    /** Repeats a failed load; does nothing without one. */
     fun retry() {
         if (loadError.value != null) retryRequests.trySend(Unit)
     }
@@ -70,7 +64,6 @@ internal class CurrentUserSync(
         if (signals.session.authToken.first().isNullOrBlank()) clear()
     }
 
-    /** Loads the user of [authorization], again after every failure once there is a reason to. */
     private suspend fun loadUser(authorization: String) {
         var isFailed = isLoadFailedAfterAttempt(authorization)
         while (isFailed) {
@@ -79,7 +72,6 @@ internal class CurrentUserSync(
         }
     }
 
-    /** One attempt to load the user; `true` when it has failed in a way worth repeating, shown in [loadError]. */
     private suspend fun isLoadFailedAfterAttempt(authorization: String): Boolean {
         loadError.value = null
 
@@ -95,7 +87,6 @@ internal class CurrentUserSync(
         }
     }
 
-    /** Holds the next attempt until the connection returns after a drop or the user asks for a repeat. */
     private suspend fun awaitReasonToRepeat() {
         // A repeat asked for before this failure is not an answer to it.
         retryRequests.tryReceive()

@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints for the current user (`me`) and for public users (`users`). */
 @Singleton
 class UsersApi(
     private val client: HttpClient
@@ -49,14 +48,12 @@ class UsersApi(
         }
     }
 
-    /** The public profile of a user. */
     suspend fun getUser(username: String): Response<UserResponse> {
         return executeRequest {
             client.get("users/$username")
         }
     }
 
-    /** One page of the photos that [query] names. With [statistics] every photo carries its statistics. */
     suspend fun getUserPhotos(
         query: UserPhotosQuery,
         page: Int,
@@ -76,14 +73,13 @@ class UsersApi(
         }
     }
 
-    /** One page of the collections of a user. */
     suspend fun getUserCollections(username: String, page: Int, perPage: Int): Response<List<CollectionResponse>> {
         return executeRequest {
             client.get("users/$username/collections") { pagination(page, perPage) }
         }
     }
 
-    /** Downloads and views of the user's photos for the last [quantity] days. */
+    /** [quantity] is in days. */
     suspend fun getUserStatistics(username: String, quantity: Int?): Response<UserStatisticsResponse> {
         return executeRequest {
             client.get("users/$username/statistics") { statisticsRange(quantity) }
@@ -91,14 +87,13 @@ class UsersApi(
     }
 }
 
-/** Which photos of a user are asked for: whose they are, in what order and of what orientation. */
 data class UserPhotosQuery(
     val username: String,
     val order: UserPhotosOrder? = null,
     val orientation: PhotoOrientation? = null
 )
 
-/** Asks for the statistics of every photo for the last [quantity] days; `null` leaves the range of the backend. */
+/** [quantity] is in days; `null` leaves the range of the backend. */
 data class UserPhotosStatistics(
     val quantity: Int? = null
 )

@@ -6,10 +6,8 @@ import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEven
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 import org.koin.core.component.get
 
-/** The component of the random screen: keeps its logic over recreation and passes a tapped photo to the graph. */
 class RandomDefaultComponent(
     componentContext: ComponentContext,
-    /** Opens the screen of a photo; the graph above knows the way. */
     private val openPhoto: (photoId: String) -> Unit
 ) : BaseDefaultComponent<RandomLogic, UiState, UiEvent, RandomNavigationEvent>(
     componentContext = componentContext

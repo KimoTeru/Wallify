@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.designsystem.ui.compose.LifecycleHandler
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiState
 
-/** Asks the system for the permission of the screen each time the state wants it. */
 @Composable
 internal fun RequestPermissionEffect(
     uiState: UiState,
@@ -32,7 +31,7 @@ internal fun RequestPermissionEffect(
     }
 }
 
-/** Tells the logic at every return to the screen whether [permission] is granted: settings may have changed it. */
+/** Checks at every return to the screen: the settings may have changed the permission. */
 @Composable
 internal fun CheckPermissionOnStart(
     permission: Permission,
@@ -50,7 +49,6 @@ internal fun CheckPermissionOnStart(
     )
 }
 
-/** A granted permission is told at once, a missing one is asked for. */
 private suspend fun PermissionsController.requestIfMissing(
     permission: Permission,
     stateBefore: PermissionState,
@@ -63,7 +61,6 @@ private suspend fun PermissionsController.requestIfMissing(
     }
 }
 
-/** Shows the system request and tells the logic how it ended. */
 private suspend fun PermissionsController.request(
     permission: Permission,
     stateBefore: PermissionState,

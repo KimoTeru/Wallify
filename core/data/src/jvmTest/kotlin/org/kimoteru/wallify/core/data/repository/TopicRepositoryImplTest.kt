@@ -85,7 +85,6 @@ private class FakeTopicRemoteDataSource : TopicRemoteDataSource {
     var topic: Response<Topic> = Response.Success(topic("nature"))
     var photos: List<Photo> = listOf(photo("a"))
 
-    /** The orientation of every request for the photos, in order. */
     val orientations = mutableListOf<PhotoOrientation?>()
 
     override suspend fun getTopics(

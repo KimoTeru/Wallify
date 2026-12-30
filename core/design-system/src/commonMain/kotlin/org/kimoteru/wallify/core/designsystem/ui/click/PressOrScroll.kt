@@ -10,8 +10,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
- * Tells that the content was pressed or scrolled with a wheel and leaves the event to the content: what floats over it
- * folds, and the pressed photo still opens with the same press.
+ * Leaves the event to the content: what floats over it folds, and the pressed photo still opens with the same press.
  */
 @Composable
 fun Modifier.onPressOrScroll(
@@ -25,7 +24,6 @@ fun Modifier.onPressOrScroll(
     }
 }
 
-/** Watches the pointer before the content does and reports every press and wheel scroll, taking neither. */
 private suspend fun PointerInputScope.reportPressOrScroll(onEvent: () -> Unit) {
     awaitPointerEventScope {
         while (true) {

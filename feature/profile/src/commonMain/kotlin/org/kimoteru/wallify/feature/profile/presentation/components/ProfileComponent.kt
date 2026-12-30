@@ -20,21 +20,15 @@ sealed interface ProfileTarget {
 
 /** What the screen of a profile asks of its logic. */
 interface ProfileComponent : BaseComponent<UiState, UiEvent> {
-    /** Whether the screen was opened over another one and so has a back button. */
     val canNavigateBack: Boolean
 
-    /** The photos of the user. */
     val photos: Flow<PagingData<PhotoCardUi>>
 
-    /** The collections of the user. */
     val collections: Flow<PagingData<CollectionCardUi>>
 }
 
-/** Where the screen of a profile asks to go. */
 sealed interface ProfileNavigationEvent : BaseNavigationEvent {
-    /** The screen of a photo. */
     data class OpenPhoto(val photoId: String) : ProfileNavigationEvent
 
-    /** The screen of a collection. */
     data class OpenCollection(val collectionId: String) : ProfileNavigationEvent
 }

@@ -16,7 +16,7 @@ import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 
-/** The title of the screen, as wide as the columns and centered like them, so it starts over the first card. */
+/** As wide as the columns and centered like them, so the title starts over the first card. */
 @Composable
 internal fun SettingsTitleBar(screenPadding: ScreenPadding) {
     val appTypography = AppTheme.typography

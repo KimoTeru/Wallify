@@ -36,7 +36,6 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 /** Above this brightness a mark on a color is dark. */
 private const val BRIGHT_LUMINANCE = 0.45f
 
-/** Choice with a picture over its label, for a few options side by side (`Modifier.weight(1f)`). */
 @Composable
 fun GlassOption(
     modifier: Modifier = Modifier,
@@ -81,7 +80,6 @@ fun GlassOption(
     }
 }
 
-/** Fills the place with [color], its right half with [secondColor]. */
 private fun Modifier.colorSample(
     color: Color,
     secondColor: Color
@@ -92,7 +90,7 @@ private fun Modifier.colorSample(
     }
 }
 
-/** Sample of a color as a piece of a mosaic: it opens something in that color. The place gives the size. */
+/** The place gives the size. */
 @Composable
 fun ColorTile(
     modifier: Modifier = Modifier,
@@ -109,10 +107,6 @@ fun ColorTile(
     )
 }
 
-/**
- * Round sample of a color, a check mark on the [selected] one. [secondColor] fills its right half. It has no text, so
- * a screen reader names it by [contentDescription].
- */
 @Composable
 fun ColorSwatch(
     modifier: Modifier = Modifier,

@@ -6,10 +6,8 @@ import android.os.Build
 import java.io.File
 import org.koin.core.annotation.Singleton
 
-/** Where the kernel tells about the processor cores. */
 private const val CPU_DIRECTORY = "/sys/devices/system/cpu"
 
-/** The file of a core with its top frequency. */
 private const val MAX_FREQUENCY_FILE = "cpufreq/cpuinfo_max_freq"
 
 /** A phone has neither a window frame nor a menu bar. */
@@ -25,7 +23,6 @@ class AndroidSystemFeatures(context: Context) : SystemFeatures {
     override val deviceTier: DeviceTier = context.deviceSpecs().tier()
 }
 
-/** What the phone tells about its speed, for the [DeviceTier]. */
 private fun Context.deviceSpecs(): DeviceSpecs {
     val activityManager = getSystemService(ActivityManager::class.java)
     val memory = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)

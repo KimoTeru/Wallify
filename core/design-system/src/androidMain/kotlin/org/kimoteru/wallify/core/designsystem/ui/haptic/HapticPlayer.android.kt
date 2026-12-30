@@ -14,10 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import kotlin.math.roundToInt
 
-/** The strongest amplitude Android takes. */
 private const val MAX_AMPLITUDE = 255
 
-/** The player over the motor of the phone, `null` if it has none. */
 @Composable
 internal actual fun rememberHapticPlayer(): HapticPlayer? {
     val context = LocalContext.current.applicationContext
@@ -29,7 +27,6 @@ internal actual fun rememberHapticPlayer(): HapticPlayer? {
     }
 }
 
-/** The motor of the phone, asked for the way the version of Android wants. */
 private fun Context.vibrator(): Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
     getSystemService(VibratorManager::class.java)?.defaultVibrator
 } else {
@@ -74,7 +71,6 @@ private fun Vibrator.play(haptic: Haptic, strength: Float) {
     }
 }
 
-/** Marks a vibration as a response to touch, so the settings of the phone apply to it. */
 private fun touchAudioAttributes(): AudioAttributes = AudioAttributes.Builder()
     .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

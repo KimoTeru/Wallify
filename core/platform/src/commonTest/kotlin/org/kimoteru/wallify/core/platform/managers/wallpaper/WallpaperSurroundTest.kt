@@ -18,7 +18,6 @@ class WallpaperSurroundTest {
         assertTrue(WallpaperCrop(left = 0f, top = -0.1f, right = 1f, bottom = 0.9f).isPastEdge)
     }
 
-    /** The whole wide photo on an upright screen: a band in the middle third. */
     @Test
     fun photoLiesWhereTheUserHasPutIt() {
         val crop = WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f)
@@ -26,13 +25,12 @@ class WallpaperSurroundTest {
         assertEquals(PixelArea(left = 0, top = 1000, width = 1000, height = 1000), crop.photoPlace(1000, 3000))
     }
 
-    /** A photo of four rows with a white one inside, on a screen three times higher: only the black edge goes on. */
     @Test
     fun onlyTheEdgeOfThePhotoIsAroundIt() {
         val crop = WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f)
         val photo = intArrayOf(BLACK, WHITE, BLACK, BLACK)
 
-        val screen = photo.layer(WallpaperLayer.Extension, photoWidth = 1, crop = crop, width = 1, height = 12)
+        val screen = photo.blurredLayer(WallpaperLayer.Extension, photoWidth = 1, crop = crop, width = 1, height = 12)
 
         // One pixel wide, it is blurred by one more pixel on every pass.
         assertTrue((screen.take(2) + screen.takeLast(3)).all { it == BLACK })

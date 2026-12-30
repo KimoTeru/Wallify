@@ -26,7 +26,6 @@ class SlidingDrop internal constructor(
     internal val right: State<Float>
 )
 
-/** The mark that goes to the place [index] each time it changes. */
 @Composable
 fun rememberSlidingDrop(index: Int): SlidingDrop {
     val transition = updateTransition(targetState = index, label = "slidingDrop")
@@ -37,7 +36,6 @@ fun rememberSlidingDrop(index: Int): SlidingDrop {
     )
 }
 
-/** One edge of the drop, in places: it leaves fast when it [isInFront] of the way and slowly when not. */
 @Composable
 private fun Transition<Int>.animateEdge(
     isInFront: Transition.Segment<Int>.() -> Boolean,
@@ -54,7 +52,7 @@ private fun Transition<Int>.animateEdge(
     ) { index -> index.toFloat() }
 }
 
-/** Puts the element where the [drop] is: a place is [width] wide, and the next one starts [step] later. */
+/** A place is [width] wide, and the next one starts [step] later. */
 fun Modifier.slidingDrop(drop: SlidingDrop, step: Dp, width: Dp): Modifier =
     slidingDrop(drop = drop, step = { step }, width = { width })
 

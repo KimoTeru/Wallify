@@ -15,7 +15,6 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.app_name
 
-/** The letter in the middle and the name under it, on the background of the screens after it. */
 @Composable
 internal fun SplashPicture(
     modifier: Modifier = Modifier,

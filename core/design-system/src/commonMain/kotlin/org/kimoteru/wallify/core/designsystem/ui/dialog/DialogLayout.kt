@@ -40,10 +40,7 @@ import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
 
-/**
- * The layer every dialog and overlay stands on: a blurred backdrop over the screen, above which [content] slides in.
- * A press outside the content or [dismissRequested] hides the layer, and [onDismiss] is called once it is gone.
- */
+/** [onDismiss] is called only once the layer has animated away. */
 @Composable
 fun DefaultDialogContainer(
     modifier: Modifier = Modifier,
@@ -100,7 +97,6 @@ fun DefaultDialogContainer(
     }
 }
 
-/** The card of a dialog with [content] on it and, if [isVisibleCloseButton], a round close button under the card. */
 @Composable
 fun DefaultDialogLayout(
     modifier: Modifier = Modifier,
@@ -141,7 +137,6 @@ fun DefaultDialogLayout(
     }
 }
 
-/** The space under a dialog that lifts it above the keyboard. */
 @Composable
 private fun dialogBottomPadding(): Dp {
     val appPadding = AppTheme.padding
@@ -152,7 +147,7 @@ private fun dialogBottomPadding(): Dp {
     return (keyboardHeight - navigationBarHeight + appPadding.small).coerceAtLeast(Dp.Hairline)
 }
 
-/** The surface of a dialog. A press on it is taken here, so it does not dismiss the dialog. */
+/** A press on the card is taken here, so it does not dismiss the dialog. */
 @Composable
 private fun DialogCard(content: @Composable (() -> Unit)?) {
     val appColor = AppTheme.color
@@ -175,10 +170,7 @@ private fun DialogCard(content: @Composable (() -> Unit)?) {
     }
 }
 
-/**
- * The close button under a dialog. It has the surface of the dialog and the title color: a white-on-translucent button
- * vanished on the day scheme.
- */
+/** The surface of the dialog and the title color: a white-on-translucent button vanished on the day scheme. */
 @Composable
 private fun DialogCloseButton(onClick: () -> Unit) {
     val appColor = AppTheme.color

@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_theme_da
 import org.kimoteru.wallify.core.resources.generated.resources.settings_theme_night
 import org.kimoteru.wallify.core.resources.generated.resources.settings_theme_system
 
-/** Label of a theme. */
 enum class ThemeModeUi(
     internal val domain: ThemeMode,
     val label: StringResource
@@ -19,7 +18,6 @@ enum class ThemeModeUi(
     Day(ThemeMode.Day, Res.string.settings_theme_day)
 }
 
-/** Whether the night scheme is drawn: the chosen one, or the device's own for [ThemeModeUi.System]. */
 @Composable
 fun ThemeModeUi.isDarkTheme(): Boolean {
     val isSystemDark = isSystemInDarkTheme()
@@ -31,8 +29,6 @@ fun ThemeModeUi.isDarkTheme(): Boolean {
     }
 }
 
-/** The theme as the settings keep it, for saving a choice. */
 fun ThemeModeUi.toDomain(): ThemeMode = domain
 
-/** The saved theme with its label, for the screen. */
 fun ThemeMode.toPresentation(): ThemeModeUi = ThemeModeUi.entries.first { it.domain == this }

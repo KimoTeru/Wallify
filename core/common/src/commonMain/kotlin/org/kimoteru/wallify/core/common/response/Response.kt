@@ -3,27 +3,24 @@ package org.kimoteru.wallify.core.common.response
 import kotlinx.coroutines.CancellationException
 
 /**
- * Failure of a data operation. [code] is the HTTP status or [DEBUG_ERROR_CODE]; [isRateLimited] is set by the network
- * layer when the backend reports the exhausted request limit with a status that means something else too (403).
+ * [code] is the HTTP status or a negative code of this class; [isRateLimited] is set by the network layer when the
+ * backend reports the exhausted request limit with a status that means something else too (403).
  */
 data class ResponseError(
     val message: String,
     val code: Int = DEBUG_ERROR_CODE,
     val isRateLimited: Boolean = false
 ) {
-    /** Kind of the failure, for the screen to pick its text. */
     val type: ResponseErrorType
         get() = ResponseErrorType.of(code, isRateLimited)
 
-    /** The backend does not accept the session token (or its absence): the user has to sign in again. */
     val isUnauthorized: Boolean
         get() = type == ResponseErrorType.Unauthorized
 
     companion object {
-        /** Code of a failure without an answer of the backend: no network or a thrown exception. */
+        /** A failure without an answer of the backend: no network or a thrown exception. */
         const val DEBUG_ERROR_CODE = -1
 
-        /** HTTP status of a request the backend refuses without a valid session token. */
         const val UNAUTHORIZED_CODE = 401
 
         /** The sign-in cannot receive its answer: another program holds the return address of the computer. */
@@ -31,16 +28,12 @@ data class ResponseError(
     }
 }
 
-/** The result of a data operation, the only result type of the app. */
 sealed class Response<out T> {
-    /** The operation worked and gave [data]. */
     data class Success<T>(val data: T) : Response<T>()
 
-    /** The operation failed, [errorData] says why. */
     data class Error(val errorData: ResponseError) : Response<Nothing>()
 }
 
-/** Turns the data of a success into another value, an error passes as it is. */
 suspend fun <T, R> Response<T>.map(
     successTransform: suspend (T) -> R
 ): Response<R> = when (this) {
@@ -48,7 +41,6 @@ suspend fun <T, R> Response<T>.map(
     is Response.Error -> this
 }
 
-/** Goes on with a second operation that may fail too, only after a success. */
 suspend fun <T, R> Response<T>.flatMap(
     transform: suspend (T) -> Response<R>
 ): Response<R> = when (this) {
@@ -56,7 +48,6 @@ suspend fun <T, R> Response<T>.flatMap(
     is Response.Error -> this
 }
 
-/** Runs [onSuccess] with the data of a success and gives the same result on. */
 suspend fun <T> Response<T>.onSuccess(
     onSuccess: suspend (T) -> Unit
 ): Response<T> {
@@ -64,7 +55,6 @@ suspend fun <T> Response<T>.onSuccess(
     return this
 }
 
-/** Runs [onError] with the failure and gives the same result on. */
 suspend fun <T> Response<T>.onError(
     onError: suspend (ResponseError) -> Unit
 ): Response<T> {
@@ -72,19 +62,15 @@ suspend fun <T> Response<T>.onError(
     return this
 }
 
-/** The data, or `null` for a failure the caller may ignore. */
 fun <T> Response<T>.getSuccessOrNull(): T? = when (this) {
     is Response.Success -> data
     is Response.Error -> null
 }
 
-/** Short name of [getSuccessOrNull]. */
 fun <T> Response<T>.getOrNull(): T? = getSuccessOrNull()
 
-/** Wraps a ready error into a result. */
 fun ResponseError.toErrorResponse(): Response.Error = Response.Error(this)
 
-/** Handles both outcomes in one call. */
 suspend fun <T> Response<T>.handleResponse(
     onSuccess: (suspend (T) -> Unit)? = null,
     onError: (suspend (ResponseError) -> Unit)? = null
@@ -95,7 +81,6 @@ suspend fun <T> Response<T>.handleResponse(
     }
 }
 
-/** Runs [block] and wraps its outcome. Cancellation is rethrown. */
 suspend inline fun <T> responseOf(block: suspend () -> T): Response<T> = try {
     Response.Success(block())
 } catch (cancellation: CancellationException) {
@@ -104,7 +89,6 @@ suspend inline fun <T> responseOf(block: suspend () -> T): Response<T> = try {
     Response.Error(ResponseError(message = exception.message ?: "Unknown error"))
 }
 
-/** Joins two ready results; the first error wins. */
 inline fun <A, B, R> combineResponses(
     a: Response<A>,
     b: Response<B>,
@@ -118,12 +102,10 @@ inline fun <A, B, R> combineResponses(
 }
 
 /*
- * The `combineResponse` overloads run operations one after another, each one gets the results before it, and the first
- * error ends the chain. Overloads by the number of operations are an exception to the limits of size
- * (code/quality.md § Size and complexity).
+ * The `combineResponse` overloads run operations one after another, and the first error ends the chain. Overloads by
+ * the number of operations are an exception to the limits of size (code/quality.md § Size and complexity).
  */
 
-/** Chains two operations. */
 suspend fun <T1, T2, R> combineResponse(
     t1: Response<T1>,
     t2: suspend (T1) -> Response<T2>,
@@ -132,7 +114,6 @@ suspend fun <T1, T2, R> combineResponse(
     t2(d1).map { d2 -> successTransform(d1, d2) }
 }
 
-/** Chains three operations. */
 suspend fun <T1, T2, T3, R> combineResponse(
     t1: Response<T1>,
     t2: suspend (T1) -> Response<T2>,
@@ -144,7 +125,6 @@ suspend fun <T1, T2, T3, R> combineResponse(
     }
 }
 
-/** Chains four operations. */
 suspend fun <T1, T2, T3, T4, R> combineResponse(
     t1: Response<T1>,
     t2: suspend (T1) -> Response<T2>,
@@ -159,7 +139,6 @@ suspend fun <T1, T2, T3, T4, R> combineResponse(
     }
 }
 
-/** Chains five operations. */
 suspend fun <T1, T2, T3, T4, T5, R> combineResponse(
     t1: Response<T1>,
     t2: suspend (T1) -> Response<T2>,

@@ -12,34 +12,25 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEve
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiState
 import org.kimoteru.wallify.feature.splash.presentation.components.SplashComponent
 
-/** What the root screen may ask of its graph: the stack of the screens and the state shared by them. */
 interface RootGraphComponent : BaseNavigationComponentCore<UiState, UiEvent, RootGraphComponent.Child, Nothing> {
 
-    /** A screen of the root stack with its component. */
     sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {
 
-        /** The first screen. */
         class Splash(val component: SplashComponent) : Child
 
-        /** The tabs of the signed-in user. */
         class Main(val component: MainGraphComponent) : Child
 
-        /** The feed opened as a search by a tag. */
         class Search(val component: FeedComponent) : Child
 
-        /** One photo; [photoId] tells the transition which card it flies from. */
+        /** [photoId] tells the transition which card the photo flies from. */
         class Photo(val photoId: String, val component: PhotoComponent) : Child
 
-        /** The profile of another user. */
         class Profile(val component: ProfileComponent) : Child
 
-        /** One collection. */
         class Collection(val component: CollectionComponent) : Child
 
-        /** The list of the downloads. */
         class Downloads(val component: DownloadsComponent) : Child
 
-        /** The sign-in. */
         class Auth(val component: AuthComponent) : Child
     }
 }

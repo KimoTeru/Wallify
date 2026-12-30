@@ -33,78 +33,57 @@ import org.kimoteru.wallify.feature.root.presentation.ui.utils.RootCommands
 import org.kimoteru.wallify.feature.root.presentation.ui.utils.RootScreens
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashCover
 
-/** State and events of the root screen. */
 object RootGraphContract {
 
-    /** What every screen of the app is drawn by, and the snackbar over them. */
     @Immutable
     data class UiState(
-        /** The system draws the window buttons and the menu bar, the app does not. Known before the window opens. */
         val hasSystemFrame: Boolean = false,
 
-        /** The commands are pressed with Cmd, not with Ctrl. */
         val hasCommandKey: Boolean = false,
 
-        /** The splash belongs to the system: the app draws none over its first screen. */
         val hasSystemSplash: Boolean = false,
 
-        /** The snackbar over every screen. */
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
 
-        /** The color scheme chosen in the settings. */
         val themeMode: ThemeModeUi = ThemeModeUi.System,
 
-        /** How the glass surfaces are drawn on this device. */
         val glassLook: GlassLook = GlassLook(),
 
-        /** How fast the animations run. */
         val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
 
-        /** The kinds of motion that are on. */
         val motion: AppMotion = AppMotion(),
 
-        /** When and how the app vibrates. */
         val haptics: HapticLook = HapticLook(),
 
-        /** The layout of the photo grids. */
         val photoLayout: PhotoLayoutUi = PhotoLayoutUi.Masonry,
 
-        /** Columns of the photo grids, `null` to count them by the width. */
+        /** `null` to count the columns by the width. */
         val photoColumns: Int? = null,
 
-        /** The layout of the screens: by the window or a chosen one. */
         val screenLayout: ScreenLayoutUi = ScreenLayoutUi.Auto,
 
-        /** Language of the app, one of [SupportedLanguages]. */
+        /** One of [SupportedLanguages]. */
         val languageTag: String = SupportedLanguages.first().tag,
 
-        /** `false` until the saved settings are read; the values above are defaults until then. */
+        /** Until then the values above are defaults. */
         val isSettingsLoaded: Boolean = false
     ) : BaseContract.UiState
 
-    /** What the screen, the menu and the keys ask of the root. */
     sealed interface UiEvent : BaseContract.UiEvent {
 
-        /** A press on the snackbar. */
         data class NotifierManagerEvent(val event: NotifierManagerContract.UiEvent) : UiEvent
 
-        /** Opens [tab] of the main navigation from any screen. */
         data class OpenTab(val tab: Tab) : UiEvent
 
-        /** Opens the list of the downloads from any screen. */
         data object OpenDownloads : UiEvent
 
-        /** The saved language is on: the strings are now read in it. */
         data object LanguageApplied : UiEvent
     }
 }
 
 /**
- * The root screens with the transition between them and the snackbar over them. Every screen is its own `BlurHost`:
- * the screen is the blur source and its sheets and dialogs are drawn next to it (the Haze way: the state lives where
- * the source and its effects are). During a transition the leaving and the arriving screens are both on the stage, and
- * with one blur state for the whole stack the sheet of the leaving screen would blur the arriving one. Nothing above
- * the stack blurs it, so the stack is no blur source itself.
+ * Every screen has its own `BlurHost`: during a transition two screens are drawn, and with one blur state for the whole
+ * stack the sheet of the leaving screen would blur the arriving one.
  */
 @Composable
 fun RootGraphUi(

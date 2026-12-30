@@ -42,9 +42,8 @@ import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
 
 /**
- * The profile of one user with its photos and collections. The own profile waits for the session to publish the
- * signed-in user and then works like any other profile; it also edits the profile and sends the user to the photo
- * service's page to upload photos (the API cannot upload), then reloads the photos when the user is back.
+ * The own profile waits for the session to publish the signed-in user. The API cannot upload photos: the user is sent
+ * to the page of the photo service, and the photos are loaded again when they are back.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
@@ -56,7 +55,6 @@ class ProfileLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    /** The lists with a pressed "Try again", until they repeat themselves. */
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
     /** The login the profile is asked for: the own one follows a change of it. */
@@ -71,13 +69,10 @@ class ProfileLogic(
     /** Every change follows the user and the statistics in the database again, and the backend is asked again. */
     private val profileReloadKey = MutableStateFlow(0)
 
-    /** The login again after every reload of the profile. */
     private val profileUsername: Flow<String> = combine(username, profileReloadKey) { login, _ -> login }
 
-    /** The quality the cards of the lists are built with. */
     private val listImageQuality: Flow<ImageQuality> = uiState.mapDistinctBy { state -> state.listImageQuality }
 
-    /** The cards of the photos of the user with the chosen orientation and order. */
     val photos: Flow<PagingData<PhotoCardUi>> = combine(
         username,
         uiState.mapDistinctBy { state -> state.orientation to state.order },
@@ -89,12 +84,10 @@ class ProfileLogic(
         }
         .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCard(quality) }
 
-    /** The cards of the collections of the user. */
     val collections: Flow<PagingData<CollectionCardUi>> = username
         .flatMapLatest { login -> repository.getCollectionsFlow(login) }
         .cachedCards(coroutineScope, listImageQuality) { collection, quality -> collection.toCardUi(quality) }
 
-    /** The upload page is open: the profile is loaded again when the user comes back. */
     private var isUploadPending = false
 
     override fun onCreate() {
@@ -121,7 +114,6 @@ class ProfileLogic(
         showSavedUser()
     }
 
-    /** The user comes back from the browser after the upload page: the new photos and the counters are loaded. */
     override fun onResume() {
         if (isUploadPending) reloadAfterUpload()
     }
@@ -134,7 +126,7 @@ class ProfileLogic(
             is UiEvent.SelectOrder -> updateOrder(event.order)
             is UiEvent.OpenCollection -> navigate(ProfileNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenPhoto -> navigate(ProfileNavigationEvent.OpenPhoto(event.photoId))
-            is UiEvent.Upload -> upload()
+            is UiEvent.Upload -> openUploadPage()
             is UiEvent.ShowEdit -> showEdit()
             is UiEvent.HideEdit -> updateEditForm(null)
             is UiEvent.UpdateEditField -> updateEditField(event.field, event.value)
@@ -162,18 +154,16 @@ class ProfileLogic(
         showUser(saved)
     }
 
-    /** "Try again": `flatMapLatest` drops the failed subscriptions and follows the user and the statistics again. */
+    /** `flatMapLatest` drops the failed subscriptions and follows the user and the statistics again. */
     private fun reloadProfile() {
         profileReloadKey.update { it.inc() }
     }
 
-    /** Opens the upload page of the photo service in the browser. */
-    private fun upload() {
+    private fun openUploadPage() {
         isUploadPending = true
         intentNavigator.openUrl(repository.uploadPageUrl)
     }
 
-    /** Makes the saved photos and counters stale and loads them again, once per visit of the upload page. */
     private fun reloadAfterUpload() {
         isUploadPending = false
         coroutineScope.launch {
@@ -183,19 +173,16 @@ class ProfileLogic(
         }
     }
 
-    /** Opens the form filled with what the profile has now. */
     private fun showEdit() {
         val user = uiState.value.user ?: return
         updateEditForm(EditForm.of(user))
     }
 
-    /** Keeps what is typed into one field of the open form. */
     private fun updateEditField(field: EditField, value: String) {
         val form = uiState.value.editForm ?: return
         updateEditForm(form.with(field, value))
     }
 
-    /** Saves a valid form; one without changes is only closed. */
     private fun saveEdit() {
         val state = uiState.value
         val form = state.editForm ?: return
@@ -210,7 +197,6 @@ class ProfileLogic(
         }
     }
 
-    /** Sends what the form has changed in [user] and closes the form on success. */
     private fun sendEdit(form: EditForm, user: User) {
         coroutineScope.launch {
             updateIsSaving(true)
@@ -227,7 +213,6 @@ class ProfileLogic(
         }
     }
 
-    /** Puts the answer about the user into the state. */
     private fun showResource(resource: Resource<User>) {
         when (resource) {
             is Resource.Loading -> uiState.showLoading()
@@ -236,48 +221,39 @@ class ProfileLogic(
         }
     }
 
-    /** Fills the header with [user] and tells whether the profile is the signed-in user's own. */
     private fun showUser(user: User) {
         val isOwn = target is ProfileTarget.CurrentUser || user.id == repository.currentUser.value?.id
         uiState.showUser(user, isOwn)
     }
 
-    /** Puts the counters of the photos under the profile. */
     private fun updateStatistics(statistics: Statistics) {
         uiState.update { it.copy(statistics = statistics) }
     }
 
-    /** Shows the photos or the collections. */
     private fun updateSelectedTab(tab: Tab) {
         uiState.update { it.copy(selectedTab = tab) }
     }
 
-    /** The chosen orientation chip, tapped again, shows the photos of every orientation. */
     private fun toggleOrientation(orientation: PhotoOrientation) {
         uiState.update { it.copy(orientation = orientation.toggled(it.orientation)) }
     }
 
-    /** Sorts the photos the way the tapped chip says. */
     private fun updateOrder(order: UserPhotosOrder) {
         uiState.update { it.copy(order = order) }
     }
 
-    /** Opens, changes or closes (`null`) the form of the profile. */
     private fun updateEditForm(form: EditForm?) {
         uiState.update { it.copy(editForm = form) }
     }
 
-    /** Blocks the form while the change is on its way. */
     private fun updateIsSaving(isSaving: Boolean) {
         uiState.update { it.copy(isSaving = isSaving) }
     }
 
-    /** Follows the picture quality chosen in the settings. */
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
 
-    /** Puts the lists that have to repeat themselves into the state. */
     private fun updateListRetries(retries: Set<Long>) {
         uiState.update { it.copy(listRetries = retries) }
     }

@@ -24,10 +24,8 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_requests
 import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_days_total
 import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_share
 
-/** A whole in percent, to turn a share into the number on screen. */
 private const val PERCENT = 100
 
-/** Requests per day for the last days with their sum; today is the highlighted last bar. */
 @Composable
 internal fun RequestDays(
     days: List<Long>,
@@ -73,7 +71,6 @@ internal fun RequestDays(
     }
 }
 
-/** An endpoint with its number of requests and a bar of its share among all requests. */
 @Composable
 internal fun EndpointShare(
     endpoint: String,

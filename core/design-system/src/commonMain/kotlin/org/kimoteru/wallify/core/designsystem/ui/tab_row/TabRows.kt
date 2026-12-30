@@ -47,7 +47,6 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animatedAlpha
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.divider.DefaultHorizontalDivider
 
-/** Tabs of equal width in a capsule; a filled mark slides under the chosen one. */
 @Composable
 fun DefaultTabRow(
     modifier: Modifier = Modifier,
@@ -79,7 +78,6 @@ fun DefaultTabRow(
     }
 }
 
-/** The filled capsule that slides under the chosen tab of [DefaultTabRow]. */
 @Composable
 private fun TabMark(
     tabPositions: List<TabPosition>,
@@ -115,7 +113,6 @@ private fun TabMark(
     }
 }
 
-/** One tab of [DefaultTabRow]: its title takes the color that reads on the mark. */
 @Composable
 private fun FilledTab(
     title: String,
@@ -143,14 +140,13 @@ private fun FilledTab(
     }
 }
 
-/** Takes the presses of a tab and tells nobody: the tab draws no ripple over its mark. */
+/** Tells nobody of a press, so the tab draws no ripple over its mark. */
 private object SilentInteractionSource : MutableInteractionSource {
     override val interactions: Flow<Interaction> = emptyFlow()
     override suspend fun emit(interaction: Interaction) = Unit
     override fun tryEmit(interaction: Interaction) = true
 }
 
-/** Tabs as plain text over a divider, the chosen one underlined with the accent. */
 @Composable
 fun TextTabRow(
     modifier: Modifier = Modifier,
@@ -184,7 +180,6 @@ fun TextTabRow(
     }
 }
 
-/** One tab of [TextTabRow]; its underline is as wide as the widest the label has been. */
 @Composable
 private fun TextTab(
     label: String,

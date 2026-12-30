@@ -44,12 +44,11 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_percent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** Turns the share of a download, 0…1, into the number of percents. */
 private const val PERCENTS = 100
 
 /**
- * One main action, the wallpaper, and the quiet ones in a row under it. A wallpaper is downloaded first, and that is a
- * part of its own progress: the download button then stays still, or one press would start two animations.
+ * A wallpaper is downloaded first, and that is a part of its own progress: the download button then stays still, or one
+ * press would start two animations.
  */
 @Composable
 internal fun PhotoActions(
@@ -74,7 +73,6 @@ internal fun PhotoActions(
     }
 }
 
-/** The row under the main button: the download, "Share" and, where they apply, the source and the edit. */
 @Composable
 private fun QuietActions(
     photo: Photo,
@@ -121,7 +119,6 @@ private fun QuietActions(
     }
 }
 
-/** A ring goes around the button as the photo comes, and after it the button shows the saved file. */
 @Composable
 private fun DownloadAction(
     modifier: Modifier = Modifier,
@@ -160,7 +157,7 @@ private fun DownloadAction(
     )
 }
 
-/** A round button with a short [label] under it. A screen reader hears the whole [contentDescription] instead. */
+/** A screen reader hears the whole [contentDescription] instead of the short [label]. */
 @Composable
 private fun PhotoAction(
     modifier: Modifier = Modifier,
@@ -197,7 +194,6 @@ private fun PhotoAction(
     }
 }
 
-/** The user sees each step: the file is asked for, comes, is taken by the system, and the photo is on the screen. */
 @Composable
 private fun WallpaperButton(
     modifier: Modifier = Modifier,

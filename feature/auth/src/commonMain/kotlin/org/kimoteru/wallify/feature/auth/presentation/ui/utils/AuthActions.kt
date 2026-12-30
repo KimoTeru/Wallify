@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.auth_cancel
 import org.kimoteru.wallify.core.resources.generated.resources.auth_sign_in
 import org.kimoteru.wallify.core.resources.generated.resources.auth_waiting_for_browser
 
-/** The sign-in button; while the browser is awaited, the note about it and the button that stops waiting. */
 @Composable
 internal fun ColumnScope.AuthActions(
     isSigningIn: Boolean,

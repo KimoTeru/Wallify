@@ -26,7 +26,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.profile_collectio
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract.UiState
 
-/** The title of the screen, smaller in a short window. */
 @Composable
 internal fun CollectionsBar(screenPadding: ScreenPadding) {
     val appTypography = AppTheme.typography
@@ -41,7 +40,6 @@ internal fun CollectionsBar(screenPadding: ScreenPadding) {
     )
 }
 
-/** The button that opens the form of a new collection. */
 @Composable
 internal fun NewCollectionButton(obtainEvent: (UiEvent) -> Unit) {
     GlassActionButton(
@@ -51,7 +49,6 @@ internal fun NewCollectionButton(obtainEvent: (UiEvent) -> Unit) {
     )
 }
 
-/** The cards of the collections, loaded page by page. */
 @Composable
 internal fun CollectionsGrid(
     modifier: Modifier = Modifier,
@@ -79,7 +76,6 @@ internal fun CollectionsGrid(
     }
 }
 
-/** The form of a new collection while it is open. */
 @Composable
 internal fun NewCollectionOverlay(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {
     val isSheet = rememberWindowType() == WindowType.Compact

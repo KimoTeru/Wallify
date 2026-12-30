@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.stateIn
  * Overloads by the number of flows are an exception to the limits of size (code/quality.md § Size and complexity).
  */
 
-/** The state from one optional flow; the overloads below take more. */
 fun <T1, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -27,7 +26,6 @@ fun <T1, R> combineStateNullable(
     (f1 ?: flowOf(null)).map { mapper(it) }
         .stateIn(scope, started, initialValue)
 
-/** The state from two optional flows. */
 fun <T1, T2, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -41,7 +39,6 @@ fun <T1, T2, R> combineStateNullable(
     mapper
 ).stateIn(scope, started, initialValue)
 
-/** The state from three optional flows. */
 fun <T1, T2, T3, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -57,7 +54,6 @@ fun <T1, T2, T3, R> combineStateNullable(
     mapper
 ).stateIn(scope, started, initialValue)
 
-/** The state from four optional flows. */
 fun <T1, T2, T3, T4, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -75,7 +71,6 @@ fun <T1, T2, T3, T4, R> combineStateNullable(
     mapper
 ).stateIn(scope, started, initialValue)
 
-/** The state from five optional flows. */
 fun <T1, T2, T3, T4, T5, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -95,7 +90,6 @@ fun <T1, T2, T3, T4, T5, R> combineStateNullable(
     mapper
 ).stateIn(scope, started, initialValue)
 
-/** The state from six optional flows. */
 fun <T1, T2, T3, T4, T5, T6, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,
@@ -129,7 +123,6 @@ fun <T1, T2, T3, T4, T5, T6, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from seven optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -166,7 +159,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from eight optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -206,7 +198,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from nine optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -249,7 +240,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from ten optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -295,7 +285,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from eleven optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -344,7 +333,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from twelve optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,
@@ -396,7 +384,6 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, R> combineStateNullable(
     }.stateIn(scope, started, initialValue)
 }
 
-/** The state from thirteen optional flows. */
 fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>? = null,

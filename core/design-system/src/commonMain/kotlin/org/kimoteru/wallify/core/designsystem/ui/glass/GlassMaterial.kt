@@ -58,7 +58,6 @@ data class GlassLook(
     /** [radius] of the design with the chosen blur: from none to twice as much. */
     fun blurRadius(radius: Dp): Dp = radius * (blur / MIDDLE)
 
-    /** A [strength] of the design scaled by one of the settings, never more than the whole of it. */
     fun scaled(strength: Float, by: Float): Float = (strength * by / MIDDLE).coerceIn(0f, 1f)
 }
 

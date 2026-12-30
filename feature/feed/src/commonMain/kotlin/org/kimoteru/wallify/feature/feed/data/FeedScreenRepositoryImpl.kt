@@ -21,7 +21,6 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.feature.feed.domain.FeedScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Takes the lists of the feed screen from the shared repositories and chooses between the feed and the search. */
 @Factory
 internal class FeedScreenRepositoryImpl(
     private val photoRepository: PhotoRepository,

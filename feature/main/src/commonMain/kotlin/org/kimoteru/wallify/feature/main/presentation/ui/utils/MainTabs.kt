@@ -14,7 +14,6 @@ import org.kimoteru.wallify.feature.random.presentation.ui.RandomUi
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsUi
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
-/** The screen of the chosen tab; a new one opens from the place of [lastPress]. */
 @Composable
 internal fun MainTabs(
     modifier: Modifier = Modifier,
@@ -33,7 +32,6 @@ internal fun MainTabs(
     }
 }
 
-/** The screen that belongs to the component of a tab. */
 @Composable
 private fun TabScreen(child: Child) {
     when (child) {

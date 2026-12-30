@@ -7,10 +7,7 @@ import androidx.room.PrimaryKey
 import org.kimoteru.wallify.core.model.user.ProfileImage
 import org.kimoteru.wallify.core.model.user.User
 
-/**
- * Saved user. [isCurrent] marks the signed-in user, so `UserRepository.currentUser` comes from the database.
- * [isDetailed] is `true` for a profile loaded by its own request; a summary (search, short form) never overwrites it.
- */
+/** A summary of a user (search, short form) never overwrites a profile with [isDetailed]. */
 @Entity(
     tableName = "user",
     // Room leaves the collation out of the hash of the tables, so a saved database would keep the old column and its
@@ -37,7 +34,6 @@ data class UserEntity(
     val isDetailed: Boolean
 )
 
-/** The row that saves this user; [isCurrent] and [isDetailed] as in [UserEntity]. */
 fun User.toEntity(isCurrent: Boolean, isDetailed: Boolean): UserEntity = UserEntity(
     id = id,
     username = username,
@@ -57,7 +53,6 @@ fun User.toEntity(isCurrent: Boolean, isDetailed: Boolean): UserEntity = UserEnt
     isDetailed = isDetailed
 )
 
-/** The saved user as the layers above read it. */
 fun UserEntity.toDomain(): User = User(
     id = id,
     username = username,

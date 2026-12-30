@@ -42,7 +42,6 @@ class BenchmarkApplication : MainApplication() {
         )
     }
 
-    /** The repositories that would answer from the backend, with the signed-in user's session. */
     private fun Module.backendFakes(data: DemoData) {
         val collections = FakeCollectionRepository(collections = data.collections, photos = data.photos)
 
@@ -62,7 +61,7 @@ class BenchmarkApplication : MainApplication() {
         single<SearchRepository> { FakeSearchRepository(data.photos, data.collections, data.users) }
     }
 
-    /** The repositories of the device: tests press their buttons too, so nothing reaches the gallery or wallpaper. */
+    /** Fakes: tests press the buttons of the device too, so nothing may reach the gallery or the wallpaper. */
     private fun Module.deviceFakes(data: DemoData) {
         single<ConnectivityRepository> { FakeConnectivityRepository() }
         single<DownloadRepository> { FakeDownloadRepository(data.downloads, canReveal = false) }

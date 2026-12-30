@@ -6,7 +6,6 @@ import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiState
 import org.koin.core.component.get
 
-/** The sign-in screen as the root graph creates it. */
 class AuthDefaultComponent(
     componentContext: ComponentContext
 ) : BaseDefaultComponent<AuthLogic, UiState, UiEvent, AuthNavigationEvent>(

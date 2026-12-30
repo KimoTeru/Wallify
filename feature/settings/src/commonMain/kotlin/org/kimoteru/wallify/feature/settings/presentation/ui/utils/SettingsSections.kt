@@ -34,7 +34,6 @@ import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.Ac
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** Who is signed in and the button to sign out. */
 @Composable
 internal fun AccountSection(
     account: Account,
@@ -52,7 +51,6 @@ internal fun AccountSection(
     }
 }
 
-/** The avatar with the name of the account. */
 @Composable
 private fun AccountRow(account: Account) {
     val appSize = AppTheme.size
@@ -90,7 +88,6 @@ private fun AccountRow(account: Account) {
     }
 }
 
-/** The choice of the color scheme. */
 @Composable
 internal fun AppearanceSection(
     uiState: UiState,
@@ -108,7 +105,6 @@ internal fun AppearanceSection(
     }
 }
 
-/** How heavy the drawing is; the note tells what the app has chosen by itself. */
 @Composable
 internal fun GraphicsSection(
     uiState: UiState,
@@ -131,7 +127,6 @@ internal fun GraphicsSection(
     }
 }
 
-/** How long the animations are and which of them are left on. */
 @Composable
 internal fun AnimationSection(
     uiState: UiState,
@@ -155,7 +150,6 @@ internal fun AnimationSection(
     }
 }
 
-/** A switch for every kind of motion. */
 @Composable
 private fun MotionSwitches(
     uiState: UiState,
@@ -172,7 +166,6 @@ private fun MotionSwitches(
     }
 }
 
-/** The choice of the language of the app. */
 @Composable
 internal fun LanguageSection(
     uiState: UiState,
@@ -194,7 +187,6 @@ internal fun LanguageSection(
     }
 }
 
-/** The choice of how the screens are laid out on a large window. */
 @Composable
 internal fun ScreenLayoutSection(
     uiState: UiState,
@@ -214,7 +206,6 @@ internal fun ScreenLayoutSection(
     }
 }
 
-/** What the app is and where its photos come from. */
 @Composable
 internal fun AboutSection() {
     val appColor = AppTheme.color
@@ -229,7 +220,6 @@ internal fun AboutSection() {
     }
 }
 
-/** The caption of a second choice inside a section. */
 @Composable
 internal fun SectionCaption(text: String) {
     val appColor = AppTheme.color
@@ -242,7 +232,6 @@ internal fun SectionCaption(text: String) {
     )
 }
 
-/** The explanation at the end of a section. */
 @Composable
 internal fun SectionNote(text: String) {
     val appColor = AppTheme.color

@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.model.user.User
  * `SampleData`.
  */
 
-/** A user without anything optional. */
 fun user(
     id: String = "u1",
     username: String = "jane",
@@ -42,7 +41,6 @@ fun user(
     profileUrl = null
 )
 
-/** A photo without anything optional. */
 fun photo(
     id: String = "photo",
     width: Int = 300,
@@ -96,7 +94,6 @@ fun photoUrls(id: String): PhotoUrls = PhotoUrls(
     thumb = "https://images.example.com/$id/thumb"
 )
 
-/** A collection without anything optional. */
 fun collection(
     id: String = "1",
     title: String = "Collection $id",
@@ -115,7 +112,6 @@ fun collection(
     user = user
 )
 
-/** A topic without anything optional; its id is the slug. */
 fun topic(
     slug: String,
     title: String = slug,

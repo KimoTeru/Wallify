@@ -12,7 +12,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
 
-/** A small label over or next to an element, e.g. a counter. */
 @Composable
 fun DefaultBadge(
     modifier: Modifier = Modifier,

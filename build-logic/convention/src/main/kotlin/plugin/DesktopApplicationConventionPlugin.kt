@@ -30,7 +30,6 @@ import org.kimoteru.wallify.buildlogic.extension.libsPlugin
 import org.kimoteru.wallify.buildlogic.extension.releaseDirectory
 import org.kimoteru.wallify.buildlogic.graph.applyAppGraph
 
-/** Makes a module the desktop application: its installers, the JDK that builds them and the copy of the release one. */
 class DesktopApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libsPlugin("kotlinJvm"))
@@ -49,7 +48,6 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         addDesktopDependencies()
     }
 
-    /** How the application is started, shrunk and packaged. */
     private fun Project.configureApplication(application: JvmApplication) {
         application.mainClass = ProjectConfig.DESKTOP_MAIN_CLASS
         // The `…Release…` tasks (`packageReleaseDmg`, `runRelease`) shrink and optimize with ProGuard.
@@ -64,21 +62,18 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         application.nativeDistributions { configureInstallers(this) }
     }
 
-    /** What the installers of the three systems contain and are called. */
     private fun Project.configureInstallers(distributions: JvmApplicationDistributions) {
         distributions.targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
         // Not in the trimmed runtime of a packaged app by default: the local HTTP server that catches the sign-in
         // redirect (`JvmAuthBrowser`) and `sun.misc.Unsafe`, without which DataStore cannot read its file and the app
         // stays on the splash.
         distributions.modules("jdk.httpserver", "jdk.unsupported")
-        // Shown as the app name in Applications / Start menu; the id stays in `bundleID`.
         distributions.packageName = ProjectConfig.APP_NAME
         distributions.packageVersion = ProjectConfig.VERSION_NAME
         configureMacAndLinux(distributions)
         configureWindows(distributions)
     }
 
-    /** The identity and the icons of the macOS and Linux installers. */
     private fun Project.configureMacAndLinux(distributions: JvmApplicationDistributions) {
         distributions.macOS {
             bundleID = ProjectConfig.APPLICATION_ID
@@ -91,7 +86,6 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The icon, the menu entry and the update identity of the Windows installer. */
     private fun Project.configureWindows(distributions: JvmApplicationDistributions) {
         distributions.windows {
             iconFile.set(layout.projectDirectory.file("src/main/resources/icons/icon.ico"))
@@ -141,10 +135,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /**
-     * `buildRelease` (root) collects the release builds into `build/release/` as `Wallify-<version>.<ext>`. Only the
-     * current version is taken: installers of older versions may still lie in the same folder.
-     */
+    /** Only the current version is taken: installers of older versions may still lie in the same folder. */
     private fun Project.registerReleaseInstallerCopy() {
         tasks.register("copyReleaseInstaller", Copy::class.java) {
             afterChecks()
@@ -161,7 +152,6 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
         }
     }
 
-    /** The libraries only the application itself needs. */
     private fun Project.addDesktopDependencies() {
         val composeDependencies = extensions.getByType(ComposeExtension::class.java).dependencies
         dependencies {

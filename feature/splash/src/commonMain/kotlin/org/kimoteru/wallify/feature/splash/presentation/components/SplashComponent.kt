@@ -10,10 +10,8 @@ import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiEven
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiState
 import org.koin.core.annotation.Factory
 
-/** What the splash screen may ask of its component. */
 interface SplashComponent : BaseComponent<UiState, UiEvent>
 
-/** Tells the splash screen whether the system has shown its own splash, and goes on when the screen has ended. */
 @Factory
 class SplashLogic(
     systemFeatures: SystemFeatures
@@ -29,9 +27,7 @@ class SplashLogic(
     }
 }
 
-/** Where the splash screen goes. */
 sealed interface SplashNavigationEvent : BaseNavigationEvent {
 
-    /** Leaves the splash for the screen that follows it. */
     data object Next : SplashNavigationEvent
 }

@@ -15,26 +15,19 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 private val KEY_PAUSE = 1.seconds
 
 /**
- * Requests to refresh the list on screen that do not come from a gesture (the F5 and Cmd/Ctrl+R keys of the desktop
- * window). The window makes them with [rememberRefreshRequests], passes them to `AppTheme` and calls [request]; the
- * lists do not subscribe: `rememberRefreshIndicator` does.
- *
  * A held key asks again and again, and the backend answers only so many requests an hour: until the key has been quiet
  * for [KEY_PAUSE], only its first request counts.
  */
 @Stable
 class RefreshRequests internal constructor(private val timeSource: TimeSource) {
 
-    /** When a refresh was last asked for, to tell a held key. */
     private var lastAsked: TimeMark? = null
 
-    /** Carries the requests to the lists on screen. */
     private val flow = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** What the lists listen to. */
     internal val requests: Flow<Unit> = flow
 
-    /** Asks the lists on screen to refresh. A request that nobody listens to at the moment is dropped. */
+    /** A request that nobody listens to at the moment is dropped. */
     fun request() {
         val hasListeners = flow.subscriptionCount.value > 0
 
@@ -47,7 +40,6 @@ class RefreshRequests internal constructor(private val timeSource: TimeSource) {
     }
 }
 
-/** The requests of one window. */
 @Composable
 fun rememberRefreshRequests(): RefreshRequests = remember { RefreshRequests(TimeSource.Monotonic) }
 

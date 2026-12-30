@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
 import org.kimoteru.wallify.feature.root.domain.RootGraphScreenRepository
 
-/** The data of the root screen as the test sets it through the shared fakes; [shownDownloads] records the asks. */
 internal class FakeRootGraphScreenRepository(
     authRepository: FakeAuthRepository,
     settingsRepository: FakeUserSettingsRepository,
@@ -21,7 +20,6 @@ internal class FakeRootGraphScreenRepository(
     private val connectivityRepository: FakeConnectivityRepository
 ) : RootGraphScreenRepository {
 
-    /** The downloads whose files were asked to be shown. */
     val shownDownloads = mutableListOf<String>()
 
     override val isSignedIn = authRepository.isSignedIn

@@ -11,7 +11,6 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.feature.collections.domain.CollectionsScreenRepository
 import org.koin.core.annotation.Factory
 
-/** Takes the data of the collections screen from the shared repositories of collections and settings. */
 @Factory
 internal class CollectionsScreenRepositoryImpl(
     private val collectionRepository: CollectionRepository,

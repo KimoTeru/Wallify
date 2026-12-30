@@ -13,7 +13,6 @@ import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
 import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.settings.domain.SettingsScreenRepository
 
-/** The data of the screen over the shared fakes, which the test fills and reads. */
 class FakeSettingsScreenRepository(
     private val auth: FakeAuthRepository,
     private val user: FakeUserRepository,

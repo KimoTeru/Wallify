@@ -40,9 +40,8 @@ import org.kimoteru.wallify.core.platform.managers.files.PhotoFileStore
 import org.koin.core.annotation.Singleton
 
 /**
- * One [StateFlow] is the truth. A download reports itself to the backend (its rule, one request each), goes to a
- * temporary file and only a whole file is handed to the user ([PhotoFileStore]). No more than [PARALLEL_DOWNLOADS] run
- * at once, the others wait. It works in the scope of the app: leaving the screen does not stop it.
+ * A download reports itself to the backend, as its rules require. It runs in the scope of the app: leaving the screen
+ * does not stop it.
  *
  * shortcut: a started download has its own job and no answer, so [getOriginal] waits for it on the list; [errors] and
  * [silent] are what the list does not carry.
@@ -69,13 +68,10 @@ class DownloadRepositoryImpl(
     /** Completed once the saved history is read; a change waits for it, or the reading would overwrite it. */
     private val loaded = CompletableDeferred<Unit>()
 
-    /** Only so many files are downloaded at once. */
     private val permits = Semaphore(PARALLEL_DOWNLOADS)
 
-    /** The running downloads by id, to cancel them. */
     private val jobs = MutableStateFlow<Map<String, Job>>(emptyMap())
 
-    /** Why the last tries have failed, by the id of the download. */
     private val errors = MutableStateFlow<Map<String, ResponseError>>(emptyMap())
 
     /** The running downloads whose end is told by the one who has asked for them. */
@@ -149,7 +145,6 @@ class DownloadRepositoryImpl(
 
     override suspend fun reveal(id: String): Response<Unit> = withFile(id) { location -> fileStore.reveal(location) }
 
-    /** Runs [action] on the file of the download; a file that is gone makes the download failed. */
     private suspend fun withFile(id: String, action: suspend (location: String) -> Response<Unit>): Response<Unit> {
         val location = downloads.value.find { it.id == id }?.location
         if (location != null && fileStore.exists(location)) return action(location)
@@ -158,7 +153,6 @@ class DownloadRepositoryImpl(
         return Response.Error(ResponseError("The file is gone"))
     }
 
-    /** Puts the download first in the list and starts it, unless it is already on its way. */
     private fun enqueue(download: PhotoDownload) {
         val previous = downloads.getAndUpdate { allDownloads ->
             if (allDownloads.any { it.id == download.id && it.isActive }) {
@@ -171,7 +165,6 @@ class DownloadRepositoryImpl(
         if (!isOnItsWay) launchJob(download)
     }
 
-    /** Runs the download in a job of its own that [remove] and [clear] can cancel. */
     private fun launchJob(download: PhotoDownload) {
         // Lazy, so the job is known before it runs: `remove` right after the start finds what to stop.
         val job = scope.launch(dispatchers.io, start = CoroutineStart.LAZY) { run(download) }
@@ -179,7 +172,6 @@ class DownloadRepositoryImpl(
         job.start()
     }
 
-    /** The whole way of one download, from the queue to the file in the folder of the user. */
     private suspend fun run(download: PhotoDownload) {
         val self = currentCoroutineContext().job
 
@@ -206,7 +198,6 @@ class DownloadRepositoryImpl(
         }
     }
 
-    /** Returns the location of the saved file. The copy in the cache is not needed any more, whole or not. */
     private suspend fun save(download: PhotoDownload): Response<String> =
         photoRemoteDataSource.trackDownload(id = download.photoId, quality = download.quality).flatMap { url ->
             fileDownloader
@@ -229,9 +220,8 @@ class DownloadRepositoryImpl(
         }
     }
 
-    /** The step of the progress: a percent, or a portion of bytes when the weight is unknown. */
     private fun PhotoDownload.percent(): Long =
-        progress?.let { (it * PERCENTS).toLong() } ?: (receivedBytes / UNKNOWN_WEIGHT_STEP)
+        progress?.let { (it * PERCENTS).toLong() } ?: (receivedBytes / UNKNOWN_WEIGHT_STEP_BYTES)
 
     /** A download removed at its last moment tells nobody that it has ended, a [silent] one is told of by others. */
     private suspend fun finish(
@@ -247,7 +237,6 @@ class DownloadRepositoryImpl(
         }
     }
 
-    /** Applies [change] to the download [id] in the list. */
     private fun change(id: String, change: PhotoDownload.() -> PhotoDownload) {
         downloads.update { allDownloads -> allDownloads.map { if (it.id == id) it.change() else it } }
     }
@@ -256,7 +245,6 @@ class DownloadRepositoryImpl(
     private fun PhotoDownload.toSaved(): PhotoDownload =
         if (isActive) copy(status = DownloadStatus.Failed, receivedBytes = 0L, totalBytes = null) else this
 
-    /** A new download of this photo: what the list shows of it without the photo. */
     private fun Photo.toDownload(quality: ImageQuality) = PhotoDownload(
         id = PhotoDownload.idOf(id, quality),
         photoId = id,
@@ -265,21 +253,15 @@ class DownloadRepositoryImpl(
         quality = quality
     )
 
-    /** Limits of the downloads. */
     private companion object {
-        /** Files received at the same time, the others wait in the list. */
         const val PARALLEL_DOWNLOADS = 2
 
-        /** Newest downloads that are saved between launches. */
         const val HISTORY_SIZE = 100
 
-        /** Ended downloads kept for a slow listener before the oldest one is dropped. */
         const val RESULTS_BUFFER = 16
 
-        /** Steps of the progress of a file of a known weight. */
         const val PERCENTS = 100
 
-        /** Bytes of one step of the progress when the weight is unknown. */
-        const val UNKNOWN_WEIGHT_STEP = 256 * 1024L
+        const val UNKNOWN_WEIGHT_STEP_BYTES = 256 * 1024L
     }
 }

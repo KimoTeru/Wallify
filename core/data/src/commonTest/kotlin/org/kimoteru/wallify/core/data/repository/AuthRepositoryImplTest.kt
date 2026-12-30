@@ -140,7 +140,6 @@ class AuthRepositoryImplTest {
 
 private const val REDIRECT = FakeAuthBrowser.REDIRECT_URI
 
-/** Answers like the backend: `code=<x>` grants, `error=…` declines, the token is built from the code. */
 private class FakeAuthRemoteDataSource(private val tokenResponse: Response<String>?) : AuthRemoteDataSource {
 
     override fun getAuthorizationUrl(

@@ -25,23 +25,16 @@ import org.kimoteru.wallify.core.presentation.photo.PhotoColorUi
 import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
-/** How many shimmer tiles stand in a row of the showcase while its list is being loaded. */
 internal const val PLACEHOLDER_TILES = 6
 
-/** Share of the width the photo of the day takes on a wide window; the topics take the rest. */
 private const val HERO_WEIGHT = 1.4f
 
-/** What the rows of tiles of the showcase are filled with. */
 internal data class ShowcaseTiles(
-    /** The topics of the photo service. */
     val topics: LazyPagingItems<TopicCardUi>,
-    /** The collections of the photo service. */
     val collections: LazyPagingItems<CollectionCardUi>,
-    /** The colors a search can be opened with. */
     val colors: List<PhotoColorUi>
 )
 
-/** Everything over the endless feed: the photo of the day and the tiles of topics, colors and collections. */
 @Composable
 internal fun Showcase(
     photos: LazyPagingItems<PhotoCardUi>,
@@ -84,7 +77,6 @@ internal fun Showcase(
     }
 }
 
-/** The photo of the day and, when [mosaicTopics] is given, the topics beside it. */
 @Composable
 private fun HeroRow(
     photoOfTheDay: PhotoCardUi?,
