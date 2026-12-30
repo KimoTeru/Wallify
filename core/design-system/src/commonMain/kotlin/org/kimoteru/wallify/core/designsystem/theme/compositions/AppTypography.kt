@@ -5,10 +5,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
+/** A line keeps its whole height with the letters in the middle, as the text boxes of a mockup are measured. */
+private val MockupLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None
+)
+
+/** The part every style of the scale shares: sizes in `sp`, the font, the color and the line box. */
 private fun baseTextStyle(
     size: Int,
     lineHeight: Int,
@@ -19,6 +27,7 @@ private fun baseTextStyle(
     fontSize = size.sp,
     fontFamily = fontFamily,
     lineHeight = lineHeight.sp,
+    lineHeightStyle = MockupLineHeightStyle,
     letterSpacing = letterSpacing,
     color = baseTextColor
 )

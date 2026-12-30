@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,6 +79,43 @@ class GlassTest {
                 assertTrue(contrast(picture("glass").middle()) < contrast(STRIPES) / 2, "$material $level")
             }
         }
+    }
+
+    @Test
+    fun newLookComposesAgainOnlyWhoReadsIt() {
+        var look by mutableStateOf(GlassLook())
+        // Lists in a `val`: a lambda that captures a `var` is new on every composition and nothing would be skipped.
+        val readings = mutableListOf<GlassLook>()
+        val bystanders = mutableListOf<Unit>()
+
+        componentTest(
+            content = {
+                CompositionLocalProvider(LocalGlassLook provides look) {
+                    LookWatchers(onBystander = { bystanders += Unit }, onReading = { readings += it })
+                }
+            }
+        ) {
+            waitForIdle()
+
+            look = look.copy(blur = 1f)
+            waitForIdle()
+
+            assertEquals(2 to 1, readings.size to bystanders.size)
+        }
+    }
+
+    /** A part that does not read the look ([onBystander]) with a part inside it that does ([onReading]). */
+    @Composable
+    private fun LookWatchers(onBystander: () -> Unit, onReading: (GlassLook) -> Unit) {
+        SideEffect(onBystander)
+        LookReader(onReading = onReading)
+    }
+
+    /** A function of its own, so a read of the look composes again nothing but it. */
+    @Composable
+    private fun LookReader(onReading: (GlassLook) -> Unit) {
+        val look = LocalGlassLook.current
+        SideEffect { onReading(look) }
     }
 
     /** While a tab replaces another one, both are drawn: a screen without a background shows the old one through. */

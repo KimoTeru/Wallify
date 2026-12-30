@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,12 +30,10 @@ import org.kimoteru.wallify.core.designsystem.ui.layout.ContentMessageLayout
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
-import org.kimoteru.wallify.core.designsystem.ui.paging.isAppending
 import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.paging.rememberKnownItems
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.AppendIndicator
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.RefreshIndicator
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.refreshIndicatorItem
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshIndicator
@@ -153,8 +150,8 @@ fun PhotoGridShimmer(
 
 /**
  * Photo masonry over a paged list with every state: shimmer while loading, an error with retry on the whole content
- * while there are no photos, an empty message, a loader under the list while the next page loads and pull to
- * refresh, which asks the backend whatever the age of the list. A failed refresh over shown photos goes to
+ * while there are no photos, an empty message, a loader or a failure with retry under the list for the next page and
+ * pull to refresh, which asks the backend whatever the age of the list. A failed refresh over shown photos goes to
  * [onRefreshError] and is repeated when its key gets into [refreshRetries] ([RefreshErrorEffect], answered with
  * [onRefreshRetried]). [itemContent] draws one item,
  * usually a [PhotoCard] with the same [mode]; an item that is not loaded yet is a [PhotoCardPlaceholder].
@@ -232,9 +229,7 @@ fun <T : Any> PagingPhotoGrid(
                 }
             }
 
-            if (paging.isAppending) {
-                item(span = StaggeredGridItemSpan.FullLine) { AppendIndicator() }
-            }
+            appendStatusItem(paging = paging)
         }
     }
 }

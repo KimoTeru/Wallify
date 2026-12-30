@@ -1,7 +1,7 @@
 package org.kimoteru.wallify.core.designsystem.ui.glass
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
@@ -62,4 +62,5 @@ data class GlassLook(
     fun scaled(strength: Float, by: Float): Float = (strength * by / MIDDLE).coerceIn(0f, 1f)
 }
 
-val LocalGlassLook = staticCompositionLocalOf { GlassLook() }
+/** The look chosen by the user; not static, so a move of a slider composes again only the glass that reads it. */
+val LocalGlassLook = compositionLocalOf { GlassLook() }

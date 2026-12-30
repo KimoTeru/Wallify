@@ -275,24 +275,23 @@ internal fun ButtonLabel(
 
         if (stage == null) {
             LabelText(label = label, color = contentColor)
-            return@Row
-        }
+        } else {
+            AnimatedContent(
+                targetState = label,
+                contentKey = { state -> state.stage },
+                contentAlignment = Alignment.Center,
+                transitionSpec = {
+                    val enter = fadeIn(tween(appDurationAnim.small)) +
+                        slideInVertically(tween(appDurationAnim.small)) { height -> height / 2 }
+                    val exit = fadeOut(tween(appDurationAnim.smallExtra)) +
+                        slideOutVertically(tween(appDurationAnim.smallExtra)) { height -> -height / 2 }
 
-        AnimatedContent(
-            targetState = label,
-            contentKey = { state -> state.stage },
-            contentAlignment = Alignment.Center,
-            transitionSpec = {
-                val enter = fadeIn(tween(appDurationAnim.small)) +
-                    slideInVertically(tween(appDurationAnim.small)) { height -> height / 2 }
-                val exit = fadeOut(tween(appDurationAnim.smallExtra)) +
-                    slideOutVertically(tween(appDurationAnim.smallExtra)) { height -> -height / 2 }
-
-                enter togetherWith exit using SizeTransform(clip = false) { _, _ -> tween(appDurationAnim.small) }
-            },
-            label = "buttonLabel"
-        ) { state ->
-            LabelText(label = state, color = contentColor)
+                    enter togetherWith exit using SizeTransform(clip = false) { _, _ -> tween(appDurationAnim.small) }
+                },
+                label = "buttonLabel"
+            ) { state ->
+                LabelText(label = state, color = contentColor)
+            }
         }
     }
 }

@@ -28,6 +28,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.ui.CONTENT_WAIT_MILLIS
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -143,20 +144,20 @@ private fun SplashPicture(
             .background(appColor.basic.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (isEmpty) return@Column
+        if (!isEmpty) {
+            Spacer(modifier = Modifier.weight(1f))
 
-        Spacer(modifier = Modifier.weight(1f))
+            SplashMark(progress = progress)
 
-        SplashMark(progress = progress)
-
-        Text(
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = appPadding.largeSpecial)
-                .then(nameModifier),
-            text = stringResource(Res.string.app_name),
-            style = appTypography.h3.semiBold,
-            color = appColor.text.title
-        )
+            Text(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = appPadding.largeSpecial)
+                    .applyIfNotNull { nameModifier },
+                text = stringResource(Res.string.app_name),
+                style = appTypography.h3.semiBold,
+                color = appColor.text.title
+            )
+        }
     }
 }

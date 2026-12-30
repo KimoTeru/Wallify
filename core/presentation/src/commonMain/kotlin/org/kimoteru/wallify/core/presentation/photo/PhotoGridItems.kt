@@ -12,14 +12,13 @@ import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.paging.KnownItems
-import org.kimoteru.wallify.core.designsystem.ui.paging.isAppending
 import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.photo.EnteringItem
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCardPlaceholder
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.AppendIndicator
+import org.kimoteru.wallify.core.designsystem.ui.photo.appendStatusItem
 import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 
@@ -101,9 +100,9 @@ fun LazyStaggeredGridScope.collectionItems(
 }
 
 /**
- * What stands in place of the cards or after them: placeholders while the first page loads, a loader while the next
- * one does and [emptyText] when the list is empty. With [onRetry] a failed first page is shown too; a screen whose
- * header already shows the failure passes none.
+ * What stands in place of the cards or after them: placeholders while the first page loads, a loader or a failure with
+ * retry for the next one and [emptyText] when the list is empty. With [onRetry] a failed first page is shown too; a
+ * screen whose header already shows the failure passes none.
  */
 fun LazyStaggeredGridScope.statusItems(
     paging: LazyPagingItems<*>,
@@ -113,7 +112,7 @@ fun LazyStaggeredGridScope.statusItems(
 ) {
     if (paging.isRefreshing && paging.itemCount == 0) placeholderItems(mode)
 
-    if (paging.isAppending) item(span = StaggeredGridItemSpan.FullLine) { AppendIndicator() }
+    appendStatusItem(paging = paging)
 
     if (paging.isEmpty) emptyItem(emptyText)
 
