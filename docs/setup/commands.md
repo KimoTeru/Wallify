@@ -42,6 +42,9 @@ Edit code only with file editing tools. Scripts for reading and checking are all
 ./gradlew buildRelease                  # the same, then the release APK and the Desktop installer for the current OS
 ```
 
+CI (`.github/workflows/check.yml`) runs `detekt allTests` on every pull request and push to `dev` and `master`, on
+macOS with made-up keys; it does not compare pictures and does not run Android Lint.
+
 Android Studio creates the app run configurations (`androidApp`, `desktopApp`) itself. Our own commands are in `.run/`,
 in the run list these are folders (`folderName`): `Android` and `Desktop` are build variants and installation, `Gradle`
 is checks and release. Do not put service tasks there.

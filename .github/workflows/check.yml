@@ -1,0 +1,43 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # The tests draw with Skia and use the desktop services of the system, and they are only ever run on macOS.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      # Made up: the build only needs the values to exist, tests never call the backend.
+      API_ACCESS_KEY: fake-access-key
+      API_SECRET_KEY: fake-secret-key
+    steps:
+      - uses: actions/checkout@v7
+
+      # The Java of the Gradle daemon (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: jetbrains
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: ./gradlew detekt allTests --continue
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
