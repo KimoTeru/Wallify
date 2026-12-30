@@ -63,7 +63,7 @@ Related: `setup/commands.md`, `architecture/overview.md`.
 |---|---|
 | `wallify.kmp.library` | KMP library: Android (KMP-library) and JVM targets, `namespace` from the module path without hyphens (`:core:design-system` → `org.kimoteru.wallify.core.designsystem`), `commonTest` with `kotlin-test` |
 | `wallify.compose` | Compose Multiplatform and the compiler plugin, basic Compose dependencies |
-| `wallify.feature` | `kmp.library` + `compose` + serialization + Decompose, Koin and its compiler plugin, `common`, `model`, `domain`, `design-system`, `resources`, `presentation`; `commonTest` with `core:testing` and `kotlinx-coroutines-test`, `jvmTest` with the native Compose library (without it `getString` in a logic test fails) |
+| `wallify.feature` | `kmp.library` + `compose` + serialization + Decompose, Koin and its compiler plugin, `common`, `model`, `domain`, `design-system`, `resources`, `presentation`; `commonTest` with `core:testing` and `kotlinx-coroutines-test` |
 | `wallify.api.config` | Generates `ApiBuildConfig` (two mandatory backend keys `API_ACCESS_KEY`, `API_SECRET_KEY`) from `local.properties` or the environment; without the keys Gradle Sync already fails; applied in `core:network` |
 | `wallify.android.application` | Android app: SDK, Compose, Koin graph |
 | `wallify.desktop.application` | Desktop app: JVM, window, packages, Koin graph |

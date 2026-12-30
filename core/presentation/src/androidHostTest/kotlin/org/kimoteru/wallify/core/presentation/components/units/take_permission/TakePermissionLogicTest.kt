@@ -11,8 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.domain.TakePermissionRepository
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionArgs
@@ -149,7 +149,7 @@ class TakePermissionLogicTest {
 
         return component.getTakePermissionLogic(
             args = TakePermissionArgs(permission, isNeedOpenCustomDialog),
-            coroutineScope = CoroutineScope(backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler)),
+            coroutineScope = CoroutineScope(backgroundScope.coroutineContext + AppDispatchersImpl().unconfined),
             onDenyPermission = { denials++ }
         )
     }

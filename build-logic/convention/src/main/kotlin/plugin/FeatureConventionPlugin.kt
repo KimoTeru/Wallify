@@ -3,8 +3,6 @@ package org.kimoteru.wallify.buildlogic.plugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.getByType
-import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.kimoteru.wallify.buildlogic.config.PluginIds
 import org.kimoteru.wallify.buildlogic.extension.library
@@ -36,8 +34,6 @@ class FeatureConventionPlugin : Plugin<Project> {
         pluginManager.apply(libsPlugin("kotlinSerialization"))
         pluginManager.apply(libsPlugin("koinCompiler"))
 
-        val composeDesktop = extensions.getByType<ComposeExtension>().dependencies.desktop
-
         extensions.configure<KotlinMultiplatformExtension> {
             sourceSets.named("commonMain").configure {
                 dependencies {
@@ -49,12 +45,6 @@ class FeatureConventionPlugin : Plugin<Project> {
                 dependencies {
                     implementation(project(":core:testing"))
                     implementation(library("kotlinx-coroutines-test"))
-                }
-            }
-            // The text of an error comes from the resources, and Compose reads them only with its native library.
-            sourceSets.named("jvmTest").configure {
-                dependencies {
-                    implementation(composeDesktop.currentOs)
                 }
             }
         }

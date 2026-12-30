@@ -44,7 +44,6 @@ kotlin {
             implementation(libs.compose.uiTest)
         }
         jvmTest.dependencies {
-            implementation(compose.desktop.currentOs)
             implementation(libs.compose.uiTest)
         }
     }

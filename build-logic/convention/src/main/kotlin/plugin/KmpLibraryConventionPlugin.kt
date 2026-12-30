@@ -41,6 +41,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
             // A test process lives for seconds: the slow optimizing compiler never pays off.
             jvmArgs("-XX:TieredStopAtLevel=1")
+            jvmArgs(*ProjectConfig.nativeAccessArgs)
         }
     }
 
@@ -56,12 +57,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             minSdk = ProjectConfig.MIN_SDK
             compilerOptions.jvmTarget.set(ProjectConfig.jvmTarget)
 
-            if (hasAndroidTests()) {
-                // A tree of its own: the common tests have run on the JVM already, a second time gives nothing.
-                // Compose looks for the resources of its libraries as soon as it shows anything.
-                withHostTestBuilder { sourceSetTreeName = "androidOnly" }
-                    .configure { isIncludeAndroidResources = true }
-            }
+            // A tree of its own: the common tests have run on the JVM already, a second time gives nothing. A module
+            // without Android tests declares it too, or AGP warns that its common tests are not run on Android.
+            // Compose looks for the resources of its libraries as soon as it shows anything, Roborazzi asks for them.
+            withHostTestBuilder { sourceSetTreeName = "androidOnly" }
+                .configure { isIncludeAndroidResources = true }
         }
     }
 

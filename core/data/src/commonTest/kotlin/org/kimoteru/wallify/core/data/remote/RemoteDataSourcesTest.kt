@@ -122,7 +122,7 @@ class RemoteDataSourcesTest {
         val added = collections.addPhotoToCollection(collectionId = "c1", photoId = "p1").getOrNull()
         val removed = collections.removePhotoFromCollection(collectionId = "c1", photoId = "p1").getOrNull()
 
-        assertEquals("p1" to "c1", added?.run { photo?.id to collection.id })
+        assertEquals("p1" to "c1", added?.run { photo.id to collection.id })
         assertEquals(added, removed)
     }
 
@@ -179,7 +179,7 @@ class RemoteDataSourcesTest {
             "views": {"total": 9}
         }"""
         val statistics = users.getUserStatistics("jane", quantity = 30).getOrNull()
-        assertEquals(7L to 9L, statistics?.run { downloads?.total?.toLong() to views?.total?.toLong() })
+        assertEquals(7L to 9L, statistics?.run { downloads.total to views.total })
         assertTrue(users.uploadPageUrl.isNotBlank())
     }
 
