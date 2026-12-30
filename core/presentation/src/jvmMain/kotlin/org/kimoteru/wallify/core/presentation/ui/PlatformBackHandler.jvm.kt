@@ -22,5 +22,6 @@ actual fun PlatformBackHandler(
         onBackCompleted = onBack
     )
 
-    CommandHandler(AppCommand.Back, isEnabled = enabled, onRun = onBack)
+    // Added anew when it becomes enabled: a sheet that has just been shown goes before what was opened earlier.
+    if (enabled) CommandHandler { on(AppCommand.Back, onBack) }
 }

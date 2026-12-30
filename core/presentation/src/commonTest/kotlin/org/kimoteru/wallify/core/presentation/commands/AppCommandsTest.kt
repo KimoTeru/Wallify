@@ -1,5 +1,7 @@
 package org.kimoteru.wallify.core.presentation.commands
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.key.Key
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,9 +45,7 @@ class AppCommandsTest {
     fun screenGoesBeforeTheAppAndADialogBeforeTheScreen() {
         val screen = handler("screen")
         val dialog = handler("dialog")
-        commands.add(screen)
-        commands.add(dialog)
-        commands.add(handler("app", isFallback = true))
+        listOf(handler("app"), screen, dialog).forEach(commands::add)
 
         commands.run(AppCommand.Back)
         commands.remove(dialog)
@@ -57,9 +57,22 @@ class AppCommandsTest {
     }
 
     @Test
+    fun appThatGetsACommandLaterStaysBehindTheScreen() {
+        val app = mutableStateOf<Map<AppCommand, () -> Unit>>(emptyMap())
+        commands.add(app)
+        commands.add(handler("screen"))
+
+        app.value = mapOf(AppCommand.Back to { runs += "app" }, AppCommand.Feed to { runs += "feed" })
+        commands.run(AppCommand.Back)
+        commands.run(AppCommand.Feed)
+
+        assertEquals(listOf("screen", "feed"), runs)
+    }
+
+    @Test
     fun awaitedCommandRunsOnceOnTheOpenedScreen() {
+        commands.add(handler("app"))
         commands.runWhenOpened(AppCommand.Back)
-        commands.add(handler("app", isFallback = true))
         assertTrue(runs.isEmpty())
 
         commands.add(handler("opened"))
@@ -74,6 +87,6 @@ class AppCommandsTest {
         assertEquals("⌘⇧F", commands.shortcutOf(AppCommand.FullScreen))
     }
 
-    private fun handler(name: String, isFallback: Boolean = false) =
-        AppCommands.Handler(AppCommand.Back, isFallback) { runs += name }
+    private fun handler(name: String): State<Map<AppCommand, () -> Unit>> =
+        mutableStateOf(mapOf(AppCommand.Back to { runs += name }))
 }

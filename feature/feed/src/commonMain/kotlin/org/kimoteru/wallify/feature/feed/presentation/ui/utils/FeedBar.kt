@@ -51,7 +51,8 @@ internal fun FeedBar(
     val appPadding = AppTheme.padding
 
     val searchFocus = remember { FocusRequester() }
-    CommandHandler(AppCommand.Search) { searchFocus.requestFocus() }
+
+    CommandHandler { on(AppCommand.Search) { searchFocus.requestFocus() } }
 
     Column(
         modifier = Modifier.fillMaxWidth(),

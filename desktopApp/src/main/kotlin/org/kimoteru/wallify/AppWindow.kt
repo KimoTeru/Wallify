@@ -37,6 +37,7 @@ import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -59,8 +60,6 @@ internal fun ApplicationScope.AppWindow(
     val requestedWindowType = uiState.screenLayout.windowType
     val windowSizes = AppTheme.size.window
     val minSize = DpSize(windowSizes.minimumWidth(requestedWindowType), windowSizes.minHeight)
-    val title = stringResource(Res.string.app_name)
-
     // F5 and Cmd/Ctrl+R refresh the list on screen: `AppTheme` hands the requests to the refresh line of the lists.
     val refreshRequests = rememberRefreshRequests()
     val commands = remember(uiState.hasCommandKey) { appCommands(uiState.hasCommandKey) }
@@ -76,7 +75,7 @@ internal fun ApplicationScope.AppWindow(
     Window(
         onCloseRequest = closeWindow,
         state = windowState,
-        title = title,
+        title = stringResource(Res.string.app_name),
         // The system frame stays with a transparent title bar; without it the app draws the frame itself.
         undecorated = !uiState.hasSystemFrame,
         onPreviewKeyEvent = { event -> event.toAppCommand(uiState.hasCommandKey)?.let(commands::run) == true },
@@ -130,7 +129,18 @@ private fun FrameWindowScope.ThemedContent(
         windowCaption = rememberWindowCaption(windowState, uiState.hasSystemFrame)
     ) {
         CompositionLocalProvider(LocalAppCommands provides commands) {
-            WindowCommands(windowState = windowState, refreshRequests = refreshRequests, onClose = onClose)
+            CommandHandler {
+                on(AppCommand.Refresh) { refreshRequests.request() }
+                on(AppCommand.CloseWindow, onClose)
+                on(AppCommand.Minimize) { windowState.isMinimized = true }
+                on(AppCommand.FullScreen) {
+                    windowState.placement = if (windowState.placement == WindowPlacement.Fullscreen) {
+                        WindowPlacement.Floating
+                    } else {
+                        WindowPlacement.Fullscreen
+                    }
+                }
+            }
 
             if (uiState.hasSystemFrame) {
                 SystemMenuBar(commands = commands)

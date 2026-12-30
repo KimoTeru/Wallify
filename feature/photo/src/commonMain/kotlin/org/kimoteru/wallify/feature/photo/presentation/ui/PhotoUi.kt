@@ -30,6 +30,8 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -39,9 +41,9 @@ import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
 import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
@@ -234,7 +236,14 @@ fun PhotoUi(
     val sheetScroll = rememberScrollState()
     val panelScroll = rememberScrollState()
 
-    PhotoCommands(uiState = uiState, obtainEvent = obtainEvent)
+    CommandHandler {
+        if (uiState.photo != null) {
+            on(AppCommand.Download) { obtainEvent(UiEvent.Download) }
+            on(AppCommand.SetWallpaper) { obtainEvent(UiEvent.ShowWallpaper) }
+            on(AppCommand.Share) { obtainEvent(UiEvent.Share) }
+        }
+        if (uiState.photo?.htmlUrl != null) on(AppCommand.OpenSource) { obtainEvent(UiEvent.OpenSource) }
+    }
 
     FloatingBarScreen(
         modifier = modifier,

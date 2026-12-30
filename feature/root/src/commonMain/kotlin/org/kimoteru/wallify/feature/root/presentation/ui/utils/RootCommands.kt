@@ -15,26 +15,21 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEve
 internal fun RootCommands(component: RootGraphComponent) {
     val commands = LocalAppCommands.current ?: return
     val stack by component.stack.subscribeAsState()
-    val hasTabs = stack.items.first().instance is Child.Main
 
-    Tab.entries.forEach { tab ->
-        CommandHandler(tab.command, isEnabled = hasTabs, isFallback = true) {
-            component.obtainUiEvent(UiEvent.OpenTab(tab))
+    CommandHandler {
+        if (stack.items.first().instance is Child.Main) {
+            Tab.entries.forEach { tab ->
+                on(tab.command) { component.obtainUiEvent(UiEvent.OpenTab(tab)) }
+            }
+            // The search field is on the tab of the feed: it takes the focus as soon as the tab is open.
+            on(AppCommand.Search) {
+                commands.runWhenOpened(AppCommand.Search)
+                component.obtainUiEvent(UiEvent.OpenTab(Tab.Feed))
+            }
+            on(AppCommand.Downloads) { component.obtainUiEvent(UiEvent.OpenDownloads) }
         }
-    }
 
-    // The search field is on the tab of the feed: it takes the focus as soon as the tab is open.
-    CommandHandler(AppCommand.Search, isEnabled = hasTabs, isFallback = true) {
-        commands.runWhenOpened(AppCommand.Search)
-        component.obtainUiEvent(UiEvent.OpenTab(Tab.Feed))
-    }
-
-    CommandHandler(AppCommand.Downloads, isEnabled = hasTabs, isFallback = true) {
-        component.obtainUiEvent(UiEvent.OpenDownloads)
-    }
-
-    CommandHandler(AppCommand.Back, isEnabled = stack.backStack.isNotEmpty(), isFallback = true) {
-        component.onBackClicked()
+        if (stack.backStack.isNotEmpty()) on(AppCommand.Back) { component.onBackClicked() }
     }
 }
 
