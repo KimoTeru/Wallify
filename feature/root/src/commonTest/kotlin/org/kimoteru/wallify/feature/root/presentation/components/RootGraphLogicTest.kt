@@ -280,7 +280,8 @@ class RootGraphLogicTest {
         runCurrent()
 
         val placement = WallpaperPlacement(
-            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0f, top = 0f, right = 0.5f, bottom = 1f))
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0f, top = 0f, right = 0.5f, bottom = 1f)),
+            screenRatio = 0.5f
         )
         wallpaperRepository.results.emit(
             WallpaperResult.Failed(photo("lake"), placement, ResponseError(message = "refused"))

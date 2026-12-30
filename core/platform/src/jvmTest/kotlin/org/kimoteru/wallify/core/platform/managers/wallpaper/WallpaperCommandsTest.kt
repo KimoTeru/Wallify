@@ -271,7 +271,8 @@ class WallpaperCommandsTest {
 
     private companion object {
         val WholePhoto = WallpaperPlacement(
-            crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f))
+            crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f)),
+            screenRatio = 1.6f
         )
     }
 }

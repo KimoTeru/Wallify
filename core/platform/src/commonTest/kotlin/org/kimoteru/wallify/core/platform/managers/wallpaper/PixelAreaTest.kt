@@ -26,4 +26,14 @@ class PixelAreaTest {
         assertEquals(4, area.sampleFor(screenWidth = 1080, screenHeight = 2400))
         assertEquals(1, area.sampleFor(screenWidth = 3000, screenHeight = 6000))
     }
+
+    /** The wide photo takes 1440 × 960 of the screen, so a quarter of its side is enough; a half of that is not. */
+    @Test
+    fun photoWithASurroundIsReadForItsPlaceAndNotForTheWholeScreen() {
+        val crop = WallpaperCrop(left = 0f, top = -2.25f, right = 1f, bottom = 1f)
+
+        val sample = crop.sampleOfPart(PixelArea(0, 0, 6000, 4000), width = 1440, height = 3120)
+
+        assertEquals(4, sample)
+    }
 }

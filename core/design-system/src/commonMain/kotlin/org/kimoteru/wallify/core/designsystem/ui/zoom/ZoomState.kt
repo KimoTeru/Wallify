@@ -6,6 +6,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -29,8 +31,12 @@ class ZoomState(internal val isFraming: Boolean = false) {
     var scale by mutableFloatStateOf(1f)
         private set
 
-    var offset by mutableStateOf(Offset.Zero)
-        private set
+    /** How far the image is moved, in pixels of [content] as it is measured now. */
+    private var shift by mutableStateOf(Offset.Zero)
+
+    /** Where the image is drawn from the middle of its place. An enlarged one never leaves its edges. */
+    val offset: Offset
+        get() = if (isFraming) shift else limited(offset = shift, scale = scale)
 
     /** Where the fingers have led the framed image: what is drawn lags behind them at the edges. */
     private var ledScale = 1f
@@ -38,7 +44,18 @@ class ZoomState(internal val isFraming: Boolean = false) {
 
     /** States too: [hasGap] asked for before the measurement would otherwise never be counted again. */
     internal var viewport by mutableStateOf(Size.Zero)
-    internal var content by mutableStateOf(Size.Zero)
+
+    /** The measured size of the image, kept behind [content]. */
+    private var measuredContent by mutableStateOf(Size.Zero)
+
+    /** The size of the image. On a new one the shifts grow with it, so the same part of the image stays chosen. */
+    internal var content: Size
+        get() = measuredContent
+        set(value) {
+            shift = shift.keptFor(from = measuredContent, to = value)
+            ledOffset = ledOffset.keptFor(from = measuredContent, to = value)
+            measuredContent = value
+        }
 
     /** A place may be opened over a framed image. Without it the image always covers its place up to the upper edge. */
     var hasRoomOver by mutableStateOf(true)
@@ -69,7 +86,7 @@ class ZoomState(internal val isFraming: Boolean = false) {
         val newScale = (scale * zoom).coerceIn(1f, MAX_SCALE)
         val focus = centroid - viewport.center
 
-        offset = limited(offset = focus - (focus - offset) * (newScale / scale) + pan, scale = newScale)
+        shift = limited(offset = focus - (focus - offset) * (newScale / scale) + pan, scale = newScale)
         scale = newScale
     }
 
@@ -100,7 +117,7 @@ class ZoomState(internal val isFraming: Boolean = false) {
             x = led.x.coerceIn(-sides, sides),
             y = led.y.coerceIn(-spareHeight / 2, lowest)
         )
-        offset = ledOffset.copy(y = ledOffset.y.sticky(edge = down, width = sticky))
+        shift = ledOffset.copy(y = ledOffset.y.sticky(edge = down, width = sticky))
     }
 
     /** Past the [edge] nothing moves for [width], then the image goes on from the edge without a jump. */
@@ -124,11 +141,19 @@ class ZoomState(internal val isFraming: Boolean = false) {
     /** Goes on from where [other] is: the same image in a place of the same size. */
     fun continueFrom(other: ZoomState) {
         viewport = other.viewport
-        content = other.content
+        measuredContent = other.content
         scale = other.scale
-        offset = other.offset
+        shift = other.shift
         ledScale = other.ledScale
         ledOffset = other.ledOffset
+    }
+
+    /** What [Saver] keeps of the frame: the order is the one [restored] reads. */
+    private fun saved(): List<Any> {
+        val share = shift.keptFor(from = content, to = Whole)
+        val ledShare = ledOffset.keptFor(from = content, to = Whole)
+
+        return listOf(isFraming, scale, ledScale, share.x, share.y, ledShare.x, ledShare.y)
     }
 
     /** The framed image leaves a part of its place empty. */
@@ -160,6 +185,32 @@ class ZoomState(internal val isFraming: Boolean = false) {
     }
 
     companion object {
+        /**
+         * Keeps a frame through the recreation of the screen. The shifts are saved in shares of the image: it is
+         * measured anew afterwards, maybe at another size.
+         */
+        val Saver: Saver<ZoomState, Any> = listSaver<ZoomState, Any>(
+            save = { state -> state.saved() },
+            restore = { values -> restored(values) }
+        )
+
+        /** The size of an image in its own shares, until a restored one is measured. */
+        private val Whole = Size(1f, 1f)
+
+        /** Builds the state back from the [values] of [saved]. */
+        private fun restored(values: List<Any>): ZoomState {
+            val (scale, ledScale) = values.subList(1, 3).map { value -> value as Float }
+            val (x, y, ledX, ledY) = values.subList(3, 7).map { value -> value as Float }
+
+            return ZoomState(isFraming = values.first() as Boolean).also { state ->
+                state.measuredContent = Whole
+                state.scale = scale
+                state.ledScale = ledScale
+                state.shift = Offset(x, y)
+                state.ledOffset = Offset(ledX, ledY)
+            }
+        }
+
         const val MAX_SCALE = 5f
 
         private const val ROUNDING = 0.001f
@@ -175,3 +226,7 @@ class ZoomState(internal val isFraming: Boolean = false) {
         internal const val TAP_SCALE = 2.5f
     }
 }
+
+/** The shift that shows the same part of an image once its size [from] has become [to]. */
+private fun Offset.keptFor(from: Size, to: Size): Offset =
+    if (from.isEmpty() || to.isEmpty()) this else Offset(x * to.width / from.width, y * to.height / from.height)

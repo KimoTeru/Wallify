@@ -22,8 +22,14 @@ data class WallpaperCrop(
     val bottom: Float
 )
 
-/** The screens the photo goes to and how the user has framed it for each of them. */
-data class WallpaperPlacement(val crops: Map<WallpaperScreen, WallpaperCrop>)
+/**
+ * The screens the photo goes to and how the user has framed it for each of them. [screenRatio] is the width / height of
+ * the screen that was framed: the device may be turned by the time the picture is set.
+ */
+data class WallpaperPlacement(
+    val crops: Map<WallpaperScreen, WallpaperCrop>,
+    val screenRatio: Float
+)
 
 /** What a system lets an app do with the picture of the lock screen. */
 enum class LockScreenWallpaper {

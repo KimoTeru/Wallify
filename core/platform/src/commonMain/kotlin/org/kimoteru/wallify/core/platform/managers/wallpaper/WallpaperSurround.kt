@@ -38,6 +38,16 @@ internal fun WallpaperCrop.sampleOfWhole(photo: PixelArea, width: Int, height: I
     screenHeight = (height / (bottom - top)).roundToInt()
 )
 
+/**
+ * How many times smaller the framed [area] of the photo may be read for a screen of [width] × [height]: as much as its
+ * place there needs, which is less than the screen when the photo does not cover it.
+ */
+internal fun WallpaperCrop.sampleOfPart(area: PixelArea, width: Int, height: Int): Int {
+    val place = photoPlace(width, height)
+
+    return area.sampleFor(place.width, place.height)
+}
+
 /** The blurred [layer] of a screen of [width] × [height] with this whole photo, [photoWidth] wide, framed as [crop]. */
 internal fun IntArray.layer(
     layer: WallpaperLayer,

@@ -2,6 +2,7 @@ package org.kimoteru.wallify.core.designsystem.ui.zoom
 
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -192,6 +193,53 @@ class ZoomStateTest {
         second.transform(centroid = Offset(250f, 500f), zoom = 1f, pan = Offset(100f, 0f))
         assertPart(left = 5 / 12f, top = 1 / 4f, right = 7 / 12f, bottom = 3 / 4f)
         assertTrue(second.visiblePart().left < framed.visiblePart().left)
+    }
+
+    @Test
+    fun smallerWindowKeepsTheChosenPartOfAFramedPhoto() {
+        framed.transform(centroid = Offset(250f, 500f), zoom = 2f, pan = Offset(9_000f, 0f))
+
+        framed.viewport = Size(250f, 500f)
+        framed.content = Size(750f, 500f)
+        framed.transform(centroid = Offset(125f, 250f), zoom = 1f, pan = Offset.Zero)
+
+        assertPart(left = 0f, top = 1 / 4f, right = 1 / 6f, bottom = 3 / 4f)
+    }
+
+    @Test
+    fun smallerWindowKeepsTheChosenPartOfAnEnlargedPhoto() {
+        state.transform(centroid = Offset(500f, 500f), zoom = 3f, pan = Offset(9_000f, 9_000f))
+
+        state.viewport = Size(500f, 500f)
+        state.content = Size(250f, 500f)
+
+        assertEquals(Offset(125f, 500f), state.offset)
+    }
+
+    @Test
+    fun widerWindowDoesNotLeaveTheEnlargedPhotoOffItsEdge() {
+        state.transform(centroid = Offset(500f, 500f), zoom = 3f, pan = Offset(9_000f, 9_000f))
+
+        state.viewport = Size(1400f, 1000f)
+
+        assertEquals(Offset(50f, 1000f), state.offset)
+    }
+
+    @Test
+    fun savedFrameChoosesTheSamePartInAWindowOfAnotherSize() {
+        framed.transform(centroid = Offset(250f, 500f), zoom = 2f, pan = Offset(100f, 50f))
+        val saved = with(ZoomState.Saver) { SaverScope { true }.save(framed) }
+
+        val restored = checkNotNull(ZoomState.Saver.restore(checkNotNull(saved)))
+        restored.viewport = Size(250f, 500f)
+        restored.content = Size(750f, 500f)
+
+        // Drawn 1500 × 1000 in a place of 250 × 500, led by 50 and 25 pixels from the middle.
+        val part = restored.visiblePart()
+        assertEquals(0.383f, part.left, absoluteTolerance = 0.001f)
+        assertEquals(0.225f, part.top, absoluteTolerance = 0.001f)
+        assertEquals(0.55f, part.right, absoluteTolerance = 0.001f)
+        assertEquals(0.725f, part.bottom, absoluteTolerance = 0.001f)
     }
 
     private fun assertPart(left: Float, top: Float, right: Float, bottom: Float) {

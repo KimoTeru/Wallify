@@ -32,6 +32,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,8 +105,8 @@ internal fun WallpaperSetup(
     val appTypography = AppTheme.typography
 
     val screenPadding = rememberScreenPadding()
-    val homeFrame = remember(image.photoId) { ZoomState(isFraming = true) }
-    val lockFrame = remember(image.photoId) { ZoomState(isFraming = true) }
+    val homeFrame = rememberFrame(image.photoId)
+    val lockFrame = rememberFrame(image.photoId)
     SideEffect { listOf(homeFrame, lockFrame).forEach { frame -> frame.hasRoomOver = wallpaper.hasRoomOver } }
 
     val frameOf = { screen: WallpaperScreen ->
@@ -165,7 +166,7 @@ internal fun WallpaperSetup(
                         val crops = wallpaper.target.screens.associateWith { screen ->
                             frameOf(screen).visiblePart().toCrop()
                         }
-                        obtainEvent(UiEvent.SetWallpaper(WallpaperPlacement(crops)))
+                        obtainEvent(UiEvent.SetWallpaper(WallpaperPlacement(crops, wallpaper.screenRatio)))
                         close()
                     },
                     onSameFrameChange = { isSame ->
@@ -178,6 +179,11 @@ internal fun WallpaperSetup(
         }
     }
 }
+
+/** The frame of the photo [photoId] on one screen. It outlives a turn of the phone. */
+@Composable
+private fun rememberFrame(photoId: String): ZoomState =
+    rememberSaveable(photoId, saver = ZoomState.Saver) { ZoomState(isFraming = true) }
 
 /**
  * The screens change with the choice in one movement: they move apart, come together or go out to their side. Every
