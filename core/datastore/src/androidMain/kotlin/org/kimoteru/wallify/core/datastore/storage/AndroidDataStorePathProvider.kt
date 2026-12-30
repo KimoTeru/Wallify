@@ -4,9 +4,9 @@ import android.content.Context
 import org.koin.core.annotation.Singleton
 
 @Singleton
-actual class DataStorePathProvider(
+class AndroidDataStorePathProvider(
     private val context: Context
-) {
-    actual fun producePath(): String =
+) : DataStorePathProvider {
+    override fun producePath(): String =
         context.filesDir.resolve(PREFERENCES_FILE_NAME).absolutePath
 }

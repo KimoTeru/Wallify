@@ -16,7 +16,7 @@ class CacheDirectoryProviderTest {
 
     @Test
     fun cacheHasADirectoryOfItsOwnThatTheSystemMayEmpty() {
-        val directory = CacheDirectoryProvider(context).directory().toFile()
+        val directory = AndroidCacheDirectoryProvider(context).directory().toFile()
 
         assertTrue(directory.isDirectory)
         assertEquals(File(context.cacheDir.absoluteFile, "wallify-cache"), directory)
@@ -24,7 +24,7 @@ class CacheDirectoryProviderTest {
 
     @Test
     fun directoryTheSystemHasEmptiedIsMadeAnew() {
-        val provider = CacheDirectoryProvider(context)
+        val provider = AndroidCacheDirectoryProvider(context)
         val directory: File = provider.directory().toFile()
         directory.deleteRecursively()
 

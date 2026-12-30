@@ -22,7 +22,7 @@ import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollectorImpl
-import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.JvmCacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.fake.FakeDownloadRepository
 import org.kimoteru.wallify.core.testing.fake.FakeImageCacheManager
@@ -89,7 +89,11 @@ class DataModuleTest {
                     statsDao = cache.database.statsDao(),
                     time = cache.time
                 ),
-                fileDownloader = FileDownloader(DownloadHttpClient(httpClient), CacheDirectoryProvider(), dispatchers),
+                fileDownloader = FileDownloader(
+                    client = DownloadHttpClient(httpClient),
+                    directoryProvider = JvmCacheDirectoryProvider(),
+                    dispatchers = dispatchers
+                ),
                 downloadRepository = FakeDownloadRepository(),
                 userRepository = FakeUserRepository(currentUser = SampleData.currentUser),
                 requestStatsRepository = FakeRequestStatsRepository(SampleData.requestStats),

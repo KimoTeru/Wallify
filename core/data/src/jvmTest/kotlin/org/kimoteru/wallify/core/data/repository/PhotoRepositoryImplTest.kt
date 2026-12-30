@@ -32,7 +32,7 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.JvmCacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.photo
 
 class PhotoRepositoryImplTest {
@@ -54,7 +54,7 @@ class PhotoRepositoryImplTest {
                     }
                 )
             ),
-            directoryProvider = CacheDirectoryProvider(),
+            directoryProvider = JvmCacheDirectoryProvider(),
             dispatchers = FakeAppDispatchers()
         ),
         changes = AccountChanges(CoroutineScope(SupervisorJob()))

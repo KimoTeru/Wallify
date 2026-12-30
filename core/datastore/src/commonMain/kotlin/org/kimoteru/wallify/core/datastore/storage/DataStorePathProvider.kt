@@ -1,5 +1,5 @@
 package org.kimoteru.wallify.core.datastore.storage
 
-expect class DataStorePathProvider {
+interface DataStorePathProvider {
     fun producePath(): String
 }

@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchersImpl
-import org.kimoteru.wallify.core.database.builder.DatabaseBuilder
+import org.kimoteru.wallify.core.database.builder.JvmDatabaseBuilder
 import org.kimoteru.wallify.core.database.entity.ListEntryEntity
 
 class DatabaseModuleTest {
@@ -29,7 +29,7 @@ class DatabaseModuleTest {
     @Test
     fun everyDaoWorksWithTheFileOfTheApp() = runTest {
         val module = DatabaseModule()
-        val database = module.appDatabase(DatabaseBuilder(), AppDispatchersImpl())
+        val database = module.appDatabase(JvmDatabaseBuilder(), AppDispatchersImpl())
 
         module.listDao(database).insertEntries(listOf(ListEntryEntity(listKey = "list", position = 0, itemId = "a")))
 

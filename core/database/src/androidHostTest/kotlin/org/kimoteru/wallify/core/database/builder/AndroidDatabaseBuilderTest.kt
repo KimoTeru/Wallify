@@ -23,7 +23,7 @@ class AndroidDatabaseBuilderTest {
         val file = context.getDatabasePath(AppDatabase.FILE_NAME)
         assertFalse(file.exists())
 
-        val database = DatabaseBuilder(context).builder().setDriver(AndroidSQLiteDriver()).build()
+        val database = AndroidDatabaseBuilder(context).builder().setDriver(AndroidSQLiteDriver()).build()
         try {
             database.listDao().insertEntries(listOf(ListEntryEntity(listKey = "list", position = 0, itemId = "a")))
         } finally {

@@ -26,7 +26,7 @@ Related: `setup/gradle-conventions.md`, `architecture/data.md`.
 | `core:network` | Ktor client, `Response` wrapper of requests, API classes, request and response models with mappers into domain models, network monitoring |
 | `core:database`, `core:datastore` | Room (data cache), DataStore |
 | `core:testing` | Repository fakes and ready data: for tests and the demo builds `benchmark` and `profile` in `androidApp`, does not get into the release (`code/testing.md` § Shared fakes and data) |
-| `core:platform` | `expect`/`actual`: dispatchers, time, language, clipboard, system link navigation, the "Share" menu (`ShareManager`), picture cache, wallpaper, directory for downloaded files, saving downloaded photos, system capabilities for the window (`SystemFeatures`) |
+| `core:platform` | platform implementations of: dispatchers, time, language, clipboard, system link navigation, the "Share" menu (`ShareManager`), picture cache, wallpaper, directory for downloaded files, saving downloaded photos, system capabilities for the window (`SystemFeatures`) |
 | `core:common` | No dependencies on other `core`: `Response`, `AppDispatchers`, pagination, extensions, flow utilities |
 
 ## Dependency graph
@@ -152,9 +152,9 @@ flowchart TB
   (`setup/commands.md`).
 - In `commonMain` only multiplatform APIs: `kotlin.*`, `kotlinx.*`, Compose Multiplatform, Ktor, Room KMP, Koin. No
   `android.*`, `java.*`, `javax.*`.
-- A platform implementation is `expect`/`actual` in one module: the interface or `expect` in `commonMain`, the
-  implementations in `androidMain` and `jvmMain`. Such code is in `core:platform`, `core:datastore`,
-  `core:database`, `core:network`, `core:design-system` (app language, wide layout flag) and `core:presentation`
+- A platform implementation lies in one module: the interface or `expect fun` in `commonMain`, the implementations in
+  `androidMain` and `jvmMain` (`code/code-style.md` § expect / actual). Such code is in `core:platform`,
+  `core:datastore`, `core:database`, `core:network`, `core:design-system` (app language, wide layout flag) and `core:presentation`
   (`PlatformBackHandler`). `core:common` has only `jvmMain`: the directory of the Desktop app (`appDirectory`), shared
   by the database, DataStore and downloaded files. A new platform part in another module is allowed if the module
   itself needs it; the list above is then extended.

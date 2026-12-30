@@ -330,9 +330,11 @@ Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions
 
 ## expect / actual
 
-- `expect` is a minimal interface of a platform capability; the logic on top of it stays in `commonMain`.
-- For services prefer an interface in `commonMain` + implementations in `androidMain`/`jvmMain` marked `@Singleton`
-  (`code/di.md`); use `expect class` for path providers and builders (database, DataStore).
+- No `expect class`: it is in Beta. A platform capability is a minimal interface in `commonMain` + `AndroidXxx` /
+  `JvmXxx` in `androidMain` / `jvmMain` marked `@Singleton` (`code/di.md`), path providers and builders included.
+  The logic on top of it stays in `commonMain`.
+- `expect fun` and `expect val` are fine. The only `expect` type is the constructor object that Room requires
+  (`AppDatabaseConstructor`).
 - Platform code does not pull in UI: no `Context` or `Activity` in the public API of a shared module.
 
 ## Other
