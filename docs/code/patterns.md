@@ -21,9 +21,9 @@ Related: `code/quality.md`, `architecture/layers.md`, `code/presentation.md`.
 
 | Pattern | When | Reference |
 |---|---|---|
-| Repository | Any access to data from a feature | `CollectionRepository` and `CollectionRepositoryImpl` |
+| Shared repository | One kind of data for the whole app | `CollectionRepository` and `CollectionRepositoryImpl` |
+| Repository of a screen (a facade) | Every `Logic` with data | `XxxScreenRepository` (`architecture/layers.md` § Repository of a screen) |
 | Data source | One source: API, DataStore | `PhotoRemoteDataSource`, `DataStoreUserSettingsDataSource` |
-| Use case | Several screens need the logic or it is more than one call. Do not add a one-line wrapper | `ObserveUserSettingsUseCase` |
 | One-way flow (MVI) | Every screen: `UiEvent` → `Logic` → `UiState` | `feature/random` |
 | Dependency injection | Every class with dependencies, through the constructor (`code/di.md`) | `PhotoLogic` |
 | Mapper | A layer boundary; an extension function in the model file | `XxxResponse.toDomain()`, `XxxEntity.toDomain()` |
@@ -62,7 +62,7 @@ Related: `code/quality.md`, `architecture/layers.md`, `code/presentation.md`.
 | State | States exclude each other | `sealed interface`: `Resource`, `ApiFailure` |
 | Strategy | The caller chooses the algorithm | a lambda parameter (`fetch`, `toDomain` in `CacheLoader.pager`) or an `enum` with a function (`forQuality`) |
 | Command | An action is passed as data | `UiEvent`; `onAction` in `NotifierModel` |
-| Template method | A shared order of steps, one step differs | `SuspendUseCase.execute`. A new base class only after a discussion |
+| Template method | A shared order of steps, one step differs | the `Base…` classes of screens. A new base class only after a discussion |
 | Chain of responsibility | A request passes through independent handlers | Ktor plugins (`plugin/` in `core:network`) |
 | Mediator | Participants must not know about each other | the navigation graph: a screen calls a callback and does not know where the transition leads |
 | Memento | Restore state | `rememberSaveable` with a `Saver` (`rememberPhotoGridState`), a serializable `Config` |

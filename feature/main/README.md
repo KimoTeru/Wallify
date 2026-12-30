@@ -67,5 +67,5 @@ flowchart TB
 
 - [code/navigation.md](../../docs/code/navigation.md) § Nested graph of tabs
 - [code/navigation.md](../../docs/code/navigation.md) § Animations
-- [design/foundations.md](../../docs/design/foundations.md) § Adaptivity
-- [design/foundations.md](../../docs/design/foundations.md) § Glass
+- [design/adaptivity.md](../../docs/design/adaptivity.md)
+- [design/glass.md](../../docs/design/glass.md)

@@ -27,8 +27,7 @@ steps 1, 4 and 6 are enough.
 Do not fix what you notice along the way (someone else's bug, extra code) in the same change. Name it in the report.
 
 Record a decision whose reason is not visible from the code in the doc of that topic, in one or two lines: what we
-chose, why and what we rejected (reference: the compromise with `PagingData`, `architecture/data.md` § Pagination).
-There is no separate decision log.
+chose, why and what we rejected (reference: the compromise with `PagingData`, `architecture/cache.md` § Pagination).
 
 ## Clean architecture
 
@@ -51,7 +50,7 @@ A principle is an argument for a decision, not a goal in itself. When two princi
 
 | Principle | What it means here | Sign of a violation |
 |---|---|---|
-| **S**: single responsibility | A class has one reason to change; a function does one thing | "and" in the name, a function over 60 lines, a composable over 100 |
+| **S**: single responsibility | A class has one reason to change; a function does one thing | "and" in the name, a function past its limit (§ Size and complexity) |
 | **O**: open for extension | A new variant is a new `enum` or `sealed` element, the compiler shows the places | `else` in a `when` over your own `sealed` |
 | **L**: substitution | A fake and both platform implementations behave by the contract of the interface | `error("not supported")` in an implementation |
 | **I**: narrow interfaces | An interface per data area (`TopicRepository`), not one for the whole app | the caller does not need half of the methods |
@@ -88,17 +87,146 @@ test is the first one to find it inconvenient.
 **To make it easy to read**
 
 - A function has one level of detail: either the order of steps or one step. It reads top to bottom, like a text.
-- Cut off the case that does not fit at the start (`if (…) return`), so the main path stays without nesting. Deeper than
-  three levels: extract a function. A composable has no early exit (`code/code-style.md` § Other).
+- A function starts with what it does, not with the reason to leave (§ Explicit conditions). Deeper than two levels:
+  extract a function with a name.
+- A piece of code whose purpose is seen only after reading how it works becomes a function named by the purpose, even
+  if it is two lines long. The limits of length are in § Size and complexity.
+- A function name is a verb that tells of its effect: `sorted()` gives a new list, `sort()` changes this one. What
+  answers a question changes nothing; what changes something does not look like a question.
+- `if` for two cases, `when` for three and more, both as an expression when they give a value.
+- One scope function (`let`, `also`, `run`, `apply`) in an expression. A chain like `?.takeIf { }?.let { } ?: …` is an
+  `if` written as a riddle: write the `if`. An action does not hide in `also`.
 - A name answers "what is it", not "what type is it": `savedPhotos`, not `photoList`. Call one concept by one word in
   the whole project. Shorten only what is commonly accepted (`id`, `url`).
+- A better name has been found: rename at once and everywhere, together with the docs and the tests. The length of a
+  name follows its scope: `index` is enough inside a short loop, a public function needs its full meaning.
+- Work and the handling of its failure are apart. The main path reads without `try`: a call that can throw stands at the
+  border of the layer in `responseOf { … }`, and the failure is handled in one place after it.
+- The text of an error tells what was being done and why it failed: `"The folder cannot be created: $folder"`, not
+  `"Error"`. No tokens, keys or data of the user in it.
 - Pass a `Boolean` by name in a call: `showCard(isWide = true)`. A number with a meaning is a named constant.
 - Split a tricky expression and name the parts. A line that has to be deciphered is longer than two clear ones.
-- A comment is needed where the reason is not visible from the code: a system limitation, a rejected option, a
+- Every class, function and property has a comment: what it is and what it is needed for (`code/code-style.md` § Plain
+  code). Inside a function it explains a reason that is not visible: a system limitation, a rejected option, a
   non-obvious order.
 - Mutable is the exception: `val`, `List`, `copy()`. A `var` lives in the smallest possible scope.
 - Open to the outside only what is needed: `private`, then `internal`, and only then `public`. Public is hard to change
   later.
+
+### Size and complexity
+
+Lines of the body are counted without empty lines and comments. The limit is where a function must be split, not the
+size to aim at: a usual function here has 3–10 lines.
+
+| What | Limit | What to do past it |
+|---|---|---|
+| Function | 25 lines | Name the steps and make each a function; the first one becomes the list of them |
+| Composable | 40 lines, 25 is better | Extract a block with a name of its own: a header, a card, a row of buttons |
+| `when` over events or screens | one line per branch | The work of a branch goes into a function (`obtainUiEvent`, `child`) |
+| Parameters of a function | 4 | Group what always goes together into a `data class`. A composable is not limited, but a block with more than 8 gets one state |
+| Dependencies in a constructor | 6 | The class does several jobs: split it: a part of a screen with a state of its own is a `BaseComponentLogic` (`code/presentation.md` § Splitting a logic) |
+| Nesting (`if`, `when`, `for`, `try`) | 2 levels | Extract the inner part |
+| Parts in a condition | 3, named (§ Explicit conditions) | Split it into two named values |
+| Paths through a function (cyclomatic complexity) | 10; a flat `when` is one | Split by cases |
+| Local variables | 7, without the aliases of the theme | A part of them belongs to a step of its own |
+| File | 300 lines | Move a block or a type into its own file |
+
+- **One function does one thing.** The check: its name without "and" tells everything it does. It either calculates an
+  answer or changes something, not both.
+- **One level of detail.** Steps with names do not stand next to raw work with bytes, indexes or pixels.
+- **The caller is above, the called is below:** the file reads from the general to the details.
+- **Split by meaning.** `loadPart1` / `loadPart2` or a function with ten parameters is worse than a long one. If no good
+  name comes, the border is in the wrong place. Parts that are understood only together, by jumping between them, stay
+  together.
+- **Join what changes together.** Two similar pieces that change for different reasons stay apart: copying is cheaper
+  than a wrong abstraction.
+- **The input does not change:** a function gives a new value, it does not write into its argument.
+- **Exceptions** are data in the shape of code: tables of icons and sizes, mappers with a line per field, the
+  `combine` overloads. A comment on the function says so.
+- **`onCreate` of a `Logic` has no limit of lines:** all subscriptions of a screen are seen in one place
+  (`code/presentation.md` § Rules, item 8). It holds only subscriptions; what a subscription does with a value is a
+  function. The `onCreate` of an activity is a usual function.
+
+detekt still allows 100 lines (`LongMethod`): its limit goes down together with the old code. Until then the limit of
+the table is checked by the author and the reviewer.
+
+The numbers are an agreement of the project, there is no single standard: detekt has 60 lines, 5 parameters and a
+complexity of 14 by default, Google asks to think about splitting after about 40 lines, Refactoring Guru after 10.
+
+### Classes and objects
+
+A class has one of these roles. Two roles in one class are two classes.
+
+| Role | What it does | Example |
+|---|---|---|
+| Data | Holds values and answers questions about them; knows no one | `PhotoDownload` |
+| Decision | Turns an event or data into a new state | `RandomLogic` |
+| Access | Gets and saves, does not know what the screen does with it | `PhotoRepositoryImpl` |
+| Border | Speaks with the platform or a library behind an interface | `AndroidWallpaperSetter` |
+
+- **Cohesion.** The methods of a class use the same fields. The fields fall into groups that never meet in one method:
+  these are several classes. The first sign is a long constructor.
+- **Tell, do not ask.** A question about an object is answered by the object. `download.isActive` is written once in
+  `PhotoDownload`; `status == Waiting || status == Running` in three screens is one rule in three copies, and one of
+  them will be forgotten.
+- **Do not reach through objects.** `photo.user.profileImage.small` ties the caller to three classes. The nearest one
+  gives what is needed, or the caller gets the ready value (`AvatarUi`). Reading fields of a plain response in its
+  mapper is fine.
+- **An object is right from its birth.** What it must have is in the constructor; a wrong value is stopped by `require`
+  in `init`; a rule of creation is a function next to the class (`PhotoDownload.idOf`). There is no `init()` to call
+  later and no half-filled object.
+- **A class or a function.** No state and no dependencies: a function is enough. A class with one method and no fields
+  is a function in disguise. An `object` with a set of helpers is a file with functions.
+- **An interface** is needed at the border of a layer, for a platform or for a fake in a test. One implementation in the
+  same module and no fake: take the class itself (`code/patterns.md` § What we do not do).
+- **Inheritance** is for "is a kind of", with the shared part really shared: a `sealed` family, the `Base…` of screens.
+  To reuse code take a field or a function. A child that turns off a part of its parent must not be a child.
+- **An extension function** adds what can be told from the outside (a mapper, a format). It needs the insides of the
+  class: it is a method. It serves one screen: it lies in `utils` of that
+  screen, not in `XxxUi.kt`.
+
+### Types and data
+
+| We write | We do not write | Why |
+|---|---|---|
+| `sealed interface` for cases that exclude each other, every case with its own fields | several flags and `null` fields that must agree with each other | A combination that cannot happen cannot be written |
+| `Duration`, `Dp`; where the type is a plain number, the unit in the name: `waitMillis`, `sizeBytes` | `timeout: Long`, `size: Int` | Seconds are not taken for milliseconds |
+| A small `data class` with named fields | `Pair`, `Triple` past the function they were made in | `first` and `second` say nothing |
+| Arguments of the same type by name: `addPhoto(collectionId = …, photoId = …)` | two strings in a row | The compiler does not see that they are swapped |
+| `null` only for "there is none" | `null` as "take the default value" or "an error happened" | One `null` has one meaning; a default stands in the signature, an error is a `Response` |
+| `filter`, `map`, `associateBy` | a loop that fills a mutable list | One step has one name; a loop stays where there is an effect or an early end |
+
+- A `Boolean` is named by the positive: `isEnabled`, not `isNotDisabled`. `!isNotDisabled` cannot be read.
+- `it` is for a lambda of one short line. In a nested or a longer one the parameter has a name: `photo -> …`.
+- One piece of state is changed in one place: a `var` with a mutable list inside has two, and one of them is forgotten.
+- What is opened is closed by the same function (`use { }`, `withLock { }`, `try` / `finally`), it is not left to the
+  caller.
+
+### Explicit conditions
+
+The reader must see from the condition itself when the action happens, without knowing the API in it and without
+turning a negation over in the head.
+
+| We write | We do not write | Why |
+|---|---|---|
+| `if (hasListeners) flow.tryEmit(Unit)` | `if (flow.subscriptionCount.value == 0) return` as the first line | The condition stands next to the action it allows; an exit at the top hides both |
+| `val hasListeners = flow.subscriptionCount.value > 0` | a number or a field of a library right in the `if`, when its meaning has to be guessed | The name says what the value means, not how it is got |
+| `if (canSave) save(form)` with `val canSave = !isSaving && form.isValid` | `if (isSaving \|\| !form.isValid) return` | A positive condition reads at once, a sum of negations has to be solved |
+| `return if (isEmpty) Offset.Zero else moved()`, `when` for three cases and more | `if (…) return a`, `if (…) return b`, `return c` | All the answers of the function are seen side by side |
+| `val isNew = register(id)`, then `if (isNew) start(id)` | `if (!register(id)) return` | A condition only asks; what changes the state is a step of its own |
+
+- Two parts joined by `&&` or `||` and more get a name; a name is a `Boolean` with `is`, `has`, `can`.
+- A plain question stays as it is: `if (photo == null)`, `if (values.isEmpty())`, `if (!isEnabled)`. A name that only
+  repeats it is noise. A check needed for a smart cast or for Lint (`SDK_INT`) stays in the `if` too.
+- Naming must not change when a value is read: a state read while drawing stays there, a call that must not run for
+  nothing stays after `&&`.
+- `val photo = state.photo ?: return` is allowed: it gives a value that the rest needs. If nothing uses the value, it is
+  the same hidden exit.
+- A wrong argument is still stopped at the entry by `require` / `check`: it is an error, not a branch.
+- An exit from the middle of a loop or a long search is allowed when without it the code is longer.
+
+The common advice of guard clauses (Fowler, § Sources) is rejected for this project on purpose: here an explicit
+condition around the action is read more easily than a list of exits.
 
 **How big companies do it**
 
@@ -130,13 +258,16 @@ Read your own diff as someone else's:
 - [ ] It cannot be made simpler: every parameter, interface and layer has a consumer.
 - [ ] A pattern answers a problem from `code/patterns.md`, it was not added for the sake of order.
 - [ ] Loading, emptiness, error and no network are handled; no error is swallowed, coroutine cancellation is passed on.
-- [ ] Names say what it is; a comment says why it is so; a newcomer understands the file without the author.
+- [ ] Functions, parameters, nesting and files are within the limits (§ Size and complexity).
+- [ ] No function starts with a bare `if (…) return`; every compound condition has a name (§ Explicit conditions).
+- [ ] Everything has a comment that says what it is and what for, and it is still true after the change; a newcomer
+      understands the file without the author.
 - [ ] Every decision is checked by a test without network, screen or phone (§ Readable and testable code).
 - [ ] The test checks behavior and fails if the code is broken (`code/testing.md`).
 - [ ] Android code is checked on Robolectric, the look of a screen on Roborazzi (`code/testing.md`).
 - [ ] Before a release the Baseline Profile is recorded and the speed of the screens is measured
       (`code/performance.md`).
-- [ ] The screen is checked in a narrow, medium and wide window (`design/foundations.md` § Adaptivity), in both themes
+- [ ] The screen is checked in a narrow, medium and wide window (`design/adaptivity.md` § Adaptivity), in both themes
       and with a 200 % font.
 - [ ] Every user choice from `UserSettings` is taken into account (`code/code-style.md` § User settings).
 - [ ] There are no keys or tokens in code, logs or tests.
@@ -168,6 +299,37 @@ when; mark a matter of taste as optional.
 - [Kotlin: Readability](https://kotlinlang.org/docs/api-guidelines-readability.html) and
   [Predictability](https://kotlinlang.org/docs/api-guidelines-predictability.html): parameters, mutable state, argument
   checks.
+- [Kotlin: Coding conventions](https://kotlinlang.org/docs/coding-conventions.html): `if` and `when` as an expression,
+  a function name says what it does.
+- Fowler: [Decompose Conditional](https://refactoring.com/catalog/decomposeConditional.html) and
+  [Extract Variable](https://refactoring.com/catalog/extractVariable.html): a condition gets a name.
+  [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) is the opposite advice
+  we do not follow.
+- [How to write clean and beautiful code](https://habr.com/ru/companies/ruvds/articles/347610/) (in Russian): names,
+  small functions, errors with their context. Its advice to keep comments to a minimum is not followed here
+  (`code/code-style.md` § Plain code).
+- [Clean code, a series by QIWI](https://habr.com/ru/companies/qiwi/articles/726436) and
+  [Kotlin best practices](https://habr.com/ru/post/546452) (in Russian): names, arguments, open and close together,
+  parameters of nested lambdas.
+- [Effective Kotlin: Limit mutability](https://kt.academy/article/ek-mutability): one place where a state changes.
+- [AHA Programming](https://kentcdodds.com/blog/aha-programming) and
+  [Cognitive load](https://github.com/zakirullin/cognitive-load/): when not to split and not to abstract.
+- [detekt: complexity](https://detekt.dev/docs/rules/complexity),
+  [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html),
+  [Linux kernel coding style](https://www.kernel.org/doc/html/latest/process/coding-style.html), Refactoring Guru:
+  [Long Method](https://refactoring.guru/smells/long-method),
+  [Long Parameter List](https://refactoring.guru/smells/long-parameter-list): limits of size, parameters, nesting and
+  local variables.
+- Fowler: [Function Length](https://martinfowler.com/bliki/FunctionLength.html): split by purpose, not by lines;
+  [Command Query Separation](https://martinfowler.com/bliki/CommandQuerySeparation.html): a question changes nothing.
+- Fowler: [Tell, Don't Ask](https://martinfowler.com/bliki/TellDontAsk.html); Refactoring Guru:
+  [Message Chains](https://refactoring.guru/smells/message-chains),
+  [Feature Envy](https://refactoring.guru/smells/feature-envy),
+  [Large Class](https://refactoring.guru/smells/large-class): who owns a rule and when a class is split.
+- Fowler: [Flag Argument](https://martinfowler.com/bliki/FlagArgument.html): two functions instead of a `Boolean` that
+  picks a mode.
+- [Effective Kotlin: Design for readability](https://kt.academy/article/ek-readability): a plain `if` instead of a clever
+  chain.
 - [Kotlin: Testability](https://kotlinlang.org/docs/api-guidelines-testability.html): no global state, the clock as a
   parameter.
 - [Google Testing Blog: how to write untestable code](https://testing.googleblog.com/2008/08/by-miko-hevery-so-you-decided-to.html):

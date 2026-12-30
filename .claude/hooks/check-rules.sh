@@ -23,6 +23,8 @@ check() {
   while IFS=: read -r number line; do
     [[ -z "$number" ]] && continue
     grep -Fxq -- "$line" "$head_file" && continue
+    # The shared event "back" belongs to no screen and keeps its prefix.
+    [[ "$line" == *BaseContract.UiEvent.* ]] && continue
     problems+=("$relative:$number — $message")
   done < <(grep -nE -- "$regex" "$file")
 }
@@ -42,6 +44,30 @@ case "$relative" in
     check 'System\.currentTimeMillis' 'TimeProvider or kotlin.time.Clock (code/code-style.md § Time)'
     if [[ "$relative" == */src/*ain/* ]]; then
       check '^((private|internal|public|lateinit) )*var ' 'no global var: state lives in a class instance (code/quality.md § Readable and testable code)'
+      check '^[[:space:]]*if \(.*\) return(@[A-Za-z]+)?$' 'no bare exit: a named condition around the action (code/quality.md § Explicit conditions)'
+      check '^[^*/]*[A-Za-z0-9_)>]!!' 'no !!: handle null (code/code-style.md § Plain code)'
+      check '^[[:space:]]*(private |internal )?va[lr] [a-wz]( |:|$)' 'a one-letter name says nothing, only x and y stay (code/code-style.md § Names)'
+      check 'catch \(e: ' 'a caught error is called error (code/code-style.md § Names)'
+      check '^[[:space:]]*private val _[a-zA-Z]+ = Mutable' 'field instead of the pair _state / state (code/code-style.md § Coroutines and threads)'
+      check '^[^*]*class [A-Za-z]+UseCase\b' 'no use cases, joining belongs to XxxScreenRepository (architecture/layers.md § Repository of a screen)'
+      if [[ "$relative" != */ui/modifier/* ]]; then
+        check '^[^*]*\.then\(' 'applyIf / applyIfNotNull instead of .then (code/code-style.md § Project style and ready utilities)'
+      fi
+      while IFS=$'\t' read -r number message; do
+        [[ -n "$number" ]] && problems+=("$relative:$number — $message")
+      done < <(perl "$(dirname "${BASH_SOURCE[0]}")/check-shape.pl" "$file" "$head_file" 2>/dev/null)
+    fi
+    if [[ "$relative" == */src/*ain/* && ( "$relative" == feature/* || "$relative" == core/presentation/* ) ]]; then
+      check '^[^*]*(^|[^A-Za-z])(Main|Root|[A-Z][A-Za-z]*)Contract\.UiEvent\.[A-Z]' 'UiEvent.Xxx for the own event, import … as MainUiEvent for another screen (code/presentation.md § Rules, item 4)'
+    fi
+    if [[ "$relative" == feature/*/src/*ain/* ]]; then
+      check '^import org\.kimoteru\.wallify\.core\.(data|network|database|datastore|storage)\.' 'a feature sees only core:domain (architecture/layers.md § Rules of the layers)'
+      if [[ "$relative" == */presentation/* ]]; then
+        check '^import org\.kimoteru\.wallify\.core\.domain\.(repository|usecase)\.' 'a Logic takes data only from XxxScreenRepository (architecture/layers.md § Repository of a screen)'
+      fi
+      if [[ "$relative" == */presentation/ui/*Ui.kt && "$relative" != */ui/utils/* ]]; then
+        check '^(private|internal) .*(fun|val|class|object) ' 'only the contract, the preview and the screen here, the rest in ui/utils (code/presentation.md § Shape of a screen)'
+      fi
     fi
     check '^import .*\.\*$' 'no star imports (code/code-style.md § Formatting)'
     check 'override fun onCreate\(\) = ' 'write onCreate() out in full: coroutineScope.launch { launch { … } } (code/presentation.md, item 8)'
@@ -49,6 +75,8 @@ case "$relative" in
       check 'Color\(0x' 'colors only from AppTheme (design/foundations.md)'
       check 'TextStyle\(' 'fonts only from AppTheme.typography (design/foundations.md)'
       check '[^A-Za-z0-9_.][0-9]+(\.[0-9]+)?\.(dp|sp)\b' 'sizes only from AppTheme (design/foundations.md)'
+      check 'class Default[A-Z][A-Za-z]*Component\b' 'the name of the screen goes first: XxxDefaultComponent (code/code-style.md § Names)'
+      check '^[[:space:]]*data (class|object) On[A-Z]' 'an event is a command: ShowFilters, not OnFiltersClick (code/code-style.md § Names)'
       check 'instanceKeeper\.getOrCreate' 'retainedLogic { … } creates the logic (code/presentation.md)'
     fi
     while read -r number; do

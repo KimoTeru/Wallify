@@ -50,7 +50,7 @@ internal fun rememberGlassInput(state: HazeState): HazeInput {
  * The blur scope of one root screen. Inside it the content of the screen is marked with [blurSource]
  * (`FloatingBarScreen` does it for its list), the frosted bars (top bar, dock, rail) are siblings of that content,
  * and the overlays of the screen (`ScreenOverlay`: sheets and dialogs) are drawn here, after everything the screen
- * owns. The host itself is no source: an effect inside a source cannot sample it. See `docs/design/foundations.md`
+ * owns. The host itself is no source: an effect inside a source cannot sample it. See `docs/design/glass.md`
  * § Blur. Without a state no surface samples the screen, so the plain material gets none.
  */
 @Composable

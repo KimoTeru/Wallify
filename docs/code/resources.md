@@ -17,7 +17,7 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
 4. Access is the public `Res` from `org.kimoteru.wallify.core.resources.generated.resources`:
    `stringResource(Res.string.error_dialog_title)`. A module that needs resources depends on `core:resources`
    (features get it from `wallify.feature`).
-5. There are no strings in `Logic`, repositories and use cases: data and codes arrive there, Ui does the translation.
+5. There are no strings in `Logic` and repositories: data and codes arrive there, Ui does the translation.
    The exception is the shared snackbar: the root draws it, so the logic takes `getString` itself and passes it to
    `NotifierManager` (the failure text of an action by error type is `ResponseError.errorMessage()` from
    `core:presentation`, `error_no_internet` while there is no network). The text of an action's own status is a

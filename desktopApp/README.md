@@ -65,7 +65,7 @@ flowchart TB
 
 ## Rules
 
-- [Desktop window title bar](../docs/design/foundations.md#desktop-window-title-bar)
+- [Desktop window title bar](../docs/design/adaptivity.md#desktop-window-title-bar)
 - [Commands](../docs/code/navigation.md#commands)
 - [Start of Koin](../docs/code/di.md#start)
 - [Platforms](../docs/architecture/overview.md#platforms)

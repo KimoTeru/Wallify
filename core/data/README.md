@@ -84,7 +84,7 @@ flowchart TB
 
 ## Rules
 
-- [data.md § Cache](../../docs/architecture/data.md#cache)
+- [cache.md § Cache](../../docs/architecture/cache.md#cache)
 - [data.md § Session](../../docs/architecture/data.md#session)
-- [data.md § Pagination](../../docs/architecture/data.md#pagination)
+- [cache.md § Pagination](../../docs/architecture/cache.md#pagination)
 - [data.md § Downloading files](../../docs/architecture/data.md#downloading-files)

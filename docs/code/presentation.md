@@ -10,8 +10,10 @@ Related: `code/navigation.md`, `code/di.md`, `design/foundations.md`, `architect
 
 ```
 feature/<name>/src/commonMain/kotlin/.../feature/<name>/
+├── domain/XxxScreenRepository.kt                   what data the screen needs, interface
+├── data/XxxScreenRepositoryImpl.kt                 joins the shared repositories, `internal`
 ├── presentation/components/XxxComponent.kt         XxxComponent, XxxLogic, XxxNavigationEvent interfaces
-├── presentation/components/DefaultXxxComponent.kt  component implementation
+├── presentation/components/XxxDefaultComponent.kt  component implementation
 ├── presentation/ui/XxxUi.kt                        XxxContract, PreviewXxxUi and composable XxxUi — nothing else
 ├── presentation/ui/utils/                          layout blocks, constants and helpers of the screen, all `internal`
 └── XxxModule.kt                                    root class of the feature's Koin module (Logic is marked @Factory)
@@ -27,11 +29,27 @@ inside one file may be `private`; only `XxxUi` leaves the feature module. A type
 `UiEvent` (`ProfileContract.EditForm`) is part of the contract: it is nested in `XxxContract` and stays public, it
 cannot be made `internal`.
 
+**No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
+and in what order; a title, a mapper or a constant after it gets in the way. `DownloadsTitle`, called only by
+`DownloadsUi`, still lies in `utils/DownloadsTitle.kt` and is `internal`.
+
+| Who uses the block | Where it lies |
+|---|---|
+| One screen, even once | `presentation/ui/utils/` of the feature, a file named after the block |
+| Several screens, it draws only what it is given: text, numbers, lambdas | `core:design-system`, `ui/<name>/` |
+| Several screens, and it knows a model of the app (`PhotoCardUi`) or has a logic of its own | `core:presentation`: the design system does not see models |
+
+- A block moves up at the second feature that needs it, not before: until then it is a guess. Move it, do not copy it.
+- On the way it loses what ties it to one screen: names (`DownloadsTitle` → `ScreenTitle`), texts and `UiEvent` become
+  parameters.
+- `utils` is not a store of everything: one block, one file, and its name says what is inside. No `DownloadsUtils.kt`.
+
 | Part | Role | Knows about |
 |---|---|---|
 | `XxxComponent` (interface) | What Ui may ask of the screen: `getUiState()`, `obtainUiEvent(event)` | Contract |
-| `DefaultXxxComponent` | Implementation: `ComponentContext`, gets `Logic` from Koin, listens to navigation events | Logic, Decompose |
-| `XxxLogic` | Screen state (`uiState: StateFlow`), handling `UiEvent`, domain calls, `navigate(...)` | Contract, domain |
+| `XxxDefaultComponent` | Implementation: `ComponentContext`, gets `Logic` from Koin, listens to navigation events | Logic, Decompose |
+| `XxxLogic` | Screen state (`uiState: StateFlow`), handling `UiEvent`, calls of its repository, `navigate(...)` | Contract, `XxxScreenRepository` |
+| `XxxScreenRepository` | The data of this screen in one interface (`architecture/layers.md` § Repository of a screen) | `core:domain` |
 | `XxxContract` | `UiState : BaseContract.UiState`, `UiEvent : BaseContract.UiEvent` | nothing |
 | `XxxUi` | Composable of the screen | only the `XxxComponent` interface and Contract |
 
@@ -63,9 +81,21 @@ directly.
    `UiState` fields with a default value, not local `val`s in the composable.
 4. User actions are `UiEvent` (`sealed interface`, `data object` / `data class`). Do not add a method per action in
    Ui: there is one `obtainUiEvent`. At the call sites write `obtainEvent(UiEvent.SelectTheme(it))` with an import of
-   `XxxContract.UiEvent`, not `XxxContract.UiEvent.SelectTheme(it)`. If the file already imports
-   `BaseContract.UiEvent` (`NavigateBack` through `obtainBaseEvent(UiEvent.NavigateBack)`), the short name is taken:
-   the feature's events keep the `XxxContract.UiEvent.Xxx` prefix.
+   `XxxContract.UiEvent`, not `XxxContract.UiEvent.SelectTheme(it)`. The same goes for every type of a contract
+   (`UiState`, `Tab`, `EditForm`).
+
+   The short name always means the contract of this very file. An event for another screen is imported under a name
+   with that screen, so it is seen whose event it is:
+
+   ```kotlin
+   import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent as MainUiEvent
+
+   main.component.obtainUiEvent(MainUiEvent.SelectTab(tab))                  // we write
+   main.component.obtainUiEvent(MainGraphContract.UiEvent.SelectTab(tab))    // we do not write
+   ```
+
+   The only event with a prefix is the shared one, `obtainBaseEvent(BaseContract.UiEvent.NavigateBack)`: it belongs to
+   no screen.
 5. One-time effects: navigation is `navigate(NavigationEvent)` of the logic; a message to the user is
    `NotifierManager` (without network a separate snackbar is already visible, the logic takes the text with
    `getString`); an action failure is `handleResponse` (§ Action failure); a system action (opening an address in the
@@ -73,11 +103,11 @@ directly.
    `intentNavigator.openUrl(url)` (a field of the base logic), not `LocalUriHandler` in Ui. `ComponentEvent`
    (`sendComponentEvent` / `component.collectComponentEvents { … }`) is only for what cannot be done without Compose
    (focus, scroll, screen animation). Not a `StateFlow<Boolean>` with a manual reset.
-6. Data comes from use cases and repositories of `core:domain` (`architecture/layers.md`). Errors are `Response`; the
+6. Data comes only from the repository of the screen (`architecture/layers.md`). Errors are `Response`; the
    logic decides what to show and does not throw exceptions into Ui. The screen keeps a loading failure in `UiState`
    as `error: ResponseError?` (not `hasError: Boolean`); without content Ui draws `ErrorContentLayout(error, onRetry)`
    from it (`design/foundations.md` § No network), with content the failure goes to the snackbar (§ Action failure).
-7. Data work runs on `dispatchers.io` inside the use case or repository; `Logic` only launches it in
+7. Data work runs on `dispatchers.io` inside the repository; `Logic` only launches it in
    `coroutineScope`.
 8. Lifecycle: override `onCreate/onStart/onResume/onPause/onStop` in `Logic` (subscriptions, network monitoring),
    unsubscribe in the symmetric method. Do not write your own subscriptions on `Component`. `Logic` is a retained
@@ -114,13 +144,30 @@ directly.
 9. The base aliases (`BaseDefaultComponent`, `BaseLogic`, `BaseComponent`) fit when a graph or screen has no
    `ComponentEvent` and no state of its own; otherwise take `…Core` with explicit types (like `feature:root`).
 10. For a list with loading more `Logic` holds `Flow<PagingData<T>>.cachedForScreen(coroutineScope)`
-    (`architecture/data.md` § Pagination). The component interface gives the flow to Ui
+    (`architecture/cache.md` § Pagination). The component interface gives the flow to Ui
     (`val photos: Flow<PagingData<Photo>>`), not `UiState`; take the query the list depends on from the state:
     `uiState.mapDistinctBy { … }.flatMapLatest { … }.cachedForScreen(…)`. `cachedForScreen` is the last operator: after
     any other one (`combine`, `map`) the flow is no longer a `SharedFlow`, the first frame of a reopened screen is
     empty, and the grid loses its scroll position. Ready cards for the image quality are `cachedCards`. If a screen has
     several lists (tabs), call `collectAsLazyPagingItems()` inside the composable of its tab, so that invisible lists
     do not load.
+
+## Splitting a logic
+
+A `Logic` with more than 6 dependencies or 300 lines does several jobs. Ask of each part:
+
+| The part | Where it goes |
+|---|---|
+| Remembers something between presses: an open panel, a form, a choice | A small logic, `BaseComponentLogic`; the screen's `Logic` holds it and joins the states with `combineState`. References: `NotifierManagerLogic`, `DefaultBottomSheetLogic` |
+| Joins data and remembers nothing | A method of the screen's repository |
+| Is one call of the repository | It stays: there is nothing to take out |
+| Answers a question about an object | A property of that object: `download.isActive` |
+
+- The small logic has a contract of its own, `UiState` and `UiEvent`. The screen's `UiEvent` carries its event in one
+  element, its state is one field of the screen's `UiState`.
+- One screen uses it: it lies next to the screen's logic, in `presentation/components`. A second screen needs it: it
+  moves to `core:presentation`.
+- It is tested alone, the test of the screen checks only that they are joined.
 
 ## Action failure
 
@@ -195,15 +242,19 @@ fun PreviewXxxUi() {
     }
 }
 
+/** The xxx screen: what the user sees and does here, in one sentence. */
 @Composable
 fun XxxUi(
     modifier: Modifier = Modifier,
     component: XxxComponent
 ) {
     val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
-    // layout from AppTheme tokens
+
+    // layout from AppTheme tokens, blocks from `utils`
 }
 ```
 
@@ -213,19 +264,29 @@ fun XxxUi(
   variant, and without the renderer Android Studio does not show the module's preview.
 - The contract is `object XxxContract` (or `interface`) in the Ui file; mark `UiState` with `@Immutable`.
 - `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the splash delay); the key is what really
-  restarts the effect.
+  restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if its change must
+  not restart it: otherwise the effect works with an old value
+  ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)).
+- A block gets only what it draws, a value and a lambda. The whole `UiState` goes only to the top blocks of a screen
+  ([State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
+- One component solves one problem. A variant with another look or behavior is a function of its own over a shared
+  base (`GlassButton`, `GlassIconButton`), not one more flag. What only decorates an element is a `Modifier`
+  ([Component guidelines](https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md)).
+- The `modifier` of a component goes to its root element, once and first in the chain. Children do not get it, and the
+  component does not fix its own width: the caller decides
+  ([Always provide a Modifier](https://chrisbanes.me/posts/always-provide-a-modifier/)).
 - Collect one-time events of the component that need Compose with `collectComponentEvents { … }` /
   `collectAsEffect`; Ui does not perform system actions (§ Rules, item 5).
 - Every meaningful layout block is a separate composable that knows nothing about the component: it takes data and
   lambdas.
 - Do not store handler lambdas and slots in a `val` inside a composable
   (`val onRefreshError: (…) -> Unit = { … }`, `val screens: @Composable (Modifier) -> Unit`): write the lambda right
-  in the call argument, move repeated layout into a private composable.
+  in the call argument, move repeated layout into a composable of its own in `utils`.
 - Call dialogs, sheets and overlays (`ScreenOverlay`, `GlassOverlay`, `DefaultDescriptionDialog`, `XxxManagerUi`) at
   the top level of the `XxxUi` function, after the main container of the screen, not inside it. This way they do not
   get the container's background and paddings and do not depend on its size. The screen's sheets and dialogs go
   through `ScreenOverlay`: the `BlurHost` of the root screen draws them next to the blur source
-  (`design/foundations.md` § Blur).
+  (`design/glass.md` § Blur).
 - Do not make decisions in Ui: what to choose, what to show, whether an action is available is a `UiState` field or
   the handling of a `UiEvent` in the logic. Ui reports a fact (`FirstTopicShown(slug)`, `ToggleColor(color)`), the
   logic decides what to do with it; Ui is left with layout, texts from resources and mapping the state to component

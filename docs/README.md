@@ -17,6 +17,9 @@ Do not write:
 - lists of what is in the code (lists of screens, icons, keys, contents of Koin modules, library versions);
 - history ("it used to be…"): it is in git.
 
+The exception is `start/`: it leads a person into the project.
+How to write is in `writing-docs.md`.
+
 A new rule goes into the doc where the topic lives; if there is no such section, one or two lines into the closest one.
 A rule that concerns one feature and will not repeat anywhere else is not a rule.
 
@@ -37,15 +40,22 @@ same change; create a new module with one right away, the reference is `core/dat
 ```
 docs/
 ├── README.md                     ← this index
+├── writing-docs.md               ← how to write the docs
+├── start/
+│   ├── first-half-hour.md        ← route for a newcomer: run, read, open the code
+│   ├── essentials.md             ← ten rules on one page, always loaded
+│   └── old-code.md               ← what the old code does differently and must not be copied, always loaded
 ├── setup/
 │   ├── commands.md               ← who runs what, commands, how to read the result of a build
 │   ├── gradle-conventions.md     ← build-logic, version catalog, api/implementation, new module
 │   ├── config-and-secrets.md     ← local.properties, ApiBuildConfig, environment variables
+│   ├── troubleshooting.md        ← what goes wrong in a build, a run and tests
 │   └── release.md                ← order of a release, updating libraries and their licenses, commercial release
 ├── architecture/
 │   ├── overview.md               ← modules, dependency graph, platforms
 │   ├── layers.md                 ← layers and who may call whom
-│   └── data.md                   ← Response, network, session, database, DataStore, cache, downloading files, pagination
+│   ├── data.md                   ← Response, network, session, database, DataStore, downloading files
+│   └── cache.md                  ← cache in Room, ages of data, paged lists
 ├── code/
 │   ├── quality.md                ← mandatory: order of work, clean architecture, principles, readable and testable code, checking
 │   ├── patterns.md               ← which pattern solves which problem and its reference in the project
@@ -57,6 +67,8 @@ docs/
 │   ├── presentation.md           ← Component / Logic / Contract / Ui, state, events
 │   └── resources.md              ← strings, Compose Resources, icons
 └── design/
+    ├── adaptivity.md             ← window sizes, tablets, computers, the window title bar
+    ├── glass.md                  ← glass surfaces, blur, overlays, their cost
     └── foundations.md            ← AppTheme tokens, ready components of the design system
 ```
 
@@ -65,14 +77,17 @@ docs/
 | Task / signal | Docs |
 |---|---|
 | **Any code edit** (mandatory, together with the rows below) | `code/quality.md` |
-| New class, interface or base type, refactoring, choosing between solutions | `code/patterns.md`, `code/quality.md` § Order of work |
+| New class, interface or base type, refactoring, choosing between solutions | `code/patterns.md`, `code/quality.md` § Order of work, § Classes and objects |
 | Review of your own or someone else's code | `code/quality.md` § Before handing over |
+| The project is new to you: where to start | `start/first-half-hour.md`, `start/essentials.md` |
+| A build, a run or a test fails for an unclear reason | `setup/troubleshooting.md` |
+| Writing or changing a doc, a module README | `writing-docs.md`, § What goes into the docs |
 | Release, version number, updating or adding a library, license of a library, publishing | `setup/release.md` |
 | Commit, pull request description, branch name | `code/quality.md` § Commits and pull requests |
 | Check the app live: tap, look, walk through a scenario on Desktop or Android | `code/testing.md` § How an agent checks the app itself |
 | What to run and how, "how to build", result of a build | `setup/commands.md` |
 | detekt, ktlint, Android Lint: a finding, a rule, the baseline | `setup/commands.md` § Static analysis |
-| New logic without UI (utility, mapper, data source, repository, use case, `Logic`), bug fix, test | `code/testing.md` |
+| New logic without UI (utility, mapper, data source, repository, `Logic`), bug fix, test | `code/testing.md` § How to choose the cases, § How to write, § Quality of a test |
 | Speed: measure a screen or the start, jank, benchmark, Baseline Profile, profiler, a change for speed, release | `code/performance.md` |
 | Code in `androidMain`, Robolectric; the look of a screen changed, picture of a screen, Roborazzi | `code/testing.md` § Android on the computer, § Pictures of the screens |
 | New module, dependency, version, an edit of `*.gradle.kts` / `libs.versions.toml` / `settings.gradle.kts` | `setup/gradle-conventions.md` |
@@ -82,12 +97,12 @@ docs/
 | New endpoint, response / request model, API class, data source, mapper, repository over the backend | `architecture/data.md` § Network, § Photo backend, `architecture/layers.md` |
 | Opening a module for the first time: what it is for, what it is connected to, which file to start with | the `README.md` of that module |
 | Where things are, which module depends on which, platform code | `architecture/overview.md` |
-| Where to put a class: repository, use case, model; who may call whom | `architecture/layers.md` |
+| Where to put a class: repository, model, shared rule; who may call whom | `architecture/layers.md` |
 | API request, request error, `Response`, headers, user token | `architecture/data.md` § Response, § Network, § Session |
 | Room, DataStore, the directory for downloaded files | `architecture/data.md` § Storage |
-| Cache of backend data, offline, clearing data on sign-out, new Room table | `architecture/data.md` § Cache |
+| Cache of backend data, offline, clearing data on sign-out, new Room table | `architecture/cache.md` § Cache |
 | Downloading a file by a link, downloads of the user (`DownloadRepository`) | `architecture/data.md` § Downloading files |
-| Paged list, `LazyColumn` / grid with loading more | `architecture/data.md` § Pagination, `design/foundations.md` § Lists |
+| Paged list, `LazyColumn` / grid with loading more | `architecture/cache.md` § Pagination, `design/foundations.md` § Lists |
 | New screen or feature | `code/presentation.md`, `code/navigation.md`, `code/di.md`, `design/foundations.md`, `code/testing.md`, `code/performance.md` |
 | Screen state, events, error dialog, snackbar | `code/presentation.md` |
 | New `Koin` module, registering a dependency | `code/di.md` |
@@ -96,13 +111,16 @@ docs/
 | Hotkey, menu item on macOS or Windows (`AppCommand`) | `code/navigation.md` § Commands |
 | App language, choosing the language, new translation | `code/resources.md` § Strings, § Language |
 | Colors, fonts, paddings, a ready button / dialog / shimmer | `design/foundations.md` |
-| Adaptivity: tablet, desktop window, resizing the window, rail instead of the bottom bar | `design/foundations.md` § Adaptivity, § Desktop window title bar |
-| Blur: a dialog or sheet with a blurred background instead of dimming, `Haze` | `design/foundations.md` § Blur |
-| Glass surface, button, chip, dock / rail / drawer, filter sheet or dialog, screen paddings under floating navigation, photo grid | `design/foundations.md` § Glass, § Lists |
+| Layout by a mockup, spacing, text metrics, states of a component, comparing with the mockup | `design/foundations.md` § Pixel perfect |
+| Adaptivity: tablet, desktop window, resizing the window, rail instead of the bottom bar | `design/adaptivity.md` |
+| Blur: a dialog or sheet with a blurred background instead of dimming, `Haze` | `design/glass.md` § Blur |
+| Glass surface, button, chip, dock / rail / drawer, filter sheet or dialog, screen paddings under floating navigation, photo grid | `design/glass.md`, `design/foundations.md` § Lists |
 | Tabs of the main navigation, photo and profile over them, screen argument | `code/navigation.md` § Nested graph of tabs |
 | The user's choice of theme (`ThemeMode`) | `design/foundations.md` § Choosing the theme |
 | Vibration (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Haptics |
 | User settings (`UserSettings`): what any new code must take into account, new setting | `code/code-style.md` § User settings |
+| How the code must read: comments, names, shape of a function (mandatory for new code) | `code/code-style.md` § Plain code, `code/quality.md` § Explicit conditions |
+| The same code or condition in a second place, extracting a function, a new extension | `code/code-style.md` § No repetition |
 | Project style, ready utilities of `core:common`, coroutines, dispatchers, time, names, `expect`/`actual` | `code/code-style.md` |
 
 ## Hard rule
@@ -115,16 +133,20 @@ described is updated in the same change.
 
 The agent reads the docs not by choice but by force.
 
-1. `CLAUDE.md` is loaded by itself and attaches this index (`@docs/README.md`), so the "What to read when" table is
-   always in context, including for subagents.
+1. `CLAUDE.md` is loaded by itself and attaches this index, the ten main rules (`start/essentials.md`) and the list of
+   what not to copy from the old code (`start/old-code.md`), so they are always in context, including for subagents.
 2. The hook `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) blocks `Write`, `Edit` and other
    edits of project files until `Read` has been called in the session on at least one doc from `docs/` other than this
-   index. Every subagent has its own marker, it reads the docs itself.
+   index, and for a `.kt` file on `code/quality.md` too. Every subagent has its own marker, it reads the docs itself.
 3. The hook `.claude/hooks/check-rules.sh` (`PostToolUse`) after every edit checks the file for what a script can see:
    the final newline, `android.*` / `java.*` in `commonMain`, `Dispatchers.*`, `System.currentTimeMillis`,
    star imports, `onCreate() = …`, lines longer than 120 characters, in features `Color(0x…)`, `TextStyle(`, `N.dp`,
-   `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`. It reports only lines that are not in
-   `HEAD`. A new rule that can be checked by a search is added there too.
+   `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`, a bare `if (…) return`, `!!`, the pair
+   `_state` / `state`, `.then(`, a use case, shared repositories in a `Logic`, extra functions in `XxxUi.kt`, long names
+   of events, `DefaultXxxComponent`, events like `OnClick`, one-letter names. `check-shape.pl` finds
+   functions and files past their limit, declarations without a comment and theme aliases that are not a ladder. Only
+   what is new against `HEAD` is reported, old code is silent. A new rule that can be checked by a search is added
+   there too.
 4. `AGENTS.md` is a pointer for other agents (Codex, Copilot): it requires reading this index as the first action, they
    have no hooks.
 

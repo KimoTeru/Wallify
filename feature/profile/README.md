@@ -69,6 +69,6 @@ flowchart TB
 ## Rules
 
 - [Shape of a screen and state](../../docs/code/presentation.md#shape-of-a-screen)
-- [Pagination](../../docs/architecture/data.md#pagination)
+- [Pagination](../../docs/architecture/cache.md#pagination)
 - [Nested graph of tabs](../../docs/code/navigation.md#nested-graph-of-tabs)
 - [Lists](../../docs/design/foundations.md#lists)

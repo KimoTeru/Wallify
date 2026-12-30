@@ -76,5 +76,5 @@ flowchart TB
 ## Rules
 
 - [data.md § Storage](../../docs/architecture/data.md#storage): database version and migrations
-- [data.md § Cache](../../docs/architecture/data.md#cache)
+- [cache.md § Cache](../../docs/architecture/cache.md#cache)
 - [layers.md § What goes where](../../docs/architecture/layers.md#what-goes-where)

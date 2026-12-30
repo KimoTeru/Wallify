@@ -69,6 +69,10 @@ there too. No server of our own is needed for sign-in. We request only the permi
 (`OAUTH_SCOPES` in `AuthApi`): a new action needs a new permission, add it together with that action, and signed-in
 users will have to sign in again.
 
+Every sign-in sends its own random `state`, and an answer without the same `state` is dropped while the wait goes on:
+any page or app can open the return address with somebody else's code
+([Android: insecure API usage](https://developer.android.com/privacy-and-security/risks/insecure-api-usage)).
+
 ## Where everything specific to the backend lives
 
 `core:network`: `apiNetworkConfig` (address, names and values of static headers), API classes and request and response

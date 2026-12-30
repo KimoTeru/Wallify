@@ -57,5 +57,5 @@ flowchart TB
 ## Rules
 
 - [code/presentation.md](../../docs/code/presentation.md) § Ui skeleton
-- [architecture/data.md](../../docs/architecture/data.md) § Cache
+- [architecture/cache.md](../../docs/architecture/cache.md) § Cache
 - [design/foundations.md](../../docs/design/foundations.md) § Lists
