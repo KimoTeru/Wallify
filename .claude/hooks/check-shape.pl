@@ -1,8 +1,8 @@
 #!/usr/bin/perl
 # Called by check-rules.sh for a Kotlin file of the app: finds what one line cannot show, a function that is too long, a
-# declaration without a comment, a block of theme aliases that is not a ladder, a file that is too long. Arguments: the
-# file and its version from HEAD. Old code is silent: a function is reported when it is new or has grown, a declaration
-# when its line is new, a file when it has just crossed the limit. Prints "line<TAB>message".
+# block of theme aliases that is not a ladder, a file that is too long. Arguments: the file and its version from HEAD.
+# Old code is silent: a function is reported when it is new or has grown, a file when it has just crossed the limit.
+# Prints "line<TAB>message".
 use strict;
 use warnings;
 use utf8;
@@ -31,10 +31,12 @@ report(1, scalar(@lines) . ' lines in the file, the limit is ' . FILE_LINES
     . ': move a block into its own file (code/quality.md § Size and complexity)')
     if @lines > FILE_LINES && @old <= FILE_LINES;
 
+# `= state.update { … }`, on the line of the signature or on the next one.
 for my $index (0 .. $#lines) {
-    next if $is_old{ $lines[$index] } || !is_declaration($lines[$index]);
-    next if has_comment($index) || is_preview($index);
-    report($index + 1, 'no comment: what it is and what it is needed for (code/code-style.md § Plain code)');
+    next if $is_old{ $lines[$index] } || $lines[$index] !~ /\w\.update \{/;
+    my $signature = $lines[$index] =~ /\bfun\b/ ? $lines[$index] : $index > 0 ? $lines[$index - 1] : '';
+    next unless $signature =~ /\bfun .*\)(?:: Unit)? =(?:\s*$| \w+\.update \{)/;
+    report($index + 1, 'a change of state has a body in braces, not = (code/code-style.md § Plain code)');
 }
 
 my $start = 0;
@@ -78,30 +80,6 @@ sub functions {
             is_composable => $is_composable };
     }
     return @found;
-}
-
-# Classes, functions and properties of a class or a file. A local val is deeper than four spaces; an override takes the
-# comment of its interface.
-sub is_declaration {
-    my ($line) = @_;
-    return 0 if $line =~ /\boverride\b/ || $line =~ /\bcompanion object\b/;
-    return $line =~ /^(?: {4})?(?:(?:private|internal|public|protected|abstract|open|sealed|data|enum|value|suspend|inline|operator|infix|tailrec|expect|actual|const|lateinit|fun) )*(?:class|interface|object|fun) [\w<]/
-        || $line =~ /^(?:(?: {4})?(?:(?:private|internal|public|protected|abstract|open|const|lateinit) )+)(?:val|var) \w/;
-}
-
-# The comment stands above the declaration, annotations may lie between them.
-sub has_comment {
-    my ($index) = @_;
-    my $above = $index - 1;
-    $above-- while $above >= 0 && $lines[$above] =~ /^\s*\@/;
-    # A property from the constructor is told of in the comment of its class.
-    return 1 if $lines[$index] =~ /,\s*$/ || ($index < $#lines && $lines[$index + 1] =~ /^\)/);
-    return $above >= 0 && $lines[$above] =~ m{\*/\s*$|^\s*//};
-}
-
-sub is_preview {
-    my ($index) = @_;
-    return scalar grep { /^\s*\@Preview\b/ } @lines[max(0, $index - 4) .. $index];
 }
 
 sub min { $_[0] < $_[1] ? $_[0] : $_[1] }

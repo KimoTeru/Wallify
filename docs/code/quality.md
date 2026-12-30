@@ -106,9 +106,10 @@ test is the first one to find it inconvenient.
   `"Error"`. No tokens, keys or data of the user in it.
 - Pass a `Boolean` by name in a call: `showCard(isWide = true)`. A number with a meaning is a named constant.
 - Split a tricky expression and name the parts. A line that has to be deciphered is longer than two clear ones.
-- Every class, function and property has a comment: what it is and what it is needed for (`code/code-style.md` § Plain
-  code). Inside a function it explains a reason that is not visible: a system limitation, a rejected option, a
-  non-obvious order.
+- The name tells what the code does, a comment is only for a reason that is not visible: a system limitation, a
+  rejected option, a non-obvious order (`code/code-style.md` § Plain code).
+- A function that changes the state through `update { … }` has a body in braces, not `=`; one that only passes the call
+  on stays one line through `=` (`code/code-style.md` § Plain code).
 - Mutable is the exception: `val`, `List`, `copy()`. A `var` lives in the smallest possible scope.
 - Open to the outside only what is needed: `private`, then `internal`, and only then `public`. Public is hard to change
   later.
@@ -260,8 +261,7 @@ Read your own diff as someone else's:
 - [ ] Loading, emptiness, error and no network are handled; no error is swallowed, coroutine cancellation is passed on.
 - [ ] Functions, parameters, nesting and files are within the limits (§ Size and complexity).
 - [ ] No function starts with a bare `if (…) return`; every compound condition has a name (§ Explicit conditions).
-- [ ] Everything has a comment that says what it is and what for, and it is still true after the change; a newcomer
-      understands the file without the author.
+- [ ] A newcomer understands the file from its names; the comments that are left explain a reason and are still true.
 - [ ] Every decision is checked by a test without network, screen or phone (§ Readable and testable code).
 - [ ] The test checks behavior and fails if the code is broken (`code/testing.md`).
 - [ ] Android code is checked on Robolectric, the look of a screen on Roborazzi (`code/testing.md`).
@@ -306,8 +306,7 @@ when; mark a matter of taste as optional.
   [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) is the opposite advice
   we do not follow.
 - [How to write clean and beautiful code](https://habr.com/ru/companies/ruvds/articles/347610/) (in Russian): names,
-  small functions, errors with their context. Its advice to keep comments to a minimum is not followed here
-  (`code/code-style.md` § Plain code).
+  small functions, few comments, errors with their context.
 - [Clean code, a series by QIWI](https://habr.com/ru/companies/qiwi/articles/726436) and
   [Kotlin best practices](https://habr.com/ru/post/546452) (in Russian): names, arguments, open and close together,
   parameters of nested lambdas.

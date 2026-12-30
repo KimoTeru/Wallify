@@ -62,8 +62,9 @@ remember what a doc says, reread it instead of guessing: a rule that is not in t
     response formats) lives in `core:network`: `apiNetworkConfig`, API classes, request and response models. The rest
     of the code does not depend on a particular backend (`architecture/data.md` § Network).
 14. The shape of code: a function up to 25 lines, a composable up to 40, up to 4 parameters and 2 levels of nesting; a
-    condition has a name and stands around its action, no bare `if (…) return`; every class, function and property has
-    a comment that tells what it is and what for (`code/quality.md`, `code/code-style.md` § Plain code).
+    condition has a name and stands around its action, no bare `if (…) return`; the name tells what the code does, a
+    comment is only for a reason that is not visible; a function that changes the state through `update { … }` has a
+    body in braces, one that only passes the call on stays `=` (`code/quality.md`, `code/code-style.md` § Plain code).
 15. No repetition: look for a ready utility or component first, one piece of knowledge lives in one place. `applyIf` and
     `applyIfNotNull` instead of `.then(…)` (`code/code-style.md` § No repetition).
 

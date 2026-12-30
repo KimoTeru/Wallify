@@ -58,7 +58,8 @@ ktlint:
     useTrailingCommaOnDeclarationSite: false
   ImportOrdering:
     layout: '*'
-  # The author chooses between one line and several, and between a body and an expression.
+  # The author chooses between one line and several, and between a body and an expression; a change of state has a body
+  # (code/code-style.md § Plain code).
   FunctionSignature:
     active: false
   ClassSignature:
