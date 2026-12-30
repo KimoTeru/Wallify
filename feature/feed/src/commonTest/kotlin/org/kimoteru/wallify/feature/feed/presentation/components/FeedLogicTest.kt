@@ -26,6 +26,7 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedArgs
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
@@ -189,7 +190,7 @@ class FeedLogicTest {
 
     @Test
     fun screenOfATagOpensWithItsResults() = runTest(dispatcher) {
-        val logic = createLogic(initialQuery = "lake")
+        val logic = createLogic(FeedArgs("lake"))
         collectPhotos(logic)
 
         assertEquals("lake", logic.uiState.value.queryInput)
@@ -199,7 +200,7 @@ class FeedLogicTest {
 
     @Test
     fun collectionsAndAuthorsAreSearchedOnlyWhenTheirListIsShown() = runTest(dispatcher) {
-        val logic = createLogic(initialQuery = "lake")
+        val logic = createLogic(FeedArgs("lake"))
         collectPhotos(logic)
         assertTrue(repository.collectionQueries.isEmpty())
         assertTrue(repository.userQueries.isEmpty())
@@ -213,7 +214,7 @@ class FeedLogicTest {
 
     @Test
     fun clearedSearchReturnsToThePhotosTab() = runTest(dispatcher) {
-        val logic = createLogic(initialQuery = "lake")
+        val logic = createLogic(FeedArgs("lake"))
         logic.obtainUiEvent(UiEvent.SelectTab(Tab.Users))
         assertEquals(Tab.Users, logic.uiState.value.selectedTab)
 
@@ -289,8 +290,8 @@ class FeedLogicTest {
     /** The texts the photos were asked for, in order; a blank one is the feed. */
     private fun askedTexts(): List<String> = repository.photoQueries.map { query -> query.query }
 
-    private fun createLogic(initialQuery: String = String.Empty): FeedLogic = FeedLogic(
-        initialQuery = initialQuery,
+    private fun createLogic(args: FeedArgs = FeedArgs()): FeedLogic = FeedLogic(
+        args = args,
         repository = repository
     ).apply { onCreate() }
 }

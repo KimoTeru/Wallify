@@ -12,6 +12,7 @@ import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoArgs
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent.Config
@@ -43,6 +44,6 @@ class CollectionDeletionTest : AppTest() {
         queue.scheduler.runCurrent()
 
         val stack = root.stack.value.items.map { child -> child.configuration }
-        assertEquals(listOf<Any>(Config.Main, Config.Photo("lake")), stack)
+        assertEquals(listOf<Any>(Config.Main, Config.Photo(PhotoArgs("lake"))), stack)
     }
 }

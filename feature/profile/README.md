@@ -54,7 +54,7 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| Own or someone else's profile (`ProfileTarget`), logic | [ProfileLogic.kt][component] |
+| Own or someone else's profile (`ProfileArgs`), logic | [ProfileLogic.kt][component] |
 | `UiState`, `UiEvent`, screen | [ProfileUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/ui/ProfileUi.kt) |
 | Profile header | [ProfileHeader.kt][header] |
 | Grids of photos and collections | [ProfileGrids.kt][grids] |

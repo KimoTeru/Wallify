@@ -32,6 +32,7 @@ import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
 import org.kimoteru.wallify.core.presentation.topic.toCardUi
 import org.kimoteru.wallify.feature.feed.domain.FeedScreenRepository
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedArgs
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.Tab
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
@@ -43,22 +44,18 @@ import org.koin.core.annotation.InjectedParam
 private const val COLOR_QUERY = "wallpaper"
 
 /**
- * The editorial feed with the topics and the collections of the photo service over it, or the search results once a
- * search text is submitted. Nothing is asked for before the screen shows it. The screen of a tag opens with its text
- * already submitted ([initialQuery], empty in the feed). The results are photos, collections and authors, each a list
- * of its own that is loaded once its tab is shown. The filters are for photos only: they are chosen in a draft and
- * reach the search only when applied; without a search text the backend has nothing to filter, so the feed stays the
- * same.
+ * Nothing is asked for before the screen shows it. The filters are for photos only and need a search text: without it
+ * the backend has nothing to filter.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class FeedLogic(
-    @InjectedParam private val initialQuery: String,
+    @InjectedParam private val args: FeedArgs,
     private val repository: FeedScreenRepository
 ) : BaseLogic<UiState, UiEvent, FeedNavigationEvent>() {
 
     override val uiState: StateFlow<UiState>
-        field = MutableStateFlow(UiState(queryInput = initialQuery, query = initialQuery))
+        field = MutableStateFlow(UiState(queryInput = args.initialQuery, query = args.initialQuery))
 
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 

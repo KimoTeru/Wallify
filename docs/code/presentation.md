@@ -14,7 +14,7 @@ feature/<name>/src/commonMain/kotlin/.../feature/<name>/
 ├── data/XxxScreenRepositoryImpl.kt                 joins the shared repositories, `internal`
 ├── presentation/components/XxxComponent.kt         XxxComponent, XxxLogic, XxxNavigationEvent interfaces
 ├── presentation/components/XxxDefaultComponent.kt  component implementation
-├── presentation/ui/XxxUi.kt                        XxxContract, PreviewXxxUi and composable XxxUi — nothing else
+├── presentation/ui/XxxUi.kt                        PreviewXxxUi, XxxArgs, XxxContract and composable XxxUi — nothing else
 ├── presentation/ui/utils/                          layout blocks, constants and helpers of the screen, all `internal`
 └── XxxModule.kt                                    root class of the feature's Koin module (Logic is marked @Factory)
 ```
@@ -22,12 +22,12 @@ feature/<name>/src/commonMain/kotlin/.../feature/<name>/
 Reference for the layout: `feature/root`: component and logic in `presentation/components`, layout in
 `presentation/ui`.
 
-The `XxxUi.kt` file holds only the contract, the preview and the screen itself. Everything else the screen needs
-lives in `presentation/ui/utils/` (package `…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`,
-`ProfileGrid`), constants (`SPLASH_DURATION_MS`), helpers. Everything top-level there is `internal`, a helper used
-inside one file may be `private`; only `XxxUi` leaves the feature module. A type that is part of `UiState` or
-`UiEvent` (`ProfileContract.EditForm`) is part of the contract: it is nested in `XxxContract` and stays public, it
-cannot be made `internal`.
+The `XxxUi.kt` file holds only the preview, the arguments of the screen (`code/navigation.md` § Screen arguments), the
+contract and the screen itself. Everything else the screen needs lives in `presentation/ui/utils/` (package
+`…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
+helpers. Everything top-level there is `internal`, a helper used inside one file may be `private`; only `XxxUi` and
+`XxxArgs` leave the feature module. A type that is part of `UiState` or `UiEvent` (`ProfileContract.EditForm`) is part
+of the contract: it is nested in `XxxContract` and stays public, it cannot be made `internal`.
 
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
 and in what order; a title, a mapper or a constant after it gets in the way. `DownloadsTitle`, called only by
@@ -51,6 +51,7 @@ and in what order; a title, a mapper or a constant after it gets in the way. `Do
 | `XxxLogic` | Screen state (`uiState: StateFlow`), handling `UiEvent`, calls of its repository, `navigate(...)` | Contract, `XxxScreenRepository` |
 | `XxxScreenRepository` | The data of this screen in one interface (`architecture/layers.md` § Repository of a screen) | `core:domain` |
 | `XxxContract` | `UiState : BaseContract.UiState`, `UiEvent : BaseContract.UiEvent` | nothing |
+| `XxxArgs` | What the screen is opened with, only if there is something to pass | nothing |
 | `XxxUi` | Composable of the screen | only the `XxxComponent` interface and Contract |
 
 Creating the component and the logic:

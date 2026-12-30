@@ -185,8 +185,8 @@ files.
 - **Order of members.** Class (logic, repository, module): dependencies and `by lazy` → state (`uiState`) → lifecycle
   (`onCreate`, `onResume`, …) → public entry points (`obtainUiEvent`, `load`) → private functions. A type that the
   class refers to (`sealed interface XxxNavigationEvent`, `Destination`) goes after the class, in the same file. Ui
-  file: `@Preview` → screen arguments (`@Serializable`) → Contract → `XxxUi`, and nothing after it: the blocks lie in
-  `utils` (`code/presentation.md` § Shape of a screen).
+  file: `@Preview` → `XxxArgs` (`code/navigation.md` § Screen arguments) → Contract → `XxxUi`, and nothing after it: the
+  blocks lie in `utils` (`code/presentation.md` § Shape of a screen).
 - **`when` over types.** If the branches are types from a `sealed` hierarchy (`class`, `data class`, `data object`),
   always write `is`: `is UiEvent.Close -> …`, `is Child.Home -> …`. Without `is` only values: `enum` and constants
   (`BlurLevel.Small -> …`).
@@ -225,7 +225,7 @@ files.
 | What | How |
 |---|---|
 | Packages | `org.kimoteru.wallify.core.<module>`, `org.kimoteru.wallify.feature.<name>`; no hyphens or underscores |
-| Screen | `XxxComponent` (interface), `XxxDefaultComponent`, `XxxLogic`, `XxxContract`, `XxxUi`, `XxxNavigationEvent` |
+| Screen | `XxxComponent` (interface), `XxxDefaultComponent`, `XxxLogic`, `XxxArgs`, `XxxContract`, `XxxUi`, `XxxNavigationEvent` |
 | Shared repository | interface `XxxRepository` in `core:domain`, implementation `XxxRepositoryImpl` in `core:data` |
 | Repository of a screen | `XxxScreenRepository` in `domain` of the feature, `XxxScreenRepositoryImpl` in its `data` |
 | Koin module | the root class `XxxModule` of the module (`@Module @Configuration @ComponentScan`) |

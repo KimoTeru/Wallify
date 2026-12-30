@@ -27,6 +27,7 @@ import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.feature.collections.domain.CollectionScreenRepository
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionArgs
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.Tab
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
@@ -38,7 +39,7 @@ import org.koin.core.annotation.InjectedParam
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class CollectionLogic(
-    @InjectedParam private val collectionId: String,
+    @InjectedParam private val args: CollectionArgs,
     private val repository: CollectionScreenRepository
 ) : BaseLogic<UiState, UiEvent, CollectionNavigationEvent>() {
 
@@ -56,7 +57,7 @@ class CollectionLogic(
 
     val photos: Flow<PagingData<PhotoCardUi>> = uiState
         .mapDistinctBy { state -> state.orientation }
-        .flatMapLatest { orientation -> repository.getPhotosFlow(id = collectionId, orientation = orientation) }
+        .flatMapLatest { orientation -> repository.getPhotosFlow(id = args.collectionId, orientation = orientation) }
         .cachedCards(coroutineScope, listImageQuality) { photo, quality ->
             photo.toCardUi(
                 imageUrl = photo.urls.forQuality(quality),
@@ -72,7 +73,7 @@ class CollectionLogic(
 
             launch {
                 reloadKey
-                    .flatMapLatest { repository.getCollectionFlow(collectionId) }
+                    .flatMapLatest { repository.getCollectionFlow(args.collectionId) }
                     .collect { resource -> showResource(resource) }
             }
 
@@ -86,7 +87,7 @@ class CollectionLogic(
                     relatedReloadKey
                 ) { isShown, _ -> isShown }
                     .flatMapLatest { isShown ->
-                        if (isShown) repository.getRelatedCollectionsFlow(collectionId) else emptyFlow()
+                        if (isShown) repository.getRelatedCollectionsFlow(args.collectionId) else emptyFlow()
                     }
                     .combine(listImageQuality) { resource, quality -> resource to quality }
                     .collect { (resource, quality) -> showRelatedResource(resource, quality) }
@@ -144,7 +145,7 @@ class CollectionLogic(
             handleResponse<PhotoCollection, CollectionApiError>(
                 request = {
                     repository.updateCollection(
-                        id = collectionId,
+                        id = args.collectionId,
                         title = form.title.trim(),
                         description = form.description.trim(),
                         isPrivate = form.isPrivate
@@ -171,7 +172,7 @@ class CollectionLogic(
             updateIsDeleting(true)
 
             handleResponse<Unit, CollectionApiError>(
-                request = { repository.deleteCollection(collectionId) },
+                request = { repository.deleteCollection(args.collectionId) },
                 onSuccess = { navigate(CollectionNavigationEvent.Close) },
                 onRetry = { deleteCollection() }
             )

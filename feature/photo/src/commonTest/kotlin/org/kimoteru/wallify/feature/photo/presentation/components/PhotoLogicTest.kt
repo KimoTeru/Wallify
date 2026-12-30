@@ -60,6 +60,7 @@ import org.kimoteru.wallify.core.testing.fake.FakeWallpaperRepository
 import org.kimoteru.wallify.feature.photo.data.PhotoScreenRepositoryImpl
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract.UiEvent as FormEvent
 import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract.UiEvent as SetupEvent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoArgs
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditField
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.WallpaperTargetUi
@@ -535,7 +536,7 @@ class PhotoLogicTest {
     private fun typed(field: EditField, value: String) = UiEvent.Edit(FormEvent.UpdateField(field, value))
 
     private fun createLogic(): PhotoLogic = PhotoLogic(
-        photoId = "photo",
+        args = PhotoArgs("photo"),
         repository = PhotoScreenRepositoryImpl(
             photoRepository = photoRepository,
             downloadRepository = downloadRepository,

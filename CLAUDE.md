@@ -41,8 +41,8 @@ remember what a doc says, reread it instead of guessing: a rule that is not in t
 5. DI is Koin Annotations: `@Factory` for screen logic, `@Singleton` for repositories and managers; every module has
    its own root `@Module @Configuration @ComponentScan` class (`code/di.md`).
 6. A screen is the set Component / Logic / Contract / Ui; the logic knows nothing about Compose, the Ui knows nothing
-   about the Logic. `XxxUi.kt` holds only the contract, the preview and the screen, its blocks lie in `ui/utils`
-   (`code/presentation.md`).
+   about the Logic. `XxxUi.kt` holds only the preview, the arguments of the screen (`XxxArgs`), the contract and the
+   screen, its blocks lie in `ui/utils` (`code/presentation.md`, `code/navigation.md` § Screen arguments).
 7. Design system: take colors, fonts, paddings and sizes only from `AppTheme`; screens have no `Color(0x…)`,
    `TextStyle(...)` or `N.dp` made up on the spot. A direct `AppTheme.…` only in default parameter values in a
    signature; in a composable body use the locals `val appColor = AppTheme.color`,

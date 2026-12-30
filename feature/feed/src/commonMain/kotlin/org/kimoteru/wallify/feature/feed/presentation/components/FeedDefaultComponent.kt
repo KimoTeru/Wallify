@@ -3,12 +3,12 @@ package org.kimoteru.wallify.feature.feed.presentation.components
 import androidx.paging.PagingData
 import com.arkivanov.decompose.ComponentContext
 import kotlinx.coroutines.flow.Flow
-import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.presentation.base.BaseDefaultComponent
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.UserCardUi
 import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedArgs
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 import org.koin.core.component.get
@@ -16,7 +16,7 @@ import org.koin.core.parameter.parametersOf
 
 class FeedDefaultComponent(
     componentContext: ComponentContext,
-    initialQuery: String = String.Empty,
+    args: FeedArgs = FeedArgs(),
     navigateBack: (() -> Unit)? = null,
     private val openPhoto: (photoId: String) -> Unit,
     private val openCollection: (collectionId: String) -> Unit,
@@ -29,7 +29,7 @@ class FeedDefaultComponent(
 ),
     FeedComponent {
 
-    override val logic: FeedLogic = retainedLogic { get<FeedLogic> { parametersOf(initialQuery) } }
+    override val logic: FeedLogic = retainedLogic { get<FeedLogic> { parametersOf(args) } }
 
     override val canNavigateBack: Boolean = navigateBack != null
 

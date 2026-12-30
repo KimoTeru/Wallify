@@ -5,6 +5,7 @@ import com.arkivanov.decompose.ComponentContext
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.presentation.base.BaseDefaultComponent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoArgs
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.koin.core.component.get
@@ -12,7 +13,7 @@ import org.koin.core.parameter.parametersOf
 
 class PhotoDefaultComponent(
     componentContext: ComponentContext,
-    photoId: String,
+    args: PhotoArgs,
     navigateBack: () -> Unit,
     private val openProfile: (username: String) -> Unit,
     private val openSearch: (query: String) -> Unit,
@@ -23,7 +24,7 @@ class PhotoDefaultComponent(
 ),
     PhotoComponent {
 
-    override val logic: PhotoLogic = retainedLogic { get<PhotoLogic> { parametersOf(photoId) } }
+    override val logic: PhotoLogic = retainedLogic { get<PhotoLogic> { parametersOf(args) } }
 
     override val collections: Flow<PagingData<PhotoCollection>> = logic.collections
 

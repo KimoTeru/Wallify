@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
@@ -44,7 +45,15 @@ import org.kimoteru.wallify.feature.profile.presentation.components.ProfileCompo
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileEditOverlay
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
 
-/** State and events of the profile screen. */
+@Serializable
+sealed interface ProfileArgs {
+    @Serializable
+    data object CurrentUser : ProfileArgs
+
+    @Serializable
+    data class Username(val username: String) : ProfileArgs
+}
+
 object ProfileContract {
     enum class Tab { Photos, Collections }
 

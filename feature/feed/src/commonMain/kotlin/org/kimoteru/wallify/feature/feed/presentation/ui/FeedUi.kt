@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
@@ -44,7 +45,9 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedContent
 import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedFiltersLayer
 import org.kimoteru.wallify.feature.feed.presentation.ui.utils.feedBackAction
 
-/** What the feed screen shows and what the user can do on it. */
+@Serializable
+data class FeedArgs(val initialQuery: String = String.Empty)
+
 object FeedContract {
     enum class Tab(val label: StringResource) {
         Photos(Res.string.profile_tab_photos),

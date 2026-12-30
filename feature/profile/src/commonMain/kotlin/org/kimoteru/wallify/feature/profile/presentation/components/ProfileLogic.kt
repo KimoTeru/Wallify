@@ -33,6 +33,7 @@ import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.feature.profile.domain.ProfileScreenRepository
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileArgs
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditForm
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
@@ -48,7 +49,7 @@ import org.koin.core.annotation.InjectedParam
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class ProfileLogic(
-    @InjectedParam private val target: ProfileTarget,
+    @InjectedParam private val args: ProfileArgs,
     private val repository: ProfileScreenRepository
 ) : BaseLogic<UiState, UiEvent, ProfileNavigationEvent>() {
 
@@ -57,10 +58,9 @@ class ProfileLogic(
 
     private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
-    /** The login the profile is asked for: the own one follows a change of it. */
-    private val username: Flow<String> = when (target) {
-        is ProfileTarget.CurrentUser -> repository.currentUser.filterNotNull().mapDistinctBy { it.username }
-        is ProfileTarget.Username -> followedUsername(target.username)
+    private val username: Flow<String> = when (args) {
+        is ProfileArgs.CurrentUser -> repository.currentUser.filterNotNull().mapDistinctBy { it.username }
+        is ProfileArgs.Username -> followedUsername(args.username)
     }
 
     /** Every change builds the photo list again, which loads it from the backend if it was made stale. */
@@ -103,7 +103,7 @@ class ProfileLogic(
             }
 
             // One number for one more request: worth it for the author of the photos, not for every opened profile.
-            if (target is ProfileTarget.CurrentUser) launch {
+            if (args is ProfileArgs.CurrentUser) launch {
                 profileUsername
                     .flatMapLatest { login -> repository.getStatisticsFlow(login) }
                     .successData()
@@ -150,7 +150,7 @@ class ProfileLogic(
 
     /** The own profile opens with the saved signed-in user, so it is never empty while the backend answers. */
     private fun showSavedUser() {
-        val saved = repository.currentUser.value.takeIf { target is ProfileTarget.CurrentUser } ?: return
+        val saved = repository.currentUser.value.takeIf { args is ProfileArgs.CurrentUser } ?: return
         showUser(saved)
     }
 
@@ -222,7 +222,7 @@ class ProfileLogic(
     }
 
     private fun showUser(user: User) {
-        val isOwn = target is ProfileTarget.CurrentUser || user.id == repository.currentUser.value?.id
+        val isOwn = args is ProfileArgs.CurrentUser || user.id == repository.currentUser.value?.id
         uiState.showUser(user, isOwn)
     }
 

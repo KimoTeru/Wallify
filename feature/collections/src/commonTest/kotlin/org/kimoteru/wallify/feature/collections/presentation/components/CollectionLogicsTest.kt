@@ -29,6 +29,7 @@ import org.kimoteru.wallify.core.testing.fake.FakeCollectionRepository
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
 import org.kimoteru.wallify.core.testing.fake.SavedCollection
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionArgs
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm.Change
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract
@@ -336,7 +337,7 @@ class CollectionLogicsTest {
         CollectionsLogic(FakeCollectionsScreenRepository(collectionRepository)).apply { onCreate() }
 
     private fun createLogic(): CollectionLogic =
-        CollectionLogic(collectionId = "7", repository = screenRepository).apply { onCreate() }
+        CollectionLogic(args = CollectionArgs("7"), repository = screenRepository).apply { onCreate() }
 
     private companion object {
         val FAILURE = ResponseError(message = "down", code = 500)

@@ -114,7 +114,8 @@ docs/
 | Adaptivity: tablet, desktop window, resizing the window, rail instead of the bottom bar | `design/adaptivity.md` |
 | Blur: a dialog or sheet with a blurred background instead of dimming, `Haze` | `design/glass.md` § Blur |
 | Glass surface, button, chip, dock / rail / drawer, filter sheet or dialog, screen paddings under floating navigation, photo grid | `design/glass.md`, `design/foundations.md` § Lists |
-| Tabs of the main navigation, photo and profile over them, screen argument | `code/navigation.md` § Nested graph of tabs |
+| Tabs of the main navigation, photo and profile over them | `code/navigation.md` § Nested graph of tabs |
+| Data a screen is opened with (`XxxArgs`) | `code/navigation.md` § Screen arguments |
 | The user's choice of theme (`ThemeMode`) | `design/foundations.md` § Choosing the theme |
 | Vibration (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Haptics |
 | User settings (`UserSettings`): what any new code must take into account, new setting | `code/code-style.md` § User settings |
@@ -157,6 +158,7 @@ A rule about the docs is changed in all these places at once.
   (`code/presentation.md`).
 - **Logic** — a class with the state of a screen (`StateFlow`) and the business calls; survives recreation through
   `instanceKeeper`.
+- **Args** — the serializable data a screen is opened with, `XxxArgs` (`code/navigation.md` § Screen arguments).
 - **Contract** — `UiState` and `UiEvent` of a screen, lies next to the `Ui`.
 - **Ui** — the composable of a screen, receives only the component.
 - **Response** — the only result type of a data operation (`Success` / `Error`) from `core:common`.

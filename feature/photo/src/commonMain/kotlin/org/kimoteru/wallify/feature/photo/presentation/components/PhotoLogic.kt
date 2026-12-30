@@ -36,6 +36,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_file_gone
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_settings_failed
 import org.kimoteru.wallify.feature.photo.domain.PhotoScreenRepository
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoArgs
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.koin.core.annotation.Factory
@@ -48,7 +49,7 @@ import org.koin.core.annotation.InjectedParam
 @OptIn(ExperimentalCoroutinesApi::class)
 @Factory
 class PhotoLogic(
-    @InjectedParam private val photoId: String,
+    @InjectedParam private val args: PhotoArgs,
     private val repository: PhotoScreenRepository,
     private val wallpaperLogic: WallpaperSetupLogic,
     private val editLogic: PhotoEditLogic,
@@ -83,7 +84,7 @@ class PhotoLogic(
 
             launch {
                 photoReloadKey
-                    .flatMapLatest { repository.getPhotoFlow(photoId) }
+                    .flatMapLatest { repository.getPhotoFlow(args.photoId) }
                     .collect { resource ->
                         when (resource) {
                             is Resource.Loading -> showLoading()
@@ -93,9 +94,9 @@ class PhotoLogic(
                     }
             }
 
-            launch { repository.getDownloadFlow(photoId).collect { download -> updateDownload(download) } }
+            launch { repository.getDownloadFlow(args.photoId).collect { download -> updateDownload(download) } }
 
-            launch { repository.getWallpaperStageFlow(photoId).collect { stage -> updateWallpaperStage(stage) } }
+            launch { repository.getWallpaperStageFlow(args.photoId).collect { stage -> updateWallpaperStage(stage) } }
 
             launch { wallpaperLogic.followClock() }
 
@@ -210,9 +211,9 @@ class PhotoLogic(
         handleResponse<CollectionPhotoChange, CollectionApiError>(
             request = {
                 if (isMember) {
-                    repository.removePhotoFromCollection(collectionId, photoId)
+                    repository.removePhotoFromCollection(collectionId, args.photoId)
                 } else {
-                    repository.addPhotoToCollection(collectionId, photoId)
+                    repository.addPhotoToCollection(collectionId, args.photoId)
                 }
             },
             onRetry = { toggleCollection(collectionId) }
@@ -242,7 +243,7 @@ class PhotoLogic(
         editLogic.updateIsSaving(true)
 
         handleResponse<Photo, PhotoApiError>(
-            request = { repository.updatePhoto(photoId, changes) },
+            request = { repository.updatePhoto(args.photoId, changes) },
             onSuccess = { editLogic.hide() },
             onRetry = { saveEdit() }
         )
@@ -281,12 +282,13 @@ class PhotoLogic(
 
     private fun addPendingCollection(id: String) {
         screenState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds + id) }
-
     }
+
     private fun removePendingCollection(id: String) {
         screenState.update { it.copy(pendingCollectionIds = it.pendingCollectionIds - id) }
-
     }
+
     private fun updateImageQualities(detail: ImageQuality, listQuality: ImageQuality) {
         screenState.update { it.withImageQualities(detailQuality = detail, listQuality = listQuality) }
-}    }
+    }
+}

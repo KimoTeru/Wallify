@@ -30,6 +30,7 @@ import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakeUserRepository
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileArgs
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.Tab
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
@@ -66,7 +67,7 @@ class ProfileLogicTest {
     fun ownProfileOpensWithTheSavedUser() = runTest(dispatcher) {
         userRepository.currentUser.value = user()
 
-        val logic = createLogic(ProfileTarget.CurrentUser)
+        val logic = createLogic(ProfileArgs.CurrentUser)
 
         val state = logic.uiState.value
         assertEquals("jane", state.user?.username)
@@ -76,7 +77,7 @@ class ProfileLogicTest {
 
     @Test
     fun ownProfileWaitsForTheSignedInUser() = runTest(dispatcher) {
-        createLogic(ProfileTarget.CurrentUser)
+        createLogic(ProfileArgs.CurrentUser)
         runCurrent()
         assertTrue(userRepository.userRequests.isEmpty())
 
@@ -91,7 +92,7 @@ class ProfileLogicTest {
         userRepository.currentUser.value = user()
         userRepository.user.value = Resource.Success(user(id = "u2", username = "kim"))
 
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
         runCurrent()
 
         assertEquals(listOf("kim"), userRepository.userRequests)
@@ -102,11 +103,11 @@ class ProfileLogicTest {
     fun statisticsAreAskedForOnlyOnTheOwnProfile() = runTest(dispatcher) {
         userRepository.currentUser.value = user()
 
-        createLogic(ProfileTarget.Username("kim"))
+        createLogic(ProfileArgs.Username("kim"))
         runCurrent()
         assertTrue(userRepository.statisticsRequests.isEmpty())
 
-        createLogic(ProfileTarget.CurrentUser)
+        createLogic(ProfileArgs.CurrentUser)
         runCurrent()
         assertEquals(listOf("jane"), userRepository.statisticsRequests)
     }
@@ -116,7 +117,7 @@ class ProfileLogicTest {
         userRepository.currentUser.value = user()
         userRepository.user.value = Resource.Success(user())
 
-        val logic = createLogic(ProfileTarget.Username("jane"))
+        val logic = createLogic(ProfileArgs.Username("jane"))
         runCurrent()
 
         assertTrue(logic.uiState.value.isOwn)
@@ -125,7 +126,7 @@ class ProfileLogicTest {
     @Test
     fun retryAfterAFailureAsksAgain() = runTest(dispatcher) {
         userRepository.user.value = Resource.Error(FAILURE)
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
         runCurrent()
         assertEquals(FAILURE, logic.uiState.value.error)
 
@@ -140,7 +141,7 @@ class ProfileLogicTest {
 
     @Test
     fun collectionOpensOverTheProfileAndItsTabStays() = runTest(dispatcher) {
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
         val events = mutableListOf<ProfileNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
@@ -154,7 +155,7 @@ class ProfileLogicTest {
 
     @Test
     fun photoOpensItsScreen() = runTest(dispatcher) {
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
         val events = mutableListOf<ProfileNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
@@ -166,7 +167,7 @@ class ProfileLogicTest {
 
     @Test
     fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
 
         logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
         assertNotNull(notifierManager.awaitShown().onAction)()
@@ -179,7 +180,7 @@ class ProfileLogicTest {
 
     @Test
     fun filtersAskForThePhotosAgain() = runTest(dispatcher) {
-        val logic = createLogic(ProfileTarget.Username("kim"))
+        val logic = createLogic(ProfileArgs.Username("kim"))
         backgroundScope.launch { logic.photos.collect {} }
         runCurrent()
 
@@ -282,7 +283,7 @@ class ProfileLogicTest {
     fun ownProfileOpenedFromAPhotoFollowsANewUsername() = runTest(dispatcher) {
         userRepository.currentUser.value = user()
         userRepository.user.value = Resource.Success(user())
-        val logic = createLogic(ProfileTarget.Username("jane"))
+        val logic = createLogic(ProfileArgs.Username("jane"))
         backgroundScope.launch { logic.photos.collect {} }
         runCurrent()
 
@@ -301,7 +302,7 @@ class ProfileLogicTest {
     fun anotherProfileKeepsItsNameWhenTheOwnOneChanges() = runTest(dispatcher) {
         userRepository.currentUser.value = user()
         userRepository.user.value = Resource.Success(user(id = "u2", username = "kim"))
-        createLogic(ProfileTarget.Username("kim"))
+        createLogic(ProfileArgs.Username("kim"))
         runCurrent()
 
         userRepository.currentUser.value = user(username = "janet")
@@ -331,11 +332,11 @@ class ProfileLogicTest {
 
     private fun createOwnLogic(): ProfileLogic {
         userRepository.currentUser.value = user()
-        return createLogic(ProfileTarget.CurrentUser)
+        return createLogic(ProfileArgs.CurrentUser)
     }
 
-    private fun createLogic(target: ProfileTarget): ProfileLogic = ProfileLogic(
-        target = target,
+    private fun createLogic(args: ProfileArgs): ProfileLogic = ProfileLogic(
+        args = args,
         repository = FakeProfileScreenRepository(userRepository)
     ).apply { onCreate() }
 

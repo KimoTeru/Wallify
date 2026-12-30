@@ -15,7 +15,7 @@ import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiState
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileDefaultComponent
-import org.kimoteru.wallify.feature.profile.presentation.components.ProfileTarget
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileArgs
 import org.kimoteru.wallify.feature.random.presentation.components.RandomDefaultComponent
 import org.kimoteru.wallify.feature.settings.presentation.components.SettingsDefaultComponent
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsDefaultComponent
@@ -106,7 +106,8 @@ class MainGraphDefaultComponent(
     private fun createStudio(context: ComponentContext): Child = Child.Studio(
         ProfileDefaultComponent(
             componentContext = context,
-            target = ProfileTarget.CurrentUser,
+            args = ProfileArgs.CurrentUser,
+            // A tab has no way back.
             navigateBack = null,
             openPhoto = openPhoto,
             openCollection = openCollection
@@ -118,8 +119,8 @@ class MainGraphDefaultComponent(
 
     private fun openTopic(slug: String) {
         navigation.bringToFront(Config.Topics)
-        (stack.value.active.instance as? Child.Topics)
         // The stack switches at once, so the tab of the topics is already there.
+        (stack.value.active.instance as? Child.Topics)
             ?.component
             ?.obtainUiEvent(TopicsUiEvent.SelectTopic(slug))
     }

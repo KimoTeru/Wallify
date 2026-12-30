@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -46,7 +47,9 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
-/** State and events of the photo screen. */
+@Serializable
+data class PhotoArgs(val photoId: String)
+
 object PhotoContract {
     /**
      * [placeholderKey] is the address of the same photo in the list, already in memory; the color is `0xFFRRGGBB`;

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
@@ -28,7 +29,9 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.utils.Collection
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionContent
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionOverlays
 
-/** State and events of the screen of one collection. */
+@Serializable
+data class CollectionArgs(val collectionId: String)
+
 object CollectionContract {
     enum class Tab { Photos, Related }
 
