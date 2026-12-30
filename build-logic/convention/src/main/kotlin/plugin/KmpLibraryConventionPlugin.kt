@@ -46,8 +46,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     }
 
     private fun Project.configureAndroidTarget(kotlin: KotlinMultiplatformExtension) {
-        val targets = (kotlin as ExtensionAware).extensions
-        targets.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
+        (kotlin as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
             namespace = androidNamespace()
             compileSdk {
                 version = release(ProjectConfig.COMPILE_SDK) {

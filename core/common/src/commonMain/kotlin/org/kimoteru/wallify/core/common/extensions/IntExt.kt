@@ -32,6 +32,4 @@ val Int?.isZeroValue: Int? get() = if (isZero) this else null
 
 fun Int.zeroToNull() = if (isZero) null else this
 
-fun Int.toNullIf(converter: (Int) -> Boolean): Int? {
-    return if (converter(this)) null else this
-}
+fun Int.toNullIf(converter: (Int) -> Boolean): Int? = if (converter(this)) null else this

@@ -14,6 +14,7 @@ import org.kimoteru.wallify.core.data.cache.ItemSource
 import org.kimoteru.wallify.core.data.cache.ListKeys
 import org.kimoteru.wallify.core.data.cache.LoadPolicy
 import org.kimoteru.wallify.core.data.cache.canUseStaleData
+import org.kimoteru.wallify.core.data.cache.ignoringFailure
 import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.photoRows
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
@@ -57,7 +58,7 @@ class PhotoRepositoryImpl(
     override suspend fun getRandomPhoto(query: RandomPhotoQuery): Response<Photo> =
         withContext(cache.dispatchers.io) {
             photoRemoteDataSource.getRandomPhoto(query = query)
-                .onSuccess { photo -> cache.loader.saveQuietly { cache.store.savePhotoSummaries(listOf(photo)) } }
+                .onSuccess { photo -> ignoringFailure { cache.store.savePhotoSummaries(listOf(photo)) } }
         }
 
     /**
@@ -91,7 +92,7 @@ class PhotoRepositoryImpl(
     private suspend fun newSet(listKey: String, count: Int, query: RandomPhotoQuery): Response<List<Photo>> =
         when (val response = photoRemoteDataSource.getRandomPhotos(count = count, query = query)) {
             is Response.Success -> {
-                cache.loader.saveQuietly { cache.store.savePhotoList(listKey, response.data) }
+                ignoringFailure { cache.store.savePhotoList(listKey, response.data) }
                 response
             }
             is Response.Error -> {
@@ -114,6 +115,6 @@ class PhotoRepositoryImpl(
     override suspend fun updatePhoto(id: String, params: UpdatePhotoParams): Response<Photo> =
         changes.await(cache.dispatchers.io) {
             photoRemoteDataSource.updatePhoto(id = id, params = params)
-                .onSuccess { photo -> cache.loader.saveQuietly { cache.store.savePhoto(photo) } }
+                .onSuccess { photo -> ignoringFailure { cache.store.savePhoto(photo) } }
         }
 }

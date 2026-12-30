@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.map
 import org.kimoteru.wallify.core.data.cache.BackendCache
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.ItemKeys
+import org.kimoteru.wallify.core.data.cache.ignoringFailure
 import org.kimoteru.wallify.core.database.dao.UserDao
 import org.kimoteru.wallify.core.database.entity.toDomain
 import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
@@ -40,17 +41,17 @@ class SavedCurrentUser(
     internal suspend fun saveLoaded(user: User, authorization: String) {
         update(user)
         cache.loader.markLoaded(ItemKeys.user(user.username))
-        cache.loader.saveQuietly { preferences.save(sessionKey, authorization.sessionId()) }
+        ignoringFailure { preferences.save(sessionKey, authorization.sessionId()) }
     }
 
     internal suspend fun update(user: User) {
-        cache.loader.saveQuietly { cache.store.saveCurrentUser(user) }
+        ignoringFailure { cache.store.saveCurrentUser(user) }
     }
 
     /** A failing write is ignored: the sign-out empties the whole table anyway. */
     internal suspend fun delete() {
-        cache.loader.saveQuietly { userDao.deleteCurrent() }
-        cache.loader.saveQuietly { preferences.remove(sessionKey) }
+        ignoringFailure { userDao.deleteCurrent() }
+        ignoringFailure { preferences.remove(sessionKey) }
     }
 
     /** Only tells sessions apart, so a hash and not the token itself: the token is not kept twice. */

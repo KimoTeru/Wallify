@@ -133,7 +133,7 @@ private class FakeCollectionDao : CollectionDao {
 
     override fun observe(id: String): Flow<CollectionEntity?> = error(UNUSED)
 
-    override fun observeList(listKey: String, limit: Int): Flow<List<CollectionEntity>> = error(UNUSED)
+    override fun observeList(listKey: String): Flow<List<CollectionEntity>> = error(UNUSED)
 
     override fun pagingSource(listKey: String): PagingSource<Int, CollectionEntity> = error(UNUSED)
 

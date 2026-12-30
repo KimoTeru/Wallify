@@ -107,7 +107,7 @@ class CacheDatabaseCleanerTest {
     }
 
     private suspend fun saveList(listKey: String, age: Long, vararg ids: String) {
-        listDao.putEntries(listKey = listKey, itemIds = ids.toList(), startPosition = 0, isRefresh = true)
+        listDao.putEntries(listKey = listKey, itemIds = ids.toList())
         listDao.upsertState(ListStateEntity(listKey = listKey, updatedAtEpochMillis = age))
     }
 

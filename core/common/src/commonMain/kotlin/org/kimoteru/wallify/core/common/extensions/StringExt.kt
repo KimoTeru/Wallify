@@ -68,9 +68,7 @@ val String.Companion.At: String
 
 fun String.titleCaseFirstChar() = replaceFirstChar(Char::titlecase)
 
-fun String.toNullIf(converter: (String) -> Boolean): String? {
-    return if (converter(this)) null else this
-}
+fun String.toNullIf(converter: (String) -> Boolean): String? = if (converter(this)) null else this
 
 fun String.nullIfBlank(): String? = ifBlank { null }
 

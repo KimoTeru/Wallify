@@ -44,12 +44,10 @@ internal fun Task.afterChecks() {
  * Both sources are read through Gradle providers, so configuration cache sees them as build inputs.
  */
 internal fun Project.localSecret(name: String, default: String = ""): String {
-    val localProperties = providers
+    val fromFile = providers
         .fileContents(rootDirectory.file("local.properties"))
         .asText
         .orNull
-
-    val fromFile = localProperties
         ?.let { text -> Properties().apply { load(StringReader(text)) } }
         ?.getProperty(name)
         ?.trim()

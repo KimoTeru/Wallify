@@ -139,7 +139,7 @@ object SampleData {
         languageTag = SupportedLanguages.last().tag,
         themeMode = ThemeMode.Night,
         glassMode = GlassMode.Frosted,
-        glass = GlassSettings(transparency = 80, blur = 20, refraction = 65, highlight = 0),
+        glass = GlassSettings(transparency = 80, blur = 20, refraction = 65),
         animationSpeed = AnimationSpeed.Fast,
         motion = MotionSettings(
             isEnabledTransitions = false,
@@ -166,8 +166,7 @@ object SampleData {
 
     private fun series(total: Long, perDay: Long): StatSeries {
         val values = List(30) { index ->
-            val day = (index + 1).toString().padStart(2, '0')
-            StatPoint(date = "2026-01-$day", value = perDay)
+            StatPoint(date = "2026-01-${(index + 1).toString().padStart(2, '0')}", value = perDay)
         }
         return StatSeries(total = total, change = values.sumOf { it.value }, values = values)
     }

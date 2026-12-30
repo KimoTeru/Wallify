@@ -118,7 +118,7 @@ internal class ListRemoteMediator<E : Any, T : Any>(
         if (isRefresh) {
             listDao.upsertState(ListStateEntity(listKey, updatedAtEpochMillis = loader.now(), isEnded = isEnded))
         } else if (isEnded) {
-            listDao.setEnded(listKey, isEnded = true)
+            listDao.setEnded(listKey)
         }
     }
 

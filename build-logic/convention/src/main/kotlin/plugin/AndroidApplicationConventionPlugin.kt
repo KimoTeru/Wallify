@@ -113,10 +113,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         extensions.configure<ApplicationAndroidComponentsExtension> {
             onVariants(selector().withBuildType("release")) { variant ->
                 // The APK artifact carries its producing task, so the copy needs no `dependsOn` and no output path.
-                val apkDir = variant.artifacts.get(SingleArtifact.APK)
                 tasks.register("copyReleaseApk", Copy::class.java) {
                     afterChecks()
-                    from(apkDir) { include("*.apk") }
+                    from(variant.artifacts.get(SingleArtifact.APK)) { include("*.apk") }
                     into(releaseDirectory)
                     rename { "${ProjectConfig.APP_NAME}-${ProjectConfig.VERSION_NAME}.apk" }
                 }

@@ -24,8 +24,7 @@ class CacheLoader(
 
     fun isFresh(savedAtEpochMillis: Long, ttl: Duration): Boolean {
         if (ttl <= Duration.ZERO) return false
-        val age = now() - savedAtEpochMillis
-        return age in 0 until ttl.inWholeMilliseconds
+        return now() - savedAtEpochMillis in 0 until ttl.inWholeMilliseconds
     }
 
     internal suspend fun isFresh(key: String, ttl: Duration): Boolean {
@@ -58,11 +57,8 @@ class CacheLoader(
 
     /** A failing write only costs one request later. */
     internal suspend fun markLoaded(key: String) {
-        saveQuietly { listDao.upsertState(ListStateEntity(listKey = key, updatedAtEpochMillis = now())) }
+        ignoringFailure { listDao.upsertState(ListStateEntity(listKey = key, updatedAtEpochMillis = now())) }
     }
-
-    /** A failing write must not turn a good answer of the backend into an error. */
-    internal suspend fun saveQuietly(block: suspend () -> Unit) = ignoringFailure(block)
 }
 
 internal enum class LoadPolicy {
@@ -94,8 +90,8 @@ internal suspend fun ignoringFailure(block: suspend () -> Unit) {
 internal suspend fun ListDao.putEntries(
     listKey: String,
     itemIds: List<String>,
-    startPosition: Int,
-    isRefresh: Boolean,
+    startPosition: Int = 0,
+    isRefresh: Boolean = startPosition == 0,
     canKeepTail: Boolean = false
 ) {
     val isNew = getItemIds(listKey, startPosition, startPosition + itemIds.size) != itemIds

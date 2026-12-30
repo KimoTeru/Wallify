@@ -59,8 +59,8 @@ class AuthRepositoryImpl(
         try {
             Response.Success(authBrowser.open(authorizationUrl, isAnswer))
         } catch (error: ReturnAddressBusyException) {
-            val code = ResponseError.RETURN_ADDRESS_BUSY_CODE
-            ResponseError(message = error.message.orEmpty(), code = code).toErrorResponse()
+            ResponseError(message = error.message.orEmpty(), code = ResponseError.RETURN_ADDRESS_BUSY_CODE)
+                .toErrorResponse()
         }
     }.flatMap { it }
 

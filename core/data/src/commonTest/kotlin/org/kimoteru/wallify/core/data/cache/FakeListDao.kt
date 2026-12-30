@@ -49,8 +49,8 @@ internal class FakeListDao : ListDao {
 
     override suspend fun isEnded(listKey: String): Boolean? = if (listKey in states) listKey in endedKeys else null
 
-    override suspend fun setEnded(listKey: String, isEnded: Boolean) {
-        if (listKey in states) if (isEnded) endedKeys.add(listKey) else endedKeys.remove(listKey)
+    override suspend fun setEnded(listKey: String) {
+        if (listKey in states) endedKeys.add(listKey)
     }
 
     override suspend fun deleteStatesByPrefix(prefix: String) {

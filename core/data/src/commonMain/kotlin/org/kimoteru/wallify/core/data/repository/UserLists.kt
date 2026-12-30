@@ -71,14 +71,17 @@ class UserLists(
         return cache.refreshableListFlow(
             entry = CacheEntry(listKey, CacheTtl.UserCollections),
             source = ListSource(
-                roomFlow = { collectionDao.observeList(listKey = listKey, limit = DEFAULT_PAGE_SIZE) },
-                remoteCall = { firstCollections(username) },
+                roomFlow = { collectionDao.observeList(listKey) },
+                remoteCall = {
+                    userRemoteDataSource.getUserCollections(
+                        username = username,
+                        page = FIRST_PAGE,
+                        size = DEFAULT_PAGE_SIZE
+                    )
+                },
                 save = { collections -> cache.store.saveCollectionList(listKey, collections) },
                 toDomain = { entity -> entity.toDomain() }
             )
         )
     }
-
-    private suspend fun firstCollections(username: String) =
-        userRemoteDataSource.getUserCollections(username = username, page = FIRST_PAGE, size = DEFAULT_PAGE_SIZE)
 }
