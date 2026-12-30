@@ -6,6 +6,7 @@ import androidx.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.Lifecycle as DecomposeLifecycle
 import com.arkivanov.essenty.lifecycle.subscribe
 
+/** The lifecycle of a Decompose component for the libraries that expect the one of AndroidX. */
 fun DecomposeLifecycle.lifecycleOwner(): LifecycleOwner = object : LifecycleOwner {
     override val lifecycle: Lifecycle
         field = LifecycleRegistry(this).apply {

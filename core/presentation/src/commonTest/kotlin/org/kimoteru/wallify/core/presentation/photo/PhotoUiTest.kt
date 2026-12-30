@@ -9,10 +9,7 @@ import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 
-/**
- * Every domain value has its own screen value and back. The mappers find the value by `domain` instead of a `when`,
- * so a value missing in `XxxUi` fails here, not on the screen.
- */
+/** The mappers find the value by `domain` instead of a `when`, so only a test catches a value missing in `XxxUi`. */
 class PhotoUiTest {
 
     @Test

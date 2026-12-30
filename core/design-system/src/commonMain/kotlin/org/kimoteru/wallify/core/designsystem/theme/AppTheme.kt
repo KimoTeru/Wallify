@@ -79,6 +79,7 @@ object AppTheme {
         @ReadOnlyComposable
         get() = LocalBorderWidths.current
 
+    /** Already scaled by the animation speed the user has chosen. */
     val durationAnim: AppDurationAnim
         @Composable
         @ReadOnlyComposable

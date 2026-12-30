@@ -33,7 +33,6 @@ class CombineTest {
     private val n = flowOf("n")
     private val o = flowOf("o")
 
-    /** A flow that is not there: its value is `null`. */
     private val none: Flow<String>? = null
 
     @Test
@@ -94,7 +93,6 @@ class CombineTest {
         )
     }
 
-    /** With all the flows missing the state still gets its value: nothing waits for a flow that is not there. */
     @Test
     fun stateOfMissingFlowsIsReadyToo() = runTest {
         val s = backgroundScope
@@ -112,7 +110,6 @@ class CombineTest {
         assertState("-----------", combineStateNullable(s, x, x, x, x, x, x, x, x, x, x, x, INITIAL, mapper = ::join))
     }
 
-    /** The long versions are called with only the flows that are there. */
     @Test
     fun flowsMayBeLeftOut() = runTest {
         val s = backgroundScope

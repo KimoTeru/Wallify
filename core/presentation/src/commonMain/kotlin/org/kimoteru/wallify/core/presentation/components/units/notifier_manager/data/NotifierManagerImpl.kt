@@ -48,8 +48,9 @@ class NotifierManagerImpl : NotifierManager {
     override fun dismiss(model: NotifierModel) = dismissRequests.trigger(model)
 
     private fun emit(model: NotifierModel): Boolean {
-        if (model.message.isBlank()) return false
-        snackbarRequests.trigger(model)
-        return true
+        val hasMessage = model.message.isNotBlank()
+        if (hasMessage) snackbarRequests.trigger(model)
+
+        return hasMessage
     }
 }

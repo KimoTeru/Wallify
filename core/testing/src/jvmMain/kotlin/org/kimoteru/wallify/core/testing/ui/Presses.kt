@@ -7,7 +7,7 @@ package org.kimoteru.wallify.core.testing.ui
  */
 fun forgetLastPress() {
     Class.forName("org.kimoteru.wallify.core.designsystem.ui.click.ClickDebounce")
-        .getDeclaredField("lastEventTimeMs")
+        .getDeclaredField("lastPressAt")
         .apply { isAccessible = true }
         .setLong(null, 0L)
 }

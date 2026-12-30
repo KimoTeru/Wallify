@@ -3,10 +3,6 @@ package org.kimoteru.wallify.core.domain.repository
 import kotlinx.coroutines.flow.Flow
 import org.kimoteru.wallify.core.common.response.Response
 
-/**
- * Sign-in with the user's account. The token is kept by `SessionRepository`, from where it reaches the requests
- * as `Bearer`.
- */
 interface AuthRepository {
 
     val isSignedIn: Flow<Boolean>

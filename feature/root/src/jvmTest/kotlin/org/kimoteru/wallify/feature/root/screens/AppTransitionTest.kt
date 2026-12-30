@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.model.settings.GraphicsMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-/** A screen looks the same whatever was before it: the way to it, a transition cut short, a setting just chosen. */
 @OptIn(ExperimentalTestApi::class)
 class AppTransitionTest : AppTest() {
 
@@ -33,7 +32,6 @@ class AppTransitionTest : AppTest() {
     @Test
     fun tabAfterTheBalancedSettingsLooksAsAlways() = tabsAfterTheSettingsLookAsAlways(GraphicsMode.Balanced)
 
-    /** Every tab is opened from every other one. */
     @Test
     fun tabLooksTheSameWhereverItIsOpenedFrom() = appTest {
         waitForControl(FEED_PHOTO)
@@ -49,7 +47,6 @@ class AppTransitionTest : AppTest() {
         }
     }
 
-    /** A user in a hurry does not wait for a transition to end. */
     @Test
     fun tabChosenInTheMiddleOfATransitionIsTheOneThatStays() = appTest {
         waitForControl(FEED_PHOTO)
@@ -90,10 +87,7 @@ class AppTransitionTest : AppTest() {
         }
     }
 
-    /**
-     * Presses whatever is on screen, in an order nobody would think of. The app must stay alive, always have something
-     * to press and find its way back to the feed or to the sign-in. A failed walk is repeated by its number.
-     */
+    /** A failed walk is repeated by its number. */
     @Test
     fun anyOrderOfPressesLeadsBackHome() = RandomWalks.forEach { seed ->
         stopKoinAfterTest()
@@ -143,7 +137,6 @@ class AppTransitionTest : AppTest() {
         )
     }
 
-    /** Nothing of the settings is left on the next tab, whatever was chosen in them a moment ago. */
     private fun tabsAfterTheSettingsLookAsAlways(graphics: GraphicsMode) {
         settingsRepository.settings.value = UserSettings(graphicsMode = graphics)
 

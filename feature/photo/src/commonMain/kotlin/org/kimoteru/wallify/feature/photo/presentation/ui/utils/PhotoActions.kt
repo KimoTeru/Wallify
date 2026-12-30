@@ -47,8 +47,8 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 private const val PERCENTS = 100
 
 /**
- * One main action, the wallpaper, and the quiet ones in a row under it. A wallpaper is downloaded first, and that is a
- * part of its own progress: the download button then stays still, or one press would start two animations.
+ * A wallpaper is downloaded first, and that is a part of its own progress: the download button then stays still, or one
+ * press would start two animations.
  */
 @Composable
 internal fun PhotoActions(
@@ -58,8 +58,6 @@ internal fun PhotoActions(
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appPadding = AppTheme.padding
-
-    val isWallpaperRunning = uiState.wallpaperStage != null && uiState.wallpaperStage != WallpaperStage.Done
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -71,46 +69,56 @@ internal fun PhotoActions(
             onClick = { obtainEvent(UiEvent.ShowWallpaper) }
         )
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DownloadAction(
-                modifier = Modifier.weight(1f),
-                download = uiState.download.takeUnless { it?.isActive == true && isWallpaperRunning },
-                canReveal = uiState.canReveal,
-                onClick = { obtainEvent(UiEvent.Download) }
-            )
+        QuietActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
+    }
+}
 
+@Composable
+private fun QuietActions(
+    photo: Photo,
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val isWallpaperRunning = uiState.wallpaperStage?.isRunning == true
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        DownloadAction(
+            modifier = Modifier.weight(1f),
+            download = uiState.download.takeUnless { download -> download?.isActive == true && isWallpaperRunning },
+            canReveal = uiState.canReveal,
+            onClick = { obtainEvent(UiEvent.Download) }
+        )
+
+        PhotoAction(
+            modifier = Modifier.weight(1f),
+            icon = AppIcons.Share,
+            label = stringResource(Res.string.photo_action_share),
+            contentDescription = stringResource(Res.string.photo_share),
+            onClick = { obtainEvent(UiEvent.Share) }
+        )
+
+        if (photo.htmlUrl != null) {
             PhotoAction(
                 modifier = Modifier.weight(1f),
-                icon = AppIcons.Share,
-                label = stringResource(Res.string.photo_action_share),
-                contentDescription = stringResource(Res.string.photo_share),
-                onClick = { obtainEvent(UiEvent.Share) }
+                icon = AppIcons.OpenInNew,
+                label = stringResource(Res.string.photo_action_source),
+                contentDescription = stringResource(Res.string.photo_open_source),
+                onClick = { obtainEvent(UiEvent.OpenSource) }
             )
+        }
 
-            if (photo.htmlUrl != null) {
-                PhotoAction(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.OpenInNew,
-                    label = stringResource(Res.string.photo_action_source),
-                    contentDescription = stringResource(Res.string.photo_open_source),
-                    onClick = { obtainEvent(UiEvent.OpenSource) }
-                )
-            }
-
-            if (uiState.isOwn) {
-                PhotoAction(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.Edit,
-                    label = stringResource(Res.string.photo_action_edit),
-                    contentDescription = stringResource(Res.string.photo_edit),
-                    onClick = { obtainEvent(UiEvent.ShowEdit) }
-                )
-            }
+        if (uiState.isOwn) {
+            PhotoAction(
+                modifier = Modifier.weight(1f),
+                icon = AppIcons.Edit,
+                label = stringResource(Res.string.photo_action_edit),
+                contentDescription = stringResource(Res.string.photo_edit),
+                onClick = { obtainEvent(UiEvent.ShowEdit) }
+            )
         }
     }
 }
 
-/** A ring goes around the button as the photo comes, and after it the button shows the saved file. */
 @Composable
 private fun DownloadAction(
     modifier: Modifier = Modifier,
@@ -149,7 +157,7 @@ private fun DownloadAction(
     )
 }
 
-/** A round button with a short [label] under it. A screen reader hears the whole [contentDescription] instead. */
+/** A screen reader hears the whole [contentDescription] instead of the short [label]. */
 @Composable
 private fun PhotoAction(
     modifier: Modifier = Modifier,
@@ -186,7 +194,6 @@ private fun PhotoAction(
     }
 }
 
-/** The user sees each step: the file is asked for, comes, is taken by the system, and the photo is on the screen. */
 @Composable
 private fun WallpaperButton(
     modifier: Modifier = Modifier,

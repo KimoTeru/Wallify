@@ -27,7 +27,6 @@ import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** Width of the sections, one or two columns of them; the title of the screen takes the same. */
 @Composable
 internal fun rememberSettingsMaxWidth(): Dp {
     val appSize = AppTheme.size
@@ -36,8 +35,8 @@ internal fun rememberSettingsMaxWidth(): Dp {
 }
 
 /**
- * The sections one under another, or in two columns when the window has room for both. In one column only the sections
- * on screen are composed: all of them at once hold the first frame of the tab for a quarter of a second on a phone.
+ * In one column only the sections on screen are composed: all of them at once hold the first frame of the tab for a
+ * quarter of a second on a phone.
  */
 @Composable
 internal fun SettingsList(
@@ -107,7 +106,6 @@ private class Section(
     val content: @Composable () -> Unit
 )
 
-/** The account and the look of the app. */
 @Composable
 private fun appSections(uiState: UiState, obtainEvent: (UiEvent) -> Unit): List<Section> {
     // A computer has no motor.
@@ -136,7 +134,6 @@ private fun appSections(uiState: UiState, obtainEvent: (UiEvent) -> Unit): List<
     }
 }
 
-/** The photos, the requests they cost and their source. */
 @Composable
 private fun photoSections(uiState: UiState, obtainEvent: (UiEvent) -> Unit): List<Section> {
     // Only a computer has them.
@@ -147,12 +144,12 @@ private fun photoSections(uiState: UiState, obtainEvent: (UiEvent) -> Unit): Lis
         add(Section("quality") { ImageQualitySection(uiState = uiState, obtainEvent = obtainEvent) })
         add(Section("downloads") { DownloadsSection(obtainEvent = obtainEvent) })
         add(Section("requests") { RequestsSection(uiState = uiState, obtainEvent = obtainEvent) })
-        commands?.let { add(Section("shortcuts") { ShortcutsSection(commands = it) }) }
+        commands?.let { appCommands -> add(Section("shortcuts") { ShortcutsSection(commands = appCommands) }) }
         add(Section("about") { AboutSection() })
     }
 }
 
-/** The sections come one after another when the screen opens; one that is scrolled to does not wait for its turn. */
+/** A section that is scrolled to does not wait for its turn to come in. */
 @Composable
 private fun Entering(
     modifier: Modifier = Modifier,
@@ -160,7 +157,7 @@ private fun Entering(
     state: LazyListState,
     content: @Composable () -> Unit
 ) {
-    val turn = remember { Snapshot.withoutReadObservation { if (state.canScrollBackward) 0 else order } }
+    val enteringOrder = remember { Snapshot.withoutReadObservation { if (state.canScrollBackward) 0 else order } }
 
-    Box(modifier = modifier.enteringBlock(order = turn)) { content() }
+    Box(modifier = modifier.enteringBlock(order = enteringOrder)) { content() }
 }

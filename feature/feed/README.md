@@ -35,25 +35,27 @@ flowchart TB
     ui["FeedUi"] --> home["FeedHome"]
     ui --> results["FeedResults"]
     ui --> filters["FeedFiltersOverlay"]
-    ui -- "UiEvent" --> component["DefaultFeedComponent"]
+    ui -- "UiEvent" --> component["FeedDefaultComponent"]
     component --> logic["FeedLogic"]
     logic -- "UiState, PagingData" --> ui
-    logic -- "feed" --> photos["PhotoRepository"]
-    logic -- "search" --> search["SearchRepository"]
-    logic -- "topic tiles" --> topics["TopicRepository"]
-    logic -- "collection tiles" --> collections["CollectionRepository"]
-    logic -- "picture quality" --> prefs["ObserveUserSettingsUseCase"]
+    logic --> screen["FeedScreenRepository"]
+    screen -- "feed" --> photos["PhotoRepository"]
+    screen -- "search" --> search["SearchRepository"]
+    screen -- "topic tiles" --> topics["TopicRepository"]
+    screen -- "collection tiles" --> collections["CollectionRepository"]
+    screen -- "picture quality" --> settings["UserSettingsRepository"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
-    class ui,home,results,filters,component,logic self
-    class photos,search,topics,collections,prefs domain
+    class ui,home,results,filters,component,logic,screen self
+    class photos,search,topics,collections,settings domain
 ```
 
 ## Where to start
 
 | Task | File |
 |---|---|
-| Search, filters, where the lists come from | [FeedComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/components/FeedComponent.kt) |
+| Search, filters | [FeedLogic.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/components/FeedLogic.kt) |
+| Where the lists come from | [FeedScreenRepositoryImpl.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/data/FeedScreenRepositoryImpl.kt) |
 | Contract and skeleton of the screen | [FeedUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/FeedUi.kt) |
 | Showcase above the feed | [FeedHome.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedHome.kt) |
 | Search bar and results | [FeedResults.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedResults.kt) |

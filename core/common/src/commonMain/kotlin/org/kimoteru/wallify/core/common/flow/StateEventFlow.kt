@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 
 interface StateEventFlow {
+    /** Marks the signal taken after [block]. */
     suspend fun collectLatest(block: suspend () -> Unit)
+
+    /** Leaves the signal raised. */
     suspend fun collect(block: suspend () -> Unit)
 
     val child: StateFlow<StateEvent>
@@ -39,7 +42,7 @@ class MutableStateEventFlow(defaultValue: StateEvent = stateEventConsumed) : Sta
         }
     }
 
-    fun consumed() {
+    fun consume() {
         stateEventFlow.update { stateEventConsumed }
     }
 
@@ -51,7 +54,10 @@ class MutableStateEventFlow(defaultValue: StateEvent = stateEventConsumed) : Sta
 fun MutableStateEventFlow.asStateEventFlow(): StateEventFlow = this
 
 interface StateEventFlowWithContent<T> {
+    /** Marks the event taken before [block], unlike [StateEventFlow.collectLatest]. */
     suspend fun collectLatest(block: suspend (T) -> Unit)
+
+    /** Leaves the event raised. */
     suspend fun collect(block: suspend (T) -> Unit)
 }
 
@@ -81,6 +87,7 @@ class MutableStateEventFlowWithContent<T>(
         }
     }
 
+    /** Replaces an event that nobody took yet. */
     fun trigger(value: T) {
         stateEventFlow.update { StateEventWithContentTriggered(value) }
     }

@@ -39,11 +39,7 @@ import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 
-/**
- * The menus of the app in one panel, for a window without a menu bar (Windows, Linux). It lies over the whole window:
- * a press beside the panel, Esc and any item close it. [contentPadding] puts the panel under its button. An item whose
- * command nobody on screen has is dimmed.
- */
+/** For a window without a menu bar (Windows, Linux). */
 @Composable
 fun CommandMenu(
     modifier: Modifier = Modifier,
@@ -51,12 +47,6 @@ fun CommandMenu(
     contentPadding: PaddingValues,
     onDismiss: () -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
-
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
     // Esc is taken by the focus and not by a back handler: that one would take the place of «Back» of the screen here.
@@ -67,43 +57,62 @@ fun CommandMenu(
         modifier = modifier
             .fillMaxSize()
             .onKeyEvent { event ->
-                (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) currentOnDismiss() }
+                val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+                if (isEscape) currentOnDismiss()
+                isEscape
             }
             .focusRequester(focusRequester)
             .focusable()
             .pointerInput(Unit) { detectTapGestures { currentOnDismiss() } }
             .padding(contentPadding)
     ) {
-        Column(
-            modifier = Modifier
-                .enteringBlock()
-                .width(appSize.panel.inspectorWidth)
-                // The panel lies outside the blur of the screens, so it is solid.
-                .glassSurface(level = GlassLevel.Solid, shape = RoundedCornerShape(appCorner.medium))
-                // A press between the items is not a press beside the panel.
-                .pointerInput(Unit) { detectTapGestures { } }
-                .verticalScroll(rememberScrollState())
-                .padding(appPadding.small)
-        ) {
-            AppMenu.entries.forEach { menu ->
-                Text(
-                    modifier = Modifier.padding(horizontal = appPadding.small, vertical = appPadding.smallExtra),
-                    text = stringResource(menu.label).uppercase(),
-                    style = appTypography.caps.semiBold,
-                    color = appColor.text.subtitle
-                )
+        CommandMenuPanel(
+            commands = commands,
+            onDismiss = onDismiss
+        )
+    }
+}
 
-                AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
-                    CommandItem(
-                        label = stringResource(command.label),
-                        keys = commands.shortcutOf(command),
-                        isEnabled = commands.isAvailable(command),
-                        onClick = {
-                            onDismiss()
-                            commands.run(command)
-                        }
-                    )
-                }
+@Composable
+private fun CommandMenuPanel(
+    commands: AppCommands,
+    onDismiss: () -> Unit
+) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
+    val appCorner = AppTheme.corner
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    Column(
+        modifier = Modifier
+            .enteringBlock()
+            .width(appSize.panel.inspectorWidth)
+            // The panel lies outside the blur of the screens, so it is solid.
+            .glassSurface(level = GlassLevel.Solid, shape = RoundedCornerShape(appCorner.medium))
+            // A press between the items is not a press beside the panel.
+            .pointerInput(Unit) { detectTapGestures { } }
+            .verticalScroll(rememberScrollState())
+            .padding(appPadding.small)
+    ) {
+        AppMenu.entries.forEach { menu ->
+            Text(
+                modifier = Modifier.padding(horizontal = appPadding.small, vertical = appPadding.smallExtra),
+                text = stringResource(menu.label).uppercase(),
+                style = appTypography.caps.semiBold,
+                color = appColor.text.subtitle
+            )
+
+            AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
+                CommandItem(
+                    label = stringResource(command.label),
+                    keys = commands.shortcutOf(command),
+                    isEnabled = commands.isAvailable(command),
+                    onClick = {
+                        onDismiss()
+                        commands.run(command)
+                    }
+                )
             }
         }
     }

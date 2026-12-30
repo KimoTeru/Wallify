@@ -9,8 +9,8 @@ Related: `code/presentation.md`, `code/di.md`.
 1. Navigation is Decompose `StackNavigation` inside the graph component. A graph inherits
    `BaseNavigationDefaultComponent` (or `…Core` if the graph has its own state, like the root).
 2. The screen configuration is `@Serializable sealed interface Config : BaseNavigationConfig` inside the graph
-   component; `data object` for screens without arguments, `data class` with arguments. Arguments are serializable data
-   only (ids, strings), not models with logic.
+   component; `data object` for screens without arguments, `data class Photo(val args: PhotoArgs)` with arguments
+   (§ Screen arguments).
 3. `child(config, componentContext)` creates the child component and passes it **navigation callbacks**
    (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next.
 4. `Logic` starts a transition through `navigate(NavigationEvent)`; the component catches the event in
@@ -27,8 +27,40 @@ Related: `code/presentation.md`, `code/di.md`.
 9. A screen that closes itself after a request (deleted, saved) is removed from the stack by its own `Config`, not by
    `onBackClicked()`: while the answer was on its way the user may have opened another screen, and "back" would close
    that one.
-10. A screen argument that can change (a username) is only the way to open the screen. What the screen shows and asks
-    for next follows the data, not the argument.
+
+## Screen arguments
+
+A screen that is opened with data has one type for it, `XxxArgs`, and this type goes whole from the graph to the logic.
+A new argument is then a new field, not a change of five signatures.
+
+```kotlin
+@Serializable
+data class PhotoArgs(val photoId: String)                                     // PhotoUi.kt, above the contract
+
+data class Photo(val args: PhotoArgs) : Config                                // graph
+navigate(Config.Photo(PhotoArgs(photoId)))
+PhotoDefaultComponent(componentContext = context, args = config.args, …)
+
+retainedLogic { get<PhotoLogic> { parametersOf(args) } }                      // PhotoDefaultComponent
+class PhotoLogic(@InjectedParam private val args: PhotoArgs, …)               // PhotoLogic
+```
+
+| The screen | Its arguments |
+|---|---|
+| Opens in one way | `@Serializable data class XxxArgs(…)` |
+| Opens in several ways that exclude each other | `@Serializable sealed interface XxxArgs`, one element per way: `ProfileArgs.CurrentUser`, `ProfileArgs.Username(username)` |
+| Can be opened without them | default values in `XxxArgs`, the component has `args: FeedArgs = FeedArgs()` |
+| Has nothing to pass | no `XxxArgs`, `data object` in `Config` |
+
+- Only the graph builds `XxxArgs`: a callback of a screen gives plain data (`openPhoto(photoId)`), because a screen does
+  not know which one opens next.
+- A field is an id, a string, a number or an enum, not a model: the arguments are saved with the stack, and the screen
+  takes its data from the database by the id.
+- The logic reads `args.photoId` in place, without a copy in a field of its own.
+- `args` is not `null`: `parametersOf` does not tell a missing value from `null`. An optional field has a default.
+- Callbacks (`navigateBack`, `openPhoto`) are separate parameters of the component: a lambda cannot be saved.
+- An argument that can change (a username) is only the way to open the screen. What the screen shows and asks for next
+  follows the data, not the argument.
 
 ## Screen by session
 
@@ -48,15 +80,16 @@ calls it itself on creation.
 ## New screen in the graph
 
 1. A feature modeled on `splash` (`code/presentation.md`).
-2. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` the creation of the component.
-3. In `RootGraphUi` (`when` over `Child`) a call of `XxxUi`.
-4. The transition: an event in the logic → `obtainNavigateEvent` → `navigate(...)`.
-5. The graph's dependency on the feature module is in the graph's `build.gradle.kts`; add the feature module to
+2. If the screen is opened with data, its `XxxArgs` (§ Screen arguments).
+3. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` the creation of the component.
+4. In `RootGraphUi` (`when` over `Child`) a call of `XxxUi`.
+5. The transition: an event in the logic → `obtainNavigateEvent` → `navigate(...)`.
+6. The graph's dependency on the feature module is in the graph's `build.gradle.kts`; add the feature module to
    `graphProjects` (`code/di.md`).
 
 ## Nested graph of tabs
 
-The main navigation of a signed-in user is a separate graph `feature:main` (`DefaultMainGraphComponent`) with its own
+The main navigation of a signed-in user is a separate graph `feature:main` (`MainGraphDefaultComponent`) with its own
 stack of tabs. The root depends on it and puts the tabs as one child of the stack; the tabs themselves do not depend
 on the root.
 
@@ -69,17 +102,14 @@ on the root.
    sync.
 2. A tab screen knows nothing about the root: transitions outward (open a photo, a collection, a profile) go through
    callbacks that the tab graph gets from the root and passes to its children (`openPhoto`, `openCollection`). A photo,
-   a collection and another user's profile sit in the root stack over the whole navigation (`Config.Photo(photoId)`,
-   `Config.Collection(collectionId)`, `Config.Profile(username)`, `Config.Search(query)`), they have a back button. A
-   collection opens as one screen wherever you came from: we do not show it inside another screen.
-3. One screen may live in two places: `feature:profile` is the "Studio" tab (`ProfileTarget.CurrentUser`, without a
-   back button) and another user's profile in the root (`ProfileTarget.Username`, `navigateBack` is set);
-   `feature:feed` is the feed tab and the search by tag in the root (`initialQuery`). The difference is passed as a
-   component argument.
-4. The component passes a screen argument that the logic needs (`photoId`, `ProfileTarget`) like this:
-   `get<XxxLogic> { parametersOf(arg) }`, and in the logic's constructor it is marked with `@InjectedParam`; the
-   parameter must not be `null`, for an optional one create a target type.
-5. The tabs window adapts (`GlassDock` / `GlassRail`, `design/glass.md` § Glass).
+   a collection and another user's profile sit in the root stack over the whole navigation (`Config.Photo`,
+   `Config.Collection`, `Config.Profile`, `Config.Search`), they have a back button. A collection
+   opens as one screen wherever you came from: we do not show it inside another screen.
+3. One screen may live in two places: `feature:profile` is the "Studio" tab (`ProfileArgs.CurrentUser`, without a back
+   button) and another user's profile in the root (`ProfileArgs.Username`, `navigateBack` is set); `feature:feed` is
+   the feed tab and the search by tag in the root (`FeedArgs`). The difference is in the arguments of the screen
+   (§ Screen arguments).
+4. The tabs window adapts (`GlassDock` / `GlassRail`, `design/glass.md` § Glass).
 
 ## Commands
 
@@ -100,19 +130,19 @@ platform.
 
 The root stack transition is `screenTransition` (`feature:root`): the new screen slides in from the right and fades
 in, "back" goes the other way. Only the layers of the two screens change (`graphicsLayer`). Durations come from
-`AppTheme.durationAnim`, disabled transitions (`AppTheme.motion.transitions`) are a duration of 0, not another
+`AppTheme.durationAnim`, disabled transitions (`AppTheme.motion.isEnabledTransitions`) are a duration of 0, not another
 animation: otherwise the screen is built anew.
 
 The photo screen opens with a flight (`photoTransition`, `PhotoFlight` in `core:presentation`): the photo grows out
 of the tapped card and returns into it, the rest fades in around it. A screen with a list grows around this card
-together with the photo, and the neighboring cards move off past the edges (`aroundCardFlight`): one layer moves, the
+together with the photo, and the neighboring cards move off past the edges (`growListAroundCard`): one layer moves, the
 list is not laid out again. We do not use Compose shared elements: they lay out both screens twice on every pass,
 together with the list.
 
 - The card a photo opens from is `PhotoCard(card)`; custom layout takes `rememberPhotoFlightStart(card)`: `modifier`
   on the card, `begin()` before `onClick`. Without this the photo opens with the usual transition.
 - On the photo screen the picture is marked with `photoFlight()`, the panel and the buttons under it with
-  `aroundPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the
+  `showAfterPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the
   window. A photo cropped by its own `ContentScale.Crop` would not match the card at the start of the flight, and the
   picture would be swapped before your eyes.
 - Do not draw the background of such a screen yourself: `blurSource()` puts it and fades it in by `LocalScreenCover`;

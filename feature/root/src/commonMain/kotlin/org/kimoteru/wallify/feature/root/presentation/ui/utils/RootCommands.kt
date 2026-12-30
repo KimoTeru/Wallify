@@ -11,7 +11,6 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphCompon
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEvent
 
-/** What the menu bar and the keys do on any screen of the signed-in user: the tabs, the search and the way back. */
 @Composable
 internal fun RootCommands(component: RootGraphComponent) {
     val commands = LocalAppCommands.current ?: return

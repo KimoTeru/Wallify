@@ -23,12 +23,10 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_zoom_in
 import org.kimoteru.wallify.core.resources.generated.resources.common_zoom_out
 import org.kimoteru.wallify.core.resources.generated.resources.settings_percent
 
-/** How many times a press of a button changes the scale. */
 private const val BUTTON_STEP = 1.5f
 
 private const val PERCENTS = 100
 
-/** Smaller, the scale (a press returns the image to its own size) and larger, for a mouse and a keyboard. */
 @Composable
 fun ZoomControls(
     modifier: Modifier = Modifier,
@@ -65,7 +63,6 @@ fun ZoomControls(
     }
 }
 
-/** The steps of [state] for the buttons and the keys. */
 @Stable
 class ZoomSteps internal constructor(
     private val state: ZoomState,

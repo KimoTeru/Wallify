@@ -29,21 +29,21 @@ class DataStorePrefsTest {
 
     @Test
     fun valueIsKeptInTheDirectoryOfTheAppUntilItIsRemoved() = runTest {
-        val prefs = DataStorePrefsImpl(DataStoreModule().preferencesDataStore(DataStorePathProvider()))
-        assertEquals("default", prefs.get(Key, defValue = "default"))
-        assertNull(prefs.getNullable(Key))
+        val preferences = DataStorePrefsImpl(DataStoreModule().preferencesDataStore(DataStorePathProvider()))
+        assertEquals("default", preferences.get(Key, defValue = "default"))
+        assertNull(preferences.getNullable(Key))
 
-        prefs.save(Key, "saved")
+        preferences.save(Key, "saved")
 
-        assertEquals("saved", prefs.get(Key, defValue = "default"))
-        assertEquals("saved", prefs.getNullable(Key))
-        assertEquals("saved", prefs.getFlow(Key, defValue = "default").first())
-        assertEquals("saved", prefs.getNullableFlow(Key).first())
+        assertEquals("saved", preferences.get(Key, defValue = "default"))
+        assertEquals("saved", preferences.getNullable(Key))
+        assertEquals("saved", preferences.getFlow(Key, defValue = "default").first())
+        assertEquals("saved", preferences.getNullableFlow(Key).first())
         assertTrue(File(home, ".wallify/wallify.preferences_pb").isFile)
 
-        prefs.remove(Key)
-        assertEquals("default", prefs.getFlow(Key, defValue = "default").first())
-        assertNull(prefs.getNullableFlow(Key).first())
+        preferences.remove(Key)
+        assertEquals("default", preferences.getFlow(Key, defValue = "default").first())
+        assertNull(preferences.getNullableFlow(Key).first())
     }
 
     private companion object {

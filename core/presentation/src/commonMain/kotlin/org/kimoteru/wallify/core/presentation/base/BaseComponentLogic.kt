@@ -67,5 +67,6 @@ class LogicComponentDelegate<T : BaseComponentLogic<UiState, *, *>, UiState : Ba
     private val holder: LogicComponentHolder<T, UiState>
 ) {
     operator fun getValue(thisRef: Any?, property: KProperty<*>): T? = holder.get()
+
     operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T?) = holder.set(value)
 }

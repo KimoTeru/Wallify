@@ -24,18 +24,12 @@ import org.kimoteru.wallify.core.designsystem.ui.haptic.Haptic
 import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
 import org.kimoteru.wallify.core.designsystem.ui.icon.playIcons
 
-/** What is inside a control becomes a little smaller under the finger. */
 internal const val PRESSED_CONTROL_SCALE = 0.95f
 
 /** A photo grows inside its frame instead: made smaller, it would show the background at the edges of the card. */
 const val PRESSED_CARD_SCALE = 1.04f
 
-/**
- * Response of everything that is pressed: the content changes its scale to [pressedScale] and gets a light tint; the
- * pointer over the control and the keyboard focus leave the tint alone. The animated values are read only while
- * drawing, so a press composes and measures nothing. A press that is let go is also felt ([haptic]). The icons inside
- * the control play their motion when it is pressed or the pointer comes.
- */
+/** The animated values are read only while drawing, so a press composes and measures nothing. */
 internal data class PressIndication(
     private val pressedScale: Float,
     private val haptic: Haptic
@@ -51,10 +45,13 @@ private class PressIndicationNode(
 ) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
 
     private val scale = Animatable(1f)
+
     private val tint = Animatable(0f)
 
     private var isHovered = false
+
     private var isFocused = false
+
     private var pressJob: Job? = null
 
     override fun onAttach() {
@@ -96,7 +93,7 @@ private class PressIndicationNode(
 
         pressJob = coroutineScope.launch {
             launch { tint.animateTo(pressedTint, tween(duration)) }
-            if (currentValueOf(LocalMotion).presses) scale.animateTo(pressedScale, tween(duration))
+            if (currentValueOf(LocalMotion).isEnabledPresses) scale.animateTo(pressedScale, tween(duration))
         }
     }
 

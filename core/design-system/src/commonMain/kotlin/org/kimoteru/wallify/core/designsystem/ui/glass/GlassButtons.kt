@@ -37,9 +37,8 @@ enum class GlassButtonStyle {
 }
 
 /**
- * [progress] is shown while the action of the button runs. A button that goes through several labels (start, running,
- * done) gives its [stage]: the label then changes with an animation. The button itself is not dimmed meanwhile, the
- * screen decides what a press on it does.
+ * A button that goes through several labels (start, running, done) gives its [stage]: the label then changes with an
+ * animation. The button itself is not dimmed while [progress] runs, the screen decides what a press on it does.
  */
 @Composable
 fun GlassButton(
@@ -53,12 +52,11 @@ fun GlassButton(
     stage: Any? = null,
     onClick: () -> Unit
 ) {
+    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
 
     val fillColor = if (style == GlassButtonStyle.Danger) appColor.basic.error else appColor.basic.button.primary
     val fill = rememberButtonFill(
@@ -78,13 +76,7 @@ fun GlassButton(
             .heightIn(min = appSize.control.height)
             .clip(shape)
             .applyIf(style) { buttonStyle ->
-                when (buttonStyle) {
-                    GlassButtonStyle.Glass -> glassSurface(level, shape)
-                    GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, shape)
-                    GlassButtonStyle.Solid, GlassButtonStyle.Danger -> {
-                        background(fillColor.withAlpha(appAlpha.small))
-                    }
-                }
+                buttonSurface(style = buttonStyle, level = level, shape = shape, fillColor = fillColor)
             }
             .buttonFill(fill)
             .applyIfComposable(progress != null) {
@@ -106,10 +98,24 @@ fun GlassButton(
     }
 }
 
-/**
- * Round glass button with an icon, for actions on top of photos and in bars. It has no text, so a screen reader names
- * it by [contentDescription]. While its action runs, a ring around it shows the [progress] and the icon moves.
- */
+@Composable
+private fun Modifier.buttonSurface(
+    style: GlassButtonStyle,
+    level: GlassLevel,
+    shape: RoundedCornerShape,
+    fillColor: Color
+): Modifier {
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appBorderWidth = AppTheme.borderWidth
+
+    return when (style) {
+        GlassButtonStyle.Glass -> glassSurface(level, shape)
+        GlassButtonStyle.Ghost -> border(appBorderWidth.small, appColor.glass.edge, shape)
+        GlassButtonStyle.Solid, GlassButtonStyle.Danger -> background(fillColor.withAlpha(appAlpha.small))
+    }
+}
+
 @Composable
 fun GlassIconButton(
     modifier: Modifier = Modifier,

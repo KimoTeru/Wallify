@@ -22,26 +22,26 @@ class ListRemoteMediatorTest {
 
     private val listDao = FakeListDao()
     private val time = FakeTimeProvider(now = 1_000L)
-    private val budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time)
-    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time)
+    private val budget = RequestBudget(preferences = FakeDataStorePrefs(), time = time)
+    private val loader = CacheLoader(listDao = listDao, budget = budget, time = time, transaction = { it() })
     private val savedItems = mutableListOf<String>()
     private val requestedPages = mutableListOf<Int>()
     private var backend: List<String> = emptyList()
     private var failure: ResponseError? = null
 
     private val mediator = ListRemoteMediator<String, String>(
-        listKey = LIST_KEY,
-        ttl = 5.minutes,
+        entry = CacheEntry(LIST_KEY, 5.minutes),
         loader = loader,
         dispatchers = FakeAppDispatchers(),
-        listDao = listDao,
-        fetch = { page, size ->
-            requestedPages.add(page)
-            failure?.let { Response.Error(it) }
-                ?: Response.Success(backend.drop((page - 1) * size).take(size))
-        },
-        itemId = { it },
-        saveItems = { items -> savedItems.addAll(items) }
+        source = PageSource(
+            fetch = { page, size ->
+                requestedPages.add(page)
+                failure?.let { Response.Error(it) }
+                    ?: Response.Success(backend.drop((page - 1) * size).take(size))
+            },
+            itemId = { it },
+            save = { items -> savedItems.addAll(items) }
+        )
     )
 
     private val state = PagingState<Int, String>(
@@ -138,6 +138,19 @@ class ListRemoteMediatorTest {
         mediator.load(LoadType.REFRESH, state)
 
         assertEquals(listOf("new", "a"), listDao.itemIds(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh of an invalidated list drops the old tail behind the same first page`() = runTest {
+        backend = listOf("a", "b", "c", "d")
+        mediator.load(LoadType.REFRESH, state)
+        append()
+        backend = listOf("a", "b", "d")
+        listDao.deleteStatesByPrefix(LIST_KEY)
+
+        mediator.load(LoadType.REFRESH, state)
+
+        assertEquals(listOf("a", "b"), listDao.itemIds(LIST_KEY))
     }
 
     @Test

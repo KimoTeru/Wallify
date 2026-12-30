@@ -2,16 +2,16 @@ package org.kimoteru.wallify.core.common.response
 
 import kotlinx.coroutines.CancellationException
 
-/**
- * Response with a typed error [E] (for example an HTTP code or a backend error enum).
- * [ErrorMessage] carries failures that have no typed error, such as network exceptions.
- */
+/** [ErrorMessage] carries failures that have no typed error, such as network exceptions. */
 sealed class DetailedResponse<out T, out E> {
     data class Success<T>(val data: T) : DetailedResponse<T, Nothing>()
+
     data class Error<E>(val error: E) : DetailedResponse<Nothing, E>()
+
     data class ErrorMessage(val errorMessage: String) : DetailedResponse<Nothing, Nothing>()
 }
 
+/** A throw inside becomes [DetailedResponse.ErrorMessage]. */
 suspend fun <T, R, E, F> DetailedResponse<T, E>.map(
     success: suspend (T) -> R,
     error: suspend (E) -> F
@@ -27,6 +27,7 @@ suspend fun <T, R, E, F> DetailedResponse<T, E>.map(
     DetailedResponse.ErrorMessage(exception.message.toString())
 }
 
+/** A throw inside becomes [DetailedResponse.ErrorMessage]. */
 suspend fun <T, R, E> DetailedResponse<T, E>.map(
     successTransform: suspend (T) -> R
 ): DetailedResponse<R, E> = try {
@@ -55,6 +56,10 @@ suspend fun <T, E> DetailedResponse<T, E>.onError(
     return this
 }
 
+/**
+ * A failure with only a text goes to [onErrorMessage]; without it, to [onError] with [errorMessageReplacer], if there
+ * is one.
+ */
 suspend fun <T, E> DetailedResponse<T, E>.handleDetailedResponse(
     onSuccess: (suspend (T) -> Unit)? = null,
     onError: (suspend (E) -> Unit)? = null,

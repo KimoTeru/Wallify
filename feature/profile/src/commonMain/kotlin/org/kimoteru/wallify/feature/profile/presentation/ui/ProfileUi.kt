@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
@@ -44,13 +45,21 @@ import org.kimoteru.wallify.feature.profile.presentation.components.ProfileCompo
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileEditOverlay
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
 
+@Serializable
+sealed interface ProfileArgs {
+    @Serializable
+    data object CurrentUser : ProfileArgs
+
+    @Serializable
+    data class Username(val username: String) : ProfileArgs
+}
+
 object ProfileContract {
     enum class Tab { Photos, Collections }
 
-    /** Fields of the profile form. */
     enum class EditField { Username, FirstName, LastName, Email, Portfolio, Location, Bio, Instagram }
 
-    /** Text of the profile form: every field is a string, an empty one means "not set". */
+    /** In every field an empty string means "not set". */
     @Immutable
     data class EditForm(
         val username: String,
@@ -90,6 +99,7 @@ object ProfileContract {
             instagramUsername = changedOf(instagram, user.instagramUsername)
         )
 
+        /** `null` for an unchanged [text]: it is not sent. */
         private fun changedOf(text: String, saved: String?): String? {
             val trimmed = text.trim()
             return trimmed.takeIf { it != saved.orEmpty() }
@@ -111,27 +121,24 @@ object ProfileContract {
 
     @Immutable
     data class UiState(
+        /** `null` until loaded. */
         val user: User? = null,
-        /** The avatar of [user] for the header, built with the user. */
         val avatar: AvatarUi? = null,
-        /** The line under the name of [user]: `@jane • Oslo`. */
         val userSubtitle: String = String.Empty,
         val statistics: Statistics? = null,
         val selectedTab: Tab = Tab.Photos,
         val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
-        /** Orientation of the shown photos; `null` shows all of them. */
+        /** `null` shows the photos of every orientation. */
         val orientation: PhotoOrientation? = null,
         val orders: List<UserPhotosOrderUi> = UserPhotosOrderUi.entries,
         /** The backend sorts by the date too when it is not told the order. */
         val order: UserPhotosOrder = UserPhotosOrder.Latest,
         val isLoading: Boolean = true,
-        /** Failure of the profile load; the screen picks its text by the type and shows the code. */
         val error: ResponseError? = null,
 
-        /** The profile is the signed-in user's own: it can be edited and photos can be uploaded. */
         val isOwn: Boolean = false,
 
-        /** The profile form while it is open, `null` while it is closed. */
+        /** `null` while the form is closed. */
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
@@ -141,25 +148,31 @@ object ProfileContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
+
         data class SelectTab(val tab: Tab) : UiEvent
 
-        /** A tap on an orientation chip: chooses it, or clears the choice when it is the chosen one. */
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
         data class SelectOrder(val order: UserPhotosOrder) : UiEvent
+
         data class OpenCollection(val collectionId: String) : UiEvent
+
         data class OpenPhoto(val photoId: String) : UiEvent
+
         data object Upload : UiEvent
+
         data object ShowEdit : UiEvent
+
         data object HideEdit : UiEvent
-        data class ChangeEditField(val field: EditField, val value: String) : UiEvent
+
+        data class UpdateEditField(val field: EditField, val value: String) : UiEvent
+
         data object SaveEdit : UiEvent
 
-        /** The refresh of a list on screen failed over shown items, or its failure is over (`null`). */
-        data class ListRefreshError(val list: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
+        /** A `null` [error] means the failure of the refresh is over. */
+        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
 
-        /** The failed list repeated itself after "Try again". */
-        data class ListRefreshRetried(val list: Long) : UiEvent
+        data class ListRefreshRetried(val listKey: Long) : UiEvent
     }
 }
 

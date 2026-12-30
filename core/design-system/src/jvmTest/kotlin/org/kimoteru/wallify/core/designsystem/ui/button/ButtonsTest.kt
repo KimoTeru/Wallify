@@ -31,7 +31,6 @@ import org.kimoteru.wallify.core.designsystem.ui.tab_row.DefaultTabRow
 import org.kimoteru.wallify.core.designsystem.ui.tab_row.TextTabRow
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-/** Everything that is pressed: the press comes with the right value and only when the control is enabled. */
 @OptIn(ExperimentalTestApi::class)
 class ButtonsTest {
 

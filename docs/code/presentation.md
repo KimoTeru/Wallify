@@ -14,7 +14,7 @@ feature/<name>/src/commonMain/kotlin/.../feature/<name>/
 ├── data/XxxScreenRepositoryImpl.kt                 joins the shared repositories, `internal`
 ├── presentation/components/XxxComponent.kt         XxxComponent, XxxLogic, XxxNavigationEvent interfaces
 ├── presentation/components/XxxDefaultComponent.kt  component implementation
-├── presentation/ui/XxxUi.kt                        XxxContract, PreviewXxxUi and composable XxxUi — nothing else
+├── presentation/ui/XxxUi.kt                        PreviewXxxUi, XxxArgs, XxxContract and composable XxxUi — nothing else
 ├── presentation/ui/utils/                          layout blocks, constants and helpers of the screen, all `internal`
 └── XxxModule.kt                                    root class of the feature's Koin module (Logic is marked @Factory)
 ```
@@ -22,12 +22,12 @@ feature/<name>/src/commonMain/kotlin/.../feature/<name>/
 Reference for the layout: `feature/root`: component and logic in `presentation/components`, layout in
 `presentation/ui`.
 
-The `XxxUi.kt` file holds only the contract, the preview and the screen itself. Everything else the screen needs
-lives in `presentation/ui/utils/` (package `…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`,
-`ProfileGrid`), constants (`SPLASH_DURATION_MS`), helpers. Everything top-level there is `internal`, a helper used
-inside one file may be `private`; only `XxxUi` leaves the feature module. A type that is part of `UiState` or
-`UiEvent` (`ProfileContract.EditForm`) is part of the contract: it is nested in `XxxContract` and stays public, it
-cannot be made `internal`.
+The `XxxUi.kt` file holds only the preview, the arguments of the screen (`code/navigation.md` § Screen arguments), the
+contract and the screen itself. Everything else the screen needs lives in `presentation/ui/utils/` (package
+`…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
+helpers. Everything top-level there is `internal`, a helper used inside one file may be `private`; only `XxxUi` and
+`XxxArgs` leave the feature module. A type that is part of `UiState` or `UiEvent` (`ProfileContract.EditForm`) is part
+of the contract: it is nested in `XxxContract` and stays public, it cannot be made `internal`.
 
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
 and in what order; a title, a mapper or a constant after it gets in the way. `DownloadsTitle`, called only by
@@ -51,6 +51,7 @@ and in what order; a title, a mapper or a constant after it gets in the way. `Do
 | `XxxLogic` | Screen state (`uiState: StateFlow`), handling `UiEvent`, calls of its repository, `navigate(...)` | Contract, `XxxScreenRepository` |
 | `XxxScreenRepository` | The data of this screen in one interface (`architecture/layers.md` § Repository of a screen) | `core:domain` |
 | `XxxContract` | `UiState : BaseContract.UiState`, `UiEvent : BaseContract.UiEvent` | nothing |
+| `XxxArgs` | What the screen is opened with, only if there is something to pass | nothing |
 | `XxxUi` | Composable of the screen | only the `XxxComponent` interface and Contract |
 
 Creating the component and the logic:
@@ -139,8 +140,7 @@ directly.
 
    In a subscription and in an event handler call `updateXxx(…)` too: do not write `uiState.update` directly in
    `collect { … }`, in a `when` branch or in a lambda (`onRetry`). A change that is not a value but derived from the
-   current one (a counter, adding to a set) is a method with a meaningful name: `addListRetry()`,
-   `addPendingCollection(id)`.
+   current one (a counter, adding to a set) is a method with a meaningful name: `addPendingCollection(id)`.
 9. The base aliases (`BaseDefaultComponent`, `BaseLogic`, `BaseComponent`) fit when a graph or screen has no
    `ComponentEvent` and no state of its own; otherwise take `…Core` with explicit types (like `feature:root`).
 10. For a list with loading more `Logic` holds `Flow<PagingData<T>>.cachedForScreen(coroutineScope)`
@@ -212,8 +212,8 @@ retry happens only by the user's button.
    own list uses `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`). The effect holds no
    state of its own: the logic decides "is the failure shown" and "is the retry handled". The event carries only data,
    no lambdas: a lambda from Ui kept in the logic survives a screen rotation and holds old Compose objects. The logic
-   answers with `showListRefreshError(list, error, hasItems) { addListRetry(list) }` (`addListRetry` puts the list
-   into `listRetries` through `withListRetry`) and `removeListRetry(list)` on `ListRefreshRetried`: a list's failure
+   answers with `showListRefreshError(list, error, hasItems) { listRetries.add(list) }` and `listRetries.remove(list)`
+   on `ListRefreshRetried`, where `listRetries` is a `ListRetries(::withListRetry) { … }` of the logic: a list's failure
    is shown once, until the list reports that the failure is over (after a rotation the same failure arrives again;
    `null` without items is the start of a new composition, not the end of the failure), "Try again" adds the list to
    `listRetries`, and the failed list itself calls `retry()` and reports `ListRefreshRetried`

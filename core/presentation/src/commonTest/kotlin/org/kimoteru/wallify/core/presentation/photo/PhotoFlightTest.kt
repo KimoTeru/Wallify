@@ -16,7 +16,6 @@ class PhotoFlightTest {
     private val screenPlace = Rect(Offset(200f, 0f), Size(600f, 1000f))
     private val flight = PhotoFlight().apply { begin(card = card(), start = cardPlace, window = window) }
 
-    /** The rectangle in the window that the photo is seen in. */
     private fun seenAt(progress: Float): Rect {
         val position = flight.at(progress = progress, place = screenPlace)
         val size = position.visible * position.scale

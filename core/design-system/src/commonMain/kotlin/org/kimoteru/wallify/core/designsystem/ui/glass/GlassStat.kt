@@ -11,10 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/**
- * Tile with a value and its small uppercase caption, e.g. the number of downloads. In a card it is recessed; right on
- * the background of a screen it is a card itself: pass [GlassLevel.Standard] as [level].
- */
+/** Right on the background of a screen, not in a card, pass [GlassLevel.Standard] as [level]. */
 @Composable
 fun GlassStat(
     modifier: Modifier = Modifier,

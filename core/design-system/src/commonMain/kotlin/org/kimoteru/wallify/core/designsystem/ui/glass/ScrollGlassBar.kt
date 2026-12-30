@@ -12,10 +12,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 
 /**
- * Full-width bar with the same frosted glass as the navigation dock, whose background follows [scrolledPx]: at the
- * top (zero) it is transparent and it is fully shown once the list has moved by the bar's own height. The hairline
- * is only along the bottom edge. [content] (a title, a back button) stays visible the whole time; only the
- * background fades in. The list it blurs is a sibling marked with `blurSource`, not a child of this bar.
+ * The list it blurs is a sibling marked with `blurSource`, not a child of this bar.
  *
  * [scrolledPx] is a lambda read in the draw phase: the scroll changes on every frame, and reading it in the
  * composition would compose the whole screen again on every pixel. The composition only learns whether the list is

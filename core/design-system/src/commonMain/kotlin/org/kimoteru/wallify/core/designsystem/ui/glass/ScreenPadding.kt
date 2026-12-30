@@ -64,22 +64,20 @@ data class ScreenPadding(
     val centeredSide: Dp
         get() = max(headerStart, headerEnd)
 
-    /** Margins of a centered header (the search). The list brings its own margin. */
+    /** The list brings its own margin. */
     val centeredHeader: PaddingValues
         get() = PaddingValues(start = centeredSide, top = centeredTop, end = centeredSide)
 
-    /** Margins of everything inside one scrolling container. */
     val full: PaddingValues
         get() = PaddingValues(start = start, top = top, end = end, bottom = bottom)
 
-    /** Margins of a list under a header: [gap] separates it from the header. */
-    fun list(gap: Dp): PaddingValues = PaddingValues(start = start, top = gap, end = end, bottom = bottom)
+    fun forList(gap: Dp): PaddingValues = PaddingValues(start = start, top = gap, end = end, bottom = bottom)
 }
 
 @Composable
 fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
     val layoutDirection = LocalLayoutDirection.current
     val systemBars = WindowInsets.systemBars.asPaddingValues()
@@ -100,6 +98,8 @@ fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
     val hasRoomBesideButtons = caption.endWidth == 0.dp || rememberWindowType() != WindowType.Compact
 
     val bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
+    // Window buttons at the start push a header down, and so does a window too narrow to step aside for them.
+    val isUnderStartButtons = caption.startWidth > 0.dp || !hasRoomBesideButtons
 
     return ScreenPadding(
         start = start,
@@ -109,7 +109,7 @@ fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
         bottomUnderAction = bottom + appSize.control.actionButton + appPadding.small,
         headerStart = if (hasRoomBesideButtons) max(start, caption.startWidth) else start,
         headerEnd = if (hasRoomBesideButtons) max(end, caption.endWidth) else end,
-        underButtonsTop = if (caption.startWidth > 0.dp || !hasRoomBesideButtons) underButtonsTop else top,
+        underButtonsTop = if (isUnderStartButtons) underButtonsTop else top,
         centeredTop = if (hasRoomBesideButtons) top else underButtonsTop,
         endPanelTop = if (caption.endWidth > 0.dp) underButtonsTop else top
     )

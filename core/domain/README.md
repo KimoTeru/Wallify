@@ -1,6 +1,6 @@
 # `:core:domain`
 
-The contract between screens and data: repository interfaces and use cases.
+The contract between screens and data: repository interfaces.
 There must be no repository implementations, network, database, UI or Koin registration here.
 
 ## Connections
@@ -31,21 +31,18 @@ flowchart LR
 ```mermaid
 flowchart TB
     logic["Screen logic (feature:*)"]
-    observe["ObserveUserSettingsUseCase"]
-    update["UpdateUserSettingsUseCase"]
+    screen["XxxScreenRepository (feature:*)"]
     settings["UserSettingsRepository"]
     photo["PhotoRepository"]
     user["UserRepository"]
     download["DownloadRepository"]
     impl["XxxRepositoryImpl (core:data)"]
 
-    logic --> observe
-    logic --> update
-    observe --> settings
-    update --> settings
-    logic -->|"single call"| photo
-    logic --> user
-    logic --> download
+    logic --> screen
+    screen --> settings
+    screen --> photo
+    screen --> user
+    screen --> download
     impl -.->|"implements"| settings
     impl -.->|"implements"| photo
     impl -.->|"implements"| user
@@ -56,8 +53,8 @@ flowchart TB
     classDef data fill:#3a1a30,stroke:#ff6b9d,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     classDef base fill:#1f2328,stroke:#8b949e,color:#fff
-    class observe,update,settings,photo,user,download self
-    class logic ui
+    class settings,photo,user,download self
+    class logic,screen ui
     class impl data
 ```
 
@@ -66,11 +63,6 @@ flowchart TB
 | Task | File |
 |---|---|
 | What the data layer can do | [repository/](src/commonMain/kotlin/org/kimoteru/wallify/core/domain/repository) |
-| New use case | [usecase/](src/commonMain/kotlin/org/kimoteru/wallify/core/domain/usecase) |
-| Reference use case | [UpdateUserSettingsUseCase.kt][update-use-case] |
-| Where a use case gets into Koin | [DataModule.kt](../data/src/commonMain/kotlin/org/kimoteru/wallify/core/data/DataModule.kt) |
-
-[update-use-case]: src/commonMain/kotlin/org/kimoteru/wallify/core/domain/usecase/settings/UpdateUserSettingsUseCase.kt
 
 ## Rules
 

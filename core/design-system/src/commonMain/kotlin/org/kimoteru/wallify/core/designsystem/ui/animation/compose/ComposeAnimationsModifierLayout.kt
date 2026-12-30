@@ -31,6 +31,7 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import kotlin.math.roundToInt
 
+/** The height of the element is measured only once. */
 @Composable
 fun Modifier.animatedHeight(
     visible: Boolean,
@@ -69,6 +70,7 @@ fun Modifier.animatedHeight(
         }
 }
 
+/** The width of the element is measured only once. */
 @Composable
 fun Modifier.animatedWidth(
     visible: Boolean,
@@ -122,7 +124,7 @@ fun Modifier.animatedSize(
 ): Modifier = composed {
     val density = LocalDensity.current
 
-    var initialized by remember { mutableStateOf(false) }
+    var isInitialized by remember { mutableStateOf(false) }
     var size by remember { mutableStateOf(Size.Zero) }
 
     val animatedSize = animateSize(
@@ -132,14 +134,14 @@ fun Modifier.animatedSize(
 
     this
         .onGloballyPositioned {
-            if (!initialized) {
+            if (!isInitialized) {
                 with(density) {
                     size = it.size.toSize()
-                    initialized = true
+                    isInitialized = true
                 }
             }
         }
-        .applyIf(initialized) {
+        .applyIf(isInitialized) {
             size(with(density) { animatedSize.toDpSize() })
         }
 }
@@ -176,6 +178,7 @@ fun Modifier.animatedScale(
         }
 }
 
+/** Unlike [animatedHeight], follows content whose height changes. */
 @Composable
 fun Modifier.animatedCollapsibleHeight(
     visible: Boolean,

@@ -5,11 +5,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.kimoteru.wallify.core.domain.repository.AuthRepository
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.errors.AuthApiError
+import org.kimoteru.wallify.feature.auth.domain.AuthScreenRepository
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiEvent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract.UiState
 import org.koin.core.annotation.Factory
@@ -17,12 +17,12 @@ import org.koin.core.annotation.Factory
 interface AuthComponent : BaseComponent<UiState, UiEvent>
 
 /**
- * Starts the sign-in in the browser and shows that it is waiting. The screen never leaves by itself: once the
- * token is kept, the root graph sees the signed-in user and replaces this screen (`code/navigation.md`).
+ * The screen never leaves by itself: once the token is kept, the root graph sees the signed-in user and replaces this
+ * screen (`code/navigation.md`).
  */
 @Factory
 class AuthLogic(
-    private val authRepository: AuthRepository
+    private val repository: AuthScreenRepository
 ) : BaseLogic<UiState, UiEvent, AuthNavigationEvent>() {
 
     private var signInJob: Job? = null
@@ -38,20 +38,21 @@ class AuthLogic(
     }
 
     private fun signIn() {
-        if (signInJob?.isActive == true) return
+        val isWaiting = signInJob?.isActive == true
+        if (!isWaiting) signInJob = coroutineScope.launch { awaitSignIn() }
+    }
 
-        signInJob = coroutineScope.launch {
-            updateIsSigningIn(true)
+    private suspend fun awaitSignIn() {
+        updateIsSigningIn(true)
 
-            try {
-                // The repeat is a new sign-in with a new browser page: the code of the failed one is already used.
-                handleResponse<Boolean, AuthApiError>(
-                    request = { authRepository.signIn() },
-                    onRetry = { signIn() }
-                )
-            } finally {
-                updateIsSigningIn(false)
-            }
+        try {
+            // The repeat is a new sign-in with a new browser page: the code of the failed one is already used.
+            handleResponse<Boolean, AuthApiError>(
+                request = { repository.signIn() },
+                onRetry = { signIn() }
+            )
+        } finally {
+            updateIsSigningIn(false)
         }
     }
 
@@ -60,4 +61,5 @@ class AuthLogic(
     }
 }
 
+/** The sign-in screen goes nowhere by itself, so it has no events of its own. */
 sealed interface AuthNavigationEvent : BaseNavigationEvent

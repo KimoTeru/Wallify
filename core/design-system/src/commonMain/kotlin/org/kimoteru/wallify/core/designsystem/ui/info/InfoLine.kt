@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** A name and its value at the ends of one line; with a large font a value that does not fit goes under the name. */
+/** A [FlowRow]: with a large font a value that does not fit goes under the name. */
 @Composable
 fun InfoLine(
     modifier: Modifier = Modifier,

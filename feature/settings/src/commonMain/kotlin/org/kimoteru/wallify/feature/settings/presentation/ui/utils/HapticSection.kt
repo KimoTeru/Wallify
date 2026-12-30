@@ -17,7 +17,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_haptic_d
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** How strong the vibration is and what it answers to. Every choice is felt at once. */
 @Composable
 internal fun HapticSection(
     uiState: UiState,

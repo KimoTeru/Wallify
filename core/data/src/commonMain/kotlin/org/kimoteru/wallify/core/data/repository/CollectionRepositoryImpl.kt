@@ -2,22 +2,25 @@ package org.kimoteru.wallify.core.data.repository
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.withContext
-import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.paging.DEFAULT_PAGE_SIZE
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.onSuccess
-import org.kimoteru.wallify.core.data.cache.CacheLoader
-import org.kimoteru.wallify.core.data.cache.CacheStore
+import org.kimoteru.wallify.core.data.cache.BackendCache
+import org.kimoteru.wallify.core.data.cache.CacheEntry
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.cache.ItemKeys
+import org.kimoteru.wallify.core.data.cache.ItemSource
 import org.kimoteru.wallify.core.data.cache.ListKeys
+import org.kimoteru.wallify.core.data.cache.ListSource
 import org.kimoteru.wallify.core.data.cache.LoadPolicy
+import org.kimoteru.wallify.core.data.cache.collectionRows
 import org.kimoteru.wallify.core.data.cache.pager
+import org.kimoteru.wallify.core.data.cache.photoRows
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
 import org.kimoteru.wallify.core.data.cache.refreshableListFlow
 import org.kimoteru.wallify.core.data.remote.CollectionRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.database.dao.CollectionDao
 import org.kimoteru.wallify.core.database.dao.PhotoDao
 import org.kimoteru.wallify.core.database.entity.toDomain
@@ -34,75 +37,55 @@ class CollectionRepositoryImpl(
     private val collectionRemoteDataSource: CollectionRemoteDataSource,
     private val collectionDao: CollectionDao,
     private val photoDao: PhotoDao,
-    private val cacheLoader: CacheLoader,
-    private val cacheStore: CacheStore,
-    private val dispatchers: AppDispatchers
+    private val cache: BackendCache,
+    private val changes: AccountChanges
 ) : CollectionRepository {
 
-    override fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>> {
-        return cacheLoader.pager(
-            dispatchers = dispatchers,
-            listKey = ListKeys.COLLECTIONS_FEED,
-            ttl = CacheTtl.Feed,
-            pagingSource = { collectionDao.pagingSource(ListKeys.COLLECTIONS_FEED) },
-            toDomain = { entity -> entity.toDomain() },
-            itemId = { collection -> collection.id },
-            fetch = { page, size -> collectionRemoteDataSource.getCollections(page = page, size = size) },
-            saveItems = cacheStore::saveCollections
-        )
-    }
+    override fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>> = cache.pager(
+        entry = CacheEntry(ListKeys.COLLECTIONS_FEED, CacheTtl.Feed),
+        rows = cache.collectionRows(collectionDao),
+        fetch = { page, size -> collectionRemoteDataSource.getCollections(page = page, size = size) }
+    )
 
-    override fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>> {
-        return refreshableFlow(
-            loader = cacheLoader,
-            dispatchers = dispatchers,
-            key = ItemKeys.collection(id),
-            ttl = CacheTtl.Item,
-            policy = LoadPolicy.OnceOnly,
+    override fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>> = cache.refreshableFlow(
+        entry = CacheEntry(ItemKeys.collection(id), CacheTtl.Item, LoadPolicy.OnceOnly),
+        source = ItemSource(
             roomFlow = { collectionDao.observe(id) },
             remoteCall = { collectionRemoteDataSource.getCollection(id = id) },
-            save = cacheStore::saveCollection,
+            save = cache.store::saveCollection,
             toDomain = { entity -> entity.toDomain() }
         )
-    }
+    )
 
     override fun getCollectionPhotosFlow(
         id: String,
         orientation: PhotoOrientation?,
         order: PhotosOrder?
-    ): Flow<PagingData<Photo>> {
-        val listKey = ListKeys.collectionPhotos(id, orientation, order)
-        return cacheLoader.pager(
-            dispatchers = dispatchers,
-            listKey = listKey,
-            ttl = CacheTtl.Feed,
-            pagingSource = { photoDao.pagingSource(listKey) },
-            toDomain = { entity -> entity.toDomain() },
-            itemId = { photo -> photo.id },
-            fetch = { page, size ->
-                collectionRemoteDataSource.getCollectionPhotos(
-                    id = id,
-                    page = page,
-                    size = size,
-                    orientation = orientation,
-                    order = order
-                )
-            },
-            saveItems = cacheStore::savePhotoSummaries
-        )
-    }
+    ): Flow<PagingData<Photo>> = cache.pager(
+        entry = CacheEntry(ListKeys.collectionPhotos(id, orientation, order), CacheTtl.Feed),
+        rows = cache.photoRows(photoDao),
+        fetch = { page, size ->
+            collectionRemoteDataSource.getCollectionPhotos(
+                id = id,
+                page = page,
+                size = size,
+                orientation = orientation,
+                order = order
+            )
+        }
+    )
 
     override fun getRelatedCollectionsFlow(id: String): Flow<Resource<List<PhotoCollection>>> {
         val listKey = ListKeys.relatedCollections(id)
-        return refreshableListFlow(
-            loader = cacheLoader,
-            dispatchers = dispatchers,
-            key = listKey,
-            ttl = CacheTtl.Feed,
-            roomFlow = { collectionDao.observeList(listKey = listKey, limit = DEFAULT_PAGE_SIZE) },
-            remoteCall = { collectionRemoteDataSource.getRelatedCollections(id = id) },
-            save = { collections -> cacheStore.saveCollectionList(listKey, collections) },
-            toDomain = { entity -> entity.toDomain() }
+
+        return cache.refreshableListFlow(
+            entry = CacheEntry(listKey, CacheTtl.Feed),
+            source = ListSource(
+                roomFlow = { collectionDao.observeList(listKey = listKey, limit = DEFAULT_PAGE_SIZE) },
+                remoteCall = { collectionRemoteDataSource.getRelatedCollections(id = id) },
+                save = { collections -> cache.store.saveCollectionList(listKey, collections) },
+                toDomain = { entity -> entity.toDomain() }
+            )
         )
     }
 
@@ -110,7 +93,7 @@ class CollectionRepositoryImpl(
         title: String,
         description: String?,
         isPrivate: Boolean?
-    ): Response<PhotoCollection> = withContext(dispatchers.io) {
+    ): Response<PhotoCollection> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.createCollection(
             title = title,
             description = description,
@@ -123,7 +106,7 @@ class CollectionRepositoryImpl(
         title: String?,
         description: String?,
         isPrivate: Boolean?
-    ): Response<PhotoCollection> = withContext(dispatchers.io) {
+    ): Response<PhotoCollection> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.updateCollection(
             id = id,
             title = title,
@@ -132,12 +115,12 @@ class CollectionRepositoryImpl(
         ).onSuccess { collection -> saveChanged(collection) }
     }
 
-    override suspend fun deleteCollection(id: String): Response<Unit> = withContext(dispatchers.io) {
+    override suspend fun deleteCollection(id: String): Response<Unit> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.deleteCollection(id = id)
             .onSuccess {
-                cacheLoader.saveQuietly {
+                cache.loader.saveQuietly {
                     collectionDao.delete(id)
-                    cacheStore.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
+                    cache.store.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
                 }
             }
     }
@@ -145,7 +128,7 @@ class CollectionRepositoryImpl(
     override suspend fun addPhotoToCollection(
         collectionId: String,
         photoId: String
-    ): Response<CollectionPhotoChange> = withContext(dispatchers.io) {
+    ): Response<CollectionPhotoChange> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.addPhotoToCollection(collectionId = collectionId, photoId = photoId)
             .onSuccess { change -> saveChangedMembership(change, photoId, isMember = true) }
     }
@@ -153,28 +136,24 @@ class CollectionRepositoryImpl(
     override suspend fun removePhotoFromCollection(
         collectionId: String,
         photoId: String
-    ): Response<CollectionPhotoChange> = withContext(dispatchers.io) {
+    ): Response<CollectionPhotoChange> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.removePhotoFromCollection(collectionId = collectionId, photoId = photoId)
             .onSuccess { change -> saveChangedMembership(change, photoId, isMember = false) }
     }
 
-    /**
-     * The collection changed on the backend: its row is replaced by the answer, so every screen showing it updates,
-     * and every list of collections is loaded again the next time it opens (titles and counters changed), while the
-     * saved lists stay on screen.
-     */
+    /** Every list of collections is loaded again on its next open: titles and counters changed. */
     private suspend fun saveChanged(collection: PhotoCollection) {
-        cacheLoader.saveQuietly {
-            cacheStore.saveCollection(collection)
-            cacheStore.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
+        cache.loader.saveQuietly {
+            cache.store.saveCollection(collection)
+            cache.store.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
         }
     }
 
     /** Besides the collection, the photo itself changed: it carries the ids of the user's collections that hold it. */
     private suspend fun saveChangedMembership(change: CollectionPhotoChange, photoId: String, isMember: Boolean) {
         saveChanged(change.collection)
-        cacheLoader.saveQuietly {
-            cacheStore.changePhotoMembership(
+        cache.loader.saveQuietly {
+            cache.store.changePhotoMembership(
                 photoId = photoId,
                 collectionId = change.collection.id,
                 isMember = isMember

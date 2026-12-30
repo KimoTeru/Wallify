@@ -2,7 +2,6 @@ package org.kimoteru.wallify.core.platform.managers.share
 
 import org.kimoteru.wallify.core.common.response.Response
 
-/** The share menu of the system: it offers the apps of the user and to copy the link. */
 interface ShareManager {
 
     /**

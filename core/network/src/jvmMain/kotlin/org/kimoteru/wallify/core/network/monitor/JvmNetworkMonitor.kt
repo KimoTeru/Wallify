@@ -13,9 +13,7 @@ private const val HTTPS_PORT = 443
 
 /**
  * The JVM has no system connectivity callback, and an interface that is up says nothing about the internet (VPN,
- * Docker and VM adapters are always up). So while it is started, the monitor opens a TCP connection to the API host
- * every few seconds ([ReachabilityPoll]): online is the backend the app talks to being reachable. The check blocks, so
- * it runs on the IO dispatcher. The state starts as online and is corrected by the first check.
+ * Docker and VM adapters are always up), so the API host itself is probed. The probe blocks: IO dispatcher.
  */
 @Singleton
 internal class JvmNetworkMonitor(

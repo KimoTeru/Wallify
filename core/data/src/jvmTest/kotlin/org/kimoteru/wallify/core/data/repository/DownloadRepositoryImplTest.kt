@@ -37,7 +37,7 @@ import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakePhotoFileStore
@@ -49,10 +49,9 @@ class DownloadRepositoryImplTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val dispatchers = FakeAppDispatchers(dispatcher)
     private val remote = FakePhotoRemoteDataSource().apply { download = Response.Success(URL) }
-    private val prefs = FakeDataStorePrefs()
+    private val preferences = FakeDataStorePrefs()
     private val files = FakePhotoFileStore(readSaved = { path -> File(path).readText() })
 
-    /** The server answers with it; a test may hold it back. */
     private var gate: CompletableDeferred<Unit>? = null
     private var status = HttpStatusCode.OK
     private var running = 0
@@ -288,7 +287,7 @@ class DownloadRepositoryImplTest {
             dispatchers = dispatchers
         ),
         fileStore = files,
-        history = DataStoreDownloadHistoryDataSource(prefs, Json),
+        history = DataStoreDownloadHistoryDataSource(preferences, Json),
         dispatchers = dispatchers,
         scope = scope
     )

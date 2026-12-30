@@ -29,7 +29,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     app["MainApplication"] -->|startKoin| koin["Koin graph"]
-    activity["MainActivity"] -->|creates| root["DefaultRootGraphComponent"]
+    activity["MainActivity"] -->|creates| root["RootGraphDefaultComponent"]
     activity -->|setContent| theme["AppTheme"]
     theme --> ui["RootGraphUi"]
     root -.->|theme, language, look| activity

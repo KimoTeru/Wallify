@@ -68,6 +68,7 @@ fun TextBullet(
     )
 }
 
+/** The star that marks a required field. */
 @Composable
 fun TextStar(
     modifier: Modifier = Modifier,

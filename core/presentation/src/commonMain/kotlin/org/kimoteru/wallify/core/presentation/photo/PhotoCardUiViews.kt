@@ -5,14 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.avatar.UserAvatar
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.photo.LocalPhotoGridMode
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoCard
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
 
-/**
- * [PhotoCard] of a card the logic has built: the screen passes the model and the click, nothing else. A pressed photo
- * flies from here to its own screen ([PhotoFlight]).
- */
 @Composable
 fun PhotoCard(
     modifier: Modifier = Modifier,
@@ -23,7 +20,7 @@ fun PhotoCard(
     val flightStart = rememberPhotoFlightStart(card)
 
     PhotoCard(
-        modifier = modifier.then(flightStart.modifier),
+        modifier = modifier.applyIfNotNull { flightStart.modifier },
         imageUrl = card.imageUrl,
         lowImageUrl = card.lowImageUrl,
         aspectRatio = card.aspectRatio,
@@ -39,7 +36,6 @@ fun PhotoCard(
     )
 }
 
-/** [UserAvatar] of an avatar the logic has built. */
 @Composable
 fun UserAvatar(
     modifier: Modifier = Modifier,

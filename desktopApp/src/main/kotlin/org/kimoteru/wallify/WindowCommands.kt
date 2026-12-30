@@ -15,10 +15,8 @@ import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.AppMenu
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 
-/** The commands a separator of the menu goes before. */
 private val GroupStarts = setOf(AppCommand.CloseWindow, AppCommand.ZoomIn, AppCommand.Feed)
 
-/** What the window itself does. */
 @Composable
 internal fun WindowCommands(
     windowState: WindowState,
@@ -38,11 +36,8 @@ internal fun WindowCommands(
 }
 
 /**
- * The menu bar of the system, at the top of the screen. Where the system has none it would take a strip of the window:
- * there the same commands open from a button in its corner ([WindowFrame]). An item whose command nobody on screen has
- * is dimmed.
- *
- * The keys themselves are handled by the window ([toAppCommand]) before the menu sees them, so nothing runs twice.
+ * Where the system has no menu bar it would take a strip of the window: there the commands open from a button in its
+ * corner ([WindowFrame]). The keys are handled by the window ([toAppCommand]) before the menu, so nothing runs twice.
  */
 @Composable
 internal fun FrameWindowScope.SystemMenuBar(commands: AppCommands) {

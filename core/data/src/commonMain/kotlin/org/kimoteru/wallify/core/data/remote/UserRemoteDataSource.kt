@@ -15,6 +15,7 @@ interface UserRemoteDataSource {
 
     suspend fun updateCurrentUser(params: UpdateUserParams): Response<User>
 
+    /** A page of the site, because the API cannot upload a photo. */
     val uploadPageUrl: String
 
     suspend fun getUser(username: String): Response<User>

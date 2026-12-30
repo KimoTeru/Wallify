@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
-/** Rounded, optionally clickable background for an icon or a small piece of content. */
 @Composable
 fun Modifier.iconContainer(
     color: Color = AppTheme.color.basic.primary.copy(alpha = AppTheme.alpha.smallSpecial),

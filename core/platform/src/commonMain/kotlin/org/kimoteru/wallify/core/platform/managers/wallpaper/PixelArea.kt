@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.platform.managers.wallpaper
 import kotlin.math.roundToInt
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
 
-/** A part of a picture in its own pixels. */
 internal data class PixelArea(val left: Int, val top: Int, val width: Int, val height: Int)
 
 /** Never empty and never past the edges of a picture of [width] × [height]. */

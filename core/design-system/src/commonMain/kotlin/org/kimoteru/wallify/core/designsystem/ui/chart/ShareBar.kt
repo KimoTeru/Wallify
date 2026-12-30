@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** Horizontal bar filled by [fraction] (0…1) of its width, e.g. the share of one item among all of them. */
+/** [fraction] of the width is filled, 0…1. */
 @Composable
 fun ShareBar(
     modifier: Modifier = Modifier,

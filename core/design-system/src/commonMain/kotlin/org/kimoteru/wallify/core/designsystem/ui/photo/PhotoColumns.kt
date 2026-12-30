@@ -13,8 +13,8 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 
 /**
- * Number of columns for [mode]: the user's choice, or by the window. The width of a large window is read in a derived
- * state, so dragging its edge composes the grid again only when a column is added or removed, not on every pixel.
+ * The width of a large window is read in a derived state, so dragging its edge composes the grid again only when a
+ * column is added or removed, not on every pixel.
  */
 @Composable
 internal fun rememberPhotoColumns(mode: PhotoGridMode): Int {
@@ -47,6 +47,5 @@ internal fun rememberPhotoColumns(mode: PhotoGridMode): Int {
     }
 }
 
-/** As many cards of [PhotoGridSize.minCardWidth] with a [gap] between them as fit in [width] of a large window. */
 internal fun PhotoGridSize.columnsFor(width: Dp, gap: Dp): Int =
     maxOf(expandedColumns, ((width + gap) / (minCardWidth + gap)).toInt())

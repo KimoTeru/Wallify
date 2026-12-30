@@ -26,7 +26,6 @@ private val BookmarkMotion = IconMotion { _, moment ->
     scale(scaleX = 1f, scaleY = 1f - 0.25f * thereAndBack(moment), pivot = Offset(12f, 3f))
 }
 
-/** Motions by the names of the icons. */
 private val IconMotions: Map<String, IconMotion> = mapOf(
     "Back" to IconMotion { _, moment -> translate(left = -3f * thereAndBack(moment)) },
     "ChevronRight" to IconMotion { _, moment -> translate(left = 3f * thereAndBack(moment)) },
@@ -86,8 +85,8 @@ private val IconMotions: Map<String, IconMotion> = mapOf(
     "Delete" to IconMotion { part, moment ->
         if (part == 1) rotate(degrees = 22f * thereAndBack(moment), pivot = Offset(19f, 6f))
     },
-    "Location" to IconMotion { _, moment -> translate(top = -4f * hops(moment)) },
-    "Person" to IconMotion { part, moment -> if (part == 0) translate(top = -2f * hops(moment)) },
+    "Location" to IconMotion { _, moment -> translate(top = -4f * doubleBounce(moment)) },
+    "Person" to IconMotion { part, moment -> if (part == 0) translate(top = -2f * doubleBounce(moment)) },
     "Visibility" to IconMotion { _, moment ->
         scale(scaleX = 1f, scaleY = 1f - 0.9f * thereAndBack(moment), pivot = IconCenter)
     },
@@ -121,7 +120,6 @@ private val IconMotions: Map<String, IconMotion> = mapOf(
 
 private val PlainMotion = IconMotion { _, moment -> shrink(by = 0.2f * thereAndBack(moment)) }
 
-/** Motion of an icon by its name; an icon without a motion of its own gives way like a button. */
 internal fun iconMotion(name: String): IconMotion = IconMotions[name] ?: PlainMotion
 
 private fun turn(degrees: Float, pivot: Offset = IconCenter) = IconMotion { _, moment ->
@@ -147,8 +145,8 @@ private fun eased(moment: Float): Float = FastOutSlowInEasing.transform(moment)
 
 private fun thereAndBack(moment: Float): Float = sin(PI.toFloat() * eased(moment))
 
-/** Two hops, the second one lower. */
-private fun hops(moment: Float): Float =
+private fun doubleBounce(moment: Float): Float =
     if (moment < 0.6f) sin(PI.toFloat() * moment / 0.6f) else 0.3f * sin(PI.toFloat() * (moment - 0.6f) / 0.4f)
 
+/** The share of the part from [start] to [end] that has passed at this moment. */
 private fun Float.within(start: Float, end: Float): Float = ((this - start) / (end - start)).coerceIn(0f, 1f)

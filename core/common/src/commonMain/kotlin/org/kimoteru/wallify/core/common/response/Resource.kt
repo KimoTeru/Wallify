@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transform
 
-/** Loading state wrapper for UI: loading, data or error. */
 sealed interface Resource<out T> {
     data object Loading : Resource<Nothing>
 
@@ -21,7 +20,7 @@ fun <T> Response<T>.asResource(): Resource<T> = when (this) {
     is Response.Error -> Resource.Error(errorData)
 }
 
-/** Emits [Resource.Loading], then each value as [Resource.Success]. Failures become [Resource.Error]. */
+/** A failure of the flow becomes [Resource.Error]. */
 fun <T> Flow<T>.asResource(): Flow<Resource<T>> = map<T, Resource<T>> { value -> Resource.Success(value) }
     .onStart { emit(Resource.Loading) }
     .catch { throwable ->
@@ -29,7 +28,7 @@ fun <T> Flow<T>.asResource(): Flow<Resource<T>> = map<T, Resource<T>> { value ->
         emit(Resource.Error(ResponseError(message = throwable.message ?: "Unknown error")))
     }
 
-/** Only the data of [Resource.Success]: for an extra of a screen that shows neither its loading nor its failure. */
+/** For an extra of a screen that shows neither its loading nor its failure. */
 fun <T> Flow<Resource<T>>.successData(): Flow<T> = transform { resource ->
     if (resource is Resource.Success) emit(resource.data)
 }

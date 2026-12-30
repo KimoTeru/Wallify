@@ -22,14 +22,12 @@ import org.kimoteru.wallify.core.testing.data.collection
 import org.kimoteru.wallify.core.testing.data.pagingOf
 import org.kimoteru.wallify.core.testing.data.with
 
-/** What the form of a collection has sent. */
 data class SavedCollection(
     val title: String?,
     val description: String?,
     val isPrivate: Boolean?
 )
 
-/** Collections in memory: a created, changed or deleted one is seen by every flow. */
 class FakeCollectionRepository(
     collections: List<PhotoCollection> = SampleData.collections,
     private val photos: List<Photo> = SampleData.photos
@@ -41,20 +39,26 @@ class FakeCollectionRepository(
 
     /** Answers instead of the stored collections: loading, a failure, a collection of the test. */
     val collection = MutableStateFlow<Resource<PhotoCollection>?>(null)
+
     val related = MutableStateFlow<Resource<List<PhotoCollection>>?>(null)
+
     var saveAnswer: (suspend () -> Response<PhotoCollection>)? = null
-    var deleteAnswer: Response<Unit>? = null
+
+    var deleteAnswer: (suspend () -> Response<Unit>)? = null
+
+    /** Answers adding and removing a photo instead of the fake. */
     var response: (suspend () -> Response<CollectionPhotoChange>)? = null
 
     var relatedRequests = 0
 
-    /** Orientations the photos were asked for, in order. */
     val orientations = mutableListOf<PhotoOrientation?>()
+
     val saved = mutableListOf<SavedCollection>()
+
     val deleted = mutableListOf<String>()
 
-    /** Collections a photo was put into and taken out of, in order. */
     val added = mutableListOf<String>()
+
     val removed = mutableListOf<String>()
 
     override fun getCollectionsFlow(): Flow<PagingData<PhotoCollection>> = flowOf(pagingOf(stored.value))
@@ -121,7 +125,7 @@ class FakeCollectionRepository(
 
     override suspend fun deleteCollection(id: String): Response<Unit> {
         deleted += id
-        deleteAnswer?.let { return it }
+        deleteAnswer?.let { return it() }
 
         stored.update { collections -> collections.filter { it.id != id } }
         return Response.Success(Unit)
@@ -147,9 +151,12 @@ class FakeCollectionRepository(
     ): Response<CollectionPhotoChange> {
         val photo = photos.find { it.id == photoId }
         val collection = stored.value.find { it.id == collectionId }
-        if (photo == null || collection == null) return Response.Error(NotFound)
 
-        val changed = photo.copy(currentUserCollectionIds = membership(photo.currentUserCollectionIds))
-        return Response.Success(CollectionPhotoChange(photo = changed, collection = collection))
+        return if (photo == null || collection == null) {
+            Response.Error(NotFound)
+        } else {
+            val changed = photo.copy(currentUserCollectionIds = membership(photo.currentUserCollectionIds))
+            Response.Success(CollectionPhotoChange(photo = changed, collection = collection))
+        }
     }
 }

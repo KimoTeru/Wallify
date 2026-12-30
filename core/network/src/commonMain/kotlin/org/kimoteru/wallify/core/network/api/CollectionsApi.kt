@@ -17,7 +17,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.PhotoResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints under `collections`. Create, update, delete, add and remove need the user token with the write scope. */
+/** Create, update, delete, add and remove need the user token with the write scope. */
 @Singleton
 class CollectionsApi(
     private val client: HttpClient

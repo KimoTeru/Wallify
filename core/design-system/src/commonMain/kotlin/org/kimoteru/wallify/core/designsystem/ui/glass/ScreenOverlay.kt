@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
-/** Place for the content of [ScreenOverlay]; the root screen (`BlurHost`) draws it above everything it owns. */
 @Stable
 class OverlayHost {
     var content by mutableStateOf<(@Composable BoxScope.() -> Unit)?>(null)
@@ -33,12 +32,11 @@ fun ScreenOverlay(content: @Composable BoxScope.() -> Unit) {
 
     if (host == null) {
         Box(modifier = Modifier.fillMaxSize(), content = content)
-        return
-    }
+    } else {
+        SideEffect { host.content = content }
 
-    SideEffect { host.content = content }
-
-    DisposableEffect(host) {
-        onDispose { host.content = null }
+        DisposableEffect(host) {
+            onDispose { host.content = null }
+        }
     }
 }

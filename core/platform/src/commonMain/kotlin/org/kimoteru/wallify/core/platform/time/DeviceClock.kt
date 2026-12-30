@@ -6,8 +6,11 @@ import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Singleton
 
 private const val MINUTE_MILLIS = 60_000L
+
 private const val DAY_MILLIS = 86_400_000L
+
 private const val MINUTES_OF_HOUR = 60
+
 private const val DAYS_OF_WEEK = 7
 
 /** The first of January 1970 was a Thursday, the fourth day of a week that starts on Monday. */
@@ -15,18 +18,23 @@ private const val FIRST_WEEKDAY = 3
 
 /** The calendar repeats every 400 years; they are counted from the first of March 0000, so a leap day is the last. */
 private const val DAYS_TO_EPOCH = 719_468
+
 private const val DAYS_OF_ERA = 146_097
+
 private const val DAYS_OF_FOUR_YEARS = 1_460
+
 private const val DAYS_OF_CENTURY = 36_524
+
 private const val DAYS_OF_YEAR = 365
+
+/** Days of the five months from March: the lengths of the months repeat with this period. */
 private const val DAYS_OF_FIVE_MONTHS = 153
 
-/** How the clock of the device shows the time: the user chooses 12 or 24 hours in the system settings. */
 interface ClockFormat {
     val is24Hour: Boolean
 }
 
-/** What the clock and the calendar of the device show. [weekday] is 0…6 from Monday, [month] is 1…12. */
+/** [hour] is 0…23, [weekday] is 0…6 from Monday, [day] starts at 1, [month] is 1…12. */
 data class DeviceTime(
     val hour: Int,
     val minute: Int,

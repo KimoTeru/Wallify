@@ -6,44 +6,48 @@ import kotlin.test.assertNull
 
 class EntranceTrackerTest {
 
-    private fun tracker(lastIndex: Int = -1) = EntranceTracker(lastIndex = lastIndex, stepMs = 40L, maxDelayMs = 120L)
+    private fun tracker(lastIndex: Int = -1) =
+        EntranceTracker(lastIndex = lastIndex, stepMillis = 40L, maxDelayMillis = 120L)
 
     @Test
     fun cardsOfOneFrameEnterOneAfterAnother() {
         val tracker = tracker()
 
-        assertEquals(listOf(0L, 40L, 80L), (0..2).map { index -> tracker.enter(index, nowMs = 1_000L)?.delayMs })
+        val delays = (0..2).map { index -> tracker.enter(index, nowMillis = 1_000L)?.delayMillis }
+
+        assertEquals(listOf(0L, 40L, 80L), delays)
     }
 
     @Test
     fun cascadeIsCapped() {
         val tracker = tracker()
 
-        assertEquals(120L, (0..9).map { index -> tracker.enter(index, nowMs = 1_000L)?.delayMs }.last())
+        assertEquals(120L, (0..9).map { index -> tracker.enter(index, nowMillis = 1_000L)?.delayMillis }.last())
     }
 
     @Test
     fun cardThatComesLaterDoesNotWait() {
         val tracker = tracker()
-        tracker.enter(index = 0, nowMs = 1_000L)
+        tracker.enter(index = 0, nowMillis = 1_000L)
 
-        assertEquals(0L, tracker.enter(index = 1, nowMs = 1_300L)?.delayMs)
+        assertEquals(0L, tracker.enter(index = 1, nowMillis = 1_300L)?.delayMillis)
     }
 
     @Test
     fun cardSeenBeforeDoesNotEnterAgain() {
         val tracker = tracker()
-        (0..5).forEach { index -> tracker.enter(index, nowMs = 1_000L) }
+        (0..5).forEach { index -> tracker.enter(index, nowMillis = 1_000L) }
 
-        assertNull(tracker.enter(index = 3, nowMs = 5_000L))
+        assertNull(tracker.enter(index = 3, nowMillis = 5_000L))
     }
 
     @Test
     fun restoredListRemembersWhatWasSeen() {
         val tracker = tracker(lastIndex = 5)
+        val inPlace = EntranceTracker.Entrance(delayMillis = 0L, isRising = false)
 
-        assertNull(tracker.enter(index = 5, nowMs = 1_000L))
-        assertEquals(EntranceTracker.Entrance(delayMs = 0L, isRising = false), tracker.enter(index = 6, nowMs = 1_000L))
+        assertNull(tracker.enter(index = 5, nowMillis = 1_000L))
+        assertEquals(inPlace, tracker.enter(index = 6, nowMillis = 1_000L))
     }
 
     @Test
@@ -51,19 +55,20 @@ class EntranceTrackerTest {
         val tracker = tracker()
         tracker.placeholdersShown()
 
-        val first = (0..2).map { index -> tracker.enter(index, nowMs = 1_000L) }
+        val first = (0..2).map { index -> tracker.enter(index, nowMillis = 1_000L) }
 
         assertEquals(List(3) { EntranceTracker.Entrance.InPlace }, first)
-        assertEquals(EntranceTracker.Entrance(delayMs = 0L, isRising = false), tracker.enter(index = 3, nowMs = 5_000L))
+        val later = EntranceTracker.Entrance(delayMillis = 0L, isRising = false)
+        assertEquals(later, tracker.enter(index = 3, nowMillis = 5_000L))
     }
 
     @Test
     fun cardsTheUserScrollsToComeAtOnceAndDoNotRise() {
         val tracker = tracker()
-        tracker.enter(index = 0, nowMs = 1_000L)
+        tracker.enter(index = 0, nowMillis = 1_000L)
 
-        val scrolledTo = (1..3).map { index -> tracker.enter(index, nowMs = 5_000L) }
+        val scrolledTo = (1..3).map { index -> tracker.enter(index, nowMillis = 5_000L) }
 
-        assertEquals(List(3) { EntranceTracker.Entrance(delayMs = 0L, isRising = false) }, scrolledTo)
+        assertEquals(List(3) { EntranceTracker.Entrance(delayMillis = 0L, isRising = false) }, scrolledTo)
     }
 }

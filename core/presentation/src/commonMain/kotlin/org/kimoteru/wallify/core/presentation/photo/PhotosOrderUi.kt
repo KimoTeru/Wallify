@@ -7,7 +7,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.order_latest
 import org.kimoteru.wallify.core.resources.generated.resources.order_oldest
 import org.kimoteru.wallify.core.resources.generated.resources.order_popular
 
-/** Label of an order of the photos of a topic. */
 enum class PhotosOrderUi(
     internal val domain: PhotosOrder,
     val label: StringResource

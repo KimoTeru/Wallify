@@ -11,15 +11,14 @@ import org.kimoteru.wallify.core.network.session.SessionExpiryCollector
 
 internal class AuthHeadersConfig {
     lateinit var headersCollector: HeadersCollectorRepository
+
     lateinit var sessionExpiryCollector: SessionExpiryCollector
 }
 
 /**
- * Adds session-dependent headers to every request and notices when the backend stops accepting the session.
- * Sets `Authorization` when the session has a user token (replacing the static header from the config)
- * and `Accept-Language` when a language is known. A 401 to a request that went with the user's token (`Bearer`)
- * goes to [AuthHeadersConfig.sessionExpiryCollector]; a 401 to the anonymous client or to the OAuth pages (the
- * exchange of the sign-in code is answered with 401 when the app itself is rejected) is not an expired session.
+ * A user token replaces the static `Authorization` header from the config. Only a 401 to a `Bearer` request is an
+ * expired session: not one to the anonymous client or to the OAuth pages (the exchange of the sign-in code is answered
+ * with 401 when the app itself is rejected).
  */
 internal val AuthHeadersPlugin = createClientPlugin("AuthHeaders", ::AuthHeadersConfig) {
     val collector = pluginConfig.headersCollector
@@ -36,13 +35,13 @@ internal val AuthHeadersPlugin = createClientPlugin("AuthHeaders", ::AuthHeaders
     }
 
     onResponse { response ->
-        if (response.status != HttpStatusCode.Unauthorized) return@onResponse
-
         val request = response.call.request
-        if (request.url.toString().startsWith(OAUTH_BASE_URL)) return@onResponse
-
-        request.headers[HttpHeaders.Authorization]
-            ?.takeIf { it.startsWith(AuthScheme.Bearer, ignoreCase = true) }
-            ?.let(sessionExpiryCollector::onRejected)
+        val isSignInRequest = request.url.toString().startsWith(OAUTH_BASE_URL)
+        val isTokenRejected = response.status == HttpStatusCode.Unauthorized && !isSignInRequest
+        if (isTokenRejected) {
+            request.headers[HttpHeaders.Authorization]
+                ?.takeIf { it.startsWith(AuthScheme.Bearer, ignoreCase = true) }
+                ?.let(sessionExpiryCollector::onRejected)
+        }
     }
 }

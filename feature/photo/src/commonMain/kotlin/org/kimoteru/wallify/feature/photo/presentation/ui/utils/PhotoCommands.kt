@@ -8,7 +8,6 @@ import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 
-/** What the menu bar and the keys do with the open photo: the same as its buttons. */
 @Composable
 internal fun PhotoCommands(
     uiState: UiState,

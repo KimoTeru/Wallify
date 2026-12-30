@@ -36,7 +36,7 @@ private const val REST = 1f
 
 private object IconMotionKey
 
-/** Draws [icon] and plays its motion; the moment is read only while drawing, so nothing is composed for it. */
+/** The moment is read only while drawing, so nothing is composed for it. */
 internal fun Modifier.animatedIcon(
     icon: ImageVector,
     tint: Color,
@@ -47,13 +47,12 @@ internal fun Modifier.animatedIcon(
 /** A control answers for its own icons only: [playIcons] of a card around it stops here. */
 internal fun Modifier.iconMotionScope(): Modifier = this then IconMotionScopeElement
 
-/** Plays the icons under this node, except the ones of controls inside. */
 internal fun DelegatableNode.playIcons() = traverseDescendants(IconMotionKey) { node ->
     if (node is AnimatedIconNode) node.play()
     TraverseDescendantsAction.SkipSubtreeAndContinueTraversal
 }
 
-/** The paths of an icon, in the units of its viewport. */
+/** In the units of the viewport of the icon. */
 internal fun ImageVector.toParts(): List<Path> =
     root.filterIsInstance<VectorPath>().map { part -> part.pathData.toPath().apply { fillType = part.pathFillType } }
 
@@ -109,10 +108,14 @@ private class AnimatedIconNode(
     override val traverseKey: Any = IconMotionKey
 
     private var parts = icon.toParts()
+
     private var motion = iconMotion(icon.name)
+
     private var moment: Animatable<Float, AnimationVector1D> = Animatable(REST)
+
     private var job: Job? = null
 
+    /** So the icon is not drawn in twice. */
     private var wasShown = false
 
     /**
@@ -169,20 +172,29 @@ private class AnimatedIconNode(
     /** A motion that runs is not started over: the pointer comes to a control right before it is pressed. */
     fun play() {
         val duration = currentValueOf(LocalDurationAnim).medium
-        if (job?.isActive == true) return
-        if (!currentValueOf(LocalMotion).presses || duration == 0) {
-            moment = Animatable(REST)
-            return
-        }
+        val isRunning = job?.isActive == true
 
-        start { animateTo(REST, tween(duration, easing = LinearEasing)) }
+        if (!isRunning) startOnce(duration)
+    }
+
+    private fun startOnce(duration: Int) {
+        val isAnimated = currentValueOf(LocalMotion).isEnabledPresses && duration != 0
+
+        if (isAnimated) {
+            start { animateTo(REST, tween(duration, easing = LinearEasing)) }
+        } else {
+            moment = Animatable(REST)
+        }
     }
 
     /** The press that has started the work moves the icon already: the loop goes on from there, not from the start. */
     private fun loop() {
         val duration = currentValueOf(LocalDurationAnim).large
-        if (!currentValueOf(LocalMotion).presses) return
 
+        if (currentValueOf(LocalMotion).isEnabledPresses) repeatAfterCurrent(duration)
+    }
+
+    private fun repeatAfterCurrent(duration: Int) {
         val played = job?.takeIf { it.isActive }
         if (played == null) {
             start { repeat(duration) }
@@ -200,7 +212,6 @@ private class AnimatedIconNode(
         animateTo(REST, infiniteRepeatable(tween(duration, easing = LinearEasing)))
     }
 
-    /** The work is over: the icon goes the rest of its way and stays. */
     private fun finish() {
         val duration = currentValueOf(LocalDurationAnim).medium
         val current = moment

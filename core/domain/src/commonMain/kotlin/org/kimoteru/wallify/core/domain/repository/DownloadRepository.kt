@@ -9,21 +9,19 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 
 /**
- * The downloads of the app. They go on while the user walks over the screens; the list is kept on the device, and a
- * download the closed app has not finished is a failed one, ready to be repeated.
+ * The downloads go on while the user walks over the screens; the list is kept on the device, and a download the closed
+ * app has not finished is a failed one, ready to be repeated.
  */
 interface DownloadRepository {
 
     /** The last started first. */
     val downloads: StateFlow<List<PhotoDownload>>
 
-    /** How every download ended, once. */
     val results: SharedFlow<DownloadResult>
 
-    /** The system can show a saved file in its folder. */
     val canReveal: Boolean
 
-    /** Puts [photo] into the queue; a photo that is in it already is not taken twice. */
+    /** A photo that is in the queue already is not taken twice. */
     fun start(photo: Photo, quality: ImageQuality)
 
     /**
@@ -33,22 +31,19 @@ interface DownloadRepository {
      */
     suspend fun getOriginal(photo: Photo, onProgress: (Float) -> Unit): Response<String>?
 
-    /** Downloads a failed photo again. */
     fun retry(id: String)
 
     /** Stops a download and takes it off the list. A saved file stays where it is. */
     fun remove(id: String)
 
-    /** Takes everything that has ended off the list. */
     fun removeEnded()
 
     /** Stops everything and forgets the list: the session is over. The saved files belong to the user and stay. */
     suspend fun clear()
 
-    /** Opens the saved file. If the user has deleted it, the download becomes a failed one. */
+    /** If the user has deleted the saved file, the download becomes a failed one. */
     suspend fun open(id: String): Response<Unit>
 
-    /** Shows the saved file in its folder, see [canReveal]. */
     suspend fun reveal(id: String): Response<Unit>
 }
 
@@ -56,5 +51,6 @@ sealed interface DownloadResult {
     val download: PhotoDownload
 
     data class Saved(override val download: PhotoDownload) : DownloadResult
+
     data class Failed(override val download: PhotoDownload, val error: ResponseError) : DownloadResult
 }

@@ -2,10 +2,7 @@ package org.kimoteru.wallify.core.platform.managers.auth
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.withTimeoutOrNull
+import androidx.core.net.toUri
 import org.koin.core.annotation.Singleton
 
 /**
@@ -20,24 +17,26 @@ class AndroidAuthBrowser(
 
     override val redirectUri: String = REDIRECT_URI
 
-    override suspend fun open(authorizationUrl: String): String? {
-        val redirect = CompletableDeferred<String>()
+    override suspend fun open(
+        authorizationUrl: String,
+        isAnswer: (String) -> Boolean
+    ): String? {
+        val redirect = AwaitedRedirect(isAnswer)
         redirectBus.pending = redirect
 
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, authorizationUrl.toUri()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
 
-            return withTimeoutOrNull(WAIT_TIMEOUT) { redirect.await() }
+            return redirect.await()
         } finally {
-            redirectBus.pending = null
+            redirectBus.release(redirect)
         }
     }
 
     private companion object {
         const val REDIRECT_URI = "wallify://oauth/callback"
-        val WAIT_TIMEOUT = 5.minutes
     }
 }

@@ -16,7 +16,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 private const val DESCRIPTION_MIN_LINES = 3
 private const val DESCRIPTION_MAX_LINES = 6
 
-/** Form of a collection under [title]: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun CollectionFormOverlay(
     isSheet: Boolean,

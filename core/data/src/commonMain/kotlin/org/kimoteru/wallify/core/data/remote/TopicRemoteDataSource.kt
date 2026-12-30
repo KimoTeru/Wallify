@@ -9,6 +9,7 @@ import org.kimoteru.wallify.core.model.topic.TopicsOrder
 
 interface TopicRemoteDataSource {
 
+    /** Empty [ids] means all topics. */
     suspend fun getTopics(ids: List<String>, order: TopicsOrder?, page: Int, size: Int): Response<List<Topic>>
 
     suspend fun getTopic(idOrSlug: String): Response<Topic>

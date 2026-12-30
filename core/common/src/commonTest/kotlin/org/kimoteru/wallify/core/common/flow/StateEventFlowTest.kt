@@ -44,7 +44,7 @@ class StateEventFlowTest {
         assertEquals(1, handled)
         assertEquals(stateEventTriggered, events.child.value)
 
-        events.consumed()
+        events.consume()
         runCurrent()
         events.trigger()
         runCurrent()

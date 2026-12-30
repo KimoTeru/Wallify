@@ -8,10 +8,7 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
-/**
- * Parses a JSON object into a flat map. Primitives become Boolean, Long, Double or String,
- * nested objects and arrays are kept as raw JSON strings. Invalid input gives an empty map.
- */
+/** Nested objects and arrays are kept as raw JSON strings. Invalid input gives an empty map. */
 fun String.jsonToMap(json: Json = Json): Map<String, Any?> = try {
     json.parseToJsonElement(this).jsonObject.mapValues { (_, value) ->
         when (value) {

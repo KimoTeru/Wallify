@@ -7,7 +7,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.kimoteru.wallify.benchmark.AwakeRule
 
-/** Every value of every setting is pressed, is marked after it and is still there when the app starts again. */
 class EverySettingTest {
 
     @get:Rule
@@ -68,7 +67,7 @@ class EverySettingTest {
         phone.see(Word.AllPhotos)
     }
 
-    /** The last value of a section stays, and it is looked for after a restart. */
+    /** The order of the options matters: the last one stays and is looked for after the restart. */
     private fun chooseEach(vararg sections: Pair<String, List<String>>) {
         sections.forEach { (section, options) -> options.forEach { option -> phone.choose(section, option) } }
 

@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/** Pause between checks: the return of the network is noticed soon and almost nothing is spent. */
 private val CheckInterval = 5.seconds
+
 private const val CONNECT_TIMEOUT_MILLIS = 3_000
 
-/** Asks [probe] again and again while it is started. Until the first answer the backend is taken for reachable. */
+/** Until the first answer of [probe] the backend is taken for reachable. */
 internal class ReachabilityPoll(
     private val scope: CoroutineScope,
     private val probe: () -> Boolean
@@ -26,22 +28,24 @@ internal class ReachabilityPoll(
 
     @Synchronized
     fun start() {
-        if (job?.isActive == true) return
-
-        job = scope.launch {
-            while (isActive) {
-                val answer = probe()
-                // The connect cannot be interrupted: a check that outlived stop() must not overwrite a newer one.
-                if (isActive) isReachable.value = answer
-                delay(CheckInterval)
-            }
-        }
+        val isPolling = job?.isActive == true
+        if (!isPolling) job = scope.launch { poll() }
     }
 
+    /** The last answer stays. */
     @Synchronized
     fun stop() {
         job?.cancel()
         job = null
+    }
+
+    private suspend fun CoroutineScope.poll() {
+        while (isActive) {
+            val answer = probe()
+            // The connect cannot be interrupted: a check that outlived stop() must not overwrite a newer one.
+            if (isActive) isReachable.value = answer
+            delay(CheckInterval)
+        }
     }
 }
 

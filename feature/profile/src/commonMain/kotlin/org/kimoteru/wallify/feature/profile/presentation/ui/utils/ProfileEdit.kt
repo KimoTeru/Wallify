@@ -1,5 +1,6 @@
 package org.kimoteru.wallify.feature.profile.presentation.ui.utils
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,7 +25,6 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEv
 private const val BIO_MIN_LINES = 3
 private const val BIO_MAX_LINES = 6
 
-/** Form to change the own profile: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun ProfileEditOverlay(
     isSheet: Boolean,
@@ -42,14 +42,23 @@ internal fun ProfileEditOverlay(
         ProfileEditFields(
             form = form,
             enabled = !isSaving,
-            onChange = { field, value -> obtainEvent(UiEvent.ChangeEditField(field, value)) }
+            onChange = { field, value -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
         )
     }
 }
 
-/** Fields of the column they stand in. */
 @Composable
-private fun ProfileEditFields(
+private fun ColumnScope.ProfileEditFields(
+    form: EditForm,
+    enabled: Boolean,
+    onChange: (EditField, String) -> Unit
+) {
+    ProfileNameFields(form = form, enabled = enabled, onChange = onChange)
+    ProfileAboutFields(form = form, enabled = enabled, onChange = onChange)
+}
+
+@Composable
+private fun ColumnScope.ProfileNameFields(
     form: EditForm,
     enabled: Boolean,
     onChange: (EditField, String) -> Unit
@@ -86,7 +95,14 @@ private fun ProfileEditFields(
         enabled = enabled,
         keyboardType = KeyboardType.Email
     )
+}
 
+@Composable
+private fun ColumnScope.ProfileAboutFields(
+    form: EditForm,
+    enabled: Boolean,
+    onChange: (EditField, String) -> Unit
+) {
     GlassTextField(
         modifier = Modifier.fillMaxWidth(),
         value = form.portfolio,

@@ -10,7 +10,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 
 /**
- * Topic. Owners, contributors, cover and preview photos come with the list and detail endpoints.
+ * Owners, contributors, cover and preview photos come with the list and detail endpoints.
  * `currentUserContributions` and `totalCurrentUserSubmissions` have no documented shape, so they stay raw JSON.
  */
 @Serializable

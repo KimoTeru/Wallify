@@ -36,7 +36,7 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
 
     fun open() {
         uiState.update {
-            it.copy(isVisible = true, offsetY = Dp.Hairline, primaryButtonEnabled = true)
+            it.copy(isVisible = true, offsetY = Dp.Hairline, isEnabledPrimaryButton = true)
         }
     }
 
@@ -51,7 +51,7 @@ class DefaultBottomSheetLogic : BaseComponentLogic<UiState, UiEvent, Nothing>() 
 
     fun updatePrimaryButtonEnabled(enabled: Boolean) {
         uiState.update {
-            it.copy(primaryButtonEnabled = enabled)
+            it.copy(isEnabledPrimaryButton = enabled)
         }
     }
 

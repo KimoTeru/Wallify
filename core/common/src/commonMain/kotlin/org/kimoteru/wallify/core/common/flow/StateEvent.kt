@@ -11,4 +11,5 @@ sealed interface StateEvent {
 }
 
 val stateEventTriggered = StateEvent.Triggered
+
 val stateEventConsumed = StateEvent.Consumed

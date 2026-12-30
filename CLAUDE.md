@@ -10,10 +10,6 @@ for the task has been read in the session (the index itself does not count), and
 the file after every edit for violations of the rules below and returns them: fix them in the same turn. If you do not
 remember what a doc says, reread it instead of guessing: a rule that is not in the docs is not made up, ask the user.
 
-**The docs are newer than a part of the code.** Where they disagree, the docs are right, even if every neighboring file
-is written the old way. What not to copy is listed in `docs/start/old-code.md`, it is attached at the end of this file
-together with the ten main rules.
-
 ## How to work
 
 1. Load the docs for the task: build and dependencies → `setup/`, where things are and who calls whom →
@@ -45,8 +41,8 @@ together with the ten main rules.
 5. DI is Koin Annotations: `@Factory` for screen logic, `@Singleton` for repositories and managers; every module has
    its own root `@Module @Configuration @ComponentScan` class (`code/di.md`).
 6. A screen is the set Component / Logic / Contract / Ui; the logic knows nothing about Compose, the Ui knows nothing
-   about the Logic. `XxxUi.kt` holds only the contract, the preview and the screen, its blocks lie in `ui/utils`
-   (`code/presentation.md`).
+   about the Logic. `XxxUi.kt` holds only the preview, the arguments of the screen (`XxxArgs`), the contract and the
+   screen, its blocks lie in `ui/utils` (`code/presentation.md`, `code/navigation.md` § Screen arguments).
 7. Design system: take colors, fonts, paddings and sizes only from `AppTheme`; screens have no `Color(0x…)`,
    `TextStyle(...)` or `N.dp` made up on the spot. A direct `AppTheme.…` only in default parameter values in a
    signature; in a composable body use the locals `val appColor = AppTheme.color`,
@@ -66,17 +62,16 @@ together with the ten main rules.
     response formats) lives in `core:network`: `apiNetworkConfig`, API classes, request and response models. The rest
     of the code does not depend on a particular backend (`architecture/data.md` § Network).
 14. The shape of code: a function up to 25 lines, a composable up to 40, up to 4 parameters and 2 levels of nesting; a
-    condition has a name and stands around its action, no bare `if (…) return`; every class, function and property has
-    a comment that tells what it is and what for (`code/quality.md`, `code/code-style.md` § Plain code).
+    condition has a name and stands around its action, no bare `if (…) return`; the name tells what the code does, a
+    comment is only for a reason that is not visible; a function that changes the state through `update { … }` has a
+    body in braces, one that only passes the call on stays `=` (`code/quality.md`, `code/code-style.md` § Plain code).
 15. No repetition: look for a ready utility or component first, one piece of knowledge lives in one place. `applyIf` and
     `applyIfNotNull` instead of `.then(…)` (`code/code-style.md` § No repetition).
 
 If a more specific rule in a doc contradicts a rule above, the doc is right: it has the reasoning.
 
-## The main rules, the old code and the index of the docs
+## The main rules and the index of the docs
 
 @docs/start/essentials.md
-
-@docs/start/old-code.md
 
 @docs/README.md

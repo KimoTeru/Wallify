@@ -13,24 +13,40 @@ import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.topic.TopicsOrder
 
-/** Query parameter names and fixed values of the backend API. */
 internal object QueryParam {
+    /** Pages are numbered from 1. */
     const val PAGE = "page"
+
     const val PER_PAGE = "per_page"
+
     const val ORDER_BY = "order_by"
+
     const val ORIENTATION = "orientation"
+
     const val CONTENT_FILTER = "content_filter"
+
     const val COLOR = "color"
+
     const val COLLECTIONS = "collections"
+
     const val TOPICS = "topics"
+
     const val IDS = "ids"
+
     const val USERNAME = "username"
+
     const val QUERY = "query"
+
     const val LANG = "lang"
+
     const val COUNT = "count"
+
     const val STATS = "stats"
+
     const val RESOLUTION = "resolution"
+
     const val QUANTITY = "quantity"
+
     const val PHOTO_ID = "photo_id"
 
     /** The only statistics frequency the backend supports. */
@@ -45,12 +61,13 @@ internal fun HttpRequestBuilder.pagination(page: Int, perPage: Int) {
     parameter(QueryParam.PER_PAGE, perPage)
 }
 
+/** [quantity] is in days; `null` leaves the range of the backend. */
 internal fun HttpRequestBuilder.statisticsRange(quantity: Int?) {
     parameter(QueryParam.RESOLUTION, QueryParam.RESOLUTION_DAYS)
     parameter(QueryParam.QUANTITY, quantity)
 }
 
-/** Form body from [fields]; fields with a `null` value are left out. */
+/** Fields with a `null` value are left out. */
 internal fun formContent(vararg fields: Pair<String, Any?>): FormDataContent = FormDataContent(
     Parameters.build {
         fields.forEach { (name, value) -> value?.let { append(name, it.toString()) } }
@@ -79,6 +96,6 @@ internal fun PhotoColor.toQuery(): String = when (this) {
     else -> name.lowercase()
 }
 
-/** Comma-separated list for a query parameter; an empty list means "no filter". */
+/** `null` for an empty list: it means "no filter". */
 internal fun <T> List<T>.toQueryList(): String? =
     takeIf { it.isNotEmpty() }?.joinToString(String.Comma)

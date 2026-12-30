@@ -9,40 +9,35 @@ import org.koin.core.annotation.Singleton
 import kotlin.time.Duration
 
 /**
- * What the loading of saved data shares: the clock, the age check against a [CacheTtl] and the [ListDao] that keeps
- * the age of every list and item. The lists themselves are loaded by [ListRemoteMediator] (see [pager]); single
- * items and short lists by [refreshableFlow] and [refreshableListFlow]. They do the request, the decoding of the
- * answer and the mapping on `dispatchers.io` of the repository that calls them: the screens collect them on the main
- * thread, where a page decoded during a scroll drops frames.
+ * The loading runs on `dispatchers.io` of the calling repository: the screens collect on the main thread, where a page
+ * decoded during a scroll drops frames.
  */
 @Singleton
 class CacheLoader(
     internal val listDao: ListDao,
     private val budget: RequestBudget,
-    private val time: TimeProvider
+    private val time: TimeProvider,
+    internal val transaction: CacheTransaction
 ) {
 
     fun now(): Long = time.nowEpochMillis()
 
-    /** A list saved at [savedAtEpochMillis] is fresh while it is younger than [ttl]; a zero [ttl] is never fresh. */
     fun isFresh(savedAtEpochMillis: Long, ttl: Duration): Boolean {
         if (ttl <= Duration.ZERO) return false
         val age = now() - savedAtEpochMillis
         return age in 0 until ttl.inWholeMilliseconds
     }
 
-    /** The list or item [key] is fresh while it was loaded less than [ttl] ago; a key never loaded is not fresh. */
     internal suspend fun isFresh(key: String, ttl: Duration): Boolean {
         val updatedAt = listDao.getUpdatedAt(key)
         return updatedAt != null && isFresh(updatedAt, ttl)
     }
 
     /**
-     * Whether the opened list or item [key] is loaded now. A fresh one is not. An old one, whose data is on screen
-     * ([hasSaved]), is refreshed as [policy] says. Without saved data there is nothing to show, and a list without an
-     * age was invalidated by a change of the user: both are always loaded.
+     * Takes a place of the [RequestBudget]: ask once per request and send it after `true`. Without saved data there is
+     * nothing to show, and a list without an age was invalidated by a change of the user: both are always loaded.
      */
-    internal suspend fun needsLoad(
+    internal suspend fun tryTakeLoad(
         key: String,
         ttl: Duration,
         hasSaved: Boolean,
@@ -61,7 +56,7 @@ class CacheLoader(
         }
     }
 
-    /** Remembers that the list or item [key] has just been loaded; a failing write only costs one request later. */
+    /** A failing write only costs one request later. */
     internal suspend fun markLoaded(key: String) {
         saveQuietly { listDao.upsertState(ListStateEntity(listKey = key, updatedAtEpochMillis = now())) }
     }
@@ -70,19 +65,16 @@ class CacheLoader(
     internal suspend fun saveQuietly(block: suspend () -> Unit) = ignoringFailure(block)
 }
 
-/** What a saved but old item costs when it is opened. */
 internal enum class LoadPolicy {
-    /** Refreshed within the [RequestBudget]: the app does it by itself. */
     Background,
 
-    /** Refreshed every time: it is what the requests are saved for, a photo the user has opened. */
+    /** Refreshed every time: a photo the user has opened is what the requests are saved for. */
     OpenedByUser,
 
     /** Not refreshed at all: the row a list has saved already holds everything the screen shows. */
     OnceOnly
 }
 
-/** Runs a write whose failure costs nothing but one more request later. */
 internal suspend fun ignoringFailure(block: suspend () -> Unit) {
     try {
         block()
@@ -94,11 +86,10 @@ internal suspend fun ignoringFailure(block: suspend () -> Unit) {
 }
 
 /**
- * Writes one loaded range of the list [listKey] from [startPosition]. After a refresh ([isRefresh]) the old tail of
- * the list is dropped, but the first rows are replaced in place, so the list on screen is never empty in between.
- * Rows that already hold the same ids are not written: any write invalidates every list on screen, and a list that
- * reloads loses its scroll position. A refresh that brings the same whole page ([canKeepTail]: a short one is the end
- * of the list) found nothing new, so the tail stays: its pages cost a request each.
+ * The first rows are replaced in place, so the list on screen is never empty in between. Rows that already hold the
+ * same ids are not written: any write invalidates every list on screen, and a reload loses its scroll position.
+ * A refresh that brings the same whole page ([canKeepTail]: a short one is the end of the list) keeps the tail, its
+ * pages cost a request each; not so for a list made stale (no state row): something changed, maybe further down.
  */
 internal suspend fun ListDao.putEntries(
     listKey: String,
@@ -115,6 +106,8 @@ internal suspend fun ListDao.putEntries(
             }
         )
     }
-    val isTailOld = isNew || !canKeepTail
-    if (isRefresh && isTailOld) deleteEntriesFrom(listKey = listKey, fromPosition = startPosition + itemIds.size)
+    if (isRefresh) {
+        val isTailKept = !isNew && canKeepTail && getUpdatedAt(listKey) != null
+        if (!isTailKept) deleteEntriesFrom(listKey = listKey, fromPosition = startPosition + itemIds.size)
+    }
 }

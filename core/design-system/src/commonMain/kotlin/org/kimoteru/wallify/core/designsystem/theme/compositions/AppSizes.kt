@@ -46,7 +46,6 @@ data class SwitchSize(
     val thumbSize: Dp = 28.dp
 )
 
-/** `GlassSlider`: a strength of the glass in the settings. */
 data class SliderSize(
     val thumb: Dp = 28.dp,
     val track: Dp = 6.dp
@@ -76,10 +75,7 @@ data class PageIndicatorSize(
     val selectedLength: Dp = defaultRadius * 2
 )
 
-/**
- * Floating dock on phones, rail on wider windows; the width of a permanent drawer (`GlassDrawer`). The dock squeezed by
- * the scroll is as low as a finger still hits.
- */
+/** The dock squeezed by the scroll is as low as a finger still hits. */
 data class NavigationSize(
     val dockHeight: Dp = 64.dp,
     val dockItemWidth: Dp = 56.dp,
@@ -104,8 +100,7 @@ data class AvatarSize(
 
 /**
  * [iconButton] is the smallest touch target Android asks for; a segmented control reaches it with [segmentHeight] and
- * its own frame. [actionButton] floats over a list, so it is larger than the buttons of a row. [optionHeight] is a
- * choice with a picture over its label (the shape of a photo).
+ * its own frame. [actionButton] floats over a list, so it is larger than the buttons of a row.
  */
 data class ControlSize(
     val height: Dp = 48.dp,
@@ -116,11 +111,7 @@ data class ControlSize(
     val actionButton: Dp = 56.dp
 )
 
-/**
- * Columns of the photo grid per window width. A large window takes as many cards of [minCardWidth] as fit, but not
- * fewer than [expandedColumns]. The list layout has its own, fewer columns ([listColumns] on a phone,
- * [listWideColumns] on wider windows). [spacing] is the hairline between the photos of a mosaic, in both directions.
- */
+/** A large window takes as many cards of [minCardWidth] as fit, but not fewer than [expandedColumns]. */
 data class PhotoGridSize(
     val compactColumns: Int = 2,
     val mediumColumns: Int = 3,
@@ -131,11 +122,7 @@ data class PhotoGridSize(
     val spacing: Dp = 3.dp
 )
 
-/**
- * Tiles over the feed. The photo of the day takes [heroShare] of the window height, from [heroMinHeight] to
- * [heroMaxHeight]. Under it are the topics, square tiles of [topic]; on wider windows they stand beside it in
- * [topicMediumColumns] or [topicExpandedColumns]. Then come the colors ([color] square) and the collections.
- */
+/** The photo of the day takes [heroShare] of the window height, from [heroMinHeight] to [heroMaxHeight]. */
 data class ShowcaseSize(
     val heroShare: Float = 0.52f,
     val heroMinHeight: Dp = 280.dp,
@@ -147,11 +134,7 @@ data class ShowcaseSize(
     val collection: DpSize = DpSize(216.dp, 144.dp)
 )
 
-/**
- * The shutter that shows a refresh at the top of a list and the next page at its end: it is [size] wide and sits in an
- * item that grows to [area] high while the list is pulled or loading. A pull of [threshold] (after damping) asks for a
- * refresh.
- */
+/** A pull of [threshold], counted after damping, asks for a refresh. */
 data class RefreshIndicatorSize(
     val size: Dp = 36.dp,
     val area: Dp = 64.dp,
@@ -159,10 +142,8 @@ data class RefreshIndicatorSize(
 )
 
 /**
- * Width of side panels (detail inspector, filter dialog) and the readable width of text screens.
- * [dialogMaxWidth] and [sheetMaxWidth] are the limits of Material 3 for dialogs and bottom sheets: wider windows
- * get a centered dialog or sheet of that width instead of one stretched over the whole window. A sheet pulled down by
- * [sheetDismissDrag] closes.
+ * [dialogMaxWidth] and [sheetMaxWidth] are the limits of Material 3: a wider window gets a centered dialog or sheet of
+ * that width instead of one stretched over the whole window.
  */
 data class PanelSize(
     val inspectorWidth: Dp = 320.dp,
@@ -175,14 +156,10 @@ data class PanelSize(
 )
 
 /**
- * Sizes of a desktop window. A typical width for each `WindowType`, safely inside its breakpoints, is what the
- * window takes when the user picks that screen layout in the settings; [minWidth] and [minHeight] are the
- * smallest the window can be dragged to. A forced layout needs room for its navigation (the rail), so
- * with it the window cannot be narrower than [mediumMinWidth] or [expandedMinWidth]: below that the content of
- * the screens is squeezed into a few characters per line. The app draws over the whole window, its buttons lie over
- * the corner: [titleBarHeight] high, [systemButtonsWidth] wide with the gap after them on macOS, and
- * [titleButtonWidth] for each one the app draws itself elsewhere. A window without a system frame is resized by
- * grabbing [resizeEdge] wide edges and [resizeCorner] corners.
+ * [compactWidth], [mediumWidth] and [expandedWidth] are safely inside the breakpoints of their `WindowType`. A forced
+ * layout needs room for the rail: below [mediumMinWidth] or [expandedMinWidth] the content of the screens is squeezed
+ * into a few characters per line. [systemButtonsWidth] includes the gap after the buttons on macOS,
+ * [titleButtonWidth] is for each button the app draws itself elsewhere.
  */
 data class WindowSizes(
     val compactWidth: Dp = 400.dp,
@@ -199,11 +176,7 @@ data class WindowSizes(
     val resizeCorner: Dp = 14.dp
 )
 
-/**
- * [shareBarHeight] is the thickness of `ShareBar`, e.g. the share of one endpoint among all requests. `BarChart`,
- * e.g. requests per day for a month, is [barChartHeight] high with [barChartGap] between the bars; a zero value is
- * a stub of [barChartMinBarHeight], so every day of the row stays visible.
- */
+/** A zero value of `BarChart` is a stub of [barChartMinBarHeight], so every day of the row stays visible. */
 data class ChartSize(
     val sparklineHeight: Dp = 56.dp,
     val shareBarHeight: Dp = 6.dp,

@@ -23,6 +23,7 @@ private val composeLibraries = listOf(
     "compose-uiToolingPreview"
 )
 
+/** The `compose.resources` block, which a compiled plugin reaches through the extensions. */
 private fun ComposeExtension.resourcesExtension(): ResourcesExtension =
     (this as ExtensionAware).extensions.getByType<ResourcesExtension>()
 

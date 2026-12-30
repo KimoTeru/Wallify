@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
@@ -82,14 +83,26 @@ fun Modifier.glassSurface(
     shape: Shape = RoundedCornerShape(AppTheme.corner.medium),
     edges: Set<GlassEdge> = emptySet()
 ): Modifier {
-    val appBorderWidth = AppTheme.borderWidth
-    val appGlass = AppTheme.color.glass
-
     val look = LocalGlassLook.current
     val isRealGlass = LocalHazeState.current != null &&
         (level == GlassLevel.Frosted || level == GlassLevel.Floating || level == GlassLevel.Panel)
 
-    if (isRealGlass && shape is RoundedCornerShape) return realGlass(look = look, level = level, shape = shape)
+    return if (isRealGlass && shape is RoundedCornerShape) {
+        realGlass(look = look, level = level, shape = shape)
+    } else {
+        tonedGlass(look = look, level = level, shape = shape, edges = edges)
+    }
+}
+
+@Composable
+private fun Modifier.tonedGlass(
+    look: GlassLook,
+    level: GlassLevel,
+    shape: Shape,
+    edges: Set<GlassEdge>
+): Modifier {
+    val appBorderWidth = AppTheme.borderWidth
+    val appGlass = AppTheme.color.glass
 
     val fill = when (level) {
         GlassLevel.Sub -> appGlass.sub
@@ -117,7 +130,6 @@ fun Modifier.glassSurface(
         )
 }
 
-/** The glass of the user's choice. Only a soft shadow lifts it off the photo, there is no line around it. */
 @Composable
 private fun Modifier.realGlass(
     look: GlassLook,
@@ -140,18 +152,22 @@ private fun Modifier.realGlass(
 
     val isPanel = level == GlassLevel.Panel
 
-    // Liquid glass draws its own soft edge, a little outside the shape too: the clip after it is only for the content.
-    if (look.material == GlassMaterial.Liquid && !isPanel) return lifted.liquidBackdrop(shape).clip(shape)
+    val isLiquid = look.material == GlassMaterial.Liquid && !isPanel
 
-    return lifted
-        .clip(shape)
-        .frostedBackdrop()
-        .background(look.tone(if (isPanel) appColor.glass.panel else appColor.glass.dock))
+    // Liquid glass draws its own soft edge, a little outside the shape too: the clip after it is only for the content.
+    return if (isLiquid) {
+        lifted.liquidBackdrop(shape).clip(shape)
+    } else {
+        lifted
+            .clip(shape)
+            .frostedBackdrop()
+            .background(look.tone(if (isPanel) appColor.glass.panel else appColor.glass.dock))
+    }
 }
 
 /**
- * The hairline on the chosen [edges]. The outline and the clip of the sides are built once per size
- * ([drawWithCache]): a bar over a scrolling list redraws on every frame and would build them again each time.
+ * The outline and the clip of the sides are built once per size ([drawWithCache]): a bar over a scrolling list redraws
+ * on every frame and would build them again each time.
  */
 private fun Modifier.glassEdges(
     edges: Set<GlassEdge>,
@@ -164,29 +180,12 @@ private fun Modifier.glassEdges(
     else -> drawWithCache {
         val stroke = width.toPx()
         val full = shape.createOutline(size, layoutDirection, this)
-        val topReach = maxOf(stroke, full.cornerReach(top = true))
-        val bottomReach = maxOf(stroke, full.cornerReach(top = false))
+        val clip = edgesClip(edges = edges, full = full, stroke = stroke)
         val outline = shape.createOutline(
             Size((size.width - stroke).coerceAtLeast(0f), (size.height - stroke).coerceAtLeast(0f)),
             layoutDirection,
             this
         )
-        val left = if (layoutDirection == LayoutDirection.Ltr) GlassEdge.Start else GlassEdge.End
-        val right = if (layoutDirection == LayoutDirection.Ltr) GlassEdge.End else GlassEdge.Start
-        val sideTop = if (GlassEdge.Top in edges) 0f else topReach.coerceAtMost(size.height)
-        val sideBottom = if (GlassEdge.Bottom in edges) size.height else (size.height - stroke).coerceAtLeast(sideTop)
-        val clip = Path().apply {
-            if (GlassEdge.Top in edges) {
-                addRect(Rect(0f, 0f, size.width, topReach.coerceAtMost(size.height)))
-            }
-            if (GlassEdge.Bottom in edges) {
-                addRect(Rect(0f, (size.height - bottomReach).coerceAtLeast(0f), size.width, size.height))
-            }
-            if (sideBottom > sideTop) {
-                if (left in edges) addRect(Rect(0f, sideTop, stroke, sideBottom))
-                if (right in edges) addRect(Rect(size.width - stroke, sideTop, size.width, sideBottom))
-            }
-        }
         val strokeStyle = Stroke(width = stroke)
 
         onDrawWithContent {
@@ -201,14 +200,51 @@ private fun Modifier.glassEdges(
     }
 }
 
+private fun CacheDrawScope.edgesClip(
+    edges: Set<GlassEdge>,
+    full: Outline,
+    stroke: Float
+): Path {
+    val topReach = maxOf(stroke, full.cornerReach(top = true)).coerceAtMost(size.height)
+    val bottomReach = maxOf(stroke, full.cornerReach(top = false))
+    val path = Path()
+
+    if (GlassEdge.Top in edges) path.addRect(Rect(0f, 0f, size.width, topReach))
+    if (GlassEdge.Bottom in edges) {
+        path.addRect(Rect(0f, (size.height - bottomReach).coerceAtLeast(0f), size.width, size.height))
+    }
+    addSideEdges(path = path, edges = edges, topReach = topReach, stroke = stroke)
+
+    return path
+}
+
+/** The side edges stand between the corners that the top and bottom ones do not take. */
+private fun CacheDrawScope.addSideEdges(
+    path: Path,
+    edges: Set<GlassEdge>,
+    topReach: Float,
+    stroke: Float
+) {
+    val isLeftToRight = layoutDirection == LayoutDirection.Ltr
+    val left = if (isLeftToRight) GlassEdge.Start else GlassEdge.End
+    val right = if (isLeftToRight) GlassEdge.End else GlassEdge.Start
+    val top = if (GlassEdge.Top in edges) 0f else topReach
+    val bottom = if (GlassEdge.Bottom in edges) size.height else (size.height - stroke).coerceAtLeast(top)
+
+    if (bottom > top) {
+        if (left in edges) path.addRect(Rect(0f, top, stroke, bottom))
+        if (right in edges) path.addRect(Rect(size.width - stroke, top, size.width, bottom))
+    }
+}
+
 private fun Outline.cornerReach(top: Boolean): Float {
     val rounded = this as? Outline.Rounded ?: return 0f
     val left = if (top) rounded.roundRect.topLeftCornerRadius else rounded.roundRect.bottomLeftCornerRadius
     val right = if (top) rounded.roundRect.topRightCornerRadius else rounded.roundRect.bottomRightCornerRadius
+
     return maxOf(left.y, right.y)
 }
 
-/** Card on a glass surface. Clickable when [onClick] is set. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,

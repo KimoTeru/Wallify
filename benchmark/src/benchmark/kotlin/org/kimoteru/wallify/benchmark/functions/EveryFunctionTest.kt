@@ -11,9 +11,9 @@ import org.junit.runners.Parameterized
 import org.kimoteru.wallify.benchmark.AwakeRule
 
 /**
- * Walks through the app like its user, with every [Look]. It presses a real phone and the release build, so it finds
- * what a computer cannot: a control under the dock, the keyboard and the back gesture of the system, code thrown away
- * by R8. The data are the sample ones: nothing goes to the network, to the gallery or to the wallpaper of the phone.
+ * It presses a real phone and the release build, so it finds what a computer cannot: a control under the dock, the
+ * keyboard and the back gesture of the system, code thrown away by R8. The data are the sample ones: nothing goes to
+ * the network, to the gallery or to the wallpaper of the phone.
  */
 @RunWith(Parameterized::class)
 internal class EveryFunctionTest(private val look: Look) {
@@ -227,7 +227,6 @@ internal class EveryFunctionTest(private val look: Look) {
         phone.see(Word.PhotoOfTheDay)
     }
 
-    /** The second press must not open the same photo over itself. */
     @Test
     fun twoQuickPressesOpenOnePhoto() {
         phone.pressTwiceAtOnce(Word.PhotoOfTheDay)

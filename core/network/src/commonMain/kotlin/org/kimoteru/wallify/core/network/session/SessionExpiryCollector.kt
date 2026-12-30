@@ -11,5 +11,6 @@ import kotlinx.coroutines.flow.Flow
 interface SessionExpiryCollector {
     val rejectedAuthorizations: Flow<String>
 
+    /** Safe to call from the thread of the request. */
     fun onRejected(authorization: String)
 }

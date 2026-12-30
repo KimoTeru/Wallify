@@ -10,6 +10,7 @@ import org.koin.core.annotation.Singleton
 actual class DatabaseBuilder(
     private val context: Context
 ) {
+    /** Creates the folder first: before the first database there is none. */
     actual fun builder(): RoomDatabase.Builder<AppDatabase> {
         val appContext = context.applicationContext
         val file = appContext.getDatabasePath(AppDatabase.FILE_NAME)

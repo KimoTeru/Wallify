@@ -25,8 +25,9 @@ class FakeTopicRepository(
 ) : TopicRepository {
     val topicOrders = mutableListOf<TopicsOrder?>()
 
-    /** Slugs whose photos were asked for, in order, and the filters of the same requests. */
     val photoRequests = mutableListOf<String>()
+
+    /** Orientation and order of each of [photoRequests]. */
     val photoFilters = mutableListOf<Pair<PhotoOrientation?, PhotosOrder?>>()
 
     override fun getTopicsFlow(ids: List<String>, order: TopicsOrder?): Flow<PagingData<Topic>> {
@@ -48,15 +49,15 @@ class FakeTopicRepository(
     }
 }
 
-/** Finds by the text of the sample data, whatever its case. */
 class FakeSearchRepository(
     private val photos: List<Photo> = SampleData.photos,
     private val collections: List<PhotoCollection> = SampleData.collections,
     private val users: List<User> = SampleData.users
 ) : SearchRepository {
-    /** What was searched, in order. */
     val queries = mutableListOf<SearchPhotosQuery>()
+
     val collectionQueries = mutableListOf<String>()
+
     val userQueries = mutableListOf<String>()
 
     override fun searchPhotosFlow(query: SearchPhotosQuery): Flow<PagingData<Photo>> {

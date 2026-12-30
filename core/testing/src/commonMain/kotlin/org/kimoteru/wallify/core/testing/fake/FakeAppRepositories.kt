@@ -16,15 +16,14 @@ import org.kimoteru.wallify.core.model.stats.DailyRequests
 import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 
-/** Sign-in without a browser. */
 class FakeAuthRepository : AuthRepository {
     /** What the session tells, repeats included; silent until the first value, like a session still being read. */
     val session = MutableSharedFlow<Boolean>(replay = 1)
 
-    /** Answer of the sign-in instead of an immediate success. */
     var answer: (suspend () -> Response<Boolean>)? = null
 
     var signInCalls = 0
+
     var signOutCalls = 0
 
     override val isSignedIn: Flow<Boolean> = session
@@ -57,6 +56,7 @@ class FakeSessionRepository(token: String? = null) : SessionRepository {
 
 class FakeConnectivityRepository : ConnectivityRepository {
     override val isOnline = MutableStateFlow(true)
+
     var isStarted = false
 
     override fun start() {
@@ -71,7 +71,6 @@ class FakeConnectivityRepository : ConnectivityRepository {
 class FakeUserSettingsRepository(settings: UserSettings = UserSettings.Default) : UserSettingsRepository {
     val settings = MutableStateFlow(settings)
 
-    /** Failure of every save; `null` saves. */
     var error: ResponseError? = null
 
     override fun observe(): Flow<UserSettings> = settings
@@ -85,6 +84,7 @@ class FakeUserSettingsRepository(settings: UserSettings = UserSettings.Default) 
 
 class FakeRequestStatsRepository(stats: RequestStats = RequestStats.Empty) : RequestStatsRepository {
     override val stats = MutableStateFlow(stats)
+
     var days: List<DailyRequests> = emptyList()
 
     override fun lastDays(stats: RequestStats, days: Int): List<DailyRequests> = this.days

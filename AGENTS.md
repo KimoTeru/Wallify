@@ -9,9 +9,7 @@ The rules for agents are in `CLAUDE.md`, the detailed docs are in `docs/` (start
 The app is built for three platforms: Android, macOS and Windows (the last two are one Desktop, JVM, target). A change
 must work on all three (`docs/architecture/overview.md` § Platforms).
 
-Then read `docs/start/essentials.md` (ten main rules) and `docs/start/old-code.md` (what the old code does differently).
-**The docs are newer than a part of the code: where they disagree, the docs are right.** Do not repeat the old way
-because the neighboring files are written so.
+Then read `docs/start/essentials.md` (ten main rules). Where the docs and the code disagree, the docs are right.
 
 In short: every code edit follows `docs/code/quality.md`, offer expensive decisions to the user first, run the tests
 before handing over (`docs/setup/commands.md`), write code by hand, talk to the user in Russian.

@@ -7,6 +7,7 @@ import java.io.File
 import org.koin.core.annotation.Singleton
 
 private const val CPU_DIRECTORY = "/sys/devices/system/cpu"
+
 private const val MAX_FREQUENCY_FILE = "cpufreq/cpuinfo_max_freq"
 
 /** A phone has neither a window frame nor a menu bar. */

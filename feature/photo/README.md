@@ -30,7 +30,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    component["DefaultPhotoComponent"] --> logic["PhotoLogic"]
+    component["PhotoDefaultComponent"] --> logic["PhotoLogic"]
     ui["PhotoUi"] -->|UiEvent| component
     logic -.->|UiState| ui
     logic -->|navigation| component
@@ -38,10 +38,12 @@ flowchart TB
     ui --> setup["WallpaperSetup"]
     ui --> edit["PhotoEditOverlay"]
     content --> details["PhotoSummary, PhotoDetails"]
-    logic --> photos["PhotoRepository"]
-    logic --> downloads["DownloadRepository"]
-    logic --> wallpaper["WallpaperRepository"]
-    logic --> users["UserRepository, CollectionRepository"]
+    logic --> small["WallpaperSetupLogic, PhotoEditLogic"]
+    logic --> screen["PhotoScreenRepository"]
+    screen --> photos["PhotoRepository"]
+    screen --> downloads["DownloadRepository"]
+    screen --> wallpaper["WallpaperRepository"]
+    screen --> users["UserRepository, CollectionRepository, UserSettingsRepository"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
@@ -54,13 +56,15 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| State, events, work with data | [PhotoComponent.kt][component] |
+| State, events | [PhotoLogic.kt][logic] |
+| Where the data comes from | [PhotoScreenRepositoryImpl.kt][repository] |
 | `UiState`, `UiEvent`, skeleton of the screen | [PhotoUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/presentation/ui/PhotoUi.kt) |
 | Photo information | [PhotoDetails.kt][details] |
 | Setting wallpaper and cropping | [WallpaperSetup.kt][setup] |
 | Logic behavior under test | [PhotoLogicTest.kt][test] |
 
-[component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/presentation/components/PhotoComponent.kt
+[logic]: src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/presentation/components/PhotoLogic.kt
+[repository]: src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/data/PhotoScreenRepositoryImpl.kt
 [details]: src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/presentation/ui/utils/PhotoDetails.kt
 [setup]: src/commonMain/kotlin/org/kimoteru/wallify/feature/photo/presentation/ui/utils/WallpaperSetup.kt
 [test]: src/commonTest/kotlin/org/kimoteru/wallify/feature/photo/presentation/components/PhotoLogicTest.kt

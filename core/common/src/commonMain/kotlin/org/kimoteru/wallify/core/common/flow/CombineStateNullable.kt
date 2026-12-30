@@ -11,6 +11,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+/*
+ * `combineStateNullable` is `combineState` for flows that may be missing: a `null` flow gives `null` to `mapper`.
+ * Overloads by the number of flows are an exception to the limits of size (code/quality.md § Size and complexity).
+ */
+
 fun <T1, R> combineStateNullable(
     scope: CoroutineScope,
     f1: Flow<T1>?,

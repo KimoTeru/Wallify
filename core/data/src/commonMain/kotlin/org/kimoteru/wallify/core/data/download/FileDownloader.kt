@@ -15,7 +15,6 @@ import okio.FileSystem
 import okio.Path
 import okio.buffer
 import okio.use
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.extensions.formatFromUrl
@@ -24,12 +23,10 @@ import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 import org.koin.core.annotation.Singleton
 
 /**
- * Downloads files by URL into the app cache and reuses them on the next call.
- *
- * Concurrent calls for the same file wait for the first download instead of starting another one.
  * The file is written to a temporary path and moved into place, so a failed download never leaves a broken file.
  * It uses the plain download client: no base URL and no API or session headers are sent.
  */
@@ -41,12 +38,10 @@ class FileDownloader(
     private val fileSystem: FileSystem = FileSystem.SYSTEM
 ) {
     private val locksGuard = Mutex()
+
     private val locks = mutableMapOf<String, Mutex>()
 
-    /**
-     * Returns the cached file for [url] or downloads it. [name] is the file name without extension. [onProgress] gets
-     * the received bytes and the weight of the file, `null` if the server does not tell it.
-     */
+    /** [name] has no extension. [onProgress] gets `null` as the total if the server does not tell it. */
     suspend fun getOrDownload(
         url: String?,
         name: String,
@@ -66,7 +61,6 @@ class FileDownloader(
         }
     }
 
-    /** How many bytes the file at [url] has; only the headers are asked for, nothing is downloaded. */
     suspend fun sizeOf(url: String): Response<Long> = withContext(dispatchers.io) {
         responseOf {
             val response = client.client.head(url)
@@ -82,7 +76,6 @@ class FileDownloader(
         }
     }
 
-    /** Deletes every downloaded file. */
     suspend fun clear(): Response<Unit> = withContext(dispatchers.io) {
         locksGuard.withLock {
             responseOf {
@@ -149,6 +142,7 @@ class FileDownloader(
         locks.getOrPut(key) { Mutex() }
     }
 
+    /** Only what every file system allows in a name. */
     private fun String.toSafeFileName(): String =
         map { char -> if (char.isLetterOrDigit() || char == '-' || char == '_') char else '_' }
             .joinToString(String.Empty)
@@ -156,6 +150,7 @@ class FileDownloader(
 
     private companion object {
         const val DOWNLOADS_DIRECTORY = "downloads"
+
         const val BUFFER_SIZE = 64 * 1024
     }
 }

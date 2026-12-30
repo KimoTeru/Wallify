@@ -21,6 +21,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** The cache for a test that reads only through [loader]: the store writes nowhere. */
+internal fun testBackendCache(loader: CacheLoader): BackendCache = BackendCache(
+    loader = loader,
+    store = CacheStore(
+        photoDao = UnusedPhotoDao(),
+        userDao = UnusedUserDao(),
+        collectionDao = FakeCollectionDao(),
+        topicDao = UnusedTopicDao(),
+        statsDao = UnusedStatsDao(),
+        listDao = FakeListDao(),
+        time = FakeTimeProvider(now = 1_000L)
+    ),
+    dispatchers = FakeAppDispatchers()
+)
+
 class CacheStoreCollectionListTest {
 
     private val listDao = FakeListDao()
@@ -54,6 +69,36 @@ class CacheStoreCollectionListTest {
 
         assertFalse(listDao.isEnded(LIST_KEY) == true)
         assertEquals(DEFAULT_PAGE_SIZE, listDao.countEntries(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh with the same first page keeps the pages saved after it`() = runTest {
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+        saveNextPage()
+
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+
+        assertEquals(DEFAULT_PAGE_SIZE + 1, listDao.countEntries(LIST_KEY))
+    }
+
+    @Test
+    fun `refresh of an invalidated list drops the pages saved after the first`() = runTest {
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+        saveNextPage()
+        listDao.deleteStatesByPrefix(LIST_KEY)
+
+        store.saveCollectionList(LIST_KEY, collections(DEFAULT_PAGE_SIZE))
+
+        assertEquals(DEFAULT_PAGE_SIZE, listDao.countEntries(LIST_KEY))
+    }
+
+    private suspend fun saveNextPage() {
+        listDao.putEntries(
+            listKey = LIST_KEY,
+            itemIds = listOf("next"),
+            startPosition = DEFAULT_PAGE_SIZE,
+            isRefresh = false
+        )
     }
 
     private fun collections(count: Int) = List(count) { id ->

@@ -38,13 +38,18 @@ import org.kimoteru.wallify.core.database.entity.UserEntity
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun photoDao(): PhotoDao
+
     abstract fun userDao(): UserDao
+
     abstract fun collectionDao(): CollectionDao
+
     abstract fun topicDao(): TopicDao
+
     abstract fun statsDao(): StatsDao
+
     abstract fun listDao(): ListDao
 
-    /** Changes with every change of the tables. Room has no open way to it. */
+    /** Room has no open way to the hash of the tables. */
     @Suppress("RestrictedApi")
     internal fun schemaHash(): String = (createOpenDelegate() as RoomOpenDelegate).identityHash
 
@@ -56,6 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
     }
 }
 
+/** Room generates the actual object. */
 @Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase

@@ -20,39 +20,38 @@ class CacheTtlTest {
     private val listDao = FakeListDao()
     private val cacheLoader = CacheLoader(
         listDao = listDao,
-        budget = RequestBudget(prefs = FakeDataStorePrefs(), time = time),
-        time = time
+        budget = RequestBudget(preferences = FakeDataStorePrefs(), time = time),
+        time = time,
+        transaction = { it() }
     )
     private val database = MutableStateFlow<String?>(null)
     private val databaseList = MutableStateFlow<List<String>>(emptyList())
     private var requests = 0
 
-    private fun item(ttl: Duration) = refreshableFlow(
-        loader = cacheLoader,
-        dispatchers = FakeAppDispatchers(),
-        key = "item:photo",
-        ttl = ttl,
-        roomFlow = { database },
-        remoteCall = {
-            requests++
-            Response.Success("remote")
-        },
-        save = { remote -> database.value = remote },
-        toDomain = { it }
+    private fun item(ttl: Duration) = testBackendCache(cacheLoader).refreshableFlow(
+        entry = CacheEntry("item:photo", ttl),
+        source = ItemSource(
+            roomFlow = { database },
+            remoteCall = {
+                requests++
+                Response.Success("remote")
+            },
+            save = { remote -> database.value = remote },
+            toDomain = { it }
+        )
     )
 
-    private fun list(ttl: Duration) = refreshableListFlow(
-        loader = cacheLoader,
-        dispatchers = FakeAppDispatchers(),
-        key = "collections:user:test",
-        ttl = ttl,
-        roomFlow = { databaseList },
-        remoteCall = {
-            requests++
-            Response.Success(listOf("remote"))
-        },
-        save = { remote -> databaseList.value = remote },
-        toDomain = { it }
+    private fun list(ttl: Duration) = testBackendCache(cacheLoader).refreshableListFlow(
+        entry = CacheEntry("collections:user:test", ttl),
+        source = ListSource(
+            roomFlow = { databaseList },
+            remoteCall = {
+                requests++
+                Response.Success(listOf("remote"))
+            },
+            save = { remote -> databaseList.value = remote },
+            toDomain = { it }
+        )
     )
 
     @Test

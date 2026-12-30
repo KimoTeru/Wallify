@@ -51,8 +51,10 @@ class TakePermissionLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState(permission = args.permission))
 
+    /** Set once the system request was started; nothing reads it yet. */
     private var hasRequestedPermission = false
 
+    /** The first answer about the permission, `null` until the Ui has told it. */
     private val isInitialPermissionGranted = MutableStateFlow<Boolean?>(null)
 
     init {
@@ -101,29 +103,34 @@ class TakePermissionLogic(
     }
 
     private fun grantPermission(isGranted: Boolean) {
-        if (isGranted && args.permission == Permission.REMOTE_NOTIFICATION) {
-            coroutineScope.launch {
-                repository.tryEnablePushNotify()
-            }
-        }
+        val isNotificationsGranted = isGranted && args.permission == Permission.REMOTE_NOTIFICATION
+        if (isNotificationsGranted) enablePushNotifications()
 
-        if (isInitialPermissionGranted.value == null) {
-            isPermissionGranted.value = isGranted
-            isInitialPermissionGranted.value = isGranted
-            return
-        }
+        val isFirstAnswer = isInitialPermissionGranted.value == null
+        val isCameraDenied = !isGranted && args.permission == Permission.CAMERA
 
-        if (!isGranted && args.permission == Permission.CAMERA && isInitialPermissionGranted.value != null) {
-            updateIsVisibleDialog(true)
-            return
+        when {
+            isFirstAnswer -> saveInitialAnswer(isGranted)
+            isCameraDenied -> updateIsVisibleDialog(true)
+            else -> applyAnswer(isGranted)
         }
+    }
 
+    private fun enablePushNotifications() {
+        coroutineScope.launch {
+            repository.tryEnablePushNotify()
+        }
+    }
+
+    private fun saveInitialAnswer(isGranted: Boolean) {
+        isPermissionGranted.value = isGranted
+        isInitialPermissionGranted.value = isGranted
+    }
+
+    private fun applyAnswer(isGranted: Boolean) {
         updateIsVisibleDialog(false)
         isPermissionGranted.value = isGranted
-
-        if (!isGranted && args.permission != Permission.CAMERA) {
-            onDenyPermission()
-        }
+        if (!isGranted) onDenyPermission()
     }
 
     private fun updateIsVisibleDialog(isVisible: Boolean) {

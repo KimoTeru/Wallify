@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperChange
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 
-/** Puts photos on the desktop and on the lock screen. The work goes on when the screen of the photo is closed. */
+/** The work goes on when the screen of the photo is closed. */
 interface WallpaperRepository {
 
     val lockScreen: LockScreenWallpaper
@@ -20,7 +20,6 @@ interface WallpaperRepository {
     /** The running change or the last successful one; `null` before the first and after a failed one. */
     val change: StateFlow<WallpaperChange?>
 
-    /** How every change ended, once. */
     val results: SharedFlow<WallpaperResult>
 
     /**

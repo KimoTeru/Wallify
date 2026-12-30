@@ -36,7 +36,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_percent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 
-/** The kind of the glass, its strengths and a sample that shows every change at once. */
 @Composable
 internal fun GlassSection(
     uiState: UiState,
@@ -76,13 +75,13 @@ internal fun GlassSection(
     }
 }
 
-/** A capsule of the glass over stripes: their straight edges show the refraction and the blur better than a photo. */
+/** Stripes, not a photo: their straight edges show the refraction and the blur better. */
 @Composable
 private fun GlassSample() {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     GlassBackdrop(

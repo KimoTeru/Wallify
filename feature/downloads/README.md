@@ -30,20 +30,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    ui["DownloadsUi"] --> card["DownloadCard"]
-    ui -->|UiEvent| component["DefaultDownloadsComponent"]
+    ui["DownloadsUi"] --> list["DownloadsList"] --> card["DownloadCard"]
+    ui -->|UiEvent| component["DownloadsDefaultComponent"]
     component --> logic["DownloadsLogic"]
     logic -.->|UiState| ui
     logic -->|open photo| component
-    logic -->|actions| repo["DownloadRepository"]
-    repo -.->|flow of downloads| logic
+    logic -->|actions| screenRepo["DownloadsScreenRepository"]
+    screenRepo -.->|flow of downloads| logic
+    screenRepo --> repo["DownloadRepository"]
     logic -->|file is missing| notifier["NotifierManager"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     class logic self
-    class ui,card,component,notifier ui
-    class repo domain
+    class ui,list,card,component,notifier ui
+    class screenRepo,repo domain
 ```
 
 ## Where to start

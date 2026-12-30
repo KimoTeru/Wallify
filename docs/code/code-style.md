@@ -10,8 +10,8 @@ Related: `code/presentation.md`, `code/di.md`, `architecture/overview.md` § Pla
 New code must look like the code next to it: the same layer, the same shape, the same techniques.
 
 1. Before an edit, read two or three neighboring files of the same layer (screen, repository, API class) and repeat
-   their shape: order of members, names, local aliases, the way a result is handled. A neighbor is not a sample for
-   what is listed in `start/old-code.md`: there the doc wins.
+   their shape: order of members, names, local aliases, the way a result is handled. A neighbor that breaks the docs is
+   not a sample.
 2. Do not write your own version of something the project already has a utility for. First search `core/common`,
    `ui/modifier` and the ready components of `core:design-system` (`design/foundations.md` § Ready components) with `rg`
    by name and by meaning, then write your own code. Typical replacements:
@@ -90,23 +90,21 @@ Sources: [DRY, The Pragmatic Programmer](https://media.pragprog.com/titles/tpp20
 
 ## Plain code
 
-The code is read like a list of actions, and a comment tells what each part is and what it is for.
+The code is read like a list of actions, and the names tell what each part does.
 
-1. **A comment on everything.** Every class, interface, function and property of a class has a KDoc, `private` ones
-   too. It answers two questions: what it is and what it is needed for. One or two lines are enough:
+1. **The name speaks, not the comment.** By default a class, a function and a property have no comment. A comment that
+   says what the name, the type and the body already say is deleted:
 
    ```kotlin
-   /** Loads the photos again after an upload, so the new ones are seen at once. */
-   private fun reloadAfterUpload()
+   /** Keeps the download the button follows. */
+   private fun updateDownload(download: PhotoDownload?)
    ```
 
-   - The name is not repeated in other words: not "Updates the tab" on `updateTab`, but who needs it and when.
-   - Inside a function a step gets a line above it when its reason is not seen: a limit of the system, an order that
-     must not change.
-   - An `override` takes the comment of its interface; it gets its own only if it does something more. A `@Preview`, a
-     local `val` and a test with a full name have none.
+   - A comment is needed to understand the name: rename, then delete the comment.
+   - A comment stays only for what a name cannot hold: a reason, a limit of the system or the backend, an order that
+     must not change, a rejected option, a unit or a formula, a non-obvious `null` or error in a contract. One or two
+     lines, about "why", not "what".
    - The code has changed: its comment changes in the same edit. A wrong comment is worse than none.
-   - A comment does not save a bad name: first the name, then the comment.
 2. **Plain names.** A function starts with a usual verb: `update`, `show`, `hide`, `navigate`, `open`, `close`, `load`,
    `refresh`, `observe`, `save`, `send`, `delete`. Then goes the thing by its usual name: `updateSelectedTab`,
    `refreshPhotos`. No metaphors: a name the reader has to unravel is replaced by what the function does. Which verb
@@ -122,12 +120,24 @@ The code is read like a list of actions, and a comment tells what each part is a
    }
    ```
 
-5. **States are told apart by `when { … }`** with a full set of steps in every branch, even if a step repeats: each
+5. **A change of state has a body in braces.** A function that changes the state through `update { … }` is not written
+   through `=`, even if it is one line long. Such functions stand in a row in a `Logic`:
+
+   ```kotlin
+   private fun updateListRetries(retries: Set<Long>) {
+       uiState.update { it.copy(listRetries = retries) }
+   }
+   ```
+
+   Not `private fun updateListRetries(retries: Set<Long>) = uiState.update { … }`: the lambda and the signature on one
+   line are hard to read. A function that only passes the call on stays one line through `=`:
+   `override fun update(node: AnimatedIconNode) = node.update(icon, tint, isActive, isLooping)`.
+6. **States are told apart by `when { … }`** with a full set of steps in every branch, even if a step repeats: each
    case is read by itself, without looking into the neighboring one.
-6. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block becomes
+7. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block becomes
    a function when it is a part of its own (a card, a header), is used twice or the screen is past its limit
    (`code/quality.md` § Size and complexity).
-7. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
+8. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
    in a function with a plain name, so the caller stays plain.
 
 Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
@@ -146,7 +156,7 @@ take the value ready-made: do not hardcode it and do not read the setting a seco
 | Speed of animations | `AppTheme.durationAnim`, zero means "instantly" (`design/foundations.md` § Speed of animations) | `tween(300)` |
 | Kinds of motion | the flag from `AppTheme.motion`; ready animations check it themselves | motion without a flag |
 | Haptics | `LocalHaptics`, a press vibrates by itself (`design/foundations.md` § Haptics) | a direct call to the motor |
-| Glass and graphics | `glassSurface`, `softened`, `LocalGlassLook` (`design/glass.md`) | your own blur, `if` on the level |
+| Glass and graphics | `glassSurface`, `blurContent`, `LocalGlassLook` (`design/glass.md`) | your own blur, `if` on the level |
 | Feed layout and number of columns | `LocalPhotoGridMode`, `LocalPhotoGridColumns` | your own number of columns |
 | Screen layout | `rememberWindowType()` (`design/adaptivity.md`) | window width compared with a number |
 | Picture quality | `forQuality` for a list, `forScreen` for a screen, `downloadImageQuality` for a file | the URL of a specific size |
@@ -175,8 +185,8 @@ files.
 - **Order of members.** Class (logic, repository, module): dependencies and `by lazy` → state (`uiState`) → lifecycle
   (`onCreate`, `onResume`, …) → public entry points (`obtainUiEvent`, `load`) → private functions. A type that the
   class refers to (`sealed interface XxxNavigationEvent`, `Destination`) goes after the class, in the same file. Ui
-  file: `@Preview` → screen arguments (`@Serializable`) → Contract → `XxxUi`, and nothing after it: the blocks lie in
-  `utils` (`code/presentation.md` § Shape of a screen).
+  file: `@Preview` → `XxxArgs` (`code/navigation.md` § Screen arguments) → Contract → `XxxUi`, and nothing after it: the
+  blocks lie in `utils` (`code/presentation.md` § Shape of a screen).
 - **`when` over types.** If the branches are types from a `sealed` hierarchy (`class`, `data class`, `data object`),
   always write `is`: `is UiEvent.Close -> …`, `is Child.Home -> …`. Without `is` only values: `enum` and constants
   (`BlurLevel.Small -> …`).
@@ -208,8 +218,6 @@ files.
   `core:common/.../extensions/StringExt.kt`: `String.Empty`, `String.Slash`, `String.Underscore`,
   `joinToString(String.SemicolonSpace)`. If the constant you need is missing, add it there instead of writing a
   literal.
-- KDoc is on every class, function and property (§ Plain code). On a public one it also says what the types do not
-  show: what is returned, when it is an error.
 - Do not leave commented-out code or a `TODO` without a reason.
 
 ## Names
@@ -217,7 +225,7 @@ files.
 | What | How |
 |---|---|
 | Packages | `org.kimoteru.wallify.core.<module>`, `org.kimoteru.wallify.feature.<name>`; no hyphens or underscores |
-| Screen | `XxxComponent` (interface), `XxxDefaultComponent`, `XxxLogic`, `XxxContract`, `XxxUi`, `XxxNavigationEvent` |
+| Screen | `XxxComponent` (interface), `XxxDefaultComponent`, `XxxLogic`, `XxxArgs`, `XxxContract`, `XxxUi`, `XxxNavigationEvent` |
 | Shared repository | interface `XxxRepository` in `core:domain`, implementation `XxxRepositoryImpl` in `core:data` |
 | Repository of a screen | `XxxScreenRepository` in `domain` of the feature, `XxxScreenRepositoryImpl` in its `data` |
 | Koin module | the root class `XxxModule` of the module (`@Module @Configuration @ComponentScan`) |
@@ -290,6 +298,7 @@ Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions
   uses the shared `CoroutineScope` from Koin.
 - A change on the backend together with its write to the database runs in the scope of the app, the screen only waits
   for it: a screen closed in between would cancel the write, and the database would keep what the backend no longer has.
+  In `core:data` this is `AccountChanges.await`: the end of the session cancels such changes before the data is erased.
 - In `catch (error: Exception)` inside `suspend` code, rethrow `CancellationException` (`responseOf`, `executeRequest`
   already do this).
 - Public state is a `StateFlow` (read-only), the `MutableStateFlow` is hidden. Do not write the pair "private

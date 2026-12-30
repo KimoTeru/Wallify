@@ -17,9 +17,8 @@ import org.kimoteru.wallify.core.model.user.User
 interface UserRepository {
 
     /**
-     * The signed-in user. The repository keeps it in step with the session itself: it is loaded when the token appears
-     * and cleared on sign-out, so screens only read it and never load it. `null` until the first load and without a
-     * session.
+     * The repository keeps it in step with the session itself: it is loaded when the token appears and cleared on
+     * sign-out, so screens only read it and never load it. `null` until the first load and without a session.
      */
     val currentUser: StateFlow<User?>
 
@@ -30,7 +29,7 @@ interface UserRepository {
      */
     val currentUserLoadError: StateFlow<ResponseError?>
 
-    /** Loads the signed-in user again now (the user pressed "Try again"); does nothing while there is no failure. */
+    /** Does nothing while there is no failure. */
     fun retryCurrentUserLoad()
 
     fun clearCurrentUser()

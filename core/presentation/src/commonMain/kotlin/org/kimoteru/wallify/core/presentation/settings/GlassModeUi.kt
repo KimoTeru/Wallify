@@ -7,7 +7,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass_frosted
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass_liquid
 
-/** Label and material of the glass panels. */
 enum class GlassModeUi(
     internal val domain: GlassMode,
     val label: StringResource,

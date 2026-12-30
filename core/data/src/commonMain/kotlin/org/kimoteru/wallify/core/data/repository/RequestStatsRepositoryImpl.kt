@@ -35,12 +35,8 @@ import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
 import org.koin.core.annotation.Singleton
 
 /**
- * One [StateFlow] is the truth. The saved counters are read first, then the records of the HTTP client are added one
- * by one (they wait in the collector's queue meanwhile, none is lost), and a moment after the last change the
- * counters are saved, so a burst of requests is one write. Created at start: otherwise nobody reads the queue until
- * the settings screen opens. Every request is also counted to the local day of the user it was answered on; only
- * the last [HISTORY_DAYS] days are kept. The rate limit is reset to the full one at the start of every hour, like the
- * backend does, so [stats] is current without a request.
+ * The saved counters are read first; records of the HTTP client wait in the collector's queue meanwhile, none is lost.
+ * Created at start: otherwise nobody reads the queue until the settings screen opens.
  */
 @Singleton(createdAtStart = true)
 class RequestStatsRepositoryImpl(
@@ -52,7 +48,9 @@ class RequestStatsRepositoryImpl(
     scope: CoroutineScope
 ) : RequestStatsRepository {
 
+    /** Completed once the saved counters are read; a change waits for it, or the reading would overwrite it. */
     private val loaded = CompletableDeferred<Unit>()
+
     private val writeMutex = Mutex()
 
     override val stats: StateFlow<RequestStats>
@@ -145,6 +143,7 @@ class RequestStatsRepositoryImpl(
     }
 
     private companion object {
+        /** A burst of requests is one write. */
         val SAVE_DELAY = 1.seconds
 
         /** The backend gives the limit per clock hour and resets it at its start. */

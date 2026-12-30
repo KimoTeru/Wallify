@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.orientation_lands
 import org.kimoteru.wallify.core.resources.generated.resources.orientation_portrait
 import org.kimoteru.wallify.core.resources.generated.resources.orientation_squarish
 
-/** Label and icon of a photo orientation. The one of a phone screen comes first: the app is made for it. */
+/** The orientation of a phone screen comes first: the app is made for it. */
 enum class PhotoOrientationUi(
     internal val domain: PhotoOrientation,
     val label: StringResource,

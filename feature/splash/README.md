@@ -35,11 +35,11 @@ flowchart TB
     rootUi --> cover["SplashCover"]
     ui --> mark["SplashMark"]
     cover --> mark
-    ui -- "EndAnimation" --> component["DefaultSplashComponent"]
+    ui -- "EndAnimation" --> component["SplashDefaultComponent"]
     component --> logic["SplashLogic"]
     logic -- "hasSystemSplash" --> features["SystemFeatures"]
     logic -- "Next" --> component
-    component -- "navigateNext" --> rootComponent["DefaultRootGraphComponent"]
+    component -- "navigateNext" --> rootComponent["RootGraphDefaultComponent"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef base fill:#1f2328,stroke:#8b949e,color:#fff
@@ -52,7 +52,8 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| What is on the screen and the `SplashCover` cover | [SplashUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/ui/SplashUi.kt) |
+| What is on the screen | [SplashUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/ui/SplashUi.kt) |
+| The cover over the first screen | [SplashCover.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/ui/SplashCover.kt) |
 | Drawing of the letter and order of strokes | [SplashMark.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/ui/utils/SplashMark.kt) |
 | Animation duration | [SplashConstants.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/ui/utils/SplashConstants.kt) |
 | When to move on | [SplashComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/splash/presentation/components/SplashComponent.kt) |

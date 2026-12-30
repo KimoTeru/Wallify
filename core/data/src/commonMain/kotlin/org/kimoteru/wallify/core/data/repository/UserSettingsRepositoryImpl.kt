@@ -19,6 +19,7 @@ class UserSettingsRepositoryImpl(
     private val dispatchers: AppDispatchers
 ) : UserSettingsRepository {
 
+    /** Keeps two changes from reading the same old value. */
     private val updateMutex = Mutex()
 
     override fun observe(): Flow<UserSettings> = local.observe().flowOn(dispatchers.io)

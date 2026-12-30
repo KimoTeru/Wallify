@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 
-/** Draws a component in the theme of the app, in English, in a place of the size of a phone. */
 @OptIn(ExperimentalTestApi::class)
 internal fun componentTest(content: @Composable () -> Unit, block: ComposeUiTest.() -> Unit) = runComposeUiTest {
     setContent {
@@ -32,7 +31,7 @@ internal fun componentTest(content: @Composable () -> Unit, block: ComposeUiTest
     block()
 }
 
-/** The same with the clock in the hands of the test: endless animations stand still while the clock moves by itself. */
+/** The test drives the clock: endless animations stand still while the clock moves by itself. */
 @OptIn(ExperimentalTestApi::class)
 internal fun movingTest(content: @Composable () -> Unit, block: ComposeUiTest.() -> Unit) = runComposeUiTest {
     mainClock.autoAdvance = false
@@ -46,7 +45,6 @@ internal fun movingTest(content: @Composable () -> Unit, block: ComposeUiTest.()
     block()
 }
 
-/** What is drawn under [tag], to be compared with another moment or another look of it. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.picture(tag: String): List<Color> {
     val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()

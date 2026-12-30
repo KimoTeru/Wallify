@@ -52,7 +52,6 @@ class NotifierManagerLogic(
 
     fun dismiss() = updateNotifierModel(null)
 
-    /** Closes [notifierModel] only while it is the one on screen. */
     fun dismiss(notifierModel: NotifierModel) {
         if (uiState.value.notifierModel === notifierModel) updateNotifierModel(null)
     }

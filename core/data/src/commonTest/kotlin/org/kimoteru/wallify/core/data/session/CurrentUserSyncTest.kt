@@ -144,9 +144,7 @@ class CurrentUserSyncTest {
         connectivity: FakeConnectivityRepository = FakeConnectivityRepository(),
         scope: CoroutineScope
     ) = CurrentUserSync(
-        headersCollector = headers,
-        session = session,
-        connectivityRepository = connectivity,
+        signals = SessionSignals(headers, session, connectivity),
         refresh = users::refresh,
         clear = users::clear
     ).also { it.start(scope) }

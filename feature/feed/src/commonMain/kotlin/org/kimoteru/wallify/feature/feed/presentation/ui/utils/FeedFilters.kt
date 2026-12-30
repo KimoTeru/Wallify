@@ -16,11 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
+import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOption
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
+import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoColorSwatch
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
@@ -41,9 +44,26 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 /** Samples in a row: all eleven colors take two rows on the narrowest phone. */
 private const val COLORS_IN_ROW = 6
 
-/** Search filters over the feed: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
-internal fun FeedFiltersOverlay(
+internal fun FeedFiltersLayer(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val isSheet = rememberWindowType() == WindowType.Compact
+
+    if (uiState.isVisibleFilters) {
+        ScreenOverlay {
+            FeedFiltersOverlay(
+                isSheet = isSheet,
+                uiState = uiState,
+                obtainEvent = obtainEvent
+            )
+        }
+    }
+}
+
+@Composable
+private fun FeedFiltersOverlay(
     isSheet: Boolean,
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit

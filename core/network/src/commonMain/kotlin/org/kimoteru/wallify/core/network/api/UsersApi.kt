@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints for the current user (`me`) and for public users (`users`). */
 @Singleton
 class UsersApi(
     private val client: HttpClient
@@ -55,24 +54,20 @@ class UsersApi(
         }
     }
 
-    /** Photos of the user. With [includeStatistics] every photo carries its statistics. */
     suspend fun getUserPhotos(
-        username: String,
+        query: UserPhotosQuery,
         page: Int,
         perPage: Int,
-        order: UserPhotosOrder?,
-        orientation: PhotoOrientation?,
-        includeStatistics: Boolean = false,
-        statisticsQuantity: Int? = null
+        statistics: UserPhotosStatistics? = null
     ): Response<List<PhotoResponse>> {
         return executeRequest {
-            client.get("users/$username/photos") {
+            client.get("users/${query.username}/photos") {
                 pagination(page, perPage)
-                parameter(QueryParam.ORDER_BY, order?.toQuery())
-                parameter(QueryParam.ORIENTATION, orientation?.toQuery())
-                if (includeStatistics) {
+                parameter(QueryParam.ORDER_BY, query.order?.toQuery())
+                parameter(QueryParam.ORIENTATION, query.orientation?.toQuery())
+                if (statistics != null) {
                     parameter(QueryParam.STATS, true)
-                    statisticsRange(statisticsQuantity)
+                    statisticsRange(statistics.quantity)
                 }
             }
         }
@@ -84,9 +79,21 @@ class UsersApi(
         }
     }
 
+    /** [quantity] is in days. */
     suspend fun getUserStatistics(username: String, quantity: Int?): Response<UserStatisticsResponse> {
         return executeRequest {
             client.get("users/$username/statistics") { statisticsRange(quantity) }
         }
     }
 }
+
+data class UserPhotosQuery(
+    val username: String,
+    val order: UserPhotosOrder? = null,
+    val orientation: PhotoOrientation? = null
+)
+
+/** [quantity] is in days; `null` leaves the range of the backend. */
+data class UserPhotosStatistics(
+    val quantity: Int? = null
+)

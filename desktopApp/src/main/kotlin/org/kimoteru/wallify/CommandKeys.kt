@@ -26,13 +26,15 @@ internal fun appCommands(hasCommandKey: Boolean): AppCommands =
  * with Alt and types a letter). F5 refreshes everywhere.
  */
 internal fun KeyEvent.toAppCommand(hasCommandKey: Boolean): AppCommand? {
-    if (type != KeyEventType.KeyDown) return null
-    if (key == Key.F5) return AppCommand.Refresh
-
+    val isKeyDown = type == KeyEventType.KeyDown
     val isModifierPressed = if (hasCommandKey) isMetaPressed && !isCtrlPressed else isCtrlPressed && !isMetaPressed
-    if (!isModifierPressed || isAltPressed) return null
+    val isShortcut = isKeyDown && isModifierPressed && !isAltPressed
 
-    return AppCommand.of(key = key, char = utf16CodePoint.toChar(), isShift = isShiftPressed)
+    return when {
+        isKeyDown && key == Key.F5 -> AppCommand.Refresh
+        isShortcut -> AppCommand.of(key = key, char = utf16CodePoint.toChar(), isShift = isShiftPressed)
+        else -> null
+    }
 }
 
 /** Esc nobody else took (a dialog closes itself by it) leads back. */

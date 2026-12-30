@@ -25,7 +25,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_photos_emp
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
 
-/** The photos of the chosen topic as equal cards, whatever layout the feed uses, under its description and filters. */
+/** Equal cards, whatever layout the feed uses. */
 @Composable
 internal fun TopicGrid(
     modifier: Modifier = Modifier,
@@ -45,10 +45,10 @@ internal fun TopicGrid(
         state = state,
         contentPadding = contentPadding,
         refreshRetries = uiState.listRetries,
-        onRefreshError = { list, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(list, error, hasItems))
+        onRefreshError = { listKey, error, hasItems ->
+            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
         },
-        onRefreshRetried = { list -> obtainEvent(UiEvent.ListRefreshRetried(list)) },
+        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         header = {
             TopicHeader(
                 uiState = uiState,
@@ -72,9 +72,9 @@ private fun TopicHeader(
     description: String?,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     Column(

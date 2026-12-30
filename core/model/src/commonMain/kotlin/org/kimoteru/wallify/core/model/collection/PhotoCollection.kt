@@ -19,7 +19,6 @@ data class PhotoCollection(
     val user: User?
 )
 
-/** Result of adding a photo to a collection or removing it. */
 @Serializable
 data class CollectionPhotoChange(
     val photo: Photo,

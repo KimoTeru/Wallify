@@ -29,7 +29,7 @@ Read in this order, the rest only when a task needs it:
 1. `RandomUi.kt`: at the top is the contract, `UiState` and `UiEvent`: everything the screen can show and everything
    the user can do. Below is the layout.
 2. `RandomComponent.kt`: `RandomLogic` turns an event into a new state.
-3. `DefaultRandomComponent.kt`: where the screen goes next, it tells the graph and does not know the way itself.
+3. `RandomDefaultComponent.kt`: where the screen goes next, it tells the graph and does not know the way itself.
 4. `RandomLogicTest.kt`: how all this is checked without a screen and a network.
 
 Every other feature has the same four parts. A module you open for the first time has a `README.md` with a map.

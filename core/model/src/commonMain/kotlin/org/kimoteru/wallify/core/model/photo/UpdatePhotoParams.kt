@@ -1,7 +1,7 @@
 package org.kimoteru.wallify.core.model.photo
 
 /**
- * Changes of a photo of the current user; `null` fields stay as they are.
+ * `null` fields stay as they are.
  * [tags] is a single value that is sent as it is: the backend documents no list format.
  */
 data class UpdatePhotoParams(

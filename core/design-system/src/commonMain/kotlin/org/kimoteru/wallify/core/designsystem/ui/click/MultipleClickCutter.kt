@@ -7,27 +7,26 @@ import kotlin.time.Clock
 import org.kimoteru.wallify.core.designsystem.ui.haptic.Haptic
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconMotionScope
 
+/** An object on purpose: the last press is shared by the whole app. */
 internal object ClickDebounce {
-    private var lastEventTimeMs: Long = 0
+    private var lastPressAt: Long = 0
+
     private val now: Long
         get() = Clock.System.now().toEpochMilliseconds()
 
     fun onClick(click: () -> Unit) {
-        if (now - lastEventTimeMs >= 300L) {
+        if (now - lastPressAt >= 300L) {
             click.invoke()
-            lastEventTimeMs = now
+            lastPressAt = now
         }
     }
 }
 
 /**
- * `clickable` that ignores a second tap within a short time (protection from double taps).
- *
  * A plain modifier chain, not `composed {}`: `composed` adds a composition with its own `remember` to every element
  * that carries it (every card of a grid) and keeps the modifier from being skipped. `interactionSource = null` lets
  * `clickable` create the source only when the element is pressed, and [PressIndication] is an `IndicationNodeFactory`,
- * not a composable (Compose guide "Custom modifiers"). [role] is what a screen reader calls the element. [pressedScale]
- * is the scale of the content under the finger.
+ * not a composable (Compose guide "Custom modifiers").
  *
  * Under a mouse and a finger the element is tinted up to its bounds, so everything but a photo is clipped to its shape
  * before this modifier: otherwise the tint is a square.

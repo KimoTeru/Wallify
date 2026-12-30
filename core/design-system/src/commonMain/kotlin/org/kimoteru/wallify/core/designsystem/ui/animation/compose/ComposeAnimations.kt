@@ -68,6 +68,7 @@ fun animateInt(
     animationSpec = animationSpec
 ).value
 
+/** In pixels. */
 @Composable
 fun animateOffset(
     x: Dp = 0.dp,
@@ -87,6 +88,7 @@ fun animateOffset(
     ).value
 }
 
+/** In pixels. */
 @Composable
 fun animateSize(
     target: Size,

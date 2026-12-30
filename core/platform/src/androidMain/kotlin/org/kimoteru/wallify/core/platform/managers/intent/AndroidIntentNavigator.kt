@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import org.kimoteru.wallify.core.common.log.log
 import org.koin.core.annotation.Singleton
 
@@ -31,7 +32,7 @@ class AndroidIntentNavigator(
     }
 
     override fun openUrl(url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         // No app can open the address (no browser): nothing to do, the app keeps running.

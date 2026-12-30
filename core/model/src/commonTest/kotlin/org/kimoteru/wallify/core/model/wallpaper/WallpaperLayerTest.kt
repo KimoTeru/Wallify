@@ -35,7 +35,6 @@ class WallpaperLayerTest {
         assertTrue(upper.to < lower.to)
     }
 
-    /** At the photo its extension is whole, and it is gone further out. */
     @Test
     fun extensionTurnsIntoTheFillOutwards() {
         val (upper, lower) = band.fades(WallpaperLayer.Extension, PHONE)
@@ -46,7 +45,6 @@ class WallpaperLayerTest {
         assertEquals(emptyList(), band.fades(WallpaperLayer.Fill, PHONE))
     }
 
-    /** Past the edge there is only a narrow strip along it, and it starts with the edge itself. */
     @Test
     fun onlyTheEdgeGoesOnPastThePhoto() {
         val (over, photo, under) = band.rows(WallpaperLayer.Extension)
@@ -76,7 +74,6 @@ class WallpaperLayerTest {
         assertEquals(0.02f, fade.to, absoluteTolerance = 0.001f)
     }
 
-    /** The same depth in pixels on both sides, whatever the proportions of the screen are. */
     @Test
     fun fadeIsAsDeepAcrossAsItIsAlong() {
         val crop = WallpaperCrop(left = -0.5f, top = -0.5f, right = 1.5f, bottom = 1.5f)

@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.graphicsLayer
  */
 val LocalScreenCover = compositionLocalOf<State<Float>?> { null }
 
-/** The element appears together with the background of its screen ([LocalScreenCover]). */
 @Composable
 fun Modifier.screenCover(): Modifier {
     val cover = LocalScreenCover.current

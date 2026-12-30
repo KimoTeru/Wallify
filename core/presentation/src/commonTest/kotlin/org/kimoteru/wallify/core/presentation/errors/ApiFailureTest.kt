@@ -14,6 +14,13 @@ class ApiFailureTest {
     }
 
     @Test
+    fun takenReturnAddressHasATextOfItsOwn() {
+        val error = ResponseError.RETURN_ADDRESS_BUSY_CODE.toApiError<AuthApiError>()
+
+        assertEquals(AuthApiError.RETURN_ADDRESS_BUSY, error)
+    }
+
+    @Test
     fun toApiErrorIsNullForAStatusTheEnumDoesNotHandle() {
         assertNull(500.toApiError<CollectionApiError>())
         assertNull(400.toApiError<DefaultApiError>())

@@ -21,11 +21,9 @@ class StartupBenchmark {
     @get:Rule(order = 1)
     val rule = MacrobenchmarkRule()
 
-    /** The app is not in the memory of the phone. */
     @Test
     fun cold() = start(StartupMode.COLD)
 
-    /** The process is alive, the screen is made anew. */
     @Test
     fun warm() = start(StartupMode.WARM)
 
@@ -41,7 +39,7 @@ class StartupBenchmark {
                 startActivityAndWait()
             }
             pressHome()
-            // Some launchers (vivo) are still on their way, and would come in front of the app that has just started.
+            // Some launchers (vivo) are still on their way, and would come in front of the app just started.
             SystemClock.sleep(HOME_MILLIS)
         }
     ) {

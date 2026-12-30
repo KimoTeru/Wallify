@@ -3,6 +3,13 @@ package org.kimoteru.wallify.core.common.flow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/*
+ * `combine` for more flows than the coroutine library takes: a new value of any of them calls `transform` with the
+ * latest of all. Overloads by the number of flows are an exception to the limits of size
+ * (code/quality.md § Size and complexity).
+ */
+
+/** The value at [index] as the type of its flow, which the array of the library has lost. */
 @Suppress("UNCHECKED_CAST")
 private fun <T> Array<*>.getAs(index: Int): T = this[index] as T
 

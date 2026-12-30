@@ -16,6 +16,7 @@ interface PhotoRemoteDataSource {
 
     suspend fun getRandomPhotos(count: Int, query: RandomPhotoQuery): Response<List<Photo>>
 
+    /** The backend requires every download to be reported; the answer is the address of the file. */
     suspend fun trackDownload(id: String, quality: ImageQuality): Response<String>
 
     suspend fun updatePhoto(id: String, params: UpdatePhotoParams): Response<Photo>

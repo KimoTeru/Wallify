@@ -127,7 +127,6 @@ class WallpaperRepositoryImplTest {
         assertTrue(setter.setFiles.isEmpty())
     }
 
-    /** Even, striped, and one that cannot be loaded. */
     @Test
     fun topOfThePhotoIsLookedAt() = test { repository ->
         val photo = photo("lake")
@@ -154,7 +153,8 @@ class WallpaperRepositoryImplTest {
 
     private companion object {
         val Placement = WallpaperPlacement(
-            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.1f, top = 0f, right = 0.6f, bottom = 1f))
+            mapOf(WallpaperScreen.Lock to WallpaperCrop(left = 0.1f, top = 0f, right = 0.6f, bottom = 1f)),
+            screenRatio = 0.5f
         )
     }
 }

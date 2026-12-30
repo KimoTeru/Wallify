@@ -18,12 +18,10 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.profile_collection_photos
 
-/** A user in a list, ready to draw. */
 @Immutable
 data class UserCardUi(
     val username: String,
     val avatar: AvatarUi,
-    /** The line under the name: `@jane • Oslo`. */
     val subtitle: String,
     val totalPhotos: Int
 )
@@ -35,17 +33,14 @@ fun User.toCardUi(): UserCardUi = UserCardUi(
     totalPhotos = totalPhotos
 )
 
-/** Row of a user in search results: the avatar, the name with the line under it and the number of photos. */
 @Composable
 fun UserCard(
     modifier: Modifier = Modifier,
     card: UserCardUi,
     onClick: () -> Unit
 ) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
+    val appPadding = AppTheme.padding
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
@@ -61,31 +56,45 @@ fun UserCard(
                 size = appSize.avatar.large
             )
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = card.avatar.name,
-                    style = appTypography.h6.semiBold,
-                    color = appColor.text.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = card.subtitle,
-                    style = appTypography.h7.medium,
-                    color = appColor.text.subtitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
-                    style = appTypography.h7.medium,
-                    color = appColor.text.subtitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            UserCardText(
+                modifier = Modifier.weight(1f),
+                card = card
+            )
         }
+    }
+}
+
+@Composable
+private fun UserCardText(
+    modifier: Modifier = Modifier,
+    card: UserCardUi
+) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
+    Column(modifier = modifier) {
+        Text(
+            text = card.avatar.name,
+            style = appTypography.h6.semiBold,
+            color = appColor.text.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = card.subtitle,
+            style = appTypography.h7.medium,
+            color = appColor.text.subtitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
+            style = appTypography.h7.medium,
+            color = appColor.text.subtitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

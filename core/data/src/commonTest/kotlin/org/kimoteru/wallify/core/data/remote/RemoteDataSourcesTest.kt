@@ -35,10 +35,8 @@ import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
 import org.kimoteru.wallify.core.network.session.SessionExpiryCollectorImpl
 import org.kimoteru.wallify.core.network.stats.RequestStatsCollectorImpl
 
-/** What the backend answers reaches the app as its own models, the same for every source. */
 class RemoteDataSourcesTest {
 
-    /** The answer of the backend to the next requests. */
     private var answer = ""
     private var status = HttpStatusCode.OK
 
@@ -190,8 +188,8 @@ class RemoteDataSourcesTest {
         answer = """{"access_token": "token", "token_type": "bearer", "scope": "public", "created_at": 1}"""
 
         assertEquals(Response.Success("token"), auth.requestToken(code = "code", redirectUri = REDIRECT))
-        assertTrue("access" in auth.getAuthorizationUrl(REDIRECT))
-        assertNull(auth.parseRedirect(url = "https://example.com", redirectUri = REDIRECT))
+        assertTrue("access" in auth.getAuthorizationUrl(REDIRECT, state = "state-1"))
+        assertNull(auth.parseRedirect(url = "https://example.com", redirectUri = REDIRECT, state = "state-1"))
     }
 
     @Test

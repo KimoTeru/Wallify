@@ -9,6 +9,7 @@ import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
+import org.kimoteru.wallify.core.network.api.UserPhotosQuery
 import org.kimoteru.wallify.core.network.api.UsersApi
 import org.kimoteru.wallify.core.network.api.WebLinks
 import org.kimoteru.wallify.core.network.model.request.user.toRequest
@@ -49,11 +50,9 @@ class UserRemoteDataSourceImpl(
         orientation: PhotoOrientation?
     ): Response<List<Photo>> {
         return usersApi.getUserPhotos(
-            username = username,
+            query = UserPhotosQuery(username = username, order = order, orientation = orientation),
             page = page,
-            perPage = size,
-            order = order,
-            orientation = orientation
+            perPage = size
         ).map { photos -> photos.map { photo -> photo.toDomain() } }
     }
 

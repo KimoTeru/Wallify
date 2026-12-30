@@ -22,9 +22,14 @@ import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.topic
 import org.kimoteru.wallify.core.testing.data.user
 
+/** Enough for a long scroll. */
 private const val PHOTOS = 120
+
 private const val DAYS = 30
+
+/** In days counted from 1970. */
 private const val FIRST_DAY = 20_000L
+
 private const val MEGABYTE = 1_000_000L
 
 private class Place(val name: String, val latitude: Double, val longitude: Double)
@@ -100,6 +105,7 @@ internal class DemoData(pictures: DemoPictures) {
         ).copy(urls = pictures.photo(index % DemoPictures.PHOTOS))
     }
 
+    /** A few with meant cases (private, empty) and many for a long list. */
     val collections: List<PhotoCollection> = listOf(
         collection("7", "Sea", "Waves and boats", totalPhotos = 24, coverPhoto = photos[3], user = currentUser),
         collection("8", "Drafts", totalPhotos = 5, isPrivate = true, coverPhoto = photos[5], user = currentUser),
@@ -154,7 +160,6 @@ internal class DemoData(pictures: DemoPictures) {
         daily = days
     )
 
-    /** One of every state. */
     val downloads: List<PhotoDownload> = listOf(
         download(photos[1], DownloadStatus.Running, receivedBytes = 3 * MEGABYTE),
         download(photos[2], DownloadStatus.Failed),
@@ -182,6 +187,7 @@ internal class DemoData(pictures: DemoPictures) {
         totalBytes = 8 * MEGABYTE
     )
 
+    /** Uneven, so that the chart looks alive. */
     private fun series(total: Long, perDay: Long): StatSeries {
         val values = List(DAYS) { index ->
             val day = (index + 1).toString().padStart(2, '0')

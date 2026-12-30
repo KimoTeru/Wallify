@@ -30,11 +30,7 @@ import org.kimoteru.wallify.core.model.wallpaper.fades
 import org.kimoteru.wallify.core.model.wallpaper.rows
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 
-/**
- * What a photo that does not cover the screen goes on with: the colors of its edge, matte near the photo and even
- * further out. The photo itself melts into it with [melting]. The file is written in the same way, by the setter of
- * the platform.
- */
+/** The setter of the platform writes the file in the same way: change the two together. */
 @Composable
 internal fun AroundPhoto(
     modifier: Modifier = Modifier,
@@ -46,9 +42,9 @@ internal fun AroundPhoto(
             ProgressiveAsyncImage(
                 modifier = Modifier
                     .fillMaxSize()
-                    .melting(layer, zoomState)
+                    .fadeIntoSurround(layer, zoomState)
                     .blur(maxWidth * layer.blurShare)
-                    .drawnOut(layer, zoomState),
+                    .drawnInBands(layer, zoomState),
                 color = image.colorArgb?.let(::Color),
                 lowUrl = null,
                 highUrl = image.lowUrl,
@@ -60,8 +56,7 @@ internal fun AroundPhoto(
     }
 }
 
-/** The whole photo, stretched over this place, is drawn in the bands of [layer]. */
-private fun Modifier.drawnOut(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
+private fun Modifier.drawnInBands(layer: WallpaperLayer, state: ZoomState): Modifier = drawWithContent {
     val crop = state.visiblePart().toCrop()
 
     crop.rows(layer).forEach { row ->
@@ -89,11 +84,11 @@ private val PhotoBand.scale: Float
 private val PhotoBand.shift: Float
     get() = from - photoFrom * scale
 
-/** The edges of [layer] of the framed photo melt away. Read while drawing: they follow the fingers. */
-internal fun Modifier.melting(layer: WallpaperLayer, state: ZoomState): Modifier = this
+/** The fades are read while drawing: they follow the fingers. */
+internal fun Modifier.fadeIntoSurround(layer: WallpaperLayer, state: ZoomState): Modifier = this
     .graphicsLayer {
-        val isMelting = state.fades(layer, size).isNotEmpty()
-        compositingStrategy = if (isMelting) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        val isFading = state.fades(layer, size).isNotEmpty()
+        compositingStrategy = if (isFading) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }
     .drawWithContent {
         drawContent()

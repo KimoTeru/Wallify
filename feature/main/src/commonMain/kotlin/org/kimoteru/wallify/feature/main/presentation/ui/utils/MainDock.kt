@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.DockScroll
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassDock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
 
-/** The dock of a phone: it gets smaller and grows back with the scroll of the screens. */
 @Composable
 internal fun MainDock(
     modifier: Modifier = Modifier,
@@ -21,8 +20,8 @@ internal fun MainDock(
     selectedIndex: Int,
     onSelect: (Int) -> Unit
 ) {
-    val appPadding = AppTheme.padding
     val appSize = AppTheme.size
+    val appPadding = AppTheme.padding
 
     GlassDock(
         modifier = modifier

@@ -12,12 +12,12 @@ import org.kimoteru.wallify.core.network.model.response.topic.TopicResponse
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints under `topics`. A topic is addressed by its id or slug. */
 @Singleton
 class TopicsApi(
     private val client: HttpClient
 ) {
 
+    /** Empty [ids] means all topics. */
     suspend fun getTopics(
         page: Int,
         perPage: Int,

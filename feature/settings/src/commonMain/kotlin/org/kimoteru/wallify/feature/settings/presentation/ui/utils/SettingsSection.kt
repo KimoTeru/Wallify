@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassStat
 import org.kimoteru.wallify.core.presentation.settings.ImageQualityUi
 
-/** A titled card of the settings. */
 @Composable
 internal fun SettingsSection(
     title: String,
@@ -44,7 +43,6 @@ internal fun SettingsSection(
     }
 }
 
-/** A caption over a segmented choice of an image quality. */
 @Composable
 internal fun ImageQualityChoice(
     title: String,
@@ -72,7 +70,6 @@ internal fun ImageQualityChoice(
     }
 }
 
-/** Two statistics side by side, of the same height. */
 @Composable
 internal fun StatsRow(
     firstValue: String,

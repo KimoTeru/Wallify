@@ -11,6 +11,7 @@ import org.gradle.api.file.Directory
 import org.gradle.kotlin.dsl.getByType
 import org.kimoteru.wallify.buildlogic.config.ProjectConfig
 
+/** For the plugins that have no generated accessors. */
 internal val Project.catalog: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
@@ -26,11 +27,10 @@ internal fun Project.androidNamespace(): String =
         .filter { it.isNotEmpty() }
         .joinToString(separator = ".", prefix = "${ProjectConfig.APPLICATION_ID}.") { it.replace("-", "") }
 
-/** The folder of the repository. Through `isolated`: a module may not touch the root project itself. */
+/** Through `isolated`: a module may not touch the root project itself. */
 private val Project.rootDirectory: Directory
     get() = isolated.rootProject.projectDirectory
 
-/** Where `buildRelease` puts the finished builds of both applications. */
 internal val Project.releaseDirectory: Directory
     get() = rootDirectory.dir("build/release")
 
@@ -40,8 +40,7 @@ internal fun Task.afterChecks() {
 }
 
 /**
- * Reads a local value [name] from `local.properties` or, if it is not there, from the environment variable of the same
- * name. Returns [default] when neither is set, so builds still work without credentials.
+ * Returns [default] when the value is not set, so builds still work without credentials.
  * Both sources are read through Gradle providers, so configuration cache sees them as build inputs.
  */
 internal fun Project.localSecret(name: String, default: String = ""): String {

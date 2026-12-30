@@ -52,7 +52,7 @@ private fun Transition<Int>.animateEdge(
     ) { index -> index.toFloat() }
 }
 
-/** Puts the element where the [drop] is: a place is [width] wide, and the next one starts [step] later. */
+/** A place is [width] wide, and the next one starts [step] later. */
 fun Modifier.slidingDrop(drop: SlidingDrop, step: Dp, width: Dp): Modifier =
     slidingDrop(drop = drop, step = { step }, width = { width })
 

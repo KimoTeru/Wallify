@@ -9,20 +9,19 @@ import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefs
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.koin.core.annotation.Singleton
 
-/** Keeps the settings as one JSON value; a value that cannot be read counts as [UserSettings.Default]. */
 @Singleton
 class DataStoreUserSettingsDataSource(
-    private val prefs: DataStorePrefs,
+    private val preferences: DataStorePrefs,
     private val json: Json
 ) : UserSettingsLocalDataSource {
-    override fun observe(): Flow<UserSettings> = prefs.getNullableFlow(key).map { raw ->
+    override fun observe(): Flow<UserSettings> = preferences.getNullableFlow(key).map { raw ->
         raw.toSettings()
     }
 
-    override suspend fun read(): UserSettings = prefs.getNullable(key).toSettings()
+    override suspend fun read(): UserSettings = preferences.getNullable(key).toSettings()
 
     override suspend fun write(settings: UserSettings) {
-        prefs.save(key, json.encodeToString(UserSettings.serializer(), settings))
+        preferences.save(key, json.encodeToString(UserSettings.serializer(), settings))
     }
 
     private fun String?.toSettings(): UserSettings {

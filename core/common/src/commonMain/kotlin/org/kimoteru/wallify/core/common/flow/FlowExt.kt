@@ -26,12 +26,10 @@ fun <T> Flow<T>.dropFirst(): Flow<T> = drop(1)
 
 suspend fun <T> StateFlow<T>.awaitUntil(predicate: suspend (T) -> Boolean): T {
     val current = value
-    if (predicate(current)) return current
-    return filter { predicate(it) }.first()
+    return if (predicate(current)) current else filter { predicate(it) }.first()
 }
 
 suspend fun <T> Flow<T>.awaitUntil(predicate: suspend (T) -> Boolean): T {
     val current = first()
-    if (predicate(current)) return current
-    return filter { predicate(it) }.first()
+    return if (predicate(current)) current else filter { predicate(it) }.first()
 }

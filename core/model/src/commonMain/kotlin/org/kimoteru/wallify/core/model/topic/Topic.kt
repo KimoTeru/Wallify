@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.model.topic
 import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.model.photo.Photo
 
-/** Topic. [id] or [slug] address it in `TopicRepository`. [isIllustration]: a topic of drawings, not photos. */
 @Serializable
 data class Topic(
     val id: String,

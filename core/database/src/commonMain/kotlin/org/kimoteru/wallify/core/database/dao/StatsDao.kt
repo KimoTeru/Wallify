@@ -14,7 +14,7 @@ interface StatsDao {
     @Query("SELECT * FROM statistics WHERE `key` = :key")
     fun observeStatistics(key: String): Flow<StatisticsEntity?>
 
-    /** Drops the statistics whose freshness (`item:` + key in `list_state`) was pruned. */
+    /** The freshness of statistics is kept in `list_state` under `item:` + key. */
     @Query("DELETE FROM statistics WHERE 'item:' || `key` NOT IN (SELECT listKey FROM list_state)")
     suspend fun deleteStatisticsWithoutState()
 

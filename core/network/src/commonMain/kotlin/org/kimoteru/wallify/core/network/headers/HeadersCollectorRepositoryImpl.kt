@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.koin.core.annotation.Singleton
 
+/** Keeps the headers in memory: the session layer sets them again after a restart. */
 @Singleton
 class HeadersCollectorRepositoryImpl : HeadersCollectorRepository {
     private val headersState = MutableStateFlow(HeadersRequest())

@@ -17,9 +17,8 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
 
 /**
- * The decoder of Coil for Desktop with smooth scaling. Its own one makes an image smaller by the nearest pixel: most of
- * the pixels are thrown away, and a photo gets grain and stairs on its lines. The size of the result is counted the
- * same way, so nothing else changes. Android has a smooth decoder of the system.
+ * The own decoder of Coil for Desktop makes an image smaller by the nearest pixel: most of the pixels are thrown away,
+ * and a photo gets grain and stairs on its lines. Android has a smooth decoder of the system.
  *
  * A filter of Skia looks at 2–4 pixels around a point, so more than twice smaller it skips pixels too; that is why a
  * small image is made by halves.
@@ -63,16 +62,18 @@ internal class SmoothImageDecoder(
         return if (options.precision == Precision.INEXACT) scale.coerceAtMost(1.0) else scale
     }
 
-    /** By halves while the result is at least twice smaller, then the rest at once. */
     private fun Image.toBitmap(outWidth: Int, outHeight: Int): Bitmap {
-        if (width < outWidth * 2 || height < outHeight * 2) return drawn(outWidth, outHeight, SamplingMode.MITCHELL)
+        val canHalve = width >= outWidth * 2 && height >= outHeight * 2
 
-        return drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
+        return if (canHalve) halved(outWidth, outHeight) else drawn(outWidth, outHeight, SamplingMode.MITCHELL)
+    }
+
+    private fun Image.halved(outWidth: Int, outHeight: Int): Bitmap =
+        drawn(width / 2, height / 2, SamplingMode.LINEAR).use { half ->
             Image.makeFromBitmap(half.setImmutable()).use { image ->
                 image.toBitmap(outWidth, outHeight)
             }
         }
-    }
 
     private fun Image.drawn(outWidth: Int, outHeight: Int, sampling: SamplingMode): Bitmap {
         val bitmap = Bitmap()

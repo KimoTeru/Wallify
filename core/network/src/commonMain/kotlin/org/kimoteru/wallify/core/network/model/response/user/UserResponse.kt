@@ -138,6 +138,7 @@ data class UserLinksResponse(
     val following: String? = null
 )
 
+/** The short form inside photos has no counters. */
 fun UserResponse.toDomain(): User = User(
     id = id,
     username = username,

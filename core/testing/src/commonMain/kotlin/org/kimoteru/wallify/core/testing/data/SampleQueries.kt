@@ -10,14 +10,11 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 
 private val Ended = LoadState.NotLoading(endOfPaginationReached = true)
 
-/** What the backend answers for something it does not have. */
 val NotFound: ResponseError = ResponseError(message = "Not found", code = 404)
 
-/** A list loaded to its end. */
 fun <T : Any> pagingOf(items: List<T>): PagingData<T> =
     PagingData.from(items, LoadStates(refresh = Ended, prepend = Ended, append = Ended))
 
-/** The item, or the failure of a backend that has none. */
 internal fun <T> T?.asResource(): Resource<T> = if (this == null) Resource.Error(NotFound) else Resource.Success(this)
 
 internal fun List<Photo>.with(orientation: PhotoOrientation?): List<Photo> = when (orientation) {

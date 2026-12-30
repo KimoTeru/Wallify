@@ -10,7 +10,7 @@ import org.kimoteru.wallify.core.common.response.getOrNull
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppSizes
 import org.kimoteru.wallify.core.designsystem.ui.image.installDesktopImageLoader
 import org.kimoteru.wallify.core.domain.repository.WindowStateRepository
-import org.kimoteru.wallify.feature.root.presentation.components.DefaultRootGraphComponent
+import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent
 import org.koin.core.annotation.KoinApplication
 import org.koin.mp.KoinPlatform
 import org.koin.plugin.module.dsl.startKoin
@@ -33,6 +33,7 @@ private val liveResizeProperties = listOf(
 
 /** macOS names the first menu after it; without it an app started by Gradle is called by its main class, «MainKt». */
 private const val MAC_APP_NAME_PROPERTY = "apple.awt.application.name"
+
 private const val APP_NAME = "Wallify"
 
 fun main() {
@@ -48,7 +49,7 @@ fun main() {
     var exitApp: () -> Unit = {}
 
     val rootComponent = runOnUiThread {
-        DefaultRootGraphComponent(
+        RootGraphDefaultComponent(
             componentContext = DefaultComponentContext(lifecycle),
             finishApp = { exitApp() }
         )

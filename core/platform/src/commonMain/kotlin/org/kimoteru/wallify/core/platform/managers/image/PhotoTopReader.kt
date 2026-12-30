@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.platform.managers.image
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** The upper part of the photo that is looked at. */
 internal const val TOP_SHARE = 0.07f
 
 /** The photo is read this small: it is enough to tell the sky from leaves, and mostly it is in the cache already. */
@@ -11,6 +10,8 @@ internal const val TOP_READ_SIZE = 256
 
 /** The strip is looked at as so many patches: one leaf or a bird must not decide. */
 private const val PATCHES_ACROSS = 64
+
+/** Rows of patches: the strip is low, so few are enough. */
 private const val PATCHES_DOWN = 3
 
 /**
@@ -25,7 +26,6 @@ private const val MAX_SPREAD = 35f
 /** The upper strip of a photo: rows of [width] colors without transparency. */
 class PhotoTop(val width: Int, val pixels: IntArray)
 
-/** Reads the photo of an address through the cache of the images. */
 interface PhotoTopReader {
 
     /** `null` when the photo cannot be loaded. */
@@ -40,16 +40,20 @@ fun PhotoTop.isCalm(): Boolean {
     val height = pixels.size / width
     val across = minOf(PATCHES_ACROSS, width)
     val down = minOf(PATCHES_DOWN, height)
-    if (across < 2 || down < 1) return false
+    val hasNeighbours = across >= 2 && down >= 1
 
-    val patches = List(down) { y -> List(across) { x -> patch(x, across, y, down, height) } }
+    return hasNeighbours && isEven(across, down)
+}
+
+private fun PhotoTop.isEven(across: Int, down: Int): Boolean {
+    val patches = List(down) { y -> List(across) { x -> patchColor(x, across, y, down) } }
     val roughness = patches.flatMap { row -> row.zipWithNext { left, right -> left.differenceTo(right) } }.average()
 
     return roughness <= MAX_ROUGHNESS && patches.flatten().spread() <= MAX_SPREAD
 }
 
-/** The mean color of a patch: its red, green and blue. */
-private fun PhotoTop.patch(x: Int, across: Int, y: Int, down: Int, height: Int): FloatArray {
+private fun PhotoTop.patchColor(x: Int, across: Int, y: Int, down: Int): FloatArray {
+    val height = pixels.size / width
     val columns = x * width / across until (x + 1) * width / across
     val rows = y * height / down until (y + 1) * height / down
     val sum = FloatArray(3)
@@ -67,6 +71,7 @@ private fun PhotoTop.patch(x: Int, across: Int, y: Int, down: Int, height: Int):
     return FloatArray(3) { channel -> sum[channel] / count }
 }
 
+/** How far two colors are apart: by the channel that differs most. */
 private fun FloatArray.differenceTo(other: FloatArray): Float = indices.maxOf { channel ->
     abs(this[channel] - other[channel])
 }

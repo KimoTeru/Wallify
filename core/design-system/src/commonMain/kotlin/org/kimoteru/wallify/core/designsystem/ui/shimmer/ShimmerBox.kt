@@ -35,14 +35,13 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** One pass of the light and the rest after it: without a rest the light looks nervous. */
+/** A pass of the light and a rest after it: without the rest the light looks nervous. */
 private const val PERIOD_MILLIS = 2600L
+
 private const val PASS_SHARE = 0.9f
 
-/** Width of the light as a share of its whole way over the window. */
 private const val LIGHT_SHARE = 1.1f
 
-/** The light goes from the top start corner down, more sideways than down. */
 private val Direction = Offset(x = 0.88f, y = 0.47f)
 
 private const val LIGHT_ALPHA = 0.28f
@@ -54,12 +53,8 @@ private const val LIGHT_STEPS = 16
 private const val EDGE_SOFTNESS = 1.4f
 
 /**
- * Animated loading placeholder. All the placeholders on the screen are lit by one wide soft light in the colors of the
- * app icon: it goes over the window, not over each of them, so a mosaic shines as a whole. Placeholders that come later
- * join it in step, they all live by the clock of the frames.
- *
- * The moment is read only in the draw phase: a running shimmer redraws the box and composes nothing again. With the
- * animations off the placeholder is still.
+ * One light goes over the window, not over each placeholder, so a mosaic shines as a whole, and a later placeholder
+ * joins in step by the clock of the frames. The moment is read only while drawing, nothing is composed again.
  */
 @Composable
 fun ShimmerBox(
@@ -68,8 +63,8 @@ fun ShimmerBox(
     shape: Shape = RoundedCornerShape(AppTheme.corner.small),
     content: (@Composable BoxScope.() -> Unit)? = null
 ) {
-    val appDurationAnim = AppTheme.durationAnim
     val appGradient = AppTheme.gradient
+    val appDurationAnim = AppTheme.durationAnim
 
     Box(
         modifier = modifier
@@ -80,10 +75,9 @@ fun ShimmerBox(
     )
 }
 
-/** [moment] 0…1 of the period as the way of the light, 0…1: it speeds up and slows down softly, then rests. */
+/** [moment] of the period and the returned way of the light are both 0…1. */
 internal fun shimmerWay(moment: Float): Float = EaseInOutSine.transform((moment / PASS_SHARE).coerceAtMost(1f))
 
-/** The [colors] one after another, seen in the middle and melting to nothing at both ends. */
 internal fun lightColors(colors: List<Color>): List<Color> = List(LIGHT_STEPS + 1) { step ->
     val place = step.toFloat() / LIGHT_STEPS
     val along = place * colors.lastIndex
@@ -110,7 +104,9 @@ private class ShimmerNode(private var colors: List<Color>) :
     CompositionLocalConsumerModifierNode {
 
     private var way by mutableFloatStateOf(0f)
+
     private var light: Brush? = null
+
     private var lightWidth = 0f
 
     override fun onAttach() {
@@ -130,20 +126,26 @@ private class ShimmerNode(private var colors: List<Color>) :
 
     override fun ContentDrawScope.draw() {
         drawContent()
-        if (way <= 0f || way >= 1f) return
+        val isLightOnWay = way > 0f && way < 1f
 
+        if (isLightOnWay) drawLight()
+    }
+
+    private fun ContentDrawScope.drawLight() {
         val window = currentValueOf(LocalWindowInfo).containerSize.toSize()
         val distance = window.width * Direction.x + window.height * Direction.y
         val width = distance * LIGHT_SHARE
         val place = requireLayoutCoordinates().positionInRoot()
         // Where the light begins along its way, seen from this box.
         val start = (distance + width) * way - width - (place.x * Direction.x + place.y * Direction.y)
-        if (start >= size.width * Direction.x + size.height * Direction.y || start + width <= 0f) return
+        val isLightOnBox = start < size.width * Direction.x + size.height * Direction.y && start + width > 0f
 
-        val shift = Direction * start
-        // The brush moves with the canvas, the rectangle stays on the box: the gradient is made only once.
-        translate(left = shift.x, top = shift.y) {
-            drawRect(brush = lightOf(width), topLeft = -shift, size = size)
+        if (isLightOnBox) {
+            val shift = Direction * start
+            // The brush moves with the canvas, the rectangle stays on the box: the gradient is made only once.
+            translate(left = shift.x, top = shift.y) {
+                drawRect(brush = lightOf(width), topLeft = -shift, size = size)
+            }
         }
     }
 

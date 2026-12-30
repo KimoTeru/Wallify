@@ -9,7 +9,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.order_oldest
 import org.kimoteru.wallify.core.resources.generated.resources.order_popular
 import org.kimoteru.wallify.core.resources.generated.resources.order_views
 
-/** Label of an order of the photos of a user. */
 enum class UserPhotosOrderUi(
     internal val domain: UserPhotosOrder,
     val label: StringResource

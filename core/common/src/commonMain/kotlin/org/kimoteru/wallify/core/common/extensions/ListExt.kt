@@ -25,10 +25,11 @@ fun <T> List<T>.diffById(
     return DiffListResult(added, updated, removed)
 }
 
+/** The order does not matter; two missing lists are equal. */
 fun <T> List<T>?.listsEqualById(
     listsEqual: List<T>?, idSelector: (T) -> Any
-): Boolean {
-    if (this == null && listsEqual == null) return true
-    if (this == null || listsEqual == null) return false
-    return this.size == listsEqual.size && this.map(idSelector).toSet() == listsEqual.map(idSelector).toSet()
+): Boolean = if (this == null || listsEqual == null) {
+    this == null && listsEqual == null
+} else {
+    this.size == listsEqual.size && this.map(idSelector).toSet() == listsEqual.map(idSelector).toSet()
 }

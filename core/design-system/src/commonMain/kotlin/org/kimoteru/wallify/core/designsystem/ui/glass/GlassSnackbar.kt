@@ -29,10 +29,8 @@ import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 
 /**
- * The one snackbar of the app: an opaque glass card with the [message] and, when [actionLabel] and [onAction] are
- * given, a button (a repeat of the failed action). [imageUrl] is the photo of an action that is done. It is drawn over
- * every screen, where nothing blurs under it, so the glass is [GlassLevel.Solid]; on a wide window it is not wider than
- * a dialog.
+ * [imageUrl] is the photo of an action that is done. The snackbar is drawn over every screen, where nothing blurs under
+ * it, so the glass is [GlassLevel.Solid].
  */
 @Composable
 fun GlassSnackbar(
@@ -42,10 +40,10 @@ fun GlassSnackbar(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
     val appTypography = AppTheme.typography
 
     Row(
@@ -76,14 +74,14 @@ fun GlassSnackbar(
     }
 }
 
-/** The photo, and a check mark that pops up in its corner after the card has come. */
+/** The check mark pops up after the card has come. */
 @Composable
 private fun DoneImage(url: String) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
-    val appDurationAnim = AppTheme.durationAnim
     val appPadding = AppTheme.padding
-    val appSize = AppTheme.size
+    val appDurationAnim = AppTheme.durationAnim
 
     val pop = remember(url) { Animatable(if (appDurationAnim.small > 0) 0f else 1f) }
 

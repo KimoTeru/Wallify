@@ -10,12 +10,12 @@ import org.kimoteru.wallify.core.model.stats.StatSeries
 import org.kimoteru.wallify.core.model.user.ProfileImage
 import org.kimoteru.wallify.core.model.user.User
 
-/**
- * Stores nested models and lists in one text column as JSON. `ignoreUnknownKeys` lets a newer app version read a
- * row written by an older one.
- */
 class DatabaseConverters {
 
+    /**
+     * `ignoreUnknownKeys` lets an older row be read after a model has lost a field. `encodeDefaults`: a changed
+     * default does not change what was saved.
+     */
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true

@@ -50,7 +50,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-/** What a screen reads from its component, and a list whose cards are not loaded yet. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class BaseScreenTest {
 
@@ -168,7 +167,6 @@ class BaseScreenTest {
         override val logic = retainedLogic { PlainLogic() }
     }
 
-    /** The next pages never come: their places stay empty. */
     private class FirstCardOnly : PagingSource<Int, CollectionCardUi>() {
         override fun getRefreshKey(state: PagingState<Int, CollectionCardUi>): Int? = null
 

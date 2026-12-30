@@ -1,6 +1,11 @@
 package org.kimoteru.wallify.feature.root.screens
 
 import androidx.compose.runtime.Composable
+import androidx.paging.PagingData
+import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.model.download.DownloadStatus
+import org.kimoteru.wallify.core.model.download.PhotoDownload
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.model.stats.StatSeries
@@ -11,6 +16,7 @@ import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.UserCardUi
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
+import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
 import org.kimoteru.wallify.feature.auth.presentation.components.AuthComponent
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthContract
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
@@ -21,6 +27,9 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsContract
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsUi
+import org.kimoteru.wallify.feature.downloads.presentation.components.DownloadsComponent
+import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract
+import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsUi
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
@@ -36,16 +45,30 @@ import org.kimoteru.wallify.feature.random.presentation.ui.RandomUi
 import org.kimoteru.wallify.feature.settings.presentation.components.SettingsComponent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsUi
+import org.kimoteru.wallify.feature.splash.presentation.components.SplashComponent
+import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract
+import org.kimoteru.wallify.feature.splash.presentation.ui.SplashUi
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
-/** The screens with everything on them that they can show: the longest names, all the blocks, no loading. */
+/**
+ * The screens with everything on them that they can show: the longest names, all the blocks, no loading. A test of
+ * another state passes its own lists or state.
+ */
 internal object SampleScreens {
 
     const val LONG_NAME = "Jane Example of the Very Long Family Name"
 
     private val SingleCard = listOf(card("p1", LONG_NAME))
+
+    @Composable
+    fun Splash() = SplashUi(
+        component = object : SplashComponent {
+            @Composable
+            override fun getUiState() = SplashContract.UiState()
+        }
+    )
 
     @Composable
     fun Auth() = AuthUi(
@@ -58,28 +81,37 @@ internal object SampleScreens {
     @Composable
     fun Feed(
         isFiltersVisible: Boolean = false,
-        cards: List<PhotoCardUi> = listOf(card("p1", LONG_NAME), card("p2", "Lee"))
+        cards: List<PhotoCardUi> = listOf(card("p1", LONG_NAME), card("p2", "Lee")),
+        photoFlow: Flow<PagingData<PhotoCardUi>> = loaded(*cards.toTypedArray()),
+        topicFlow: Flow<PagingData<TopicCardUi>> =
+            loaded(topicCard("nature", LONG_NAME), topicCard("travel", "Travel")),
+        showcaseFlow: Flow<PagingData<CollectionCardUi>> =
+            loaded(collectionCard("7", LONG_NAME), collectionCard("8", "Sky"))
     ) = FeedUi(
         component = object : FeedComponent {
             override val canNavigateBack = false
-            override val photos = loaded(*cards.toTypedArray())
+            override val photos = photoFlow
             override val collections = loaded<CollectionCardUi>()
             override val users = loaded<UserCardUi>()
-            override val topics = loaded(topicCard("nature", LONG_NAME), topicCard("travel", "Travel"))
-            override val showcase = loaded(collectionCard("7", LONG_NAME), collectionCard("8", "Sky"))
+            override val topics = topicFlow
+            override val showcase = showcaseFlow
 
             @Composable
-            override fun getUiState() = FeedContract.UiState(isFiltersVisible = isFiltersVisible)
+            override fun getUiState() = FeedContract.UiState(isVisibleFilters = isFiltersVisible)
         }
     )
 
     @Composable
-    fun Topics(cards: List<PhotoCardUi> = SingleCard) = TopicsUi(
+    fun Topics(
+        cards: List<PhotoCardUi> = SingleCard,
+        topicFlow: Flow<PagingData<Topic>> = loaded(
+            Topic("t1", "nature", "Nature and its patterns", null, 1, coverPhoto = null, isIllustration = false)
+        ),
+        photoFlow: Flow<PagingData<PhotoCardUi>> = loaded(*cards.toTypedArray())
+    ) = TopicsUi(
         component = object : TopicsComponent {
-            override val topics = loaded(
-                Topic("t1", "nature", "Nature and its patterns", null, 1, coverPhoto = null, isIllustration = false)
-            )
-            override val photos = loaded(*cards.toTypedArray())
+            override val topics = topicFlow
+            override val photos = photoFlow
 
             @Composable
             override fun getUiState() = TopicsContract.UiState(selectedSlug = "nature")
@@ -87,35 +119,37 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Random(cards: List<PhotoCardUi> = SingleCard) = RandomUi(
+    fun Random(
+        cards: List<PhotoCardUi> = SingleCard,
+        state: RandomContract.UiState = RandomContract.UiState(photos = cards)
+    ) = RandomUi(
         component = object : RandomComponent {
             @Composable
-            override fun getUiState() = RandomContract.UiState(photos = cards)
+            override fun getUiState() = state
         }
     )
 
     @Composable
-    fun Photo(wallpaper: PhotoContract.WallpaperUi? = null) = PhotoUi(
+    fun Photo(
+        wallpaper: PhotoContract.WallpaperUi? = null,
+        state: PhotoContract.UiState = photoState(wallpaper)
+    ) = PhotoUi(
         component = object : PhotoComponent {
+            override val collections = loaded(collection("1", LONG_NAME), collection("2", "Sky"))
+
             @Composable
-            override fun getUiState() = PhotoContract.UiState(
-                photo = photo(),
-                image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
-                author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
-                collections = listOf(collection("1", LONG_NAME), collection("2", "Sky")),
-                wallpaper = wallpaper,
-                isLoading = false
-            )
+            override fun getUiState() = state
         }
     )
 
     @Composable
     fun Collections(
         form: CollectionForm? = null,
-        cards: List<CollectionCardUi> = listOf(collectionCard("1", LONG_NAME), collectionCard("2", "Sky"))
+        cards: List<CollectionCardUi> = listOf(collectionCard("1", LONG_NAME), collectionCard("2", "Sky")),
+        collectionFlow: Flow<PagingData<CollectionCardUi>> = loaded(*cards.toTypedArray())
     ) = CollectionsUi(
         component = object : CollectionsComponent {
-            override val collections = loaded(*cards.toTypedArray())
+            override val collections = collectionFlow
 
             @Composable
             override fun getUiState() = CollectionsContract.UiState(form = form)
@@ -125,45 +159,40 @@ internal object SampleScreens {
     @Composable
     fun Collection(
         isDeleteVisible: Boolean = false,
-        cards: List<PhotoCardUi> = SingleCard
+        cards: List<PhotoCardUi> = SingleCard,
+        photoFlow: Flow<PagingData<PhotoCardUi>> = loaded(*cards.toTypedArray()),
+        state: CollectionContract.UiState = collectionState(isDeleteVisible)
     ) = CollectionUi(
         component = object : CollectionComponent {
-            override val photos = loaded(*cards.toTypedArray())
+            override val photos = photoFlow
 
             @Composable
-            override fun getUiState() = CollectionContract.UiState(
-                collection = collection("1", LONG_NAME).copy(description = LONG_NAME, isPrivate = true, user = user()),
-                author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
-                currentUserId = user().id,
-                isLoading = false,
-                isDeleteVisible = isDeleteVisible
-            )
+            override fun getUiState() = state
         }
     )
 
     @Composable
     fun Profile(
         editForm: ProfileContract.EditForm? = null,
-        cards: List<PhotoCardUi> = listOf(card("p1", "Kim"))
+        cards: List<PhotoCardUi> = listOf(card("p1", "Kim")),
+        photoFlow: Flow<PagingData<PhotoCardUi>> = loaded(*cards.toTypedArray()),
+        state: ProfileContract.UiState = profileState(editForm)
     ) = ProfileUi(
         component = object : ProfileComponent {
             override val canNavigateBack = false
-            override val photos = loaded(*cards.toTypedArray())
+            override val photos = photoFlow
             override val collections = loaded<CollectionCardUi>()
 
             @Composable
-            override fun getUiState() = ProfileContract.UiState(
-                user = user(),
-                avatar = user().toAvatarUi(imageUrl = null),
-                userSubtitle = "@jane • Oslo",
-                statistics = Statistics(
-                    downloads = StatSeries(total = 1_234_567, change = 0, values = emptyList()),
-                    views = StatSeries(total = 1, change = 0, values = emptyList())
-                ),
-                isLoading = false,
-                isOwn = true,
-                editForm = editForm
-            )
+            override fun getUiState() = state
+        }
+    )
+
+    @Composable
+    fun Downloads(downloads: List<PhotoDownload> = sampleDownloads()) = DownloadsUi(
+        component = object : DownloadsComponent {
+            @Composable
+            override fun getUiState() = DownloadsContract.UiState(downloads = downloads, canReveal = true)
         }
     )
 
@@ -182,5 +211,53 @@ internal object SampleScreens {
                 requestDaysMax = 4
             )
         }
+    )
+
+    private fun photoState(wallpaper: PhotoContract.WallpaperUi?) = PhotoContract.UiState(
+        photo = photo(),
+        image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
+        author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
+        wallpaper = wallpaper,
+        isLoading = false
+    )
+
+    private fun collectionState(isDeleteVisible: Boolean) = CollectionContract.UiState(
+        collection = collection("1", LONG_NAME).copy(description = LONG_NAME, isPrivate = true, user = user()),
+        author = AvatarUi(name = LONG_NAME, initials = "J", imageUrl = null),
+        currentUserId = user().id,
+        isLoading = false,
+        isVisibleDelete = isDeleteVisible
+    )
+
+    private fun profileState(editForm: ProfileContract.EditForm?) = ProfileContract.UiState(
+        user = user(),
+        avatar = user().toAvatarUi(imageUrl = null),
+        userSubtitle = "@jane • Oslo",
+        statistics = Statistics(
+            downloads = StatSeries(total = 1_234_567, change = 0, values = emptyList()),
+            views = StatSeries(total = 1, change = 0, values = emptyList())
+        ),
+        isLoading = false,
+        isOwn = true,
+        editForm = editForm
+    )
+
+    /** A download in each way it can go, so every look of a row is seen. */
+    private fun sampleDownloads(): List<PhotoDownload> = listOf(
+        download(DownloadStatus.Waiting),
+        download(DownloadStatus.Running),
+        download(DownloadStatus.Done),
+        download(DownloadStatus.Failed)
+    )
+
+    private fun download(status: DownloadStatus) = PhotoDownload(
+        id = status.name,
+        photoId = "p1",
+        author = LONG_NAME,
+        previewUrl = "",
+        quality = ImageQuality.High,
+        status = status,
+        receivedBytes = 2_000_000,
+        totalBytes = 8_000_000
     )
 }

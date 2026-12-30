@@ -24,7 +24,6 @@ import org.kimoteru.wallify.core.platform.time.ClockFormat
 import org.kimoteru.wallify.core.platform.time.TimeProvider
 import org.kimoteru.wallify.core.platform.time.TimeZoneProvider
 
-/** Everything runs on the dispatcher of the test. */
 class FakeAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
     override val io: CoroutineDispatcher = dispatcher
     override val main: CoroutineDispatcher = dispatcher
@@ -32,14 +31,12 @@ class FakeAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
     override val unconfined: CoroutineDispatcher = dispatcher
 }
 
-/** A clock that stands still until the test moves [now]. */
 class FakeTimeProvider(var now: Long = 0L) : TimeProvider {
     override fun nowEpochMillis(): Long = now
 }
 
 class FakeClockFormat(override val is24Hour: Boolean = true) : ClockFormat
 
-/** The same offset all year round; UTC by default. */
 class FakeTimeZoneProvider(var offsetMillis: Long = 0L) : TimeZoneProvider {
     override fun offsetMillis(epochMillis: Long): Long = offsetMillis
 }
@@ -52,15 +49,19 @@ class FakeAuthBrowser(
     private val redirectedTo: String? = "$REDIRECT_URI?code=sample-code",
     private val failure: Throwable? = null
 ) : AuthBrowser {
+
     var openedUrl: String? = null
         private set
 
     override val redirectUri: String = REDIRECT_URI
 
-    override suspend fun open(authorizationUrl: String): String? {
+    override suspend fun open(
+        authorizationUrl: String,
+        isAnswer: (String) -> Boolean
+    ): String? {
         openedUrl = authorizationUrl
         failure?.let { throw it }
-        return redirectedTo
+        return redirectedTo?.takeIf(isAnswer)
     }
 
     companion object {
@@ -87,20 +88,21 @@ class FakeImageCacheManager : ImageCacheManager {
     }
 }
 
-/** The tops of the photos by their addresses; any other photo cannot be loaded. */
 class FakePhotoTopReader : PhotoTopReader {
     val tops = mutableMapOf<String, PhotoTop>()
 
     override suspend fun read(url: String): PhotoTop? = tops[url]
 }
 
-/** A folder of the user in memory: the names of the saved files with what [readSaved] finds in them. */
 class FakePhotoFileStore(
     override val canReveal: Boolean = true,
     private val readSaved: (path: String) -> String = { path -> path }
 ) : PhotoFileStore {
+    /** The file name and what [readSaved] has read at the time of saving. */
     val saved = mutableMapOf<String, String>()
+
     val opened = mutableListOf<String>()
+
     val revealed = mutableListOf<String>()
 
     override suspend fun save(filePath: String, fileName: String): Response<String> {
@@ -123,15 +125,15 @@ class FakePhotoFileStore(
     }
 }
 
-/** Remembers the files instead of changing the desktop. */
 class FakeWallpaperSetter : WallpaperSetter {
     override val lockScreen: LockScreenWallpaper = LockScreenWallpaper.Own
     override val screenRatio: Float = 0.5f
 
     val setFiles = mutableListOf<String>()
+
+    /** Where each of [setFiles] was put. */
     val placements = mutableListOf<WallpaperPlacement>()
 
-    /** Answer instead of a success. */
     var failure: ResponseError? = null
 
     /** The system is busy with the picture until the test completes it. */
@@ -148,11 +150,9 @@ class FakeWallpaperSetter : WallpaperSetter {
     override suspend fun openLockScreenSettings(): Response<Unit> = Response.Success(Unit)
 }
 
-/** Remembers the links instead of opening the menu of the system. */
 class FakeShareManager : ShareManager {
     val sharedUrls = MutableStateFlow(emptyList<String>())
 
-    /** Answer instead of a success: the system has no share menu. */
     var failure: ResponseError? = null
 
     override suspend fun shareLink(url: String, title: String): Response<Unit> {
@@ -162,7 +162,6 @@ class FakeShareManager : ShareManager {
     }
 }
 
-/** A system where the app draws the window itself, unless the test says otherwise. */
 class FakeSystemFeatures(
     override val hasSystemFrame: Boolean = false,
     override val hasCommandKey: Boolean = false,
@@ -170,7 +169,6 @@ class FakeSystemFeatures(
     override val deviceTier: DeviceTier = DeviceTier.High
 ) : SystemFeatures
 
-/** Remembers the addresses instead of opening a browser. */
 class FakeIntentNavigator : IntentNavigator {
     val openedUrls = mutableListOf<String>()
 

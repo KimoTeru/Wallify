@@ -8,7 +8,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_image_qu
 import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_medium
 import org.kimoteru.wallify.core.resources.generated.resources.settings_image_quality_original
 
-/** Label of an image quality. */
 enum class ImageQualityUi(
     internal val domain: ImageQuality,
     val label: StringResource

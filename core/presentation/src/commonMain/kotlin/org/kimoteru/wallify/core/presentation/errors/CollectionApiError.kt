@@ -5,10 +5,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.error_collection_forbidden
 import org.kimoteru.wallify.core.resources.generated.resources.error_collection_not_found
 
-/**
- * Failures of changing a collection (adding or removing a photo), by the statuses of the backend's error table:
- * 403 — no permission for the request (a collection of another user), 404 — the resource does not exist.
- */
+/** The backend answers 403 for a collection of another user. */
 enum class CollectionApiError(
     override val code: Int,
     override val message: StringResource? = null

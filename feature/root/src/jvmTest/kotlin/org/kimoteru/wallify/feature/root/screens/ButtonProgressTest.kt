@@ -56,6 +56,23 @@ class ButtonProgressTest {
         assertTrue(right.max() > LIGHT && right.average() < 0.5)
     }
 
+    /** The label with a stage and the one without it are drawn by different code, swapped while on screen. */
+    @Test
+    fun labelSurvivesTheStageComingAndGoing() {
+        var stage: String? by mutableStateOf(null)
+
+        screenTest(
+            screen = { GlassButton(text = "Download ${stage.orEmpty()}", stage = stage, onClick = {}) }
+        ) {
+            listOf("running", null, "saving", null).forEach { next ->
+                stage = next
+                waitForIdle()
+
+                onNodeWithText("Download ${next.orEmpty()}", useUnmergedTree = true).assertExists()
+            }
+        }
+    }
+
     /** Running back from full to nothing, the fill would look like progress lost. */
     @Test
     fun fullButtonFadesOutEverywhereAtOnceWhenTheWorkStarts() {

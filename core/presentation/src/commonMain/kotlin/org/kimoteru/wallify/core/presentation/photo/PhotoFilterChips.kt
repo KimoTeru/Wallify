@@ -21,11 +21,8 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 
 /**
- * Filters in the header of a list of photos: the orientations, where a second tap clears the choice, and the chips the
- * screen adds after them ([otherChips]: its orders, its content filter). A narrow window keeps them in one row that
- * scrolls from edge to edge of the window (the header around it keeps the margins of the screen, the row takes them
- * inside), so they never take the place of the photos; a large one has room for all of them, and a mouse has no
- * sideways scroll. Under a centered tab switch the chips are centered too ([isCentered]), as long as they fit.
+ * A narrow window keeps the chips in one scrolling row, so they never take the place of the photos; a large one has
+ * room for all of them, and a mouse has no sideways scroll.
  */
 @Composable
 fun PhotoFilterChips(
@@ -67,7 +64,7 @@ fun PhotoFilterChips(
 
         Row(
             modifier = modifier
-                .bleeding(start = screenPadding.start, end = screenPadding.end)
+                .extendIntoMargins(start = screenPadding.start, end = screenPadding.end)
                 .horizontalScroll(rememberScrollState())
                 .padding(start = screenPadding.start, end = screenPadding.end),
             horizontalArrangement = arrangement
@@ -77,8 +74,7 @@ fun PhotoFilterChips(
     }
 }
 
-/** Takes the margins of the parent back: the element is drawn over them, and its neighbours do not move. */
-private fun Modifier.bleeding(start: Dp, end: Dp): Modifier = layout { measurable, constraints ->
+private fun Modifier.extendIntoMargins(start: Dp, end: Dp): Modifier = layout { measurable, constraints ->
     val margins = start.roundToPx() + end.roundToPx()
     val placeable = measurable.measure(constraints.offset(horizontal = margins))
 

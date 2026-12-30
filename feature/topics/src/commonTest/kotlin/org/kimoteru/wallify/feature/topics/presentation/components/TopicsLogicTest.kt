@@ -14,19 +14,14 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.domain.usecase.settings.ObserveUserSettingsUseCase
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.PhotosOrder
-import org.kimoteru.wallify.core.model.settings.UserSettings
-import org.kimoteru.wallify.core.model.topic.TopicsOrder
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
-import org.kimoteru.wallify.core.testing.fake.FakeTopicRepository
-import org.kimoteru.wallify.core.testing.fake.FakeUserSettingsRepository
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -37,8 +32,7 @@ class TopicsLogicTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val dispatchers = FakeAppDispatchers(dispatcher)
-    private val topicRepository = FakeTopicRepository()
-    private val settingsRepository = FakeUserSettingsRepository()
+    private val repository = FakeTopicsScreenRepository()
     private val notifierManager = FakeNotifierManager()
 
     @BeforeTest
@@ -63,8 +57,7 @@ class TopicsLogicTest {
 
         collectPhotos(logic)
 
-        assertEquals(listOf<TopicsOrder?>(TopicsOrder.Featured), topicRepository.topicOrders)
-        assertTrue(topicRepository.photoRequests.isEmpty())
+        assertTrue(repository.photoRequests.isEmpty())
     }
 
     @Test
@@ -75,7 +68,7 @@ class TopicsLogicTest {
         logic.obtainUiEvent(UiEvent.FirstTopicShown("nature"))
 
         assertEquals("nature", logic.uiState.value.selectedSlug)
-        assertEquals(listOf("nature"), topicRepository.photoRequests)
+        assertEquals(listOf("nature"), repository.photoRequests)
     }
 
     @Test
@@ -88,7 +81,7 @@ class TopicsLogicTest {
         logic.obtainUiEvent(UiEvent.FirstTopicShown("animals"))
 
         assertEquals("travel", logic.uiState.value.selectedSlug)
-        assertEquals(listOf("nature", "travel"), topicRepository.photoRequests)
+        assertEquals(listOf("nature", "travel"), repository.photoRequests)
     }
 
     @Test
@@ -98,10 +91,10 @@ class TopicsLogicTest {
 
         logic.obtainUiEvent(UiEvent.SelectTopic("travel"))
         logic.obtainUiEvent(UiEvent.SelectTopic("travel"))
-        settingsRepository.settings.value = UserSettings(listImageQuality = ImageQuality.Low)
+        repository.listImageQuality.value = ImageQuality.Low
 
         assertEquals(ImageQuality.Low, logic.uiState.value.listImageQuality)
-        assertEquals(listOf("travel"), topicRepository.photoRequests)
+        assertEquals(listOf("travel"), repository.photoRequests)
     }
 
     @Test
@@ -114,8 +107,8 @@ class TopicsLogicTest {
         logic.obtainUiEvent(UiEvent.SelectOrder(PhotosOrder.Popular))
         logic.obtainUiEvent(UiEvent.SelectTopic("travel"))
 
-        assertEquals(listOf("nature", "nature", "nature", "travel"), topicRepository.photoRequests)
-        assertEquals(PhotoOrientation.Portrait to PhotosOrder.Popular, topicRepository.photoFilters.last())
+        assertEquals(listOf("nature", "nature", "nature", "travel"), repository.photoRequests)
+        assertEquals(PhotoOrientation.Portrait to PhotosOrder.Popular, repository.photoFilters.last())
     }
 
     @Test
@@ -142,11 +135,11 @@ class TopicsLogicTest {
     fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
         val logic = createLogic()
 
-        logic.obtainUiEvent(UiEvent.ListRefreshError(list = 1, error = ResponseError("down", 500), hasItems = true))
+        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = ResponseError("down", 500), hasItems = true))
         assertNotNull(notifierManager.awaitShown().onAction)()
         assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(list = 1))
+        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
         assertTrue(logic.uiState.value.listRetries.isEmpty())
     }
 
@@ -154,8 +147,5 @@ class TopicsLogicTest {
         backgroundScope.launch { logic.photos.collect {} }
     }
 
-    private fun createLogic(): TopicsLogic = TopicsLogic(
-        topicRepository = topicRepository,
-        observeUserSettings = ObserveUserSettingsUseCase(settingsRepository, dispatchers)
-    ).apply { onCreate() }
+    private fun createLogic(): TopicsLogic = TopicsLogic(repository).apply { onCreate() }
 }

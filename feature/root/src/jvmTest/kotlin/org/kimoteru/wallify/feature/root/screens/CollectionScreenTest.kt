@@ -15,7 +15,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContra
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
 
-/** One collection of the signed-in user: its photos, change and removal. */
 @OptIn(ExperimentalTestApi::class)
 class CollectionScreenTest {
 
@@ -40,7 +39,7 @@ class CollectionScreenTest {
     }
 
     @Test
-    fun removalIsAskedForBeforeItHappens() = screenTest(screen = { Collection(Own.copy(isDeleteVisible = true)) }) {
+    fun removalIsAskedForBeforeItHappens() = screenTest(screen = { Collection(Own.copy(isVisibleDelete = true)) }) {
         onNodeWithText("Delete this collection?").assertIsDisplayed()
 
         press("Delete collection", index = 1)
@@ -49,7 +48,7 @@ class CollectionScreenTest {
     }
 
     @Test
-    fun cancelledRemovalClosesTheQuestion() = screenTest(screen = { Collection(Own.copy(isDeleteVisible = true)) }) {
+    fun cancelledRemovalClosesTheQuestion() = screenTest(screen = { Collection(Own.copy(isVisibleDelete = true)) }) {
         press("Cancel")
 
         events.assertNext(UiEvent.HideDelete)

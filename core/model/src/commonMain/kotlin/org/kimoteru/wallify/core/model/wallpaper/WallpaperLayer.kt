@@ -30,10 +30,8 @@ private const val MIN_GAP = 0.001f
  */
 enum class WallpaperLayer(val blurShare: Float) {
 
-    /** The colors of the edge, blurred until they are almost one. */
     Fill(blurShare = 1f),
 
-    /** The photo and, past its edges, what they are drawn out into. */
     Extension(blurShare = 0.2f),
 
     Photo(blurShare = 0f)
@@ -48,7 +46,7 @@ data class WallpaperFade(val isVertical: Boolean, val from: Float, val to: Float
 /** The part [from]…[to] of a side of the screen shows the part [photoFrom]…[photoTo] of the photo, or turned over. */
 data class PhotoBand(val from: Float, val to: Float, val photoFrom: Float, val photoTo: Float)
 
-/** The fades of [layer] on a screen of [screenRatio] (width / height). Without a gap there are none. */
+/** [screenRatio] is width / height. */
 fun WallpaperCrop.fades(layer: WallpaperLayer, screenRatio: Float): List<WallpaperFade> {
     val shorterSide = minOf(screenRatio, 1f)
 
@@ -97,26 +95,31 @@ private fun bandsOf(layer: WallpaperLayer, start: Float, end: Float): List<Photo
     val hasStart = first > MIN_GAP
     val hasEnd = last < 1f - MIN_GAP
 
-    // The fill has nothing of the middle of the photo: so wide a blur would mix it into the colors of the edge.
-    if (layer == WallpaperLayer.Fill && (hasStart || hasEnd)) {
-        val middle = if (!hasStart) 0f else if (!hasEnd) 1f else (first + last) / 2
+    val hasGap = hasStart || hasEnd
+    val isEdgeFill = layer == WallpaperLayer.Fill && hasGap
 
-        return buildList {
-            if (hasStart) add(PhotoBand(from = 0f, to = middle, photoFrom = EDGE_STRIP, photoTo = 0f))
-            if (hasEnd) add(PhotoBand(from = middle, to = 1f, photoFrom = 1f, photoTo = 1f - EDGE_STRIP))
+    return if (isEdgeFill) {
+        // The fill has nothing of the middle of the photo: so wide a blur would mix it into the colors of the edge.
+        val middle = when {
+            !hasStart -> 0f
+            !hasEnd -> 1f
+            else -> (first + last) / 2
         }
-    }
-
-    return buildList {
-        if (hasStart) add(PhotoBand(from = 0f, to = first, photoFrom = EDGE_STRIP, photoTo = 0f))
-        add(
-            PhotoBand(
-                from = if (hasStart) first else 0f,
-                to = if (hasEnd) last else 1f,
-                photoFrom = if (hasStart) 0f else start,
-                photoTo = if (hasEnd) 1f else end
-            )
+        listOfNotNull(
+            startBand(to = middle).takeIf { hasStart },
+            endBand(from = middle).takeIf { hasEnd }
         )
-        if (hasEnd) add(PhotoBand(from = last, to = 1f, photoFrom = 1f, photoTo = 1f - EDGE_STRIP))
+    } else {
+        val photo = PhotoBand(
+            from = if (hasStart) first else 0f,
+            to = if (hasEnd) last else 1f,
+            photoFrom = if (hasStart) 0f else start,
+            photoTo = if (hasEnd) 1f else end
+        )
+        listOfNotNull(startBand(to = first).takeIf { hasStart }, photo, endBand(from = last).takeIf { hasEnd })
     }
 }
+
+private fun startBand(to: Float) = PhotoBand(from = 0f, to = to, photoFrom = EDGE_STRIP, photoTo = 0f)
+
+private fun endBand(from: Float) = PhotoBand(from = from, to = 1f, photoFrom = 1f, photoTo = 1f - EDGE_STRIP)

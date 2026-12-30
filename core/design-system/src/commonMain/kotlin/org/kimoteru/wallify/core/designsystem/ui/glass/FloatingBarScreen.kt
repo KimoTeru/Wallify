@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -23,6 +24,7 @@ import org.kimoteru.wallify.core.designsystem.ui.blur.LocalBlurKey
 import org.kimoteru.wallify.core.designsystem.ui.blur.LocalHazeState
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 
 /**
@@ -90,18 +92,7 @@ private fun FloatingBarLayout(
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
 
         val barPlaceables = subcompose(FloatingBarSlot.Bar) {
-            val caption = LocalWindowCaption.current
-            // The strip stays when the bar leaves, and only it takes the mouse: photos beside the bar can be pressed.
-            Box(modifier = Modifier.fillMaxWidth().height(caption.height).then(caption.dragModifier))
-
-            ScrollGlassBar(
-                modifier = Modifier.applyIf(!isBarPinned) {
-                    fillMaxWidth().graphicsLayer { translationY = -barScroll.hiddenPx }
-                },
-                scrolledPx = { if (isBarPinned) 0 else barScroll.coveredPx.toInt() }
-            ) {
-                Box(modifier = Modifier.padding(bottom = barGap)) { bar() }
-            }
+            BarStrip(barScroll = barScroll, isBarPinned = isBarPinned, barGap = barGap, bar = bar)
         }.map { measurable -> measurable.measure(looseConstraints) }
 
         val barHeight = barPlaceables.maxOfOrNull { placeable -> placeable.height } ?: 0
@@ -135,6 +126,36 @@ private fun FloatingBarLayout(
                     y = constraints.maxHeight - placeable.height
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BarStrip(
+    barScroll: BarScroll,
+    isBarPinned: Boolean,
+    barGap: Dp,
+    bar: @Composable () -> Unit
+) {
+    val caption = LocalWindowCaption.current
+
+    // A bar narrower than the strip stays in the middle of the screen.
+    Box(contentAlignment = Alignment.TopCenter) {
+        // The strip stays when the bar leaves, and only it takes the mouse: photos beside the bar can be pressed.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(caption.height)
+                .applyIfNotNull { caption.dragModifier }
+        )
+
+        ScrollGlassBar(
+            modifier = Modifier.applyIf(!isBarPinned) {
+                fillMaxWidth().graphicsLayer { translationY = -barScroll.hiddenPx }
+            },
+            scrolledPx = { if (isBarPinned) 0 else barScroll.coveredPx.toInt() }
+        ) {
+            Box(modifier = Modifier.padding(bottom = barGap)) { bar() }
         }
     }
 }

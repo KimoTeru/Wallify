@@ -56,7 +56,7 @@ class HttpLogTest {
                     networkConfig = StaticNetworkConfig(
                         baseUrl = "https://api.example.com",
                         defaultHeaders = mapOf("Authorization" to "Client-ID abc-key"),
-                        enableLogging = enableLogging
+                        isEnabledLogging = enableLogging
                     ),
                     headersCollector = HeadersCollectorRepositoryImpl(),
                     requestStatsCollector = RequestStatsCollectorImpl(),

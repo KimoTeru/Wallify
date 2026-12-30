@@ -35,17 +35,14 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photo
 
 private const val MIN_ASPECT_RATIO = 0.6f
+
 private const val MAX_ASPECT_RATIO = 1.6f
 
 /**
- * Piece of the photo mosaic: nothing but the photo. Every value comes ready
- * from the logic of the screen (`PhotoCardUi` of `core:presentation`): the card computes nothing while a list scrolls.
- * [colorArgb] is the dominant color of the photo (`0xFFRRGGBB`), shown first; then [lowImageUrl] (the smallest
- * version), then [imageUrl] (see [ProgressiveAsyncImage]).
- * The card takes the proportions of the photo ([aspectRatio], width / height; `null` is a square) in the masonry and
- * the list; extreme ones are limited, so one very tall or wide photo does not break the grid. Only the large cards of
- * the list have room for a pill with the author; elsewhere [authorName] names the card for a screen reader, and the
- * author is on the screen of the photo.
+ * Every value comes ready from the logic of the screen: the card computes nothing while a list scrolls. [colorArgb] is
+ * `0xFFRRGGBB`; [aspectRatio] is width / height, `null` is a square. Extreme ratios are limited, so one very tall or
+ * wide photo does not break the grid. Only the large cards of the list have room for the author, elsewhere
+ * [authorName] only names the card for a screen reader.
  */
 @Composable
 fun PhotoCard(
@@ -60,12 +57,7 @@ fun PhotoCard(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     onClick: () -> Unit
 ) {
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
     val appRatio = AppTheme.ratio
-    val appSize = AppTheme.size
-    val appTypography = AppTheme.typography
 
     val isAuthorShown = authorName != null && mode == PhotoGridMode.List
     val photoDescription = authorName ?: stringResource(Res.string.common_photo)
@@ -90,45 +82,62 @@ fun PhotoCard(
         )
 
         if (authorName != null && isAuthorShown) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(appPadding.mediumSpecial)
-                    .clip(CircleShape)
-                    .background(appColor.basic.dark.withAlpha(appAlpha.largeExtra))
-                    .padding(
-                        start = appPadding.smallExtra,
-                        top = appPadding.smallExtra,
-                        end = appPadding.mediumSpecial,
-                        bottom = appPadding.smallExtra
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                UserAvatar(
-                    imageUrl = authorAvatarUrl,
-                    initials = authorInitials.orEmpty(),
-                    size = appSize.avatar.small
-                )
-
-                Text(
-                    text = authorName,
-                    style = appTypography.h7.medium,
-                    color = appColor.basic.white,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            AuthorPill(
+                modifier = Modifier.align(Alignment.BottomStart),
+                name = authorName,
+                initials = authorInitials.orEmpty(),
+                avatarUrl = authorAvatarUrl
+            )
         }
     }
 }
 
+@Composable
+private fun AuthorPill(
+    modifier: Modifier = Modifier,
+    name: String,
+    initials: String,
+    avatarUrl: String?
+) {
+    val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    Row(
+        modifier = modifier
+            .padding(appPadding.mediumSpecial)
+            .clip(CircleShape)
+            .background(appColor.basic.dark.withAlpha(appAlpha.largeExtra))
+            .padding(
+                start = appPadding.smallExtra,
+                top = appPadding.smallExtra,
+                end = appPadding.mediumSpecial,
+                bottom = appPadding.smallExtra
+            ),
+        horizontalArrangement = Arrangement.spacedBy(appPadding.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        UserAvatar(
+            imageUrl = avatarUrl,
+            initials = initials,
+            size = appSize.avatar.small
+        )
+
+        Text(
+            text = name,
+            style = appTypography.h7.medium,
+            color = appColor.basic.white,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
 /**
- * Card-sized stand-in for an item of a paged list that is not loaded yet (the list from the database has `null`
- * items in place of unloaded ones). An item with no height would let a staggered grid place hundreds of them into
- * the visible area and load the whole list; the stand-in has the height of a card, so only the visible ones are
- * drawn. [aspectRatio] is the proportion of the real card when the list knows it, otherwise the default of the
- * current [PhotoGridMode].
+ * An item with no height would let a staggered grid place hundreds of them into the visible area and load the whole
+ * list, so the stand-in has the height of a card.
  */
 @Composable
 fun PhotoCardPlaceholder(

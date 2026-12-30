@@ -43,8 +43,7 @@ docs/
 ├── writing-docs.md               ← how to write the docs
 ├── start/
 │   ├── first-half-hour.md        ← route for a newcomer: run, read, open the code
-│   ├── essentials.md             ← ten rules on one page, always loaded
-│   └── old-code.md               ← what the old code does differently and must not be copied, always loaded
+│   └── essentials.md             ← ten rules on one page, always loaded
 ├── setup/
 │   ├── commands.md               ← who runs what, commands, how to read the result of a build
 │   ├── gradle-conventions.md     ← build-logic, version catalog, api/implementation, new module
@@ -115,7 +114,8 @@ docs/
 | Adaptivity: tablet, desktop window, resizing the window, rail instead of the bottom bar | `design/adaptivity.md` |
 | Blur: a dialog or sheet with a blurred background instead of dimming, `Haze` | `design/glass.md` § Blur |
 | Glass surface, button, chip, dock / rail / drawer, filter sheet or dialog, screen paddings under floating navigation, photo grid | `design/glass.md`, `design/foundations.md` § Lists |
-| Tabs of the main navigation, photo and profile over them, screen argument | `code/navigation.md` § Nested graph of tabs |
+| Tabs of the main navigation, photo and profile over them | `code/navigation.md` § Nested graph of tabs |
+| Data a screen is opened with (`XxxArgs`) | `code/navigation.md` § Screen arguments |
 | The user's choice of theme (`ThemeMode`) | `design/foundations.md` § Choosing the theme |
 | Vibration (`Haptic`, `LocalHaptics`) | `design/foundations.md` § Haptics |
 | User settings (`UserSettings`): what any new code must take into account, new setting | `code/code-style.md` § User settings |
@@ -133,8 +133,8 @@ described is updated in the same change.
 
 The agent reads the docs not by choice but by force.
 
-1. `CLAUDE.md` is loaded by itself and attaches this index, the ten main rules (`start/essentials.md`) and the list of
-   what not to copy from the old code (`start/old-code.md`), so they are always in context, including for subagents.
+1. `CLAUDE.md` is loaded by itself and attaches this index and the ten main rules (`start/essentials.md`), so they are
+   always in context, including for subagents.
 2. The hook `.claude/hooks/require-docs.sh` (`PreToolUse`, `.claude/settings.json`) blocks `Write`, `Edit` and other
    edits of project files until `Read` has been called in the session on at least one doc from `docs/` other than this
    index, and for a `.kt` file on `code/quality.md` too. Every subagent has its own marker, it reads the docs itself.
@@ -143,10 +143,9 @@ The agent reads the docs not by choice but by force.
    star imports, `onCreate() = …`, lines longer than 120 characters, in features `Color(0x…)`, `TextStyle(`, `N.dp`,
    `instanceKeeper.getOrCreate`, in modules `repositories {}`, global `var`, a bare `if (…) return`, `!!`, the pair
    `_state` / `state`, `.then(`, a use case, shared repositories in a `Logic`, extra functions in `XxxUi.kt`, long names
-   of events, `DefaultXxxComponent`, events like `OnClick`, one-letter names. `check-shape.pl` finds
-   functions and files past their limit, declarations without a comment and theme aliases that are not a ladder. Only
-   what is new against `HEAD` is reported, old code is silent. A new rule that can be checked by a search is added
-   there too.
+   of events, `DefaultXxxComponent`, events like `OnClick`, one-letter names, `= state.update { … }`. `check-shape.pl`
+   finds functions and files past their limit and theme aliases that are not a ladder. Only what is new against `HEAD`
+   is reported, old code is silent. A new rule that can be checked by a search is added there too.
 4. `AGENTS.md` is a pointer for other agents (Codex, Copilot): it requires reading this index as the first action, they
    have no hooks.
 
@@ -159,6 +158,7 @@ A rule about the docs is changed in all these places at once.
   (`code/presentation.md`).
 - **Logic** — a class with the state of a screen (`StateFlow`) and the business calls; survives recreation through
   `instanceKeeper`.
+- **Args** — the serializable data a screen is opened with, `XxxArgs` (`code/navigation.md` § Screen arguments).
 - **Contract** — `UiState` and `UiEvent` of a screen, lies next to the `Ui`.
 - **Ui** — the composable of a screen, receives only the component.
 - **Response** — the only result type of a data operation (`Success` / `Error`) from `core:common`.

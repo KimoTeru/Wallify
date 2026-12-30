@@ -11,7 +11,6 @@ import org.kimoteru.wallify.buildlogic.extension.localSecret
 import org.kimoteru.wallify.buildlogic.task.GenerateApiConfigTask
 
 /**
- * Gives a KMP module the backend keys as generated constants (`ApiBuildConfig`) in `commonMain`.
  * Values come from `local.properties` or the environment, see `docs/setup/config-and-secrets.md`.
  * The keys are required and checked while the project is configured, so Gradle Sync fails without them.
  */
@@ -38,22 +37,24 @@ class ApiConfigConventionPlugin : Plugin<Project> {
 
     private fun checkRequiredKeys(vararg keys: Pair<String, String>) {
         val missing = keys.filter { (_, value) -> value.isBlank() }.map { (name, _) -> name }
-        if (missing.isEmpty()) return
+        if (missing.isNotEmpty()) throw GradleException(missingKeysMessage(missing))
+    }
+
+    private fun missingKeysMessage(missing: List<String>): String {
         val example = missing.joinToString(separator = "\n") { "    $it=<your value>" }
-        throw GradleException(
-            """
+        return """
             |Missing required backend keys: ${missing.joinToString()}.
             |The app cannot reach the backend without them, so the project does not sync or build.
             |Add them to local.properties in the project root:
             |$example
             |or set environment variables with the same names, then sync again.
             |See docs/setup/config-and-secrets.md.
-            """.trimMargin()
-        )
+        """.trimMargin()
     }
 
     private companion object {
         const val ACCESS_KEY_NAME = "API_ACCESS_KEY"
+
         const val SECRET_KEY_NAME = "API_SECRET_KEY"
     }
 }

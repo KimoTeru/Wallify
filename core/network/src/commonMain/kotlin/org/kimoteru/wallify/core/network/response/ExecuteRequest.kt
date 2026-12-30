@@ -16,9 +16,9 @@ import org.kimoteru.wallify.core.common.response.getOrNull
 import org.kimoteru.wallify.core.common.response.responseOf
 import org.kimoteru.wallify.core.network.json.networkJson
 import org.kimoteru.wallify.core.network.model.ApiErrorBody
+import org.kimoteru.wallify.core.network.plugin.RATE_LIMIT_REMAINING_HEADER
 
 /**
- * Runs [request] and maps the HTTP result to [Response].
  * Non-2xx responses become [Response.Error] with the HTTP status as `code` and the backend message
  * (see [ApiErrorBody] for the supported error shapes); a 403 that means the request limit gets
  * [ResponseError.isRateLimited]. Transport and decoding failures become [Response.Error]
@@ -36,7 +36,6 @@ suspend inline fun <reified T> executeRequest(
     )
 }
 
-/** Same as [executeRequest], but the error is the HTTP status code, see [DetailedResponse]. */
 suspend inline fun <reified T> executeRequestWithErrorCode(
     crossinline request: suspend () -> HttpResponse
 ): DetailedResponse<T, Int> = try {
@@ -71,8 +70,8 @@ suspend inline fun <reified T> HttpResponse.toResponse(): Response<T> {
 }
 
 /**
- * Whether this failure is the exhausted request limit. The backend reports it as 403, the same status as a missing
- * permission, and tells them apart by the remaining-requests header and the error text.
+ * The backend reports the exhausted request limit as 403, the same status as a missing permission, and tells them
+ * apart by the remaining-requests header and the error text.
  */
 @PublishedApi
 internal fun HttpResponse.isRateLimited(message: String): Boolean =
@@ -81,10 +80,12 @@ internal fun HttpResponse.isRateLimited(message: String): Boolean =
             message.contains(RATE_LIMIT_EXCEEDED_MESSAGE, ignoreCase = true)
         )
 
-private const val RATE_LIMIT_REMAINING_HEADER = "X-Ratelimit-Remaining"
 private const val RATE_LIMIT_EXHAUSTED = "0"
+
+/** For answers without the header. */
 private const val RATE_LIMIT_EXCEEDED_MESSAGE = "Rate Limit Exceeded"
 
+/** A `Unit` request does not read the body, the backend may send none. */
 @PublishedApi
 internal suspend inline fun <reified T> HttpResponse.bodyOrUnit(): T {
     if (T::class == Unit::class) {
@@ -94,6 +95,7 @@ internal suspend inline fun <reified T> HttpResponse.bodyOrUnit(): T {
     return body<T>()
 }
 
+/** `null` when the answer is not one of the error shapes of the backend. */
 @PublishedApi
 internal fun decodeErrorBody(raw: String): ApiErrorBody? = try {
     networkJson.decodeFromString<ApiErrorBody>(raw)

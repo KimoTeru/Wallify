@@ -66,7 +66,6 @@ import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomGestures
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomViewport
 
-/** What components do on a press, a key and a double tap. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class InteractionsTest {
 
@@ -158,6 +157,31 @@ class InteractionsTest {
         }
     }
 
+    @Test
+    fun failedNextPageIsShownUnderTheListAndAskedForAgain() {
+        val pages = Pager(PagingConfig(pageSize = 1)) { NextPageFailingOnce() }.flow
+
+        componentTest(
+            content = {
+                PagingPhotoGrid(
+                    paging = pages.collectAsLazyPagingItems(),
+                    itemKey = { it },
+                    emptyText = "Nothing",
+                    refreshRetries = emptySet(),
+                    onRefreshError = { _, _, _ -> },
+                    onRefreshRetried = {}
+                ) { Text(it) }
+            }
+        ) {
+            onNodeWithText("Error 500", substring = true).assertIsDisplayed()
+
+            press("Try again")
+
+            onNodeWithText("river").assertIsDisplayed()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+    }
+
     /** A card under the mouse stays where it is, and the keyboard brings the next one into view. */
     @Test
     fun listMovesToAFocusedCardOnlyAfterAKey() {
@@ -221,5 +245,20 @@ class InteractionsTest {
                 isAsked = true
                 LoadResult.Error(ResponseException(ResponseError(message = "down", code = 500)))
             }
+    }
+
+    private class NextPageFailingOnce : PagingSource<Int, String>() {
+        private var isRefused = false
+
+        override fun getRefreshKey(state: PagingState<Int, String>): Int? = null
+
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, String> = when {
+            params.key == null -> LoadResult.Page(listOf("lake"), prevKey = null, nextKey = 1)
+            isRefused -> LoadResult.Page(listOf("river"), prevKey = null, nextKey = null)
+            else -> {
+                isRefused = true
+                LoadResult.Error(ResponseException(ResponseError(message = "down", code = 500)))
+            }
+        }
     }
 }

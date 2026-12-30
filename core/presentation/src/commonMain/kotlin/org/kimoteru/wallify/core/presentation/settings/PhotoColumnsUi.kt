@@ -1,6 +1,6 @@
 package org.kimoteru.wallify.core.presentation.settings
 
-/** How many columns a photo grid uses. [count] is null when the window width decides. */
+/** A `null` [count] leaves it to the window width. */
 enum class PhotoColumnsUi(val count: Int?) {
     Auto(null),
     One(1),

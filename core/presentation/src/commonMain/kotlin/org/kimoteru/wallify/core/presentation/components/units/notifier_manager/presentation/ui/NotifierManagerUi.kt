@@ -34,7 +34,6 @@ interface NotifierManagerContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-        /** The button of the snackbar was pressed. */
         data object PerformAction : UiEvent
     }
 }
@@ -47,7 +46,6 @@ private class NotifierVisuals(val model: NotifierModel) : SnackbarVisuals {
     override val duration: SnackbarDuration = model.duration.toSnackbarDuration()
 }
 
-/** Snackbar of the root over every screen, always drawn as [GlassSnackbar]. */
 @Composable
 fun NotifierManagerUi(
     modifier: Modifier = Modifier,
@@ -56,21 +54,22 @@ fun NotifierManagerUi(
 ) {
     val hostState = remember { SnackbarHostState() }
 
-    val appPadding = AppTheme.padding
     val appZIndex = AppTheme.zIndex
+    val appPadding = AppTheme.padding
 
     val haptics by rememberUpdatedState(LocalHaptics.current)
 
     LaunchedEffect(uiState.notifierModel) {
         val event = uiState.notifierModel
         hostState.currentSnackbarData?.dismiss()
-        if (event == null || event.message.isBlank()) return@LaunchedEffect
 
-        when {
-            event.imageUrl != null -> haptics.play(Haptic.Success)
-            event.actionLabel != null -> haptics.play(Haptic.Failure)
+        if (event != null && event.message.isNotBlank()) {
+            when {
+                event.imageUrl != null -> haptics.play(Haptic.Success)
+                event.actionLabel != null -> haptics.play(Haptic.Failure)
+            }
+            hostState.showSnackbar(NotifierVisuals(event))
         }
-        hostState.showSnackbar(NotifierVisuals(event))
     }
 
     Box(

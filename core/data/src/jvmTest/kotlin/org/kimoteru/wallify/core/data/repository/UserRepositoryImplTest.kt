@@ -16,9 +16,14 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.data.cache.BackendCache
 import org.kimoteru.wallify.core.data.cache.CacheTtl
 import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs
 import org.kimoteru.wallify.core.data.remote.UserRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
+import org.kimoteru.wallify.core.data.session.SavedCurrentUser
+import org.kimoteru.wallify.core.data.session.SessionSignals
+import org.kimoteru.wallify.core.data.session.SignedInUser
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
@@ -40,7 +45,7 @@ class UserRepositoryImplTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val cache = CacheTestEnvironment(dispatcher)
-    private val prefs = FakeDataStorePrefs()
+    private val preferences = FakeDataStorePrefs()
     private val headers = HeadersCollectorRepositoryImpl()
     private val session = FakeSessionRepository()
     private val remote = FakeUserRemoteDataSource()
@@ -204,20 +209,23 @@ class UserRepositoryImplTest {
     private suspend fun <T> Flow<Resource<T>>.success(): T =
         filterIsInstance<Resource.Success<T>>().first().data
 
-    private fun TestScope.repository() = UserRepositoryImpl(
+    private fun TestScope.repository(): UserRepositoryImpl {
+        val backend = cache.backend(FakeAppDispatchers(dispatcher))
+
+        return UserRepositoryImpl(
+            signedInUser = signedInUser(backend),
+            profiles = UserProfiles(remote, cache.database.userDao(), cache.database.statsDao(), backend),
+            lists = UserLists(remote, cache.database.photoDao(), cache.database.collectionDao(), backend)
+        )
+    }
+
+    private fun TestScope.signedInUser(backend: BackendCache) = SignedInUser(
         userRemoteDataSource = remote,
-        userDao = cache.database.userDao(),
-        photoDao = cache.database.photoDao(),
-        collectionDao = cache.database.collectionDao(),
-        statsDao = cache.database.statsDao(),
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        prefs = prefs,
-        dispatchers = FakeAppDispatchers(dispatcher),
+        saved = SavedCurrentUser(cache.database.userDao(), preferences, backend),
+        cache = backend,
+        changes = AccountChanges(backgroundScope),
         scope = backgroundScope,
-        headersCollector = headers,
-        session = session,
-        connectivityRepository = FakeConnectivityRepository()
+        signals = SessionSignals(headers, session, FakeConnectivityRepository())
     )
 
     private companion object {

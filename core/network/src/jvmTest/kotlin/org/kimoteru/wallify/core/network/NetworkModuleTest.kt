@@ -29,8 +29,8 @@ class NetworkModuleTest {
         val debug = module.networkConfig(credentials, build(isDebug = true))
 
         assertTrue(credentials.accessKey.isNotBlank() && credentials.secretKey.isNotBlank())
-        assertFalse(release.enableLogging)
-        assertTrue(debug.enableLogging)
+        assertFalse(release.isEnabledLogging)
+        assertTrue(debug.isEnabledLogging)
     }
 
     @Test

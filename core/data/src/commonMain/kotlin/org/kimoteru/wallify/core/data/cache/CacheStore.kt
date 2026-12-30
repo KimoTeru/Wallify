@@ -20,12 +20,8 @@ import org.kimoteru.wallify.core.platform.time.TimeProvider
 import org.koin.core.annotation.Singleton
 
 /**
- * Every write of backend data into the database goes through here, because the database is what the screens read.
- * It also holds the merge rules that keep the cache correct: a summary (what list endpoints send) never wipes the
- * details of the same photo or user that were loaded before.
- *
- * A row is written only when it differs from the saved one: Room invalidates every list that reads a table on any
- * write to it, equal rows included, and a list that reloads loses its scroll position.
+ * Every write of backend data goes through here: a summary from a list endpoint must never wipe saved details.
+ * A row is written only when it differs: any write makes Room reload every list on screen, and it loses its scroll.
  */
 @Singleton
 class CacheStore(
@@ -38,32 +34,36 @@ class CacheStore(
     private val time: TimeProvider
 ) {
 
-    /** Saves photos from a list. Fields the list does not carry (exif, tags, downloads) keep their saved values. */
     suspend fun savePhotoSummaries(photos: List<Photo>) {
-        if (photos.isEmpty()) return
-        val saved = photoDao.getByIds(photos.map { it.id }).associateBy { it.id }
-        val changed = photos.map { photo ->
-            val old = saved[photo.id]
-            val summary = photo.toEntity(isDetailed = false).keepingUrlsOf(old)
-            if (old != null && old.isDetailed) {
-                summary.copy(
-                    isPublicDomain = old.isPublicDomain,
-                    location = old.location,
-                    coordinates = old.coordinates,
-                    tags = old.tags,
-                    downloads = old.downloads,
-                    exif = old.exif,
-                    currentUserCollectionIds = old.currentUserCollectionIds,
-                    isDetailed = true
-                )
-            } else {
-                summary
-            }
-        }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) photoDao.upsertAll(changed)
+        if (photos.isNotEmpty()) {
+            val saved = photoDao.getByIds(photos.map { it.id }).associateBy { it.id }
+            val changed = photos
+                .map { photo -> photo.toSummaryEntity(saved[photo.id]) }
+                .filter { entity -> entity != saved[entity.id] }
+
+            if (changed.isNotEmpty()) photoDao.upsertAll(changed)
+        }
     }
 
-    /** Saves a short list of photos loaded in one request under [listKey], replacing what that list held. */
+    private fun Photo.toSummaryEntity(old: PhotoEntity?): PhotoEntity {
+        val summary = toEntity(isDetailed = false).keepingUrlsOf(old)
+
+        return if (old != null && old.isDetailed) {
+            summary.copy(
+                isPublicDomain = old.isPublicDomain,
+                location = old.location,
+                coordinates = old.coordinates,
+                tags = old.tags,
+                downloads = old.downloads,
+                exif = old.exif,
+                currentUserCollectionIds = old.currentUserCollectionIds,
+                isDetailed = true
+            )
+        } else {
+            summary
+        }
+    }
+
     suspend fun savePhotoList(listKey: String, photos: List<Photo>) {
         savePhotoSummaries(photos)
         listDao.putEntries(
@@ -100,7 +100,6 @@ class CacheStore(
             )
         }
 
-    /** The photo joined or left the collection: its saved list of the user's collections follows. */
     suspend fun changePhotoMembership(photoId: String, collectionId: String, isMember: Boolean) {
         val saved = photoDao.get(photoId) ?: return
         val ids = if (isMember) {
@@ -111,18 +110,17 @@ class CacheStore(
         photoDao.updateCollectionIds(id = photoId, collectionIds = ids)
     }
 
-    /** Saves users from a list or a short form; a saved profile keeps its details and its current-user mark. */
     suspend fun saveUserSummaries(users: List<User>) {
-        if (users.isEmpty()) return
-        val saved = userDao.getByIds(users.map { it.id }).associateBy { it.id }
-        val changed = users
-            .map { user -> user.toSummaryEntity(saved[user.id]) }
-            .filter { entity -> entity != saved[entity.id] }
+        if (users.isNotEmpty()) {
+            val saved = userDao.getByIds(users.map { it.id }).associateBy { it.id }
+            val changed = users
+                .map { user -> user.toSummaryEntity(saved[user.id]) }
+                .filter { entity -> entity != saved[entity.id] }
 
-        if (changed.isNotEmpty()) userDao.upsertAll(changed)
+            if (changed.isNotEmpty()) userDao.upsertAll(changed)
+        }
     }
 
-    /** A detailed profile saved before ([old]) takes only the fields a list carries; the rest stays. */
     private fun User.toSummaryEntity(old: UserEntity?): UserEntity {
         val summary = toEntity(isCurrent = old?.isCurrent ?: false, isDetailed = false)
         if (old == null || !old.isDetailed) return summary
@@ -136,9 +134,8 @@ class CacheStore(
     }
 
     /**
-     * Saves a profile loaded by its own request. The email comes only for the current user, so it is not lost here.
-     * The saved row is found by the id: the username may have been changed on the website, and the signed-in user
-     * must not lose the current-user mark with it.
+     * The email comes only for the current user, so a saved one is kept. The saved row is found by the id: the username
+     * may have been changed on the website, and the signed-in user must not lose the current-user mark with it.
      */
     suspend fun saveUser(user: User) {
         val old = userDao.getByIds(listOf(user.id)).firstOrNull()
@@ -149,47 +146,48 @@ class CacheStore(
         if (entity != old) userDao.upsert(entity)
     }
 
-    /** Saves the signed-in user and marks it as the current one; the mark of any previous user is dropped after. */
     suspend fun saveCurrentUser(user: User) {
         userDao.upsert(user.toEntity(isCurrent = true, isDetailed = true))
+        // The old mark is dropped after the new one is written, not before.
         userDao.unmarkCurrentExcept(user.id)
     }
 
     suspend fun saveCollections(collections: List<PhotoCollection>) {
-        if (collections.isEmpty()) return
-        val saved = collectionDao.getByIds(collections.map { it.id }).associateBy { it.id }
-        val changed = collections.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) collectionDao.upsertAll(changed)
+        if (collections.isNotEmpty()) {
+            val saved = collectionDao.getByIds(collections.map { it.id }).associateBy { it.id }
+            val changed = collections.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
+            if (changed.isNotEmpty()) collectionDao.upsertAll(changed)
+        }
     }
 
     suspend fun saveCollection(collection: PhotoCollection) {
         saveCollections(listOf(collection))
     }
 
-    /** Saves a short list loaded in one request under [listKey], replacing what that list held. */
     suspend fun saveCollectionList(listKey: String, collections: List<PhotoCollection>) {
         saveCollections(collections)
+        // Like ListRemoteMediator: a short list is the whole list, a full one may continue on the next page, and the
+        // pages after it that the profile has saved stay while the first one is the same.
+        val isEnded = collections.size < DEFAULT_PAGE_SIZE
+
         listDao.putEntries(
             listKey = listKey,
             itemIds = collections.map { it.id },
             startPosition = 0,
-            isRefresh = true
+            isRefresh = true,
+            canKeepTail = !isEnded
         )
-        // Like ListRemoteMediator: a short list is the whole list, a full one may continue on the next page.
         listDao.upsertState(
-            ListStateEntity(
-                listKey = listKey,
-                updatedAtEpochMillis = time.nowEpochMillis(),
-                isEnded = collections.size < DEFAULT_PAGE_SIZE
-            )
+            ListStateEntity(listKey = listKey, updatedAtEpochMillis = time.nowEpochMillis(), isEnded = isEnded)
         )
     }
 
     suspend fun saveTopics(topics: List<Topic>) {
-        if (topics.isEmpty()) return
-        val saved = topicDao.getByIds(topics.map { it.id }).associateBy { it.id }
-        val changed = topics.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
-        if (changed.isNotEmpty()) topicDao.upsertAll(changed)
+        if (topics.isNotEmpty()) {
+            val saved = topicDao.getByIds(topics.map { it.id }).associateBy { it.id }
+            val changed = topics.map { it.toEntity() }.filter { entity -> entity != saved[entity.id] }
+            if (changed.isNotEmpty()) topicDao.upsertAll(changed)
+        }
     }
 
     suspend fun saveTopic(topic: Topic) {
@@ -200,10 +198,7 @@ class CacheStore(
         statsDao.upsertStatistics(statistics.toEntity(key))
     }
 
-    /**
-     * The lists and items whose key starts with [prefix] (`ListKeys`, `ItemKeys`) are loaded again the next time they
-     * open; what they hold stays shown.
-     */
+    /** What the lists and items under [prefix] hold stays shown; they are loaded again the next time they open. */
     suspend fun invalidateLists(prefix: String) {
         listDao.deleteStatesByPrefix(prefix)
     }

@@ -34,8 +34,8 @@ fun CircleCheckbox(
     innerPadding: Dp = AppTheme.size.checkbox.innerPadding
 ) {
     val appAlpha = AppTheme.alpha
-    val appDurationAnim = AppTheme.durationAnim
     val appPadding = AppTheme.padding
+    val appDurationAnim = AppTheme.durationAnim
 
     val color = animateColor(
         targetValue = if (checked) checkedColor else uncheckedColor,

@@ -19,7 +19,7 @@ import org.kimoteru.wallify.core.testing.data.asResource
 import org.kimoteru.wallify.core.testing.data.pagingOf
 import org.kimoteru.wallify.core.testing.data.with
 
-/** Photos in memory: a saved change reaches the flow of the photo, like it does through the database. */
+/** A saved change reaches the flow of the photo, like it does through the database. */
 class FakePhotoRepository(photos: List<Photo> = SampleData.photos) : PhotoRepository {
     private val saved = MutableStateFlow(photos)
 
@@ -29,23 +29,27 @@ class FakePhotoRepository(photos: List<Photo> = SampleData.photos) : PhotoReposi
     /** Answer for a random set instead of the saved photos. */
     var answer: (suspend () -> Response<List<Photo>>)? = null
 
-    /** Answers instead of an immediate success of the download and of a change. */
     var downloadAnswer: (suspend () -> Response<String>)? = null
+
+    /** In bytes. */
     var originalSize: Response<Long> = Response.Success(4_600_000L)
+
     var updateAnswer: (suspend () -> Response<Photo>)? = null
 
-    /** How many times the editorial feed was built. */
     var feedRequests = 0
 
-    /** How many times a photo was asked for. */
     var photoRequests = 0
 
-    /** `forceRefresh` of every request for a random set, in order, and the filters of the same requests. */
+    /** `forceRefresh` of every request for a random set, in order. */
     val requests = mutableListOf<Boolean>()
+
+    /** Filters of each of [requests]. */
     val queries = mutableListOf<RandomPhotoQuery>()
 
     var downloadQuality: ImageQuality? = null
+
     val sizeRequests = mutableListOf<String>()
+
     val updates = mutableListOf<UpdatePhotoParams>()
 
     override fun getPhotosFlow(): Flow<PagingData<Photo>> {

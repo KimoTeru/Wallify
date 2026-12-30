@@ -24,7 +24,6 @@ import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract
 
-/** Every screen in every window, language and color scheme, and with the largest font: no text is cut off. */
 @OptIn(ExperimentalTestApi::class)
 abstract class ScreenLayoutTest internal constructor(private val window: TestWindow) {
 
@@ -203,3 +202,5 @@ class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
 }
 
 class ShortLayoutTest : ScreenLayoutTest(TestWindow.Short)
+
+class TabletLandscapeLayoutTest : ScreenLayoutTest(TestWindow.TabletLandscape)

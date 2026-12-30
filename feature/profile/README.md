@@ -34,18 +34,19 @@ flowchart TB
     ui["ProfileUi"] --> grid["ProfileGrid"]
     grid --> header["ProfileHeader"]
     ui --> edit["ProfileEditOverlay"]
-    ui -->|UiEvent| component["DefaultProfileComponent"]
+    ui -->|UiEvent| component["ProfileDefaultComponent"]
     component --> logic["ProfileLogic"]
     logic -.->|UiState, pages| ui
     logic -->|open photo, collection| component
-    logic --> users["UserRepository"]
-    logic --> settings["ObserveUserSettingsUseCase"]
+    logic --> data["ProfileScreenRepository"]
+    data --> users["UserRepository"]
+    data --> settings["UserSettingsRepository"]
     logic -->|pages to cards| cards["cachedCards"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     class logic self
-    class ui,grid,header,edit,component,cards ui
+    class ui,grid,header,edit,component,cards,data ui
     class users,settings domain
 ```
 
@@ -53,14 +54,14 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| Own or someone else's profile (`ProfileTarget`), logic | [ProfileComponent.kt][component] |
+| Own or someone else's profile (`ProfileArgs`), logic | [ProfileLogic.kt][component] |
 | `UiState`, `UiEvent`, screen | [ProfileUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/ui/ProfileUi.kt) |
 | Profile header | [ProfileHeader.kt][header] |
 | Grids of photos and collections | [ProfileGrids.kt][grids] |
 | Profile editing | [ProfileEdit.kt][edit] |
 | Logic behavior under test | [ProfileLogicTest.kt][test] |
 
-[component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/components/ProfileComponent.kt
+[component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/components/ProfileLogic.kt
 [header]: src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/ui/utils/ProfileHeader.kt
 [grids]: src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/ui/utils/ProfileGrids.kt
 [edit]: src/commonMain/kotlin/org/kimoteru/wallify/feature/profile/presentation/ui/utils/ProfileEdit.kt

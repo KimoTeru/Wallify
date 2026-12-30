@@ -14,7 +14,6 @@ private const val POLL_MILLIS = 100L
 private const val SWIPE_STEPS = 30
 private const val MAX_SWIPES = 16
 
-/** The phone in the hand of a test: it is pressed, typed on and scrolled like by a finger. */
 internal class Phone {
 
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -64,7 +63,6 @@ internal class Phone {
         waitFor { if (find(name) == null) true else null } ?: throw AssertionError("\"$name\" is still on ${screen()}")
     }
 
-    /** The word is only a part of a line. */
     fun seePart(word: Word) {
         waitFor { find(By.textContains(word.text)) } ?: throw AssertionError("No \"${word.text}\" on ${screen()}")
     }
@@ -87,7 +85,6 @@ internal class Phone {
         settle()
     }
 
-    /** Any photo of the grid that is not under the bars. */
     fun pressPhoto() {
         val photo = waitFor {
             device.findObjects(By.desc(AUTHOR)).firstOrNull { it.visibleCenter.y in clearOfBars() }
@@ -96,7 +93,6 @@ internal class Phone {
         settle()
     }
 
-    /** Fills the field number [index]; with [isSent] the keyboard sends it. */
     fun type(text: String, index: Int = 0, isSent: Boolean = false) {
         val fields = waitFor { device.findObjects(By.clazz(TEXT_FIELD)).takeIf { it.size > index } }
             ?: throw AssertionError("No field to type into on ${screen()}")
@@ -113,7 +109,6 @@ internal class Phone {
 
     fun reach(word: Word): UiObject2 = reach(word.text)
 
-    /** Scrolls down until [name] is on screen and clear of the dock. */
     fun reach(name: String): UiObject2 {
         repeat(MAX_SWIPES) {
             find(name)?.takeIf { it.visibleCenter.y in clearOfBars() }?.let { return it }
@@ -122,7 +117,7 @@ internal class Phone {
         throw AssertionError("No \"$name\" down ${screen()}")
     }
 
-    /** Chooses [option] in the [section] of the settings: other sections have options of the same name. */
+    /** Other sections of the settings have options of the same name. */
     fun choose(section: String, option: String) {
         optionUnder(sectionTitle(section), option).click()
         settle()
@@ -153,7 +148,6 @@ internal class Phone {
 
     fun isChosen(name: String): Boolean = isChosen(see(name))
 
-    /** The app gives way to a window of the system. */
     fun isAppLeft(): Boolean = waitFor { if (find(By.pkg(APP_PACKAGE).depth(0)) == null) true else null } == true
 
     private fun optionUnder(title: UiObject2, option: String): UiObject2 {
@@ -196,7 +190,7 @@ internal class Phone {
         SystemClock.sleep(transitionMillis)
     }
 
-    /** What a failure tells: the names of everything the user would see. */
+    /** For the message of a failure: the names of everything the user would see. */
     private fun screen(): String = device.findObjects(By.pkg(APP_PACKAGE))
         .mapNotNull { runCatching { it.contentDescription ?: it.text }.getOrNull() }
         .filter { it.isNotBlank() }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the album of the app is open through its provider. -->
+<paths>
+    <external-files-path
+        name="album"
+        path="Pictures/Wallify/" />
+</paths>

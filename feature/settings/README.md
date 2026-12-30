@@ -32,14 +32,14 @@ flowchart LR
 flowchart TB
     ui["SettingsUi"] --> list["SettingsList"]
     list --> sections["*Section"]
-    ui -->|UiEvent| component["DefaultSettingsComponent"]
+    ui -->|UiEvent| component["SettingsDefaultComponent"]
     component --> logic["SettingsLogic"]
     logic -.->|UiState| ui
     logic -->|open downloads| component
-    logic -->|save| update["UpdateUserSettingsUseCase"]
-    logic -->|read| observe["ObserveUserSettingsUseCase"]
-    logic -->|account, sign-out| account["UserRepository, AuthRepository"]
-    logic --> stats["RequestStatsRepository"]
+    logic -->|data| repo["SettingsScreenRepository"]
+    repo -->|settings| saved["UserSettingsRepository"]
+    repo -->|account, sign-out| account["UserRepository, AuthRepository"]
+    repo --> stats["RequestStatsRepository"]
     logic -->|device capabilities| features["SystemFeatures"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
@@ -47,7 +47,7 @@ flowchart TB
     classDef base fill:#1f2328,stroke:#8b949e,color:#fff
     class logic self
     class ui,list,sections,component ui
-    class update,observe,account,stats domain
+    class repo,saved,account,stats domain
     class features base
 ```
 
@@ -58,7 +58,7 @@ flowchart TB
 | New setting: event and saving | [SettingsComponent.kt][component] |
 | `UiState`, `UiEvent`, screen | [SettingsUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/settings/presentation/ui/SettingsUi.kt) |
 | Order and set of sections | [SettingsList.kt][list] |
-| Layout of sections | [SettingsSections.kt][sections] |
+| Layout of sections | [SettingsSections.kt][sections], `PhotoSections.kt`, `RequestsSection.kt` |
 | Logic behavior under test | [SettingsLogicTest.kt][test] |
 
 [component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/settings/presentation/components/SettingsComponent.kt

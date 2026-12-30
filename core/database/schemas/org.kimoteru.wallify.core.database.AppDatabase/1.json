@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c3b004c7650d5f0a882c5912073325c6",
+    "identityHash": "518119ac8252ddd70b8e34d0c4907d23",
     "entities": [
       {
         "tableName": "photo",
@@ -171,7 +171,7 @@
       },
       {
         "tableName": "user",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `username` TEXT NOT NULL, `name` TEXT NOT NULL, `firstName` TEXT, `lastName` TEXT, `bio` TEXT, `location` TEXT, `portfolioUrl` TEXT, `instagramUsername` TEXT, `email` TEXT, `totalPhotos` INTEGER NOT NULL, `totalCollections` INTEGER NOT NULL, `profileImage` TEXT, `profileUrl` TEXT, `isCurrent` INTEGER NOT NULL, `isDetailed` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `username` TEXT NOT NULL COLLATE NOCASE, `name` TEXT NOT NULL, `firstName` TEXT, `lastName` TEXT, `bio` TEXT, `location` TEXT, `portfolioUrl` TEXT, `instagramUsername` TEXT, `email` TEXT, `totalPhotos` INTEGER NOT NULL, `totalCollections` INTEGER NOT NULL, `profileImage` TEXT, `profileUrl` TEXT, `isCurrent` INTEGER NOT NULL, `isDetailed` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -274,8 +274,10 @@
             "columnNames": [
               "username"
             ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_user_username` ON `${TABLE_NAME}` (`username`)"
+            "orders": [
+              "ASC"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_user_username` ON `${TABLE_NAME}` (`username` ASC)"
           },
           {
             "name": "index_user_isCurrent",
@@ -507,7 +509,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c3b004c7650d5f0a882c5912073325c6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '518119ac8252ddd70b8e34d0c4907d23')"
     ]
   }
 }

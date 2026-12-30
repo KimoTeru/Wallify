@@ -12,11 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeInputSharing
 import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -33,9 +35,8 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalGlassLook
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 
-private const val NIGHT_LUMINANCE = 0.5f
+private const val NIGHT_MAX_LUMINANCE = 0.5f
 
-/** How much richer the colors under frosted glass are than in the photo. */
 private const val FROSTED_SATURATION = 1.8f
 
 /*
@@ -44,12 +45,19 @@ private const val FROSTED_SATURATION = 1.8f
  * a black one by day. At night the contrast takes a half of the work: the white point alone turns the glass over a
  * dark photo black.
  */
+
 private const val NIGHT_WHITE_POINT = -0.32f
+
 private const val NIGHT_CONTRAST = -0.3f
+
 private const val DAY_WHITE_POINT = 0.4f
+
 private const val LIQUID_CHROMA = 1.4f
+
 private const val LIQUID_AMBIENT = 0.08f
+
 private const val LIQUID_SPECULAR = 0.4f
+
 internal const val LIQUID_REFRACTION = 0.85f
 
 /** The edge melts into the photo over this distance: a hard one shows steps on the curves. */
@@ -59,7 +67,6 @@ private val VividColors = HazeColorEffect.colorFilter(
     ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(FROSTED_SATURATION) })
 )
 
-/** Strength of the blur, mapped to `AppTheme.blur`. */
 enum class BlurLevel {
     Small,
     Medium,
@@ -146,7 +153,7 @@ internal fun Modifier.liquidBackdrop(shape: RoundedCornerShape): Modifier {
 
     val radius = look.blurRadius(appBlur.smallExtra.half)
     val tint = look.tone(appColor.glass.liquid)
-    val isNight = appColor.basic.background.luminance() < NIGHT_LUMINANCE
+    val isNight = appColor.basic.background.luminance() < NIGHT_MAX_LUMINANCE
 
     // The optics are measured by Haze on the clear glass of iOS, the variant for controls over photos. There is no
     // outline and no rim: the eye finds the glass by the bent and softened photo. The fine detail of the refraction is
@@ -182,39 +189,46 @@ internal fun Modifier.liquidBackdrop(shape: RoundedCornerShape): Modifier {
     )
 }
 
-/**
- * Draws a blurred copy of the screen behind this surface instead of a dim scrim: the backdrop of a sheet or a
- * dialog. [alpha] fades the effect in and out (0f is invisible, 1f is fully applied), so dialogs and sheets can
- * animate it.
- *
- * Without a [BlurHost], or where the platform cannot blur, it falls back to a translucent dark scrim.
- */
+/** Without a [BlurHost], or where the platform cannot blur, it falls back to a translucent dark scrim. */
 @Composable
 fun Modifier.blurBackdrop(
     level: BlurLevel = BlurLevel.Medium,
     alpha: Float = 1f
 ): Modifier {
-    val appAlpha = AppTheme.alpha
     val appBlur = AppTheme.blur
+    val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
 
     val currentAlpha = rememberUpdatedState(alpha)
     val hazeState = LocalHazeState.current
 
     val radius = level.radius(appBlur.small, appBlur.medium, appBlur.large)
+    val scrim = appColor.basic.black.copy(alpha = appAlpha.largeSpecial)
+
+    return if (hazeState == null) {
+        background(scrim.copy(alpha = scrim.alpha * alpha))
+    } else {
+        blurredScrim(hazeState = hazeState, radius = radius, scrim = scrim, alpha = { currentAlpha.value })
+    }
+}
+
+@Composable
+private fun Modifier.blurredScrim(
+    hazeState: HazeState,
+    radius: Dp,
+    scrim: Color,
+    alpha: () -> Float
+): Modifier {
+    val appColor = AppTheme.color
+
     // The screen background lies under the blur source, so the blurred copy is translucent where the screen
     // draws nothing, and the sharp content shows through it as a ghost. An opaque base color behind the blur
     // closes that, the scrim then dims it evenly (dark on the day scheme too, or a white dialog would not stand out),
     // and no noise keeps it clean.
     val base = appColor.basic.background
     val tint = appColor.glass.scrim
-    val scrim = appColor.basic.black.copy(alpha = appAlpha.largeSpecial)
 
-    if (hazeState == null) {
-        return this.background(scrim.copy(alpha = scrim.alpha * alpha))
-    }
-
-    // The alpha is read through the state on every frame of the fade, so the style is not built again for it.
+    // The alpha is asked for on every frame of the fade, so the style is not built again for it.
     val style = remember(radius, base, tint, scrim) {
         HazeBlurStyle {
             blurRadius(radius)
@@ -222,7 +236,7 @@ fun Modifier.blurBackdrop(
             backgroundColor(base)
             colorEffects(listOf(HazeColorEffect.tint(tint)))
             fallbackColorEffect(HazeColorEffect.tint(scrim))
-            alpha(currentAlpha.value)
+            alpha(alpha())
         }
     }
 
@@ -232,14 +246,13 @@ fun Modifier.blurBackdrop(
     )
 }
 
-/** A photo softened as a whole: a backdrop for something in front of it. The plain material leaves it sharp. */
 @Composable
-fun Modifier.softened(level: BlurLevel = BlurLevel.Large): Modifier {
+fun Modifier.blurContent(level: BlurLevel = BlurLevel.Large): Modifier {
     val appBlur = AppTheme.blur
 
-    if (LocalGlassLook.current.material == GlassMaterial.Plain) return this
+    val isPlain = LocalGlassLook.current.material == GlassMaterial.Plain
 
-    return this.blur(level.radius(appBlur.small, appBlur.medium, appBlur.large))
+    return if (isPlain) this else blur(level.radius(appBlur.small, appBlur.medium, appBlur.large))
 }
 
 private fun <T> BlurLevel.radius(

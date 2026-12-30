@@ -28,7 +28,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_open_source
 import org.kimoteru.wallify.core.resources.generated.resources.photo_set_wallpaper
 import org.kimoteru.wallify.core.resources.generated.resources.photo_share
 
-/** A menu of the menu bar. */
 enum class AppMenu(val label: StringResource) {
     File(Res.string.menu_file),
     View(Res.string.menu_view),
@@ -36,13 +35,7 @@ enum class AppMenu(val label: StringResource) {
     Window(Res.string.menu_window)
 }
 
-/**
- * What the user can do with the keyboard and the menu bar of a computer. The menu bar, the keys and the list of them in
- * the settings are all built from here; what a command does, the screen that has it says ([CommandHandler]).
- *
- * [key] is pressed together with Cmd on macOS and Ctrl elsewhere, with Shift too if [isShift]; [keyName] is its name
- * on screen.
- */
+/** [key] is pressed together with Cmd on macOS and Ctrl elsewhere, with Shift too if [isShift]. */
 enum class AppCommand(
     val menu: AppMenu,
     val label: StringResource,
@@ -76,22 +69,25 @@ enum class AppCommand(
 
     companion object {
         /**
-         * The command of [key] pressed with Cmd or Ctrl. A Russian layout may report the letter of its own instead of
-         * the key, so [char] is looked up by the place of that letter on the keyboard.
+         * A Russian layout may report the letter of its own instead of the key, so [char] is looked up by the place of
+         * that letter on the keyboard.
          */
         fun of(key: Key, char: Char?, isShift: Boolean): AppCommand? {
             // «+» is «=» with Shift on most keyboards and a key of its own on the number pad.
-            if (key == Key.Equals || key == Key.Plus || key == Key.NumPadAdd) return ZoomIn
+            val isZoomInKey = key == Key.Equals || key == Key.Plus || key == Key.NumPadAdd
 
-            return entries.find { command -> command.isShift == isShift && command.key == key }
-                ?: RussianLetters[char?.lowercaseChar()]?.let { keyName ->
-                    entries.find { command -> command.isShift == isShift && command.keyName == keyName }
-                }
+            return if (isZoomInKey) {
+                ZoomIn
+            } else {
+                entries.find { command -> command.isShift == isShift && command.key == key }
+                    ?: RussianLetters[char?.lowercaseChar()]?.let { keyName ->
+                        entries.find { command -> command.isShift == isShift && command.keyName == keyName }
+                    }
+            }
         }
     }
 }
 
-/** The Russian letters on the keys the commands use. */
 private val RussianLetters: Map<Char, String> = mapOf(
     'ы' to "S",
     'в' to "D",

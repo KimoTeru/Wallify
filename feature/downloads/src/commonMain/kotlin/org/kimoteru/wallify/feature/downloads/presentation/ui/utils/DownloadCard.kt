@@ -42,7 +42,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.downloads_waiting
 import org.kimoteru.wallify.core.resources.generated.resources.photo_weight_value
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiEvent
 
-/** One photo of the list: a press on the card opens the saved file, a press on the picture opens the photo. */
 @Composable
 internal fun DownloadCard(
     modifier: Modifier = Modifier,
@@ -79,8 +78,8 @@ internal fun DownloadCard(
 
 @Composable
 private fun DownloadPreview(url: String, onClick: () -> Unit) {
-    val appCorner = AppTheme.corner
     val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
 
     val name = stringResource(Res.string.downloads_open_photo)
 

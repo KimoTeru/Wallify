@@ -35,6 +35,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -48,6 +49,9 @@ import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract.UiEvent as FormEvent
+import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract.UiEvent as SetupEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
 import org.kimoteru.wallify.feature.random.presentation.components.RandomComponent
@@ -57,7 +61,6 @@ import org.kimoteru.wallify.feature.topics.presentation.components.TopicsCompone
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
-/** The curated topics, the random photos and the screen of one photo. */
 @OptIn(ExperimentalTestApi::class)
 class BrowseScreensTest {
 
@@ -177,7 +180,8 @@ class BrowseScreensTest {
     ) {
         press("Set")
 
-        assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
+        val event = assertIs<PhotoContract.UiEvent.SetWallpaper>(events.takeNext().first())
+        assertEquals(1.6f, event.placement.screenRatio)
     }
 
     @Test
@@ -299,7 +303,7 @@ class BrowseScreensTest {
         control("Both").assertIsSelected()
         press("Lock screen")
 
-        events.assertNext(PhotoContract.UiEvent.ChooseWallpaperTarget(PhotoContract.WallpaperTargetUi.Lock))
+        events.assertNext(wallpaperEvent(SetupEvent.UpdateTarget(PhotoContract.WallpaperTargetUi.Lock)))
     }
 
     /** The photo is three times wider than the screen. It is dragged to its left edge and stops there. */
@@ -319,7 +323,8 @@ class BrowseScreensTest {
             var target by remember { mutableStateOf(PhotoContract.WallpaperTargetUi.Both) }
             val state = wallpaperState(LockScreenWallpaper.Own)
             Photo(state.copy(wallpaper = state.wallpaper?.copy(target = target))) { event ->
-                if (event is PhotoContract.UiEvent.ChooseWallpaperTarget) target = event.target
+                val setup = (event as? PhotoContract.UiEvent.Wallpaper)?.event
+                if (setup is SetupEvent.UpdateTarget) target = setup.target
             }
         }
     ) {
@@ -336,17 +341,20 @@ class BrowseScreensTest {
             var isSame by remember { mutableStateOf(true) }
             val state = wallpaperState(LockScreenWallpaper.Own)
             Photo(state.copy(wallpaper = state.wallpaper?.copy(hasSameFrame = isSame))) { event ->
-                if (event is PhotoContract.UiEvent.ChangeSameFrame) isSame = event.isSame
+                val setup = (event as? PhotoContract.UiEvent.Wallpaper)?.event
+                if (setup is SetupEvent.UpdateIsSameFrame) isSame = setup.isSame
             }
         }
     ) {
         press("Same framing for both")
-        events.assertNext(PhotoContract.UiEvent.ChangeSameFrame(isSame = false))
+        events.assertNext(wallpaperEvent(SetupEvent.UpdateIsSameFrame(isSame = false)))
 
         dragPhotoToItsLeftEdge()
         press("Set")
         assertCropOfTheWallpaper(left = 0f, right = 1 / 3f, homeLeft = 1 / 3f, homeRight = 2 / 3f)
     }
+
+    private fun wallpaperEvent(event: SetupEvent) = PhotoContract.UiEvent.Wallpaper(event)
 
     private fun SkikoComposeUiTest.dragPhotoToItsLeftEdge() = repeat(DRAGS_TO_THE_EDGE) {
         onRoot().performTouchInput { swipe(start = Offset(40f, 330f), end = Offset(180f, 330f)) }
@@ -364,26 +372,26 @@ class BrowseScreensTest {
         val lock = crops.getValue(WallpaperScreen.Lock)
         val home = crops.getValue(WallpaperScreen.Home)
 
-        assertEquals(PhotoContract.UiEvent.HideWallpaper, hide)
+        assertEquals<Any>(wallpaperEvent(SetupEvent.Hide), hide)
         listOf(left to lock.left, right to lock.right, homeLeft to home.left, homeRight to home.right)
             .forEach { (expected, actual) -> assertEquals(expected, actual, absoluteTolerance = 0.01f) }
     }
 
-    /** The form of an own photo: every field is named, and the text goes to its own one. */
     @Test
     fun ownPhotoIsEdited() = screenTest(
         height = 1400f,
         screen = {
             var form by remember { mutableStateOf(PhotoContract.EditForm.of(photo())) }
-            Photo(PhotoState.copy(editForm = form)) { event ->
-                if (event is PhotoContract.UiEvent.ChangeEditField) form = form.with(event.field, event.value)
+            Photo(PhotoState.copy(edit = PhotoEditContract.UiState(form = form))) { event ->
+                val typed = (event as? PhotoContract.UiEvent.Edit)?.event
+                if (typed is FormEvent.UpdateField) form = form.with(typed.field, typed.value)
             }
         }
     ) {
         PhotoContract.EditField.entries.forEachIndexed { index, field ->
             onAllNodes(hasSetTextAction())[index].performTextReplacement("$index")
             waitForIdle()
-            events.assertNext(PhotoContract.UiEvent.ChangeEditField(field, "$index"))
+            events.assertNext(PhotoContract.UiEvent.Edit(FormEvent.UpdateField(field, "$index")))
         }
         listOf("Camera brand", "Camera model").forEach { onNodeWithText(it).assertIsDisplayed() }
 
@@ -391,13 +399,13 @@ class BrowseScreensTest {
         events.assertNext(PhotoContract.UiEvent.SaveEdit)
 
         press("Close")
-        events.assertNext(PhotoContract.UiEvent.HideEdit)
+        events.assertNext(PhotoContract.UiEvent.Edit(FormEvent.Hide))
     }
 
     @Test
     fun userWithoutCollectionsIsToldSo() = screenTest(
         height = SHEET_IN_VIEW,
-        screen = { Photo(PhotoState.copy(collections = emptyList())) }
+        screen = { Photo(PhotoState, collections = loaded()) }
     ) {
         onNodeWithText("You have no collections yet.").performScrollTo().assertIsDisplayed()
     }
@@ -428,7 +436,6 @@ class BrowseScreensTest {
         control("Download").assertIsDisplayed()
     }
 
-    /** A wide photo stands apart from the edge of the window the way it stands apart from the panel. */
     @Test
     fun photoBesideThePanelDoesNotTouchTheWindow() = screenTest(
         window = TestWindow.Desktop,
@@ -515,9 +522,17 @@ class BrowseScreensTest {
     }
 
     @Composable
-    private fun Photo(state: PhotoContract.UiState, onEvent: (PhotoContract.UiEvent) -> Unit = {}) {
+    private fun Photo(
+        state: PhotoContract.UiState,
+        collections: Flow<PagingData<PhotoCollection>> = loaded(collection("1", "Sea"), collection("2", "Sky")),
+        onEvent: (PhotoContract.UiEvent) -> Unit = {}
+    ) {
+        val shown = collections
+
         PhotoUi(
             component = object : PhotoComponent {
+                override val collections = shown
+
                 @Composable
                 override fun getUiState() = state
 
@@ -559,7 +574,6 @@ class BrowseScreensTest {
                 aspectRatio = 1.5f
             ),
             author = AvatarUi(name = "Jane Example", initials = "J", imageUrl = null),
-            collections = listOf(collection("1", "Sea"), collection("2", "Sky")),
             memberCollectionIds = setOf("1"),
             isLoading = false
         )

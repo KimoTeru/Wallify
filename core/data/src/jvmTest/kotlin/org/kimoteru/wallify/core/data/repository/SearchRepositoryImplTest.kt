@@ -35,9 +35,7 @@ class SearchRepositoryImplTest {
         collectionDao = cache.database.collectionDao(),
         userDao = cache.database.userDao(),
         userSettingsRepository = settings,
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        dispatchers = FakeAppDispatchers(dispatcher)
+        cache = cache.backend(FakeAppDispatchers(dispatcher))
     )
 
     @AfterTest
@@ -95,7 +93,6 @@ private class FakeSearchRemoteDataSource : SearchRemoteDataSource {
     var photos: List<Photo> = listOf(photo("a"))
     var users: List<User> = emptyList()
 
-    /** The language of every search for photos, in order. */
     val languages = mutableListOf<String?>()
 
     override suspend fun searchPhotos(

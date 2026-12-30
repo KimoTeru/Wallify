@@ -21,16 +21,16 @@ class FakeDownloadRepository(
     override val results = MutableSharedFlow<DownloadResult>(extraBufferCapacity = 1)
 
     val opened = mutableListOf<String>()
+
     val revealed = mutableListOf<String>()
 
-    /** Answers instead of the saved original: another answer, a download that goes on, `null` for a removed one. */
+    /** Answers instead of the saved original; a `null` answer is a removed download. */
     var originalAnswer: (suspend (onProgress: (Float) -> Unit) -> Response<String>?)? = null
 
-    /** The user has deleted the saved files. */
-    var areFilesGone = false
+    var hasLostFiles = false
 
     fun change(id: String, change: PhotoDownload.() -> PhotoDownload) {
-        downloads.update { list -> list.map { if (it.id == id) it.change() else it } }
+        downloads.update { allDownloads -> allDownloads.map { if (it.id == id) it.change() else it } }
     }
 
     override fun start(photo: Photo, quality: ImageQuality) {
@@ -41,7 +41,7 @@ class FakeDownloadRepository(
             previewUrl = photo.urls.small,
             quality = quality
         )
-        downloads.update { list -> listOf(download) + list.filterNot { it.id == download.id } }
+        downloads.update { allDownloads -> listOf(download) + allDownloads.filterNot { it.id == download.id } }
     }
 
     override suspend fun getOriginal(photo: Photo, onProgress: (Float) -> Unit): Response<String>? {
@@ -52,11 +52,11 @@ class FakeDownloadRepository(
     override fun retry(id: String) = change(id) { copy(status = DownloadStatus.Waiting) }
 
     override fun remove(id: String) {
-        downloads.update { list -> list.filterNot { it.id == id } }
+        downloads.update { allDownloads -> allDownloads.filterNot { it.id == id } }
     }
 
     override fun removeEnded() {
-        downloads.update { list -> list.filter { it.isActive } }
+        downloads.update { allDownloads -> allDownloads.filter { it.isActive } }
     }
 
     override suspend fun clear() {
@@ -68,8 +68,11 @@ class FakeDownloadRepository(
     override suspend fun reveal(id: String): Response<Unit> = withFile { revealed += id }
 
     private fun withFile(action: () -> Unit): Response<Unit> {
-        if (areFilesGone) return Response.Error(ResponseError("The file is gone"))
-        action()
-        return Response.Success(Unit)
+        return if (hasLostFiles) {
+            Response.Error(ResponseError("The file is gone"))
+        } else {
+            action()
+            Response.Success(Unit)
+        }
     }
 }

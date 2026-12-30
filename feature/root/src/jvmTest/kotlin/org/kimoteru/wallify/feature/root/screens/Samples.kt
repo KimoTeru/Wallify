@@ -23,14 +23,11 @@ internal val ServerError = ResponseError(message = "down", code = 500)
 
 private val Ended = LoadState.NotLoading(endOfPaginationReached = true)
 
-/** A list loaded to its end. */
 internal fun <T : Any> loaded(vararg items: T): Flow<PagingData<T>> = flowOf(pagingOf(items.toList()))
 
-/** A list whose first page is still loading. */
 internal fun <T : Any> loading(): Flow<PagingData<T>> =
     flowOf(PagingData.from(emptyList(), LoadStates(refresh = LoadState.Loading, prepend = Ended, append = Ended)))
 
-/** A list whose first page failed. */
 internal fun <T : Any> failed(): Flow<PagingData<T>> = flowOf(
     PagingData.from(
         emptyList(),
@@ -50,7 +47,6 @@ internal fun card(id: String, author: String): PhotoCardUi = PhotoCardUi(
 
 internal fun user(): User = SampleData.currentUser
 
-/** The whole photo of [user]: with a description, tags, camera data and a place. */
 internal fun photo(): Photo = SampleData.photos.first()
 
 internal fun collection(id: String, title: String): PhotoCollection =

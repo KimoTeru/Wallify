@@ -30,13 +30,11 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
 private const val GAP_FRACTION = 0.07f
+
 private const val CORNER_FRACTION = 0.06f
+
 private const val THIRD = 1f / 3f
 
-/**
- * Choice of a photo layout shown as a small picture of that layout, so the user sees what the names mean.
- * The chosen card is outlined and brighter.
- */
 @Composable
 fun PhotoLayoutCard(
     modifier: Modifier = Modifier,
@@ -46,12 +44,11 @@ fun PhotoLayoutCard(
     onClick: () -> Unit
 ) {
     val appAlpha = AppTheme.alpha
-    val appBorderWidth = AppTheme.borderWidth
     val appColor = AppTheme.color
+    val appRatio = AppTheme.ratio
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appRatio = AppTheme.ratio
-    val appTypography = AppTheme.typography
+    val appBorderWidth = AppTheme.borderWidth
 
     val shape = RoundedCornerShape(appCorner.small)
     val background = animateColor(if (selected) appColor.glass.elevated else appColor.glass.sub)
@@ -79,19 +76,29 @@ fun PhotoLayoutCard(
             color = contentColor
         )
 
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = label,
-            style = appTypography.h7.semiBold,
-            color = contentColor,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        PhotoLayoutLabel(label = label, color = contentColor)
     }
 }
 
-/** Columns of cards, every card given as its share of the column height; the shares of a column sum to 1. */
+@Composable
+private fun PhotoLayoutLabel(
+    label: String,
+    color: Color
+) {
+    val appTypography = AppTheme.typography
+
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = label,
+        style = appTypography.h7.semiBold,
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+/** The shares of a column sum to 1. */
 @Composable
 private fun PhotoLayoutPreview(
     modifier: Modifier = Modifier,

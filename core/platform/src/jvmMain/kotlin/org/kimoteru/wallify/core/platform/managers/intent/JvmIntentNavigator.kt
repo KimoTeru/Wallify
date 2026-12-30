@@ -5,6 +5,7 @@ import java.net.URI
 import org.kimoteru.wallify.core.common.log.log
 import org.koin.core.annotation.Singleton
 
+/** Opens addresses in the browser of a computer; its system has no settings pages of the app. */
 @Singleton
 class JvmIntentNavigator(
     private val desktop: Lazy<Desktop>

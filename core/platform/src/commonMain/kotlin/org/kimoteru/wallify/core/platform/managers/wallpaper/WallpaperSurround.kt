@@ -18,11 +18,9 @@ private const val BOX_PASSES = 3
 /** The radius of a blur in Compose is this much larger than the spread of the curve, and so than the box. */
 private const val BOX_SHARE = 0.577f
 
-/** The photo leaves a part of the screen empty. */
 internal val WallpaperCrop.isPastEdge: Boolean
     get() = left < 0f || top < 0f || right > 1f || bottom > 1f
 
-/** Where the photo itself lies on a screen of [width] × [height]. */
 internal fun WallpaperCrop.photoPlace(width: Int, height: Int): PixelArea {
     val x = ((left.coerceAtLeast(0f) - left) / (right - left) * width).roundToInt()
     val y = ((top.coerceAtLeast(0f) - top) / (bottom - top) * height).roundToInt()
@@ -32,29 +30,36 @@ internal fun WallpaperCrop.photoPlace(width: Int, height: Int): PixelArea {
     return PixelArea(left = x, top = y, width = (end - x).coerceAtLeast(1), height = (lower - y).coerceAtLeast(1))
 }
 
-/** How many times smaller the whole photo may be read to surround itself on a screen of [width] × [height]. */
 internal fun WallpaperCrop.sampleOfWhole(photo: PixelArea, width: Int, height: Int): Int = photo.sampleFor(
     screenWidth = (width / (right - left)).roundToInt(),
     screenHeight = (height / (bottom - top)).roundToInt()
 )
 
-/** The blurred [layer] of a screen of [width] × [height] with this whole photo, [photoWidth] wide, framed as [crop]. */
-internal fun IntArray.layer(
+/**
+ * The framed [area] is read as small as its place on the screen needs, which is less than the screen when the photo
+ * does not cover it.
+ */
+internal fun WallpaperCrop.sampleOfPart(area: PixelArea, width: Int, height: Int): Int {
+    val place = photoPlace(width, height)
+
+    return area.sampleFor(place.width, place.height)
+}
+
+internal fun IntArray.blurredLayer(
     layer: WallpaperLayer,
     photoWidth: Int,
     crop: WallpaperCrop,
     width: Int,
     height: Int
 ): IntArray {
-    val columns = crop.columns(layer).pixels(screenSize = width, photoSize = photoWidth)
-    val rows = crop.rows(layer).pixels(screenSize = height, photoSize = size / photoWidth)
+    val columns = crop.columns(layer).photoIndexes(screenSize = width, photoSize = photoWidth)
+    val rows = crop.rows(layer).photoIndexes(screenSize = height, photoSize = size / photoWidth)
     val pixels = IntArray(width * height) { index -> this[rows[index / width] * photoWidth + columns[index % width]] }
     pixels.blurSurround(width = width, share = layer.blurShare)
 
     return pixels
 }
 
-/** Side of the square of [grain] that is repeated over the wallpaper. */
 internal const val GRAIN_SIDE = 128
 
 /** The strongest speck, of 255. */
@@ -73,8 +78,7 @@ internal fun grain(): IntArray {
     }
 }
 
-/** Which pixel of the photo each pixel of the screen shows along one side. */
-private fun List<PhotoBand>.pixels(screenSize: Int, photoSize: Int): IntArray = IntArray(screenSize) { index ->
+private fun List<PhotoBand>.photoIndexes(screenSize: Int, photoSize: Int): IntArray = IntArray(screenSize) { index ->
     val place = (index + 0.5f) / screenSize
     val band = first { band -> place <= band.to || band === last() }
     val share = band.photoFrom + (band.photoTo - band.photoFrom) * (place - band.from) / (band.to - band.from)
@@ -93,7 +97,7 @@ internal fun IntArray.blurSurround(width: Int, share: Float) {
     }
 }
 
-/** Every pixel becomes the mean of its neighbours; past the ends the last pixel goes on. */
+/** Past the ends of the line the last pixel goes on. */
 private fun IntArray.blurLine(start: Int, step: Int, length: Int, radius: Int) {
     val line = IntArray(length) { index -> this[start + index * step] }
     val window = radius * 2 + 1
@@ -102,6 +106,7 @@ private fun IntArray.blurLine(start: Int, step: Int, length: Int, radius: Int) {
     var green = radius
     var blue = radius
 
+    /** Takes a pixel into the window of the mean with `sign` 1, out of it with -1. */
     fun add(index: Int, sign: Int) {
         val pixel = line[index.coerceIn(0, length - 1)]
         red += sign * (pixel shr 16 and 0xFF)

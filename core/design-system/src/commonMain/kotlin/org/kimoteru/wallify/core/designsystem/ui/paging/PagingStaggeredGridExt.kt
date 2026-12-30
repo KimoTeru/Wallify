@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.paging.compose.LazyPagingItems
 
-/** An extra item (banner, ad, header) shown at [globalIndex] inside a paged staggered grid. */
 @Immutable
 data class PagingStaggeredInsert(
     val globalIndex: Int,
@@ -16,10 +15,7 @@ data class PagingStaggeredInsert(
     val content: @Composable LazyStaggeredGridItemScope.() -> Unit
 )
 
-/**
- * Adds all [paging] items to a `LazyVerticalStaggeredGrid`, with an optional [insert] placed at its index.
- * [itemKey] must return a stable unique key for the paging item at the given index, see [keyAt].
- */
+/** [itemKey] must return a stable unique key, see [keyAt]. */
 fun <T : Any> LazyStaggeredGridScope.pagingItemsWithInsert(
     paging: LazyPagingItems<T>,
     insert: PagingStaggeredInsert? = null,
@@ -27,39 +23,33 @@ fun <T : Any> LazyStaggeredGridScope.pagingItemsWithInsert(
     itemSpan: (index: Int) -> StaggeredGridItemSpan = { StaggeredGridItemSpan.SingleLane },
     itemContent: @Composable LazyStaggeredGridItemScope.(index: Int) -> Unit
 ) {
-    if (insert == null) {
-        items(
-            count = paging.itemCount,
-            key = itemKey,
-            span = { index -> itemSpan(index) }
-        ) { index ->
-            itemContent(index)
+    val insertAt = insert?.globalIndex?.coerceIn(0, paging.itemCount) ?: paging.itemCount
+
+    pagingRange(0 until insertAt, itemKey, itemSpan, itemContent)
+
+    if (insert != null) {
+        item(
+            key = insert.key,
+            span = insert.span
+        ) {
+            insert.content(this)
         }
-        return
+
+        pagingRange(insertAt until paging.itemCount, itemKey, itemSpan, itemContent)
     }
+}
 
-    val at = insert.globalIndex.coerceIn(0, paging.itemCount)
-
+private fun LazyStaggeredGridScope.pagingRange(
+    range: IntRange,
+    itemKey: (index: Int) -> Any,
+    itemSpan: (index: Int) -> StaggeredGridItemSpan,
+    itemContent: @Composable LazyStaggeredGridItemScope.(index: Int) -> Unit
+) {
     items(
-        count = at,
-        key = { index -> itemKey(index) },
-        span = { index -> itemSpan(index) }
-    ) { index ->
-        itemContent(index)
-    }
-
-    item(
-        key = insert.key,
-        span = insert.span
-    ) {
-        insert.content(this)
-    }
-
-    items(
-        count = paging.itemCount - at,
-        key = { offset -> itemKey(at + offset) },
-        span = { offset -> itemSpan(at + offset) }
+        count = range.count(),
+        key = { offset -> itemKey(range.first + offset) },
+        span = { offset -> itemSpan(range.first + offset) }
     ) { offset ->
-        itemContent(at + offset)
+        itemContent(range.first + offset)
     }
 }

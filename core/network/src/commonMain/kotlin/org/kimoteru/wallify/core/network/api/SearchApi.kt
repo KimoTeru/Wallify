@@ -11,14 +11,13 @@ import org.kimoteru.wallify.core.network.model.response.search.SearchUsersRespon
 import org.kimoteru.wallify.core.network.response.executeRequest
 import org.koin.core.annotation.Singleton
 
-/** Endpoints under `search`. Each call returns one page with the totals. */
 @Singleton
 class SearchApi(
     private val client: HttpClient
 ) {
 
     /**
-     * [languageTag] is the language of the query; `null` and English leave the backend default and send nothing.
+     * A `null` or English [languageTag] leaves the backend default and sends nothing.
      * Non-English search is in the backend's beta and works only for applications it enabled.
      */
     suspend fun searchPhotos(

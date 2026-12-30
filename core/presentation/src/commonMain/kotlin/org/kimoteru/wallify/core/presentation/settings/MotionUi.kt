@@ -12,7 +12,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_p
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_presses
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_transitions
 
-/** One kind of motion the user may turn off: its label and its field of the settings. */
 enum class MotionUi(
     val label: StringResource,
     /** Cards that come one after another and a photo that lags take a layer each while the list scrolls. */
@@ -22,25 +21,25 @@ enum class MotionUi(
 ) {
     Transitions(
         label = Res.string.settings_motion_transitions,
-        read = MotionSettings::transitions,
-        write = { motion, isOn -> motion.copy(transitions = isOn) }
+        read = MotionSettings::isEnabledTransitions,
+        write = { motion, isOn -> motion.copy(isEnabledTransitions = isOn) }
     ),
     Entrances(
         label = Res.string.settings_motion_entrances,
         isHeavy = true,
-        read = MotionSettings::entrances,
-        write = { motion, isOn -> motion.copy(entrances = isOn) }
+        read = MotionSettings::isEnabledEntrances,
+        write = { motion, isOn -> motion.copy(isEnabledEntrances = isOn) }
     ),
     Presses(
         label = Res.string.settings_motion_presses,
-        read = MotionSettings::presses,
-        write = { motion, isOn -> motion.copy(presses = isOn) }
+        read = MotionSettings::isEnabledPresses,
+        write = { motion, isOn -> motion.copy(isEnabledPresses = isOn) }
     ),
     Parallax(
         label = Res.string.settings_motion_parallax,
         isHeavy = true,
-        read = MotionSettings::parallax,
-        write = { motion, isOn -> motion.copy(parallax = isOn) }
+        read = MotionSettings::isEnabledParallax,
+        write = { motion, isOn -> motion.copy(isEnabledParallax = isOn) }
     );
 
     fun isOn(motion: MotionSettings): Boolean = read(motion)
@@ -48,11 +47,9 @@ enum class MotionUi(
     fun change(motion: MotionSettings, isOn: Boolean): MotionSettings = write(motion, isOn)
 }
 
-/** What of the motion is left to choose on a device of [tier]. */
 fun motionsOn(tier: DeviceTier): List<MotionUi> =
     MotionUi.entries.filterNot { motion -> motion.isHeavy && tier == DeviceTier.Low }
 
-/** The motion the design system draws by the saved settings; with the animations off there is none. */
 fun UserSettings.toAppMotion(tier: DeviceTier): AppMotion {
     val shown = if (animationSpeed == AnimationSpeed.Off) {
         emptyList()
@@ -61,9 +58,9 @@ fun UserSettings.toAppMotion(tier: DeviceTier): AppMotion {
     }
 
     return AppMotion(
-        transitions = MotionUi.Transitions in shown,
-        entrances = MotionUi.Entrances in shown,
-        presses = MotionUi.Presses in shown,
-        parallax = MotionUi.Parallax in shown
+        isEnabledTransitions = MotionUi.Transitions in shown,
+        isEnabledEntrances = MotionUi.Entrances in shown,
+        isEnabledPresses = MotionUi.Presses in shown,
+        isEnabledParallax = MotionUi.Parallax in shown
     )
 }

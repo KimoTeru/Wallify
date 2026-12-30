@@ -19,7 +19,7 @@ import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.data.TemporaryHome
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.storage.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
 
 class FileDownloaderTest {
 

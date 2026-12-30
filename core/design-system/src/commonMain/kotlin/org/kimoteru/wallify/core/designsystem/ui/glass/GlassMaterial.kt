@@ -1,7 +1,7 @@
 package org.kimoteru.wallify.core.designsystem.ui.glass
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
@@ -11,6 +11,8 @@ private const val MIDDLE = 0.5f
 
 /** Tone of the densest and of the clearest glass: neither hides the photo fully nor leaves the text on it bare. */
 private const val DENSEST_ALPHA = 0.95f
+
+/** The part of its alpha that the tone keeps at the full transparency. */
 private const val CLEAREST_SHARE = 0.3f
 
 /**
@@ -40,12 +42,10 @@ data class GlassLook(
 ) {
     /** [color] of the scheme with the chosen transparency; without a blur only a dense tone keeps the text readable. */
     fun tone(color: Color): Color = color.copy(
-        alpha = if (material == GlassMaterial.Plain) {
-            maxOf(DENSEST_ALPHA, color.alpha)
-        } else if (transparency < MIDDLE) {
-            lerp(maxOf(DENSEST_ALPHA, color.alpha), color.alpha, transparency / MIDDLE)
-        } else {
-            lerp(color.alpha, color.alpha * CLEAREST_SHARE, (transparency - MIDDLE) / MIDDLE)
+        alpha = when {
+            material == GlassMaterial.Plain -> maxOf(DENSEST_ALPHA, color.alpha)
+            transparency < MIDDLE -> lerp(maxOf(DENSEST_ALPHA, color.alpha), color.alpha, transparency / MIDDLE)
+            else -> lerp(color.alpha, color.alpha * CLEAREST_SHARE, (transparency - MIDDLE) / MIDDLE)
         }
     )
 
@@ -58,8 +58,8 @@ data class GlassLook(
     /** [radius] of the design with the chosen blur: from none to twice as much. */
     fun blurRadius(radius: Dp): Dp = radius * (blur / MIDDLE)
 
-    /** A [strength] of the design scaled by one of the settings, never more than the whole of it. */
     fun scaled(strength: Float, by: Float): Float = (strength * by / MIDDLE).coerceIn(0f, 1f)
 }
 
-val LocalGlassLook = staticCompositionLocalOf { GlassLook() }
+/** The look chosen by the user; not static, so a move of a slider composes again only the glass that reads it. */
+val LocalGlassLook = compositionLocalOf { GlassLook() }

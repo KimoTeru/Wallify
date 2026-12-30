@@ -14,7 +14,9 @@ import org.kimoteru.wallify.core.presentation.ui.CONTENT_WAIT_MILLIS
 
 /** The feed comes out from under the splash, the way screens replace each other in the app. */
 private const val EXIT_MILLIS = 300L
+
 private const val ICON_EXIT_MILLIS = 200L
+
 private const val ICON_EXIT_SCALE = 1.25f
 
 /** The written mark is seen whole for a moment, however fast the feed is. */
@@ -34,7 +36,9 @@ internal fun ComponentActivity.keepSplashUntilContent() = splashScreen.setOnExit
             val waited = SystemClock.uptimeMillis() - writtenAt
             val isReady = fullyDrawnReporter.isFullyDrawnReported || waited >= CONTENT_WAIT_MILLIS
 
-            if (waited >= 0 && isReady) splash.leave() else splash.postOnAnimation(this)
+            val canLeave = waited >= 0 && isReady
+
+            if (canLeave) splash.leave() else splash.postOnAnimation(this)
         }
     }
     leaveWhenReady.run()

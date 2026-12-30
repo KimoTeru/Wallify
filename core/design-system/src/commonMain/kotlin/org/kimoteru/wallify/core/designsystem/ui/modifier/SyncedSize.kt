@@ -19,6 +19,7 @@ enum class SyncedSizeSlotType2 {
     SECOND
 }
 
+/** `null` until the element is measured. */
 @Immutable
 data class MeasuredSize(val value: DpSize? = null)
 
@@ -47,10 +48,12 @@ data class SyncedSizeGroup2(
 
 fun maxSyncedSizeOf(vararg measured: MeasuredSize): DpSize? {
     val filtered = measured.mapNotNull { it.value }
-    if (filtered.isEmpty()) return null
-    val maxW = filtered.maxOf { it.width }
-    val maxH = filtered.maxOf { it.height }
-    return DpSize(maxW, maxH)
+
+    return if (filtered.isEmpty()) {
+        null
+    } else {
+        DpSize(filtered.maxOf { it.width }, filtered.maxOf { it.height })
+    }
 }
 
 fun Modifier.trackMeasuredSize(

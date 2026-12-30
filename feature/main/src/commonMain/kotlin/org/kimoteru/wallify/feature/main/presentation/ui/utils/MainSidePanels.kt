@@ -16,14 +16,11 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassNavItem
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassRail
 
-/**
- * The rail of a tablet and a desktop: a button in the bottom corner of the window that opens upwards. It slides in when
- * the window reaches its width and leaves at once: the dock takes its place in the same frame.
- */
+/** The rail leaves at once and does not slide out: the dock takes its place in the same frame. */
 @Composable
 internal fun MainRail(
     modifier: Modifier = Modifier,
-    visible: Boolean,
+    isVisible: Boolean,
     isExpanded: Boolean,
     items: List<GlassNavItem>,
     selectedIndex: Int,
@@ -34,7 +31,7 @@ internal fun MainRail(
 
     AnimatedVisibility(
         modifier = modifier,
-        visible = visible,
+        visible = isVisible,
         enter = slideInHorizontally { -it } + fadeIn(),
         exit = ExitTransition.None
     ) {

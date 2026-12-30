@@ -2,7 +2,6 @@ package org.kimoteru.wallify.core.model.stats
 
 import kotlinx.serialization.Serializable
 
-/** Statistics of a photo or a user for the requested number of days. */
 @Serializable
 data class Statistics(
     val downloads: StatSeries,

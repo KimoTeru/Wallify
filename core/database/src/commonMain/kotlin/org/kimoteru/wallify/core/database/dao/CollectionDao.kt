@@ -21,7 +21,7 @@ interface CollectionDao {
     @Query("SELECT * FROM `collection` WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<CollectionEntity>
 
-    /** The first [limit] collections of the list [listKey] in the list's order, each once like in [pagingSource]. */
+    /** Each collection once, as in [pagingSource]. */
     @Query(
         "SELECT `collection`.* FROM list_entry " +
             "INNER JOIN `collection` ON `collection`.id = list_entry.itemId " +
@@ -30,7 +30,7 @@ interface CollectionDao {
     )
     fun observeList(listKey: String, limit: Int): Flow<List<CollectionEntity>>
 
-    /** The list in its order; a collection repeated on two pages comes once (`ListDao.countItems`). */
+    /** A collection repeated on two pages comes once (`ListDao.countItems`). */
     @Query(
         "SELECT `collection`.* FROM list_entry " +
             "INNER JOIN `collection` ON `collection`.id = list_entry.itemId " +
@@ -41,7 +41,6 @@ interface CollectionDao {
     @Query("DELETE FROM `collection` WHERE id = :id")
     suspend fun delete(id: String)
 
-    /** Drops the collections that no saved list holds any more (their lists were pruned). */
     @Query("DELETE FROM `collection` WHERE id NOT IN (SELECT itemId FROM list_entry)")
     suspend fun deleteUnlisted()
 

@@ -10,8 +10,8 @@ import org.kimoteru.wallify.core.model.photo.PhotoUrls
 import org.kimoteru.wallify.core.model.user.User
 
 /**
- * Saved photo. [isDetailed] is `true` for a photo loaded by its own request, `false` for the summary that list
- * endpoints send (no [downloads], [exif], [tags], [location]); a summary never overwrites a detailed photo.
+ * [isDetailed] is `false` for the summary that list endpoints send (no [downloads], [exif], [tags], [location]); a
+ * summary never overwrites a detailed photo.
  */
 @Entity(tableName = "photo")
 data class PhotoEntity(

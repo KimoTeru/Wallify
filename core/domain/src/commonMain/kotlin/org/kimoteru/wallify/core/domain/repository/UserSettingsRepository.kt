@@ -9,6 +9,6 @@ interface UserSettingsRepository {
 
     suspend fun get(): Response<UserSettings>
 
-    /** Applies [change] to the saved settings; changes made at once run one after another, so none is lost. */
+    /** Changes made at once run one after another, so none is lost. */
     suspend fun update(change: (UserSettings) -> UserSettings): Response<UserSettings>
 }

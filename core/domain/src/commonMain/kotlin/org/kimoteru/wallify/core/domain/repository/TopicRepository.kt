@@ -17,6 +17,7 @@ interface TopicRepository {
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend. */
     fun getTopicFlow(idOrSlug: String): Flow<Resource<Topic>>
 
+    /** A `null` filter leaves the order of the backend. */
     fun getTopicPhotosFlow(
         idOrSlug: String,
         orientation: PhotoOrientation? = null,

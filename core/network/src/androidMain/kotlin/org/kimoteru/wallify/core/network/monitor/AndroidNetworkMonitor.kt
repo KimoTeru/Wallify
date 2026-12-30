@@ -10,9 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.annotation.Singleton
 
 /**
- * Follows the default network of the app (`registerDefaultNetworkCallback`): online is a default network that the
- * system validated, so it really reaches the internet. The capabilities come from [ConnectivityManager.NetworkCallback]
- * itself: reading them synchronously inside the callback races with the system.
+ * Online is a default network the system validated, so it really reaches the internet. The capabilities come from the
+ * callback itself: reading them synchronously inside it races with the system.
  */
 @Singleton
 internal class AndroidNetworkMonitor(
@@ -24,7 +23,8 @@ internal class AndroidNetworkMonitor(
     override val isOnline: StateFlow<Boolean>
         field = MutableStateFlow(readOnline())
 
-    private var started = false
+    /** Registering [callback] twice or unregistering an unknown one throws. */
+    private var isStarted = false
 
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
@@ -39,19 +39,22 @@ internal class AndroidNetworkMonitor(
 
     @Synchronized
     override fun start() {
-        if (started) return
-        // The state may be stale after a pause; the callback corrects it as soon as it is registered.
-        isOnline.value = readOnline()
-        started = runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }.isSuccess
+        if (!isStarted) {
+            // The state may be stale after a pause; the callback corrects it as soon as it is registered.
+            isOnline.value = readOnline()
+            isStarted = runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }.isSuccess
+        }
     }
 
     @Synchronized
     override fun stop() {
-        if (!started) return
-        started = false
-        runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+        if (isStarted) {
+            isStarted = false
+            runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+        }
     }
 
+    /** A refusal of the system counts as offline. */
     @SuppressLint("MissingPermission")
     private fun readOnline(): Boolean = runCatching {
         connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)?.hasInternet() == true

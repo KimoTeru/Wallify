@@ -73,7 +73,6 @@ class FloatingBarScreenTest {
         }
     }
 
-    /** The bar was away when the tab was left: it is still away, and the first move up brings it on its glass. */
     @Test
     fun barAwayFromTheScreenIsStillAwayInTheTabOpenedAgain() = everyGlass {
         drag(from = 230f, to = 30f)
@@ -86,7 +85,6 @@ class FloatingBarScreenTest {
         assertGlass("back")
     }
 
-    /** The user chooses another glass in the settings, with the tab open or closed. */
     @Test
     fun barTakesTheGlassChosenAMomentAgo() = Glasses.forEach { from ->
         (Glasses - from).forEach { to ->
@@ -119,7 +117,7 @@ class FloatingBarScreenTest {
         assertGlass("by day, opened again")
     }
 
-    /** A larger font or one more row of filters. The glass must be as high as the bar, or its end is bare. */
+    /** The glass must be as high as the bar (a larger font, one more row of filters), or its end is bare. */
     @Test
     fun glassGrowsWithTheBar() = everyGlass {
         reveal()
@@ -138,7 +136,6 @@ class FloatingBarScreenTest {
         assertGlass("grown while the tab was closed")
     }
 
-    /** A phone is turned, a window is made larger and smaller. */
     @Test
     fun barKeepsItsGlassInAWindowOfAnotherSize() = everyGlass {
         reveal()
@@ -150,7 +147,6 @@ class FloatingBarScreenTest {
         }
     }
 
-    /** The user is in a hurry: the tab is closed and opened in the middle of the way of the bar. */
     @Test
     fun barStoppedHalfwayIsOnGlassInTheTabOpenedAgain() = everyGlass {
         drag(from = 230f, to = 30f)
@@ -166,7 +162,6 @@ class FloatingBarScreenTest {
         assertGlass("after a hurry")
     }
 
-    /** Nobody has dragged the list: it was moved by a press or another list took its place. */
     @Test
     fun listMovedWithoutAFingerIsUnderTheRightBar() = everyGlass {
         val start = picture(BAR_TAG)
@@ -288,7 +283,6 @@ class FloatingBarScreenTest {
         val BAR = 40.dp
         val ROW = 4.dp
 
-        /** Every material and the ends of the scales of the user. */
         val Glasses = GlassMaterial.entries.map { material -> GlassLook(material = material) } +
             GlassLook(material = GlassMaterial.Frosted, transparency = 1f) +
             GlassLook(material = GlassMaterial.Liquid, transparency = 0f, blur = 1f, refraction = 1f, highlight = 1f)

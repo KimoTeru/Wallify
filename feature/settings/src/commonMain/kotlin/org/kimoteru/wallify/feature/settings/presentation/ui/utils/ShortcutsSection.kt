@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.presentation.commands.AppMenu
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_shortcuts
 
-/** The keys of the desktop app, in the order of its menu bar. */
 @Composable
 internal fun ShortcutsSection(commands: AppCommands) {
     SettingsSection(title = stringResource(Res.string.settings_shortcuts)) {

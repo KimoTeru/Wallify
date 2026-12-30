@@ -1,14 +1,13 @@
 package org.kimoteru.wallify.core.platform.managers.auth
 
+import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.awt.Desktop
+import java.net.BindException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
-import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.koin.core.annotation.Singleton
 
@@ -25,42 +24,74 @@ class JvmAuthBrowser(
 
     override val redirectUri: String = "http://$LOOPBACK_HOST:$PORT$CALLBACK_PATH"
 
-    override suspend fun open(authorizationUrl: String): String? = withContext(dispatchers.io) {
+    override suspend fun open(
+        authorizationUrl: String,
+        isAnswer: (String) -> Boolean
+    ): String? = withContext(dispatchers.io) {
         val browser = desktop.value
         check(browser.isSupported(Desktop.Action.BROWSE)) { "The system cannot open a browser" }
 
-        awaitRedirect { browser.browse(URI(authorizationUrl)) }
+        awaitRedirect(isAnswer) { browser.browse(URI(authorizationUrl)) }
     }
 
-    /** The address the browser comes back with after [openBrowser], or `null` when the user does not finish. */
-    internal suspend fun awaitRedirect(openBrowser: () -> Unit): String? {
-        val redirect = CompletableDeferred<String>()
-        val server = HttpServer.create(InetSocketAddress(InetAddress.getByName(LOOPBACK_HOST), PORT), 0)
-        server.createContext(CALLBACK_PATH) { exchange ->
-            val requestedUrl = "http://$LOOPBACK_HOST:$PORT${exchange.requestURI}"
-            val body = DONE_PAGE.toByteArray(Charsets.UTF_8)
-            exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
-            exchange.sendResponseHeaders(200, body.size.toLong())
-            exchange.responseBody.use { it.write(body) }
-            redirect.complete(requestedUrl)
-        }
+    /** `null` when the user does not finish. */
+    internal suspend fun awaitRedirect(
+        isAnswer: (String) -> Boolean,
+        openBrowser: () -> Unit
+    ): String? {
+        val redirect = AwaitedRedirect(isAnswer)
+        val server = createServer()
+        server.createContext(CALLBACK_PATH) { exchange -> receive(exchange, redirect) }
         server.start()
 
         return try {
             openBrowser()
-            withTimeoutOrNull(WAIT_TIMEOUT) { redirect.await() }
+            redirect.await()
         } finally {
             server.stop(0)
         }
     }
 
+    private fun createServer(): HttpServer = try {
+        HttpServer.create(InetSocketAddress(InetAddress.getByName(LOOPBACK_HOST), PORT), 0)
+    } catch (error: BindException) {
+        throw ReturnAddressBusyException(error)
+    }
+
+    private fun receive(
+        exchange: HttpExchange,
+        redirect: AwaitedRedirect
+    ) {
+        redirect.offer("http://$LOOPBACK_HOST:$PORT${exchange.requestURI}") { isAccepted ->
+            if (isAccepted) showDonePage(exchange) else reject(exchange)
+        }
+    }
+
+    private fun showDonePage(exchange: HttpExchange) {
+        val body = DONE_PAGE.toByteArray(Charsets.UTF_8)
+        exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
+        exchange.sendResponseHeaders(200, body.size.toLong())
+        exchange.responseBody.use { it.write(body) }
+    }
+
+    /** `-1` means a response without a body. */
+    private fun reject(exchange: HttpExchange) {
+        exchange.sendResponseHeaders(404, -1)
+        exchange.close()
+    }
+
     private companion object {
         const val LOOPBACK_HOST = "127.0.0.1"
-        const val PORT = 49721
-        const val CALLBACK_PATH = "/oauth/callback"
-        val WAIT_TIMEOUT = 5.minutes
 
-        // A page of the browser, not of the app, so it cannot use the app resources.
+        /**
+         * The port of the return address, the same as in the redirect URI list on the backend. It is below 49152:
+         * from there on the system hands ports out itself, and Windows reserves whole blocks of them.
+         */
+        const val PORT = 38721
+
+        const val CALLBACK_PATH = "/oauth/callback"
+
+        /** A page of the browser, not of the app, so it cannot use the app resources. */
         const val DONE_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Wallify</title></head>" +
             "<body style=\"font-family:sans-serif;text-align:center;margin-top:20vh\">" +
             "<h2>You can close this tab and return to Wallify.</h2></body></html>"

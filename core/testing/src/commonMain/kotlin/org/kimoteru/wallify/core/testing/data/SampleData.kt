@@ -30,16 +30,14 @@ import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 
 /**
- * A small photo service in memory: what the fake repositories answer with when a test sets nothing else. The parts fit
- * together (the author of a photo is one of [users], its collections are among [collections]) and cover the edges: a
- * photo without anything optional, very tall and very wide ones, a private collection, a topic of drawings, a user
- * without a picture. Everything is made up; no real account, token or address is here.
+ * The parts fit together (the author of a photo is one of [users], its collections are among [collections]) and cover
+ * the edges: a photo without anything optional, very tall and very wide ones, a private collection, a topic of
+ * drawings, a user without a picture. Everything is made up; no real account, token or address is here.
  */
 object SampleData {
 
     const val AUTH_TOKEN: String = "sample-token"
 
-    /** The signed-in user: the only one whose email the service tells. */
     val currentUser: User = User(
         id = "u1",
         username = "jane",
@@ -96,7 +94,6 @@ object SampleData {
         photo(id = "wall", width = 3000, height = 3000, color = "#C0C0C0", description = "A wall", user = users[1]),
         photo(id = "tower", width = 1000, height = 5000, color = "#0B0B0B", downloads = 7, user = users[2]),
         photo(id = "horizon", width = 9000, height = 1500, color = "#F3F3F3", downloads = 900, user = users[2]),
-        // Nothing the service may leave out.
         photo(id = "bare")
     )
 
@@ -144,8 +141,13 @@ object SampleData {
         glassMode = GlassMode.Frosted,
         glass = GlassSettings(transparency = 80, blur = 20, refraction = 65, highlight = 0),
         animationSpeed = AnimationSpeed.Fast,
-        motion = MotionSettings(transitions = false, entrances = false, presses = false, parallax = false),
-        haptics = HapticSettings(strength = HapticStrength.Strong, presses = false),
+        motion = MotionSettings(
+            isEnabledTransitions = false,
+            isEnabledEntrances = false,
+            isEnabledPresses = false,
+            isEnabledParallax = false
+        ),
+        haptics = HapticSettings(strength = HapticStrength.Strong, isEnabledPresses = false),
         photoLayout = PhotoLayout.Grid,
         photoColumns = 3,
         screenLayout = ScreenLayout.Expanded,

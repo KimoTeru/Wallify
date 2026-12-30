@@ -2,7 +2,7 @@ package org.kimoteru.wallify.core.network.model.request.photo
 
 import org.kimoteru.wallify.core.model.photo.UpdatePhotoParams
 
-/** Body of the photo update request, sent as a form. `null` fields are not sent. */
+/** `null` fields are not sent. */
 data class UpdatePhotoRequest(
     val description: String? = null,
     val showOnProfile: Boolean? = null,

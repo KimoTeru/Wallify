@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.toSize
@@ -19,10 +20,9 @@ import kotlin.math.exp
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 
-/** Share of the scale one notch of a mouse wheel changes. */
 private const val WHEEL_STEP = 0.12f
 
-/** The place of the image: it is drawn enlarged and moved by [state]. The scale is read only while drawing. */
+/** The scale is read only while drawing. */
 fun Modifier.zoomViewport(state: ZoomState): Modifier = this
     .onSizeChanged { size -> state.viewport = size.toSize() }
     .graphicsLayer {
@@ -32,14 +32,11 @@ fun Modifier.zoomViewport(state: ZoomState): Modifier = this
         translationY = state.offset.y
     }
 
-/** The image itself inside [zoomViewport]: it may be smaller than its place. */
 fun Modifier.zoomContent(state: ZoomState): Modifier = onSizeChanged { size -> state.content = size.toSize() }
 
 /**
- * Area where the image of [state] is enlarged with two fingers, a trackpad, a double tap or, where nothing scrolls
- * under the mouse ([hasWheel]), its wheel, and dragged while it is enlarged. An image of its own size leaves a drag to
- * the list around, unless it is being framed ([ZoomState.isFraming]). The area starts in the same corner as
- * [zoomViewport].
+ * [hasWheel] only where nothing scrolls under the mouse. An image of its own size leaves a drag to the list around,
+ * unless it is being framed. The area must start in the same corner as [zoomViewport].
  */
 @Composable
 fun Modifier.zoomGestures(
@@ -59,35 +56,44 @@ fun Modifier.zoomGestures(
 
     return this
         .pointerInput(state, hasWheel) {
-            if (!hasWheel) return@pointerInput
-
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.first()
-                    if (event.type == PointerEventType.Scroll && !change.isConsumed) {
-                        state.transform(
-                            centroid = change.position,
-                            zoom = exp(-change.scrollDelta.y * WHEEL_STEP),
-                            pan = Offset.Zero
-                        )
-                        change.consume()
-                    }
-                }
-            }
+            if (hasWheel) zoomByWheel(state)
         }
         .transformable(state = transformableState, canPan = { state.isZoomed || state.isFraming })
         .pointerInput(state, appDurationAnim) {
             detectTapGestures(
                 onDoubleTap = { point ->
-                    scope.launch {
-                        state.animateScaleTo(
-                            target = if (state.isZoomed) 1f else ZoomState.TAP_SCALE,
-                            centroid = point,
-                            animationSpec = tween(appDurationAnim.small)
-                        )
-                    }
+                    scope.launch { state.toggleZoom(point, appDurationAnim.small) }
                 }
             )
         }
+}
+
+private suspend fun PointerInputScope.zoomByWheel(state: ZoomState) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.first()
+            val isWheelTurn = event.type == PointerEventType.Scroll && !change.isConsumed
+
+            if (isWheelTurn) {
+                state.transform(
+                    centroid = change.position,
+                    zoom = exp(-change.scrollDelta.y * WHEEL_STEP),
+                    pan = Offset.Zero
+                )
+                change.consume()
+            }
+        }
+    }
+}
+
+private suspend fun ZoomState.toggleZoom(
+    point: Offset,
+    durationMillis: Int
+) {
+    animateScaleTo(
+        target = if (isZoomed) 1f else ZoomState.TAP_SCALE,
+        centroid = point,
+        animationSpec = tween(durationMillis)
+    )
 }

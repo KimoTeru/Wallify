@@ -17,8 +17,10 @@ import org.kimoteru.wallify.core.designsystem.extensions.maxOf
 class EqualRowHeightsState(private val columns: Int) {
 
     private val itemHeights = mutableStateMapOf<Int, Dp>()
+
     private val itemKeys = mutableMapOf<Int, Any?>()
 
+    /** `null` until the whole row is measured. */
     fun getRowMaxHeight(index: Int): Dp? {
         val rowStart = (index / columns) * columns
         return (1 until columns).fold(itemHeights[rowStart]) { acc, offset ->
@@ -37,10 +39,10 @@ class EqualRowHeightsState(private val columns: Int) {
     }
 
     fun invalidateIfKeyChanged(index: Int, itemKey: Any?) {
-        if (itemKeys[index] == itemKey) return
-
-        itemKeys[index] = itemKey
-        clearHeight(index)
+        if (itemKeys[index] != itemKey) {
+            itemKeys[index] = itemKey
+            clearHeight(index)
+        }
     }
 }
 

@@ -12,9 +12,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
- * A pressed card takes the focus, and a scrolling container moves a focused element into view as a whole: a card seen
- * by half would jump from under the mouse. The one who presses it sees it already, so the container moves only after a
- * key: the keyboard goes to cards that are not seen yet.
+ * A scrolling container moves a focused element into view as a whole, so a pressed card seen by half would jump from
+ * under the mouse: the container moves only after a key.
  */
 internal class KeyboardBringIntoView(private val usual: BringIntoViewSpec) : BringIntoViewSpec {
 

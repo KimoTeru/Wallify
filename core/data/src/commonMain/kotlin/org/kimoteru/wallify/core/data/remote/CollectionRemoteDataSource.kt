@@ -25,6 +25,7 @@ interface CollectionRemoteDataSource {
 
     suspend fun createCollection(title: String, description: String?, isPrivate: Boolean?): Response<PhotoCollection>
 
+    /** Changes only the fields that are not `null`. */
     suspend fun updateCollection(
         id: String,
         title: String?,

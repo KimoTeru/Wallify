@@ -17,16 +17,13 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.image.CachedAsyncImage
 
-/** Shares of the avatar: the letters are half of it, and a wide pair (`WM`) gets smaller to stay inside the circle. */
-private const val LETTERS = 0.5f
-private const val SMALLEST_LETTERS = 0.25f
-private const val WIDEST_INITIALS = 0.7f
+private const val LETTERS_SHARE = 0.5f
 
-/**
- * Round profile picture; shows [initials] while there is no [imageUrl] or the image is loading. The initials come
- * ready from the logic of the screen (`AvatarUi` of `core:presentation`): the avatar computes nothing. The letters
- * follow the [size] of the circle and not the font of the system, which the circle does not follow either.
- */
+private const val MIN_LETTERS_SHARE = 0.25f
+
+private const val MAX_INITIALS_WIDTH_SHARE = 0.7f
+
+/** The letters follow the [size] of the circle and not the font of the system, which the circle does not follow. */
 @Composable
 fun UserAvatar(
     modifier: Modifier = Modifier,
@@ -44,14 +41,14 @@ fun UserAvatar(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            modifier = Modifier.widthIn(max = size * WIDEST_INITIALS),
+            modifier = Modifier.widthIn(max = size * MAX_INITIALS_WIDTH_SHARE),
             text = initials,
             style = appTypography.h8.semiBold.copy(lineHeight = 1.em),
             color = appColor.text.title,
             autoSize = with(LocalDensity.current) {
                 TextAutoSize.StepBased(
-                    minFontSize = (size * SMALLEST_LETTERS).toSp(),
-                    maxFontSize = (size * LETTERS).toSp()
+                    minFontSize = (size * MIN_LETTERS_SHARE).toSp(),
+                    maxFontSize = (size * LETTERS_SHARE).toSp()
                 )
             },
             maxLines = 1,

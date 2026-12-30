@@ -2,7 +2,7 @@ package org.kimoteru.wallify.core.network.model.request.user
 
 import org.kimoteru.wallify.core.model.user.UpdateUserParams
 
-/** Body of the current user update request, sent as a form. `null` fields are not sent. */
+/** `null` fields are not sent. */
 data class UpdateUserRequest(
     val username: String? = null,
     val firstName: String? = null,
@@ -14,6 +14,7 @@ data class UpdateUserRequest(
     val instagramUsername: String? = null
 )
 
+/** The backend takes the portfolio as `url`. */
 fun UpdateUserParams.toRequest(): UpdateUserRequest = UpdateUserRequest(
     username = username,
     firstName = firstName,

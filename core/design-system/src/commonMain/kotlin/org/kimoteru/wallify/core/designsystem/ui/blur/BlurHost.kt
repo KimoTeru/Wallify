@@ -30,7 +30,6 @@ internal val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
  */
 internal val LocalBlurKey = staticCompositionLocalOf<Any?> { null }
 
-/** What the glass here lies on. */
 @Composable
 internal fun rememberGlassInput(state: HazeState): HazeInput {
     val key = LocalBlurKey.current

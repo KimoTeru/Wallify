@@ -9,7 +9,7 @@ class PullTrackerTest {
 
     private fun tracker(releasesOnIdle: Boolean = false) = PullTracker(
         thresholdPx = 100f,
-        releasesOnIdle = releasesOnIdle,
+        isReleasedOnIdle = releasesOnIdle,
         idleMillis = 200L
     )
 
@@ -17,7 +17,7 @@ class PullTrackerTest {
     fun pullGrowsTheFractionDamped() {
         val tracker = tracker()
 
-        tracker.pull(delta = 100f, nowMs = 0L)
+        tracker.pull(delta = 100f, nowMillis = 0L)
 
         assertEquals(100f, tracker.distance)
         assertEquals(0.5f, tracker.fraction)
@@ -27,7 +27,7 @@ class PullTrackerTest {
     fun pullIsCapped() {
         val tracker = tracker()
 
-        tracker.pull(delta = 10_000f, nowMs = 0L)
+        tracker.pull(delta = 10_000f, nowMillis = 0L)
 
         assertEquals(1.5f, tracker.fraction)
     }
@@ -35,18 +35,18 @@ class PullTrackerTest {
     @Test
     fun retractTakesBackOnlyWhatWasPulled() {
         val tracker = tracker()
-        tracker.pull(delta = 100f, nowMs = 0L)
+        tracker.pull(delta = 100f, nowMillis = 0L)
 
-        assertEquals(-40f, tracker.retract(delta = -40f, nowMs = 1L))
+        assertEquals(-40f, tracker.retract(delta = -40f, nowMillis = 1L))
         assertEquals(60f, tracker.distance)
-        assertEquals(-60f, tracker.retract(delta = -100f, nowMs = 2L))
+        assertEquals(-60f, tracker.retract(delta = -100f, nowMillis = 2L))
         assertEquals(0f, tracker.distance)
     }
 
     @Test
     fun releasePastThresholdAsksForRefresh() {
         val tracker = tracker()
-        tracker.pull(delta = 200f, nowMs = 0L)
+        tracker.pull(delta = 200f, nowMillis = 0L)
 
         assertTrue(tracker.release())
     }
@@ -54,7 +54,7 @@ class PullTrackerTest {
     @Test
     fun releaseBelowThresholdDoesNot() {
         val tracker = tracker()
-        tracker.pull(delta = 199f, nowMs = 0L)
+        tracker.pull(delta = 199f, nowMillis = 0L)
 
         assertFalse(tracker.release())
     }
@@ -62,7 +62,7 @@ class PullTrackerTest {
     @Test
     fun settleMovesTheDistanceToTheFraction() {
         val tracker = tracker()
-        tracker.pull(delta = 200f, nowMs = 0L)
+        tracker.pull(delta = 200f, nowMillis = 0L)
 
         tracker.settle(fraction = 0.5f)
 
@@ -72,34 +72,34 @@ class PullTrackerTest {
     @Test
     fun pulledListIsReleasedAfterIdleOnDesktop() {
         val tracker = tracker(releasesOnIdle = true)
-        tracker.pull(delta = 50f, nowMs = 1_000L)
+        tracker.pull(delta = 50f, nowMillis = 1_000L)
 
-        assertFalse(tracker.isIdle(nowMs = 1_199L))
-        assertTrue(tracker.isIdle(nowMs = 1_200L))
+        assertFalse(tracker.isIdle(nowMillis = 1_199L))
+        assertTrue(tracker.isIdle(nowMillis = 1_200L))
     }
 
     @Test
     fun newPullRestartsTheIdleTime() {
         val tracker = tracker(releasesOnIdle = true)
-        tracker.pull(delta = 50f, nowMs = 0L)
-        tracker.pull(delta = 50f, nowMs = 150L)
+        tracker.pull(delta = 50f, nowMillis = 0L)
+        tracker.pull(delta = 50f, nowMillis = 150L)
 
-        assertFalse(tracker.isIdle(nowMs = 300L))
-        assertTrue(tracker.isIdle(nowMs = 350L))
+        assertFalse(tracker.isIdle(nowMillis = 300L))
+        assertTrue(tracker.isIdle(nowMillis = 350L))
     }
 
     @Test
     fun noIdleReleaseWithoutThePlatformFlag() {
         val tracker = tracker(releasesOnIdle = false)
-        tracker.pull(delta = 50f, nowMs = 0L)
+        tracker.pull(delta = 50f, nowMillis = 0L)
 
-        assertFalse(tracker.isIdle(nowMs = 10_000L))
+        assertFalse(tracker.isIdle(nowMillis = 10_000L))
     }
 
     @Test
     fun nothingPulledIsNeverIdle() {
         val tracker = tracker(releasesOnIdle = true)
 
-        assertFalse(tracker.isIdle(nowMs = 10_000L))
+        assertFalse(tracker.isIdle(nowMillis = 10_000L))
     }
 }

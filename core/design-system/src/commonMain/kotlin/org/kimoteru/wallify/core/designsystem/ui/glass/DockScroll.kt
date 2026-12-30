@@ -55,11 +55,11 @@ class DockScroll internal constructor(
     suspend fun expand() = moveTo(0f)
 
     private suspend fun moveTo(target: Float) {
-        if (squeeze == target) return
-
-        val ownTurn = ++turn
-        animate(initialValue = squeeze, targetValue = target, animationSpec = tween(settleMillis)) { value, _ ->
-            if (turn == ownTurn) squeeze = value
+        if (squeeze != target) {
+            val ownTurn = ++turn
+            animate(initialValue = squeeze, targetValue = target, animationSpec = tween(settleMillis)) { value, _ ->
+                if (turn == ownTurn) squeeze = value
+            }
         }
     }
 }
@@ -67,8 +67,8 @@ class DockScroll internal constructor(
 /** The finger goes the height of the dock while it changes from one size to the other. */
 @Composable
 fun rememberDockScroll(): DockScroll {
-    val appDurationAnim = AppTheme.durationAnim
     val appSize = AppTheme.size
+    val appDurationAnim = AppTheme.durationAnim
 
     val distancePx = with(LocalDensity.current) { appSize.navigation.dockHeight.toPx() }
 

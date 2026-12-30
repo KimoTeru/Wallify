@@ -8,6 +8,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+/*
+ * `combineState` turns several flows into one state of a screen: `initialValue` until every flow has spoken, then
+ * `mapper` of their latest values, collected in `scope`. Overloads by the number of flows are an exception to the
+ * limits of size (code/quality.md § Size and complexity).
+ */
+
 fun <T1, R> combineState(
     scope: CoroutineScope,
     f1: Flow<T1>,

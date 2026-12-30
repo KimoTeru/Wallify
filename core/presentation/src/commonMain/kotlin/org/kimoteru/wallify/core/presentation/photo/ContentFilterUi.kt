@@ -6,7 +6,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.content_filter_high
 import org.kimoteru.wallify.core.resources.generated.resources.content_filter_low
 
-/** Label of a content filter. */
 enum class ContentFilterUi(
     internal val domain: ContentFilter,
     val label: StringResource

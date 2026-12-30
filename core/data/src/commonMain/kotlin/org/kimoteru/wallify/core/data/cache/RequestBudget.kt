@@ -20,12 +20,12 @@ import org.koin.core.annotation.Singleton
  */
 @Singleton
 class RequestBudget(
-    private val prefs: DataStorePrefs,
+    private val preferences: DataStorePrefs,
     private val time: TimeProvider
 ) {
+    /** One count at a time, or two loads would take the same place. */
     private val mutex = Mutex()
 
-    /** Takes one place of this hour; `false` when none is left. */
     suspend fun tryTake(): Boolean = mutex.withLock {
         val used = usedThisHour()
         if (used >= HOURLY_LIMIT) return@withLock false
@@ -33,17 +33,16 @@ class RequestBudget(
         true
     }
 
-    /** Counts a request that is sent in any case. */
     suspend fun take() = mutex.withLock { save(usedThisHour() + 1) }
 
     private suspend fun usedThisHour(): Int =
-        if (prefs.get(hourKey, NO_HOUR) == currentHour()) prefs.get(usedKey, 0) else 0
+        if (preferences.get(hourKey, NO_HOUR) == currentHour()) preferences.get(usedKey, 0) else 0
 
     // A failing write must not stop a request: the worst it costs is one more of them.
     private suspend fun save(used: Int) {
         ignoringFailure {
-            prefs.save(hourKey, currentHour())
-            prefs.save(usedKey, used)
+            preferences.save(hourKey, currentHour())
+            preferences.save(usedKey, used)
         }
     }
 
@@ -51,8 +50,11 @@ class RequestBudget(
 
     private companion object {
         const val HOURLY_LIMIT = 5
+
         const val NO_HOUR = -1L
+
         val hourKey = longPreferencesKey("request_budget_hour")
+
         val usedKey = intPreferencesKey("request_budget_used")
     }
 }

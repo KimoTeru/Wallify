@@ -163,7 +163,8 @@ class SettingsScreenTest {
     @Test
     fun vibrationIsSetUpAndFeltWhereThereIsAMotor() {
         val played = mutableListOf<Haptic>()
-        val haptics = AppHaptics(player = { haptic, _ -> played += haptic }, look = HapticLook(presses = false))
+        val look = HapticLook(isEnabledPresses = false)
+        val haptics = AppHaptics(player = { haptic, _ -> played += haptic }, look = look)
 
         screenTest(
             height = TALL,

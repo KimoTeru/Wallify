@@ -11,9 +11,8 @@ private val SampleCode = listOf(
 )
 
 /**
- * Walks through the app and writes down the code it has needed. Android compiles that code when the app is installed
- * (`androidApp/src/release/baselineProfiles`), so the first start and the first scroll of a screen are not slower than
- * the next ones. How to run it: `docs/code/performance.md`.
+ * Android compiles the recorded code when the app is installed (`androidApp/src/release/baselineProfiles`), so the
+ * first start and scroll are not slower than the next ones. How to run it: `docs/code/performance.md`.
  */
 class BaselineProfileGenerator {
 

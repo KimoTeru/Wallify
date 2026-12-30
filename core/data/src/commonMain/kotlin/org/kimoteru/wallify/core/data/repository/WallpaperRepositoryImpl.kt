@@ -59,11 +59,13 @@ class WallpaperRepositoryImpl(
 
     override fun set(photo: Photo, placement: WallpaperPlacement) {
         val current = change.value
-        if (current != null && current.photo.id == photo.id && current.stage != WallpaperStage.Done) return
+        val isSettingThisPhoto = current != null && current.photo.id == photo.id && current.stage.isRunning
 
-        job?.cancel()
-        change.value = WallpaperChange(photo = photo, stage = WallpaperStage.Preparing)
-        job = scope.launch(dispatchers.io) { run(photo, placement) }
+        if (!isSettingThisPhoto) {
+            job?.cancel()
+            change.value = WallpaperChange(photo = photo, stage = WallpaperStage.Preparing)
+            job = scope.launch(dispatchers.io) { run(photo, placement) }
+        }
     }
 
     override suspend fun openLockScreenSettings(): Response<Unit> = wallpaperSetter.openLockScreenSettings()

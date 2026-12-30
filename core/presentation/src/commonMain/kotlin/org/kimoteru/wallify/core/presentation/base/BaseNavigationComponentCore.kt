@@ -21,6 +21,7 @@ interface BaseNavigationComponentCore<
     val stack: Value<ChildStack<*, Child>>
 
     fun onBackClicked()
+
     fun onBackClicked(toIndex: Int)
 
     interface BaseNavigationChild
@@ -53,9 +54,10 @@ abstract class BaseNavigationDefaultComponentCore<
     ): Child
 
     protected fun navigate(configs: List<Config>, isNeedAdd: Boolean = false) {
-        if (configs.isEmpty()) return
-        navigation.navigate {
-            if (isNeedAdd) it + configs else configs
+        if (configs.isNotEmpty()) {
+            navigation.navigate { current ->
+                if (isNeedAdd) current + configs else configs
+            }
         }
     }
 
@@ -74,16 +76,13 @@ abstract class BaseNavigationDefaultComponentCore<
     }
 
     override fun onBackClicked() {
-        val backStackIsEmpty = stack.value.backStack.isEmpty()
-        if (backStackIsEmpty) {
-            if (navigateBackCallback != null) {
-                navigateBack(result = null)
-                return
-            }
-            finishApp?.invoke()
-            return
+        val hasBackStack = stack.value.backStack.isNotEmpty()
+
+        when {
+            hasBackStack -> navigation.pop()
+            navigateBackCallback != null -> navigateBack(result = null)
+            else -> finishApp?.invoke()
         }
-        navigation.pop()
     }
 
     override fun onBackClicked(toIndex: Int) {
@@ -100,6 +99,7 @@ abstract class BaseNavigationLogicCore<
     ComponentEvent : BaseContract.ComponentEvent
 > : BaseLogicCore<UiState, UiEvent, NavigationEvent, ComponentEvent>() {
 
+    /** A graph has nothing of its own to draw. */
     @Suppress("UNCHECKED_CAST")
     override val uiState: StateFlow<UiState> =
         MutableStateFlow(object : BaseContract.UiState {}) as StateFlow<UiState>

@@ -111,8 +111,9 @@ phone or an emulator.
 
 ## Pictures of the screens
 
-[Roborazzi](https://github.com/takahirom/roborazzi) is a must for every screen: `ScreenshotTest` compares the screen
-with the accepted picture from `feature/root/src/jvmTest/screenshots`. Desktop draws it, no phone is needed.
+[Roborazzi](https://github.com/takahirom/roborazzi) is a must for every screen: `ScreenshotTest` (the usual look) and
+`StateScreenshotTest` (loading, empty, error) compare the screen with the accepted picture from
+`feature/root/src/jvmTest/screenshots`. Desktop draws it, no phone is needed.
 
 ```
 ./gradlew :feature:root:verifyRoborazziJvm      # compare; differences are in build/outputs/roborazzi

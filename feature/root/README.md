@@ -31,14 +31,14 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    app["MainActivity, Desktop main"] -->|"creates"| component["DefaultRootGraphComponent"]
+    app["MainActivity, Desktop main"] -->|"creates"| component["RootGraphDefaultComponent"]
     ui["RootGraphUi"] -->|"UiEvent"| component
     component -->|"stack, uiState"| ui
     component --> logic["RootGraphLogic"]
     logic -->|"RootGraphNavigationEvent"| component
     component -->|"childStack"| children["screen components"]
-    repos["core:domain repositories"] -->|"session, network, action results"| logic
-    settings["ObserveUserSettingsUseCase"] --> logic
+    repos["core:domain repositories"] --> repository["RootGraphScreenRepository"]
+    repository -->|"session, network, settings, action results"| logic
     logic --> notifier["NotifierManagerLogic"]
     ui --> snackbar["NotifierManagerUi"]
     ui --> commands["RootCommands"]
@@ -48,21 +48,22 @@ flowchart TB
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     class ui,component,logic,commands self
     class app,children,notifier,snackbar ui
-    class repos,settings domain
+    class repos,repository domain
 ```
 
 ## Where to start
 
 | Task | File |
 |---|---|
-| New screen on top of the tabs | [DefaultRootGraphComponent][component] |
+| New screen on top of the tabs | [RootGraphDefaultComponent][component] |
 | Session, offline, results of downloads and wallpaper | [RootGraphLogic][logic] |
-| Transitions between screens, root `UiState` | [RootGraphUi](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/RootGraphUi.kt) |
+| Transitions between screens | [RootAnimation](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/utils/RootAnimation.kt) |
+| Root `UiState` | [RootGraphUi](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/RootGraphUi.kt) |
 | Keys and menu | [RootCommands](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/utils/RootCommands.kt) |
 | Screen tests of all features | [jvmTest/screens](src/jvmTest/kotlin/org/kimoteru/wallify/feature/root/screens) |
 
-[component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/components/DefaultRootGraphComponent.kt
-[logic]: src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/components/RootGraphComponent.kt
+[component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/components/RootGraphDefaultComponent.kt
+[logic]: src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/components/RootGraphLogic.kt
 
 ## Rules
 

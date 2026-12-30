@@ -7,21 +7,16 @@ import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.topic.TopicsOrder
 
-/**
- * Keys of the saved lists (`list_entry.listKey`, `list_state.listKey`). A key says what the list holds and with
- * which parameters, so two screens with the same parameters share one list and different parameters never mix.
- * Every key starts with the kind of the list, which lets a write drop the freshness of a whole kind
- * (see [COLLECTIONS_PREFIX]).
- */
+/** Every key starts with the kind of its list, so a write can drop the freshness of a whole kind. */
 internal object ListKeys {
 
-    /** All lists whose items are collections or depend on them: collections of everyone and of a user, their photos. */
+    /** Lists of collections and lists that depend on them, such as the photos of a collection. */
     const val COLLECTIONS_PREFIX = "collections:"
 
-    /** Lists of the photos of one user. */
     const val USER_PHOTOS_PREFIX = "users:photos:"
 
     const val PHOTOS_FEED = "photos:feed"
+
     const val COLLECTIONS_FEED = "collections:feed"
 
     fun randomPhotos(count: Int, query: RandomPhotoQuery): String =
@@ -47,7 +42,6 @@ internal object ListKeys {
     fun topicPhotos(idOrSlug: String, orientation: PhotoOrientation?, order: PhotosOrder?): String =
         "topics:photos:$idOrSlug:${orientation?.name.orEmpty()}:${order?.name.orEmpty()}"
 
-    /** Every photo list of one user, whatever the order and orientation. */
     fun userPhotosPrefix(username: String): String = "$USER_PHOTOS_PREFIX${username.lowercase()}:"
 
     fun userPhotos(username: String, order: UserPhotosOrder?, orientation: PhotoOrientation?): String =
@@ -69,19 +63,16 @@ internal object ListKeys {
     fun searchUsers(query: String): String = "search:users:${query.trim().lowercase()}"
 }
 
-/** Keys of the saved statistics rows. */
 internal object StatisticsKeys {
     fun user(username: String, quantity: Int?): String = "user:${username.lowercase()}:${quantity ?: 0}"
 }
 
 /**
- * Keys under which `list_state` keeps the age of single items (the same table as for lists, told apart by the
- * `item:` start). The key of a statistics row is `item:` + its [StatisticsKeys] key, which is how the rows of
- * statistics whose age was pruned are found.
+ * `list_state` keeps the age of single items too, told apart by the `item:` start. A statistics row is `item:` + its
+ * [StatisticsKeys] key, which is how the rows of statistics whose age was pruned are found.
  */
 internal object ItemKeys {
 
-    /** Every item key of one user: the profile and the statistics. */
     fun userPrefix(username: String): String = "item:user:${username.lowercase()}:"
 
     fun user(username: String): String = "${userPrefix(username)}profile"

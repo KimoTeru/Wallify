@@ -65,7 +65,7 @@ class OverlayBackTest {
             override val showcase = loaded<CollectionCardUi>()
 
             @Composable
-            override fun getUiState() = FeedContract.UiState(isFiltersVisible = true)
+            override fun getUiState() = FeedContract.UiState(isVisibleFilters = true)
 
             override fun obtainUiEvent(event: FeedContract.UiEvent) {
                 if (event !is FeedContract.UiEvent.ListRefreshError) events.add(event)

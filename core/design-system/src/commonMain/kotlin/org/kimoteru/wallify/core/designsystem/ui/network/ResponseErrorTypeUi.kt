@@ -19,10 +19,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.error_unauthorize
 import org.kimoteru.wallify.core.resources.generated.resources.error_unauthorized_title
 import org.kimoteru.wallify.core.resources.generated.resources.error_unknown_description
 
-/**
- * Title and description of an error state of a type. [description] is also the text of a failure snackbar; when
- * [hasCode], it takes the HTTP status code as its only argument.
- */
+/** [description] is also the text of a failure snackbar; when [hasCode], its only argument is the HTTP status code. */
 enum class ResponseErrorTypeUi(
     internal val domain: ResponseErrorType,
     val title: StringResource,

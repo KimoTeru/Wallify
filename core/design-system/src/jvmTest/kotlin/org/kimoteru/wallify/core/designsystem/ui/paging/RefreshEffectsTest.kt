@@ -99,7 +99,6 @@ class RefreshEffectsTest {
         }
     }
 
-    /** The user makes the transitions slower or turns them off; the pace of a loader stays. */
     @Test
     fun speedOfTheUserChangesOnlyTheTransitions() {
         val usual = AppDurationAnim()

@@ -26,10 +26,11 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_close
 /**
  * Icons drawn in code as [ImageVector], so they need no resource files and work on every target.
  * Paths use a 24x24 viewport. The fill color is replaced by the tint of [AppIcon].
+ *
+ * A table: the file is past the limit of lines on purpose (code/quality.md § Size and complexity).
  */
 object AppIcons {
 
-    /** Chevron pointing left. */
     val Back: ImageVector by lazy {
         icon("Back") {
             moveTo(15.41f, 7.41f)
@@ -42,7 +43,6 @@ object AppIcons {
         }
     }
 
-    /** Cross. */
     val Close: ImageVector by lazy {
         icon("Close") {
             moveTo(19f, 6.41f)
@@ -236,7 +236,6 @@ object AppIcons {
         icon("Menu", "M3 6v2h18V6H3z", "M3 13h18v-2H3v2z", "M3 18h18v-2H3v2z")
     }
 
-    /** A picture on the screen of a computer. */
     val Wallpaper: ImageVector by lazy {
         icon(
             "Wallpaper",
@@ -311,12 +310,10 @@ object AppIcons {
         )
     }
 
-    /** Horizontal bar: minimizes a window. */
     val Minimize: ImageVector by lazy {
         icon("Minimize", "M19 13H5v-2h14v2z")
     }
 
-    /** Two overlapping squares: restores a maximized window. */
     val Restore: ImageVector by lazy {
         icon(
             "Restore",
@@ -372,8 +369,7 @@ object AppIcons {
 }
 
 /**
- * Any icon of [AppIcons]; the size follows the modifier, the default is the medium icon size. [contentDescription] is
- * for an icon that is a button without a text; a decorative icon next to a text keeps `null`.
+ * [contentDescription] is for an icon that is a button without a text; a decorative icon next to a text keeps `null`.
  *
  * The icon plays its [iconMotion] by itself when the control around it is pressed or gets the pointer, and when the
  * icon is replaced by another one. It also plays when it becomes [isActive] (a chosen tab, a field with the focus), and

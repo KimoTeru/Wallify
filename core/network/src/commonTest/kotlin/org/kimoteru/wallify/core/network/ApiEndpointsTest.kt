@@ -32,6 +32,8 @@ import org.kimoteru.wallify.core.network.api.CollectionsApi
 import org.kimoteru.wallify.core.network.api.PhotosApi
 import org.kimoteru.wallify.core.network.api.SearchApi
 import org.kimoteru.wallify.core.network.api.TopicsApi
+import org.kimoteru.wallify.core.network.api.UserPhotosQuery
+import org.kimoteru.wallify.core.network.api.UserPhotosStatistics
 import org.kimoteru.wallify.core.network.api.UsersApi
 import org.kimoteru.wallify.core.network.client.HttpClientFactory
 import org.kimoteru.wallify.core.network.config.StaticNetworkConfig
@@ -225,13 +227,10 @@ class ApiEndpointsTest {
         }
 
         val result = UsersApi(client).getUserPhotos(
-            username = "jimmy",
+            query = UserPhotosQuery(username = "jimmy"),
             page = 1,
             perPage = 10,
-            order = null,
-            orientation = null,
-            includeStatistics = true,
-            statisticsQuantity = 7
+            statistics = UserPhotosStatistics(quantity = 7)
         )
 
         assertIs<Response.Success<*>>(result)

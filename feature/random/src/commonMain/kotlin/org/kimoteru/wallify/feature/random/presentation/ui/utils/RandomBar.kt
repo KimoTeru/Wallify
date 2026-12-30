@@ -18,7 +18,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.nav_random
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 
-/** The title and under it the filters of the set: they are there while it loads and when it has failed. */
 @Composable
 internal fun RandomBar(
     uiState: UiState,

@@ -8,7 +8,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_g
 import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_list
 import org.kimoteru.wallify.core.resources.generated.resources.settings_layout_masonry
 
-/** Label and grid mode of a photo list layout. */
 enum class PhotoLayoutUi(
     internal val domain: PhotoLayout,
     val label: StringResource,

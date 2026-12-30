@@ -8,7 +8,6 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Writes `ApiBuildConfig.kt` with both backend keys into the generated sources of `core:network`.
  * The file lives in the build directory, so the keys never reach version control.
  * The keys are checked earlier, when `wallify.api.config` is applied, so Gradle Sync already fails without them.
  * It is not cacheable on purpose, so the keys never end up in a build cache entry.
@@ -44,7 +43,9 @@ abstract class GenerateApiConfigTask : DefaultTask() {
 
     private companion object {
         const val PACKAGE_NAME = "org.kimoteru.wallify.core.network.config"
+
         const val PACKAGE_PATH = "org/kimoteru/wallify/core/network/config"
+
         const val FILE_NAME = "ApiBuildConfig.kt"
     }
 }

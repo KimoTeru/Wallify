@@ -54,7 +54,6 @@ class AppDirectoryTest {
         assertEquals(File(home, ".wallify"), directory)
     }
 
-    /** The home is a file here, so nothing can be created in it: the app still starts and tells it in the log. */
     @Test
     fun directoryThatCannotBeClosedIsNoReasonToFall() {
         val broken = File(home, "file").apply { writeText("not a directory") }

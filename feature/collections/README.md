@@ -31,21 +31,23 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    listUi["CollectionsUi"] -- "UiEvent" --> listComponent["DefaultCollectionsComponent"]
+    listUi["CollectionsUi"] -- "UiEvent" --> listComponent["CollectionsDefaultComponent"]
     listComponent --> listLogic["CollectionsLogic"]
-    itemUi["CollectionUi"] -- "UiEvent" --> itemComponent["DefaultCollectionComponent"]
+    itemUi["CollectionUi"] -- "UiEvent" --> itemComponent["CollectionDefaultComponent"]
     itemComponent --> itemLogic["CollectionLogic"]
     listUi --> form["CollectionFormOverlay"]
     itemUi --> form
     itemUi --> blocks["CollectionBar, CollectionGrid"]
-    listLogic -- "list, creation" --> repository["CollectionRepository"]
-    itemLogic -- "collection, photos, edit, deletion" --> repository
-    itemLogic -- "who is signed in" --> user["UserRepository"]
-    listLogic --> prefs["ObserveUserSettingsUseCase"]
-    itemLogic --> prefs
+    listLogic --> listData["CollectionsScreenRepository"]
+    itemLogic --> itemData["CollectionScreenRepository"]
+    listData -- "list, creation" --> repository["CollectionRepository"]
+    itemData -- "collection, photos, edit, deletion" --> repository
+    itemData -- "who is signed in" --> user["UserRepository"]
+    listData --> prefs["UserSettingsRepository"]
+    itemData --> prefs
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
-    class listUi,listComponent,listLogic,itemUi,itemComponent,itemLogic,form,blocks self
+    class listUi,listComponent,listLogic,itemUi,itemComponent,itemLogic,form,blocks,listData,itemData self
     class repository,user,prefs domain
 ```
 
@@ -53,8 +55,8 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| Collection list and creation | [CollectionsComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/components/CollectionsComponent.kt) |
-| Single collection: loading, editing, deletion | [CollectionComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/components/CollectionComponent.kt) |
+| Collection list and creation | [CollectionsLogic.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/components/CollectionsLogic.kt) |
+| Single collection: loading, editing, deletion | [CollectionLogic.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/components/CollectionLogic.kt) |
 | Header and grid of a single collection | [CollectionBlocks.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/ui/utils/CollectionBlocks.kt) |
 | Form fields and their validation | [CollectionForm.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/collections/presentation/ui/CollectionForm.kt) |
 | Logic tests | [commonTest](src/commonTest) |

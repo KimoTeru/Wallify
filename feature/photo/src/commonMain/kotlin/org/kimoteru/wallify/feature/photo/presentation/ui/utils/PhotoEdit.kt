@@ -18,13 +18,13 @@ import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_apertu
 import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_exposure
 import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_focal
 import org.kimoteru.wallify.core.resources.generated.resources.photo_exif_iso
+import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract.UiEvent as FormEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditField
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.EditForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 
 private const val DESCRIPTION_MAX_LINES = 6
 
-/** Form to change an own photo: a bottom sheet on phones, a dialog on wider windows. */
 @Composable
 internal fun PhotoEditOverlay(
     isSheet: Boolean,
@@ -37,13 +37,13 @@ internal fun PhotoEditOverlay(
         title = stringResource(Res.string.photo_edit),
         isSaveEnabled = form.isValid && !isSaving,
         onSave = { obtainEvent(UiEvent.SaveEdit) },
-        onDismiss = { obtainEvent(UiEvent.HideEdit) }
+        onDismiss = { obtainEvent(UiEvent.Edit(FormEvent.Hide)) }
     ) {
         form.values.forEach { (field, value) ->
             GlassTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = value,
-                onValueChange = { text -> obtainEvent(UiEvent.ChangeEditField(field, text)) },
+                onValueChange = { text -> obtainEvent(UiEvent.Edit(FormEvent.UpdateField(field, text))) },
                 label = stringResource(field.label),
                 enabled = !isSaving,
                 maxLines = if (field == EditField.Description) DESCRIPTION_MAX_LINES else 1,

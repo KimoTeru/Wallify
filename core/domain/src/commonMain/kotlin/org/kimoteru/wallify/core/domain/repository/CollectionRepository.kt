@@ -18,6 +18,7 @@ interface CollectionRepository {
     /** Behaves like `PhotoRepository.getPhotoFlow`: the database first, refreshed from the backend. */
     fun getCollectionFlow(id: String): Flow<Resource<PhotoCollection>>
 
+    /** A `null` filter leaves the order of the backend. */
     fun getCollectionPhotosFlow(
         id: String,
         orientation: PhotoOrientation? = null,
@@ -41,6 +42,7 @@ interface CollectionRepository {
         isPrivate: Boolean? = null
     ): Response<PhotoCollection>
 
+    /** The photos of the deleted collection stay. */
     suspend fun deleteCollection(id: String): Response<Unit>
 
     /** Adding a photo that is already in the collection has no effect. */

@@ -8,7 +8,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.settings_animatio
 import org.kimoteru.wallify.core.resources.generated.resources.settings_animation_off
 import org.kimoteru.wallify.core.resources.generated.resources.settings_animation_slow
 
-/** Label of the speed and how many times as long as the drawn ones the transitions are. */
+/** [factor]: how many times as long as the drawn ones the transitions are. */
 enum class AnimationSpeedUi(
     internal val domain: AnimationSpeed,
     val label: StringResource,

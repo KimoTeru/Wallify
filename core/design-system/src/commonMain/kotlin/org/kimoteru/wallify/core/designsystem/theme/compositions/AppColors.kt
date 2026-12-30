@@ -119,6 +119,7 @@ data class AppColors(
     }
 }
 
+/** [dark] is what photos and loaders are darkened with; unlike [black] it follows the tone of the theme. */
 data class BasicColors(
     val background: Color,
     val primary: Color,
@@ -144,6 +145,11 @@ data class ButtonColors(
     val segment: Color
 )
 
+/**
+ * [common] is body text, [fieldType] is what the user types,
+ * [reversed] lies on a fill of the opposite tone such as the primary button, [onReversed] on a reversed card,
+ * [onSegment] on the selected part of a segmented control.
+ */
 data class TextColors(
     val title: Color,
     val subtitle: Color,
@@ -155,6 +161,10 @@ data class TextColors(
     val onSegment: Color
 )
 
+/**
+ * [care] is a secondary mark that is still to be noticed (the handle of a sheet, a pulsing placeholder), [nav] a faint
+ * one (dividers, an unchecked checkbox).
+ */
 data class IconColors(
     val care: Color,
     val nav: Color
@@ -186,10 +196,7 @@ data class GlassColors(
     val divider: Color
 )
 
-/**
- * Samples of the dominant colors the search filters photos by, the same on both schemes: they show a color, they do
- * not paint the interface. Used only by `ColorSwatch`.
- */
+/** The same on both schemes: they show a color of the search filter, they do not paint the interface. */
 data class PhotoColors(
     val black: Color = Color(0xFF15171D),
     val white: Color = Color(0xFFF5F5F2),

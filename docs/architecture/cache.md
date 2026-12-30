@@ -29,7 +29,7 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
   tab and a recreation of the screen do not go to the network. Only user actions (pull-to-refresh, `retry()`, shuffle,
   change of filter) and a reset after a change (`CacheStore.invalidateLists`) bypass the TTL.
 - The demo key gives 50 requests per hour for everything, so the work of the app by itself spends no more than five:
-  `RequestBudget`. The rest go to what the user does, first of all to opened photos. `CacheLoader.needsLoad` decides:
+  `RequestBudget`. The rest go to what the user does, first of all to opened photos. `CacheLoader.tryTakeLoad` decides:
   stale but saved data is updated while there is room in the hour, otherwise it stays on the screen; unsaved data is
   always loaded and also takes room. `LoadPolicy` sets the exceptions: the limit does not concern `OpenedByUser` (a
   photo), `OnceOnly` (a collection, a topic) is not updated, because the row from the list is already full.
@@ -40,7 +40,7 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
 - Write only changed rows to the database (`CacheStore`, `putEntries`), including the summaries from lists (photos,
   authors, collections, topics): Room invalidates every `PagingSource` of a table on any write, even an identical one,
   and a reloaded list loses its scroll position.
-- Paged lists: `CacheLoader.pager(…)` builds a `Pager` with a `RemoteMediator` (`ListRemoteMediator`); the screen reads
+- Paged lists: `BackendCache.pager(…)` builds a `Pager` with a `RemoteMediator` (`ListRemoteMediator`); the screen reads
   a `PagingSource` from Room (`list_entry` JOIN the table of elements). Opening: a list younger than the TTL is shown
   as it is, an old or never loaded one is updated. An update (REFRESH) replaces the start of the list in place and
   trims the tail, the list on the screen does not become empty; on a failure the saved list stays, and
@@ -86,27 +86,28 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
 - `UserRepository.currentUser` is a `StateFlow` built from the `user` table (the row with `isCurrent`), so the app
   starts with the saved user while the backend has not answered.
 - Cleanup. When the session has ended (sign-out, 401 or the token removed in another way), `SessionDataCleaner` erases
-  everything of the user: every table (`CacheDatabaseCleaner`), downloaded files (`FileDownloader.clear()`), the
+  everything of the user. The changes still on their way are cancelled first (`AccountChanges`), so a late answer is not
+  written back. It erases every table (`CacheDatabaseCleaner`), downloaded files (`FileDownloader.clear()`), the
   signed-in user, request counters (`RequestStatsRepository.reset()`) and the picture cache, memory and disk of Coil
   (`ImageCacheManager` in `core:platform`). App settings (theme, layout, language) stay. Room KMP cannot do
   `clearAllTables`, so a new table must be added to `CacheDatabaseCleaner.clearAll()`.
 - Database growth. At app start `CacheDatabaseCleaner.pruneStale()` deletes what has not been loaded for longer than
   `CacheTtl.Retention`, and rows that no list refers to any more. A new table is also added to `pruneStale()`,
   otherwise it grows without limit.
-- There are no transactions around writes (Room KMP has no common `withTransaction`): the writes are arranged so that
-  an intermediate state is safe: first the elements, then the order; the start of a list is replaced in place, not
-  deleted.
+- All writes of one page of a paged list (elements, order, tail, age) are one transaction (`CacheTransaction`), so
+  the open lists reload once; the request stays outside it. Other writes have none: an intermediate state must be safe,
+  first the elements, then the order; the start of a list is replaced in place, not deleted.
 
 ## Pagination
 
 `androidx.paging` (multiplatform): `paging-common` in `core:common`, `paging-compose` in `core:design-system`.
 
-- A repository of backend data gives `Flow<PagingData<T>>` through `CacheLoader.pager(…)` (Room + `RemoteMediator`,
+- A repository of backend data gives `Flow<PagingData<T>>` through `BackendCache.pager(…)` (Room + `RemoteMediator`,
   § Cache). `createPager(pageSize) { page, loadSize -> Response<List<T>> }` from `core:common` is a paged list without
   a database, for data that we do not cache.
   The first page is 1; a page shorter than requested is the last one. `initialLoadSize` and `prefetchDistance` are
   equal to `pageSize`, do not change them: this is only about `createPager`, where otherwise the arithmetic of page
-  numbers breaks. In `CacheLoader.pager(…)` `prefetchDistance` is three elements (see below), `initialLoadSize` equals
+  numbers breaks. In `BackendCache.pager(…)` `prefetchDistance` is three elements (see below), `initialLoadSize` equals
   the page. Paging calls APPEND of the mediator as soon as the load of the source from Room returned `nextKey = null`,
   that is, reached the end of the saved rows (`PageFetcherSnapshot`, not `prefetchDistance`), right after the first
   page is saved, without scrolling. That is why `OpenEndPagingSource` wraps the Room source: while the list is not
@@ -116,7 +117,8 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
   `prefetchDistance`, bring back an extra request: a wide window shows almost the whole page at once, and the second
   one would go out without scrolling.
   A refresh that brought the same first page does not throw away the saved pages after it (`putEntries`): each of them
-  has already been paid for with a request.
+  has already been paid for with a request. A list marked stale (no `list_state` row) is the exception: something
+  changed in it, maybe further than the first page, so its tail goes.
 - Stale APPEND. Paging queues an APPEND even for an empty source while a REFRESH is running (after success the queue
   is executed: `RemoteMediatorAccessor`), and for a source reread between the writes of a page. It does not check that
   the request is stale, so `ListRemoteMediator` itself answers an APPEND without a request if the database has more
@@ -142,8 +144,9 @@ are no other data caches (in memory, JSON responses, key-value): a new cache is 
   goes in the coroutine of the call), the mapping and the write of a page in `withContext(dispatchers.io)`, and
   `refreshableFlow` / `refreshableListFlow` use `flowOn(dispatchers.io)`. Only the repository holds dispatchers: it
   takes `AppDispatchers` in the constructor, each of its `suspend` methods is `withContext(dispatchers.io)`, each of
-  its streams is `flowOn(dispatchers.io)`, and to `pager(…)`, `refreshableFlow(…)`, `refreshableListFlow(…)` it passes
-  `dispatchers = dispatchers`. `CacheLoader` does not store dispatchers. Do not pass a separate dispatcher as a
+  its streams is `flowOn(dispatchers.io)`. A repository over the cache takes them inside `BackendCache` together with
+  `CacheLoader` and `CacheStore`; `pager(…)`, `refreshableFlow(…)`, `refreshableListFlow(…)` are called on it.
+  `CacheLoader` does not store dispatchers. Do not pass a separate dispatcher as a
   parameter (`ioDispatcher` and similar names): everywhere `dispatchers: AppDispatchers` and `dispatchers.io` at the
   place of the call.
   Otherwise a page loaded during scrolling is parsed in the UI thread and drops frames. Your own `PagingSource` with

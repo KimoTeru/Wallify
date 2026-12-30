@@ -23,7 +23,6 @@ import org.kimoteru.wallify.core.designsystem.ui.image.CachedAsyncImage
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.profile_collection_photos
 
-/** Card of a collection in a grid, as wide as its column ([CollectionTile]). */
 @Composable
 fun CollectionCard(
     modifier: Modifier = Modifier,
@@ -41,10 +40,6 @@ fun CollectionCard(
     )
 }
 
-/**
- * Piece of a mosaic with a collection: its cover with the title and the number of photos over the bottom edge. The
- * place gives the size.
- */
 @Composable
 fun CollectionTile(
     modifier: Modifier = Modifier,
@@ -52,8 +47,8 @@ fun CollectionTile(
     onClick: () -> Unit
 ) {
     val appColor = AppTheme.color
-    val appGradient = AppTheme.gradient
     val appPadding = AppTheme.padding
+    val appGradient = AppTheme.gradient
     val appTypography = AppTheme.typography
 
     Box(

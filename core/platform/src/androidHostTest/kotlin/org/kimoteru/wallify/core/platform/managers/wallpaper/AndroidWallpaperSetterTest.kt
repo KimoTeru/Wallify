@@ -27,9 +27,9 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The left half of the photo is red, the right one is blue: the picture the system gets shows what was framed. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AndroidWallpaperSetterTest {
@@ -61,7 +61,6 @@ class AndroidWallpaperSetterTest {
         assertEquals(Color.BLUE, middleOf(manager.getBitmap(WallpaperManager.FLAG_LOCK)))
     }
 
-    /** Above and under a photo that is not high enough there is its own blurred copy, not an empty place. */
     @Test
     fun photoPastItsEdgeIsSurroundedWithItself() {
         set(WallpaperCrop(left = 0f, top = -1f, right = 0.5f, bottom = 2f), WallpaperScreen.Home)
@@ -72,7 +71,6 @@ class AndroidWallpaperSetterTest {
         assertTrue(Color.alpha(wallpaper.getPixel(2, 2)) == 255)
     }
 
-    /** Over the red half the wallpaper goes on red, over the blue one blue, and no line is seen at the edge. */
     @Test
     fun photoGoesOnPastItsEdgeWithoutASeam() {
         set(WallpaperCrop(left = 0f, top = -1f, right = 1f, bottom = 2f), WallpaperScreen.Home)
@@ -85,10 +83,22 @@ class AndroidWallpaperSetterTest {
     }
 
     @Test
+    @Config(qualifiers = "w800dp-h360dp-land-mdpi")
+    fun frameOfAnUprightScreenIsNotStretchedOnATurnedPhone() = runBlocking<Unit> {
+        val crop = WallpaperCrop(left = 0f, top = -1f, right = 0.5f, bottom = 2f)
+        val placement = WallpaperPlacement(mapOf(WallpaperScreen.Home to crop), screenRatio = 0.45f)
+
+        assertIs<Response.Success<Unit>>(setter.set(Uri.fromFile(photo).toString(), "photo", placement))
+
+        val wallpaper = checkNotNull(manager.getBitmap(WallpaperManager.FLAG_SYSTEM))
+        assertEquals(360 to 800, wallpaper.width to wallpaper.height)
+    }
+
+    @Test
     fun unreadablePhotoIsAnError() = runBlocking<Unit> {
         photo.writeText("not a picture")
 
-        val placement = WallpaperPlacement(mapOf(WallpaperScreen.Home to LeftHalf))
+        val placement = WallpaperPlacement(mapOf(WallpaperScreen.Home to LeftHalf), setter.screenRatio)
         assertIs<Response.Error>(setter.set(Uri.fromFile(photo).toString(), "photo", placement))
     }
 
@@ -103,7 +113,8 @@ class AndroidWallpaperSetterTest {
     private fun set(crop: WallpaperCrop, vararg screens: WallpaperScreen) = set(screens.associateWith { crop })
 
     private fun set(crops: Map<WallpaperScreen, WallpaperCrop>) = runBlocking<Unit> {
-        val answer = setter.set(Uri.fromFile(photo).toString(), "photo", WallpaperPlacement(crops))
+        val placement = WallpaperPlacement(crops, setter.screenRatio)
+        val answer = setter.set(Uri.fromFile(photo).toString(), "photo", placement)
 
         assertIs<Response.Success<Unit>>(answer, "$answer")
     }

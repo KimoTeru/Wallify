@@ -2,6 +2,9 @@ package org.kimoteru.wallify.core.platform.managers.files
 
 import java.awt.Desktop
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.withContext
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.Response
@@ -23,7 +26,8 @@ class JvmPhotoFileStore(
             check(folder.isDirectory || folder.mkdirs()) { "The folder cannot be created: $folder" }
 
             val target = folder.freeFile(fileName)
-            File(filePath).copyTo(target)
+            // A part left by a killed app is written over.
+            target.writeWhole { part -> File(filePath).copyTo(part, overwrite = true) }
             target.absolutePath
         }
     }
@@ -60,6 +64,29 @@ internal fun revealCommand(osName: String, file: File): List<String>? = when {
     osName.startsWith("Mac") -> listOf("open", "-R", file.absolutePath)
     osName.startsWith("Windows") -> listOf("explorer.exe", "/select,", file.absolutePath)
     else -> null
+}
+
+/**
+ * Gives this file its name only when [write] has filled it: it writes into `name.part` next to it. So a full disk or a
+ * closed app never leaves a half of a photo that is later found by the name.
+ */
+internal fun File.writeWhole(write: (part: File) -> Unit) {
+    val part = File(parentFile, "$name.part")
+    try {
+        write(part)
+        part.moveTo(this)
+    } finally {
+        part.delete()
+    }
+}
+
+private fun File.moveTo(target: File) {
+    try {
+        Files.move(toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+    } catch (_: AtomicMoveNotSupportedException) {
+        // A network or a foreign disk: the file is whole already, so a plain move is good enough.
+        Files.move(toPath(), target.toPath())
+    }
 }
 
 /** `lake.jpg`, then `lake (2).jpg` and so on. */

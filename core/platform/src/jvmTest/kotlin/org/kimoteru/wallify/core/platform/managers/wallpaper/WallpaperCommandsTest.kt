@@ -44,7 +44,6 @@ class WallpaperCommandsTest {
         assertTrue("lake" !in script)
     }
 
-    /** The left half of the photo is red, the right one is blue. */
     @Test
     fun onlyTheFramedPartIsWritten() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
@@ -68,7 +67,6 @@ class WallpaperCommandsTest {
         assertTrue(Color(written.getRGB(100, 50)).run { blue > 200 && red < 50 })
     }
 
-    /** Only the middle third of the wallpaper is the photo, half red and half blue. */
     @Test
     fun photoSmallerThanTheScreenIsSurroundedByTheColorsOfItsEdge() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
@@ -98,7 +96,6 @@ class WallpaperCommandsTest {
         assertTrue(Color(written.getRGB(300, 5)).run { red in 60..200 && blue in 60..200 })
     }
 
-    /** Only the left third of the photo is white: over it the wallpaper is white too, though the photo is black. */
     @Test
     fun photoGoesOnPastItsEdgeWithoutASeam() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
@@ -122,7 +119,6 @@ class WallpaperCommandsTest {
         assertTrue(aroundTheEdge[50] > 200, "The colors of the edge do not go on: $aroundTheEdge")
     }
 
-    /** A black islet touches the upper edge of the white photo: it must not hang over it as a dark spot. */
     @Test
     fun smallThingAtTheEdgeLeavesNoSpotOverThePhoto() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
@@ -146,7 +142,6 @@ class WallpaperCommandsTest {
         assertTrue(contrast < 35, "The spot is seen: $contrast")
     }
 
-    /** A black stripe crosses the white photo not far from its upper edge: over the photo there is only white. */
     @Test
     fun nothingOfThePhotoIsRepeatedPastItsEdge() {
         val folder = createTempDirectory("wallify-wallpaper").toFile()
@@ -271,7 +266,8 @@ class WallpaperCommandsTest {
 
     private companion object {
         val WholePhoto = WallpaperPlacement(
-            crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f))
+            crops = mapOf(WallpaperScreen.Home to WallpaperCrop(left = 0f, top = 0f, right = 1f, bottom = 1f)),
+            screenRatio = 1.6f
         )
     }
 }

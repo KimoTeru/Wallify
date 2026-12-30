@@ -8,7 +8,13 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
@@ -16,6 +22,7 @@ import org.kimoteru.wallify.core.common.response.successData
 import org.kimoteru.wallify.core.data.cache.FakeAppDispatchers
 import org.kimoteru.wallify.core.data.cache.ListKeys
 import org.kimoteru.wallify.core.data.remote.CollectionRemoteDataSource
+import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.model.collection.CollectionPhotoChange
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
@@ -30,13 +37,13 @@ class CollectionRepositoryImplTest {
     private val remote = FakeCollectionRemoteDataSource()
     private val collectionDao = cache.database.collectionDao()
     private val photoDao = cache.database.photoDao()
+    private val appScope = CoroutineScope(SupervisorJob())
     private val repository = CollectionRepositoryImpl(
         collectionRemoteDataSource = remote,
         collectionDao = collectionDao,
         photoDao = photoDao,
-        cacheLoader = cache.loader,
-        cacheStore = cache.store,
-        dispatchers = FakeAppDispatchers()
+        cache = cache.backend(FakeAppDispatchers()),
+        changes = AccountChanges(appScope)
     )
 
     @AfterTest
@@ -101,6 +108,20 @@ class CollectionRepositoryImplTest {
     }
 
     @Test
+    fun removalSentBeforeTheScreenWasClosedStillLeavesTheDatabase() = runTest {
+        cache.store.saveCollectionList(USER_LIST, listOf(collection(id = "1")))
+        val answer = CompletableDeferred<Response<Unit>>()
+        remote.deletion = { answer.await() }
+        val screen = launch(UnconfinedTestDispatcher(testScheduler)) { repository.deleteCollection(id = "1") }
+
+        screen.cancel()
+        answer.complete(Response.Success(Unit))
+        appScope.coroutineContext.job.children.flatMap { it.children }.forEach { change -> change.join() }
+
+        assertNull(savedTitle(id = "1"))
+    }
+
+    @Test
     fun photoRemembersTheCollectionsItIsIn() = runTest {
         cache.store.savePhoto(photo("a", collectionIds = listOf("7")))
         remote.change = Response.Success(CollectionPhotoChange(photo = photo("a"), collection = collection(id = "1")))
@@ -127,6 +148,8 @@ private class FakeCollectionRemoteDataSource : CollectionRemoteDataSource {
     var change: Response<CollectionPhotoChange> = notSet()
     var collections: Response<List<PhotoCollection>> = notSet()
     var photos: Response<List<Photo>> = notSet()
+
+    var deletion: suspend () -> Response<Unit> = { Response.Success(Unit) }
 
     override suspend fun getCollections(page: Int, size: Int): Response<List<PhotoCollection>> = collections
 
@@ -155,7 +178,7 @@ private class FakeCollectionRemoteDataSource : CollectionRemoteDataSource {
         isPrivate: Boolean?
     ): Response<PhotoCollection> = collection
 
-    override suspend fun deleteCollection(id: String): Response<Unit> = Response.Success(Unit)
+    override suspend fun deleteCollection(id: String): Response<Unit> = deletion()
 
     override suspend fun addPhotoToCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange> =
         change

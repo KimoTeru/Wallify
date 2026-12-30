@@ -49,7 +49,6 @@ include(":core:design-system")
 include(":core:resources")
 include(":core:database")
 include(":core:datastore")
-include(":core:storage")
 include(":core:testing")
 
 include(":feature:root")

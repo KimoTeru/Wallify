@@ -74,7 +74,7 @@ class FeedScreenTest {
     @Test
     fun searchIsTypedAndSentWithTheKeyboard() = screenTest(screen = { Feed() }) {
         control("Search photos").performTextInput("s")
-        events.assertNext(UiEvent.ChangeQuery("s"))
+        events.assertNext(UiEvent.UpdateQuery("s"))
 
         control("Search photos").performImeAction()
         events.assertNext(UiEvent.Search)
@@ -113,7 +113,7 @@ class FeedScreenTest {
         window = TestWindow.Tablet,
         height = 1200f,
         // Over the results of a search: the tiles of the home screen are named by the same colors.
-        screen = { Feed(Searching.copy(isFiltersVisible = true)) }
+        screen = { Feed(Searching.copy(isVisibleFilters = true)) }
     ) {
         mapOf(
             "Landscape" to UiEvent.ToggleOrientation(PhotoOrientation.Landscape),
@@ -158,7 +158,7 @@ class FeedScreenTest {
         screen = {
             Feed(
                 Searching.copy(
-                    isFiltersVisible = true,
+                    isVisibleFilters = true,
                     draftFilters = SearchFilters(color = PhotoColor.Green, order = SearchOrder.Latest)
                 )
             )
@@ -173,7 +173,7 @@ class FeedScreenTest {
     @Test
     fun applyClosesTheFilters() = screenTest(
         window = TestWindow.Tablet,
-        screen = { Feed(UiState(isFiltersVisible = true)) }
+        screen = { Feed(UiState(isVisibleFilters = true)) }
     ) {
         press("Apply")
 
@@ -181,7 +181,7 @@ class FeedScreenTest {
     }
 
     @Test
-    fun crossClosesTheFilters() = screenTest(screen = { Feed(UiState(isFiltersVisible = true)) }) {
+    fun crossClosesTheFilters() = screenTest(screen = { Feed(UiState(isVisibleFilters = true)) }) {
         press("Close")
 
         events.assertNext(UiEvent.HideFilters)
@@ -190,7 +190,7 @@ class FeedScreenTest {
     @Test
     fun tapOutsideClosesTheFilters() = screenTest(
         window = TestWindow.Tablet,
-        screen = { Feed(UiState(isFiltersVisible = true)) }
+        screen = { Feed(UiState(isVisibleFilters = true)) }
     ) {
         forgetLastPress()
         onRoot().performTouchInput { click(Offset(5f, 5f)) }
@@ -200,7 +200,7 @@ class FeedScreenTest {
     }
 
     @Test
-    fun swipeDownClosesTheFilters() = screenTest(screen = { Feed(UiState(isFiltersVisible = true)) }) {
+    fun swipeDownClosesTheFilters() = screenTest(screen = { Feed(UiState(isVisibleFilters = true)) }) {
         onNodeWithText("Search filters").performTouchInput { swipeDown(startY = centerY, endY = centerY + 300f) }
         waitForIdle()
 
@@ -208,7 +208,7 @@ class FeedScreenTest {
     }
 
     @Test
-    fun shortDragLeavesTheFiltersOpen() = screenTest(screen = { Feed(UiState(isFiltersVisible = true)) }) {
+    fun shortDragLeavesTheFiltersOpen() = screenTest(screen = { Feed(UiState(isVisibleFilters = true)) }) {
         onNodeWithText("Search filters").performTouchInput {
             swipeDown(startY = centerY, endY = centerY + 40f, durationMillis = 1_000)
         }
@@ -222,7 +222,7 @@ class FeedScreenTest {
     @Test
     fun cornerControlsKeepTheSameDistanceToBothEdges() = screenTest(
         window = TestWindow.Tablet,
-        screen = { Feed(UiState(isFiltersVisible = true)) }
+        screen = { Feed(UiState(isVisibleFilters = true)) }
     ) {
         val panel = onNode(isDialog()).getUnclippedBoundsInRoot()
         val close = control("Close").getUnclippedBoundsInRoot()
@@ -236,7 +236,7 @@ class FeedScreenTest {
     fun applyIsReachedInAShortWindowWithALargeFont() = screenTest(
         window = TestWindow.Short,
         fontScale = 2f,
-        screen = { Feed(UiState(isFiltersVisible = true)) }
+        screen = { Feed(UiState(isVisibleFilters = true)) }
     ) {
         repeat(3) { onRoot().performTouchInput { swipeUp(startY = centerY, endY = 0f) } }
         control("Strict").assertIsDisplayed()

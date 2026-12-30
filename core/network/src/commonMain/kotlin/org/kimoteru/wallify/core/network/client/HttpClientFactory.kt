@@ -1,6 +1,7 @@
 package org.kimoteru.wallify.core.network.client
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
@@ -37,10 +38,7 @@ class HttpClientFactory(
         }
     }
 
-    /**
-     * Client for downloading arbitrary files (images, CDN assets).
-     * It sends no base URL, API headers or session headers, so credentials never reach third-party hosts.
-     */
+    /** No base URL, API headers or session headers, so credentials never reach third-party hosts. */
     fun createPlain(
         engine: HttpClientEngine = platformHttpClientEngine()
     ): HttpClient = HttpClient(engine) {
@@ -70,15 +68,7 @@ class HttpClientFactory(
             json(networkJson)
         }
 
-        if (networkConfig.enableLogging) {
-            install(Logging) {
-                logger = AppLogger
-                level = LogLevel.INFO
-                sanitizeHeader { header ->
-                    networkConfig.sensitiveHeaders.any { it.equals(header, ignoreCase = true) }
-                }
-            }
-        }
+        if (networkConfig.isEnabledLogging) installLogging()
 
         install(AuthHeadersPlugin) {
             headersCollector = this@HttpClientFactory.headersCollector
@@ -95,18 +85,26 @@ class HttpClientFactory(
             networkConfig.defaultHeaders.forEach { (name, value) -> header(name, value) }
         }
     }
+
+    private fun HttpClientConfig<*>.installLogging() {
+        install(Logging) {
+            logger = AppLogger
+            level = LogLevel.INFO
+            sanitizeHeader { header ->
+                networkConfig.sensitiveHeaders.any { it.equals(header, ignoreCase = true) }
+            }
+        }
+    }
 }
 
 private const val HTTP_LOG_TAG = "Http"
 
-/**
- * The requests go to the log of the app: Logcat on Android, the console on Desktop. The default logger of Ktor writes
- * to SLF4J, which has no provider here, so it drops every line on both.
- */
+/** The default logger of Ktor writes to SLF4J, which has no provider here, so it drops every line. */
 private object AppLogger : Logger {
     override fun log(message: String) = log(HTTP_LOG_TAG) { message }
 }
 
+/** Without the trailing slash the last segment of the path would be lost. */
 private fun NetworkConfig.normalizedBaseUrl(): String {
     val trimmed = baseUrl.trim()
     return if (trimmed.endsWith(String.Slash)) trimmed else trimmed + String.Slash

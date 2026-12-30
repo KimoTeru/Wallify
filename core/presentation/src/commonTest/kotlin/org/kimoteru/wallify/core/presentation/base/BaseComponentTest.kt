@@ -32,7 +32,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-/** What every screen gets from its base, on the smallest screens there can be. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BaseComponentTest {
 
@@ -240,6 +239,7 @@ class BaseComponentTest {
         fun open(config: TestConfig) = navigate(config)
         fun openAll(configs: List<TestConfig>, isNeedAdd: Boolean = false) = navigate(configs, isNeedAdd)
         fun openOnly(config: TestConfig) = navigateClearBackStack(config)
+
         fun names(): List<String> = stack.value.items.map { it.instance.name }
     }
 }

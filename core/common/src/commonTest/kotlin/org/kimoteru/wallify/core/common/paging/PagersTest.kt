@@ -55,7 +55,6 @@ class PagersTest {
         assertEquals(listOf("lake", "sea"), shown(data))
     }
 
-    /** The list goes on from the page the user looks at, not from the first one. */
     @Test
     fun refreshReturnsToThePageOnTheScreen() {
         val source = ResponsePagingSource<String> { _, _ -> Response.Success(emptyList()) }

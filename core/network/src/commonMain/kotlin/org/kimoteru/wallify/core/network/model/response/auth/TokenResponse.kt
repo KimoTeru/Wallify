@@ -3,7 +3,7 @@ package org.kimoteru.wallify.core.network.model.response.auth
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Answer of the token endpoint. The access token does not expire. */
+/** The access token does not expire. */
 @Serializable
 data class TokenResponse(
     @SerialName("access_token")

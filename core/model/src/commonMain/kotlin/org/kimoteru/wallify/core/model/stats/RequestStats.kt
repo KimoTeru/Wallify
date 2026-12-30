@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Requests the app sent to the backend on this device since the last reset.
+ * Counted on this device since the last reset.
  * [endpoints] are sorted by [EndpointStat.count], the most requested first. [rateLimit] comes from the last answer of
  * the backend and is `null` until the first one; it is kept across restarts.
  * [daily] holds only the recent local days of the user that had requests, the oldest first; the defaults let the

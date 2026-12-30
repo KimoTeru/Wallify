@@ -7,14 +7,13 @@ import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseException
 
 const val FIRST_PAGE = 1
+
+/** The most the backend gives in one request, so the hourly limit is spent slowly. */
 const val DEFAULT_PAGE_SIZE = 30
 
 /**
- * Page-number [PagingSource] over a loader that returns [Response].
- *
- * [loader] receives the 1-based page and the number of items to load. A page shorter than the requested size
- * is the last one. Use [createPager], which sets `initialLoadSize = pageSize`, so every request has the same size
- * and the page arithmetic stays correct.
+ * A page shorter than the requested size is the last one. Use [createPager], which sets `initialLoadSize = pageSize`:
+ * the page arithmetic is correct only when every request has the same size.
  */
 class ResponsePagingSource<T : Any>(
     private val loader: suspend (page: Int, loadSize: Int) -> Response<List<T>>

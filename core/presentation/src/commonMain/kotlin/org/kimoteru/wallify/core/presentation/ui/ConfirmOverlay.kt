@@ -15,10 +15,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.auth_cancel
 
-/**
- * Asks before something that cannot be undone: a bottom sheet on phones, a dialog on wider windows. [onConfirm] closes
- * it itself, by its change of the state.
- */
+/** [onConfirm] closes the overlay itself, by its change of the state. */
 @Composable
 fun ConfirmOverlay(
     modifier: Modifier = Modifier,

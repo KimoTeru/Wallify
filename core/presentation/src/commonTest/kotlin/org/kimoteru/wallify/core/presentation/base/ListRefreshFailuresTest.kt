@@ -14,36 +14,36 @@ class ListRefreshFailuresTest {
     fun sameFailureIsShownOnce() {
         val failures = ListRefreshFailures()
 
-        assertTrue(failures.report(list = 1, error = error, hasItems = true))
-        assertFalse(failures.report(list = 1, error = error, hasItems = true))
+        assertTrue(failures.report(listKey = 1, error = error, hasItems = true))
+        assertFalse(failures.report(listKey = 1, error = error, hasItems = true))
     }
 
     @Test
     fun failureIsShownAgainAfterItIsOver() {
         val failures = ListRefreshFailures()
-        failures.report(list = 1, error = error, hasItems = true)
+        failures.report(listKey = 1, error = error, hasItems = true)
 
-        failures.report(list = 1, error = null, hasItems = true)
+        failures.report(listKey = 1, error = null, hasItems = true)
 
-        assertTrue(failures.report(list = 1, error = error, hasItems = true))
+        assertTrue(failures.report(listKey = 1, error = error, hasItems = true))
     }
 
     @Test
     fun startOfRecreatedCompositionDoesNotEndTheFailure() {
         val failures = ListRefreshFailures()
-        failures.report(list = 1, error = error, hasItems = true)
+        failures.report(listKey = 1, error = error, hasItems = true)
 
-        failures.report(list = 1, error = null, hasItems = false)
+        failures.report(listKey = 1, error = null, hasItems = false)
 
-        assertFalse(failures.report(list = 1, error = error, hasItems = true))
+        assertFalse(failures.report(listKey = 1, error = error, hasItems = true))
     }
 
     @Test
     fun retryIsAddedOnlyForFailedList() {
         val failures = ListRefreshFailures()
-        failures.report(list = 1, error = error, hasItems = true)
+        failures.report(listKey = 1, error = error, hasItems = true)
 
-        assertEquals(setOf(1L), failures.addRetry(emptySet(), list = 1))
-        assertEquals(emptySet(), failures.addRetry(emptySet(), list = 2))
+        assertEquals(setOf(1L), failures.addRetry(emptySet(), listKey = 1))
+        assertEquals(emptySet(), failures.addRetry(emptySet(), listKey = 2))
     }
 }

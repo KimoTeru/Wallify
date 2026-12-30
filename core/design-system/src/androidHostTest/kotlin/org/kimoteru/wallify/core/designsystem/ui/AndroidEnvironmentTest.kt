@@ -10,7 +10,6 @@ import org.kimoteru.wallify.core.designsystem.ui.locale.ApplyAppLocale
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** What the design system reads from the phone and sets for it. */
 @RunWith(RobolectricTestRunner::class)
 class AndroidEnvironmentTest {
 
@@ -25,7 +24,6 @@ class AndroidEnvironmentTest {
         assertEquals(false, composed { rememberCanUseExpandedLayout() })
     }
 
-    /** A phone on its side is wide, but its narrow side stays the one of a phone. */
     @Test
     @Config(qualifiers = "w891dp-h411dp-land")
     fun phoneOnItsSideIsStillAPhone() {

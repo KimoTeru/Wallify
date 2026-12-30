@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.rules.ExternalResource
 
 private const val CHANNEL = "benchmark"
+
 private const val NOTIFICATION_ID = 1
 
 /**
@@ -35,10 +36,10 @@ class AwakeService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 }
 
-/** Keeps the benchmark awake while its tests run. */
 class AwakeRule : ExternalResource() {
 
     private val context = InstrumentationRegistry.getInstrumentation().context
+
     private val service = Intent(context, AwakeService::class.java)
 
     override fun before() {

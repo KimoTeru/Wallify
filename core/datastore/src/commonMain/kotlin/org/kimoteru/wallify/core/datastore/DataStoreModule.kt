@@ -13,6 +13,7 @@ import org.koin.core.annotation.Singleton
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.datastore")
 class DataStoreModule {
+    /** Two stores over one file would break it. */
     @Singleton
     fun preferencesDataStore(pathProvider: DataStorePathProvider): DataStore<Preferences> =
         createDataStore(pathProvider)

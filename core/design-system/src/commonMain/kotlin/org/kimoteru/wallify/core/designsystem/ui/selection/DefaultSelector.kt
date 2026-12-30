@@ -38,8 +38,8 @@ fun <T> DefaultSelector(
     isEnableCornerErrorLine: Boolean = false,
     onItemClick: (T) -> Unit
 ) where T : LabeledOption {
-    val appColor = AppTheme.color
     val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appBorderWidth = AppTheme.borderWidth
 
@@ -69,7 +69,7 @@ fun <T> DefaultSelector(
                     if (isSelected) selectedColor.copy(alpha = appAlpha.smallSpecial)
                     else unselectedColor
             ) {
-                DefaultCheckbox(selected = isSelected)
+                SelectionMark(selected = isSelected)
 
                 Text(
                     modifier = Modifier.padding(start = appPadding.small),
@@ -85,14 +85,14 @@ fun <T> DefaultSelector(
 }
 
 @Composable
-private fun DefaultCheckbox(
+private fun SelectionMark(
     modifier: Modifier = Modifier,
     selected: Boolean,
     onClick: (() -> Unit)? = null
 ) {
     val appSize = AppTheme.size
-    val appColor = AppTheme.color
     val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
 
     RadioButton(
         modifier = modifier.size(appSize.icon.medium),

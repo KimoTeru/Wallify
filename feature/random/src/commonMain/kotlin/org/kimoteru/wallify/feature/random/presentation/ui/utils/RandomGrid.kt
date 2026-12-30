@@ -17,9 +17,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.common_photos_emp
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 
-/**
- * The set as equal cards, whatever layout the feed uses. Pulling it down is the same as the shuffle button: a new set.
- */
 @Composable
 internal fun RandomGrid(
     modifier: Modifier = Modifier,

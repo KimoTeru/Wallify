@@ -15,7 +15,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowNetworkCapabilities
 
-/** The system tells of its network here the way a phone does: through the callback the monitor has registered. */
 @RunWith(RobolectricTestRunner::class)
 class AndroidNetworkMonitorTest {
 

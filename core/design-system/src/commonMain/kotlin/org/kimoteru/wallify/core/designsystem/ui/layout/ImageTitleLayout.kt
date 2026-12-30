@@ -27,12 +27,11 @@ fun ImageTitleLayout(
     isContentCenter: Boolean = false,
     primaryButtonText: String? = null,
     primaryButtonColor: Color = AppTheme.color.basic.button.primary,
-    primaryButtonEnabled: Boolean = true,
+    isEnabledPrimaryButton: Boolean = true,
     primaryButtonTextStyle: TextStyle = AppTheme.typography.h5.semiBold.withColor(AppTheme.color.text.reversed),
     primaryButtonIcon: @Composable (() -> Unit)? = null,
     onPrimaryClick: (() -> Unit)? = null
 ) {
-    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
@@ -54,15 +53,7 @@ fun ImageTitleLayout(
         )
 
         subtitle?.let {
-            Text(
-                modifier = Modifier.applyIf(!isContentCenter) {
-                    padding(top = appPadding.medium)
-                },
-                text = it,
-                style = if (isContentCenter) appTypography.h5.regular else appTypography.h6.regular,
-                color = appColor.text.subtitle,
-                textAlign = TextAlign.Center
-            )
+            ImageSubtitle(text = it, isContentCenter = isContentCenter)
         }
 
         if (primaryButtonText != null && onPrimaryClick != null) {
@@ -73,10 +64,30 @@ fun ImageTitleLayout(
                 text = primaryButtonText,
                 backgroundColor = primaryButtonColor,
                 textStyle = primaryButtonTextStyle,
-                enabled = primaryButtonEnabled,
+                enabled = isEnabledPrimaryButton,
                 icon = primaryButtonIcon,
                 onClick = onPrimaryClick
             )
         }
     }
+}
+
+@Composable
+private fun ImageSubtitle(
+    text: String,
+    isContentCenter: Boolean
+) {
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    Text(
+        modifier = Modifier.applyIf(!isContentCenter) {
+            padding(top = appPadding.medium)
+        },
+        text = text,
+        style = if (isContentCenter) appTypography.h5.regular else appTypography.h6.regular,
+        color = appColor.text.subtitle,
+        textAlign = TextAlign.Center
+    )
 }

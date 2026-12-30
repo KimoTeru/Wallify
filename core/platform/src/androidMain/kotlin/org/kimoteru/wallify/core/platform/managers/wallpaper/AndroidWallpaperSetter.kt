@@ -17,9 +17,10 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.Shader
-import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import java.io.InputStream
 import kotlin.math.roundToInt
 import kotlinx.coroutines.withContext
@@ -60,7 +61,8 @@ class AndroidWallpaperSetter(
 
             // The same part for both screens is one picture for the system.
             placement.crops.keys.groupBy(placement.crops::getValue).forEach { (crop, screens) ->
-                val wallpaperId = manager.setBitmap(readPart(location, crop), null, true, screens.flags())
+                val part = readPart(location, crop, placement.screenRatio)
+                val wallpaperId = manager.setBitmap(part, null, true, screens.flags())
                 // Zero is the answer of a system that did not take the picture.
                 check(wallpaperId != 0) { "The system refused the wallpaper" }
             }
@@ -73,14 +75,14 @@ class AndroidWallpaperSetter(
     }
 
     /** The original may have fifty megapixels: only the framed part is read, and not larger than the screen needs. */
-    private fun readPart(location: String, crop: WallpaperCrop): Bitmap =
-        checkNotNull(context.contentResolver.openInputStream(Uri.parse(location))).use { file ->
+    private fun readPart(location: String, crop: WallpaperCrop, screenRatio: Float): Bitmap =
+        checkNotNull(context.contentResolver.openInputStream(location.toUri())).use { file ->
             val decoder = checkNotNull(regionDecoder(file)) { "The photo cannot be read" }
             try {
-                val screen = screenSize()
+                val screen = framedScreenSize(screenRatio)
                 val area = crop.toPixels(decoder.width, decoder.height)
-                val part = decoder.read(area, sample = area.sampleFor(screen.x, screen.y))
-                if (crop.isPastEdge) decoder.surround(part, crop, screen) else part
+                val part = decoder.read(area, sample = crop.sampleOfPart(area, screen.x, screen.y))
+                if (crop.isPastEdge) decoder.fillAroundPart(part, crop, screen) else part
             } finally {
                 decoder.recycle()
             }
@@ -92,8 +94,7 @@ class AndroidWallpaperSetter(
         return checkNotNull(decodeRegion(area.toRect(), options)) { "The photo cannot be read" }
     }
 
-    /** The [part] of the photo on its place, melting into the colors of its edge ([WallpaperLayer]). */
-    private fun BitmapRegionDecoder.surround(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
+    private fun BitmapRegionDecoder.fillAroundPart(part: Bitmap, crop: WallpaperCrop, screen: Point): Bitmap {
         val width = screen.x / SURROUND_SHRINK
         val height = screen.y / SURROUND_SHRINK
         val photo = PixelArea(left = 0, top = 0, width = this.width, height = this.height)
@@ -101,24 +102,25 @@ class AndroidWallpaperSetter(
 
         val pixels = whole.pixels()
 
-        return Bitmap.createBitmap(screen.x, screen.y, Bitmap.Config.ARGB_8888).also { wallpaper ->
+        return createBitmap(screen.x, screen.y).also { wallpaper ->
             val canvas = Canvas(wallpaper)
             listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
-                val colors = pixels.layer(layer, whole.width, crop, width, height)
+                val colors = pixels.blurredLayer(layer, whole.width, crop, width, height)
                 val blurred = Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
-                canvas.drawMelting(blurred, Rect(0, 0, screen.x, screen.y), crop.fades(layer, screenRatio), screen)
+                val fades = crop.fades(layer, screen.ratio)
+                canvas.drawFaded(blurred, Rect(0, 0, screen.x, screen.y), fades, screen)
             }
             val specks = Bitmap.createBitmap(grain(), GRAIN_SIDE, GRAIN_SIDE, Bitmap.Config.ARGB_8888)
             canvas.drawPaint(
                 Paint().apply { shader = BitmapShader(specks, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
             )
             val place = crop.photoPlace(screen.x, screen.y).toRect()
-            canvas.drawMelting(part, place, crop.fades(WallpaperLayer.Photo, screenRatio), screen)
+            canvas.drawFaded(part, place, crop.fades(WallpaperLayer.Photo, screen.ratio), screen)
         }
     }
 
     /** In a layer of its own: the [fades] take away only this picture and not what is under it. */
-    private fun Canvas.drawMelting(picture: Bitmap, place: Rect, fades: List<WallpaperFade>, screen: Point) {
+    private fun Canvas.drawFaded(picture: Bitmap, place: Rect, fades: List<WallpaperFade>, screen: Point) {
         saveLayer(null, null)
         drawBitmap(picture, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         fades.forEach { fade -> drawPaint(fade.mask(screen)) }
@@ -143,6 +145,7 @@ class AndroidWallpaperSetter(
 
     private fun PixelArea.toRect() = Rect(left, top, left + width, top + height)
 
+    /** `null` when the format cannot be read by parts. */
     private fun regionDecoder(file: InputStream): BitmapRegionDecoder? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             BitmapRegionDecoder.newInstance(file)
@@ -150,6 +153,19 @@ class AndroidWallpaperSetter(
             @Suppress("DEPRECATION")
             BitmapRegionDecoder.newInstance(file, false)
         }
+
+    private val Point.ratio: Float
+        get() = x.toFloat() / y
+
+    /**
+     * The screen as it was framed, [ratio] wide to high: by now the phone may be turned, so only its longer side is
+     * taken from the device.
+     */
+    private fun framedScreenSize(ratio: Float): Point {
+        val side = screenSize().run { maxOf(x, y) }
+
+        return if (ratio < 1f) Point((side * ratio).roundToInt(), side) else Point(side, (side / ratio).roundToInt())
+    }
 
     /** The whole screen: the size the app is given may be without the system bars. */
     private fun screenSize(): Point = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

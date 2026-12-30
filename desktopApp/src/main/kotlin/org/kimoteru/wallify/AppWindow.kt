@@ -31,15 +31,18 @@ import org.kimoteru.wallify.core.designsystem.extensions.times3
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.WindowSizes
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
+import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.RefreshRequests
 import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.rememberRefreshRequests
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.app_name
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent
+import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiState
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphUi
 
 private const val WINDOW_SAVE_DELAY_MILLIS = 500L
@@ -55,7 +58,7 @@ internal fun ApplicationScope.AppWindow(
     val uiState = rootComponent.getUiState()
     val requestedWindowType = uiState.screenLayout.windowType
     val windowSizes = AppTheme.size.window
-    val minimumWidth = windowSizes.minimumWidth(requestedWindowType)
+    val minSize = DpSize(windowSizes.minimumWidth(requestedWindowType), windowSizes.minHeight)
     val title = stringResource(Res.string.app_name)
 
     // F5 and Cmd/Ctrl+R refresh the list on screen: `AppTheme` hands the requests to the refresh line of the lists.
@@ -79,7 +82,7 @@ internal fun ApplicationScope.AppWindow(
         onPreviewKeyEvent = { event -> event.toAppCommand(uiState.hasCommandKey)?.let(commands::run) == true },
         onKeyEvent = { event -> event.isBack() && commands.run(AppCommand.Back) }
     ) {
-        MinimumSizeEffect(minimumWidth, windowSizes.minHeight)
+        MinimumSizeEffect(minSize.width, minSize.height)
 
         LifecycleController(
             lifecycleRegistry = lifecycle,
@@ -87,49 +90,62 @@ internal fun ApplicationScope.AppWindow(
             windowInfo = LocalWindowInfo.current
         )
 
-        val isDarkTheme = uiState.themeMode.isDarkTheme()
-
-        if (uiState.hasSystemFrame) SystemTitleBarEffect(isDarkTheme)
-
-        AppTheme(
-            isDarkTheme = isDarkTheme,
-            languageTag = uiState.languageTag,
-            animationFactor = uiState.animationSpeed.factor,
-            motion = uiState.motion,
-            haptics = uiState.haptics,
-            glassLook = uiState.glassLook,
-            photoGridMode = uiState.photoLayout.gridMode,
-            photoGridColumns = uiState.photoColumns,
-            windowTypeOverride = requestedWindowType,
+        ThemedContent(
+            rootComponent = rootComponent,
+            uiState = uiState,
+            windowState = windowState,
+            minSize = minSize,
             refreshRequests = refreshRequests,
-            windowCaption = rememberWindowCaption(windowState, uiState.hasSystemFrame)
-        ) {
-            CompositionLocalProvider(LocalAppCommands provides commands) {
-                WindowCommands(windowState = windowState, refreshRequests = refreshRequests, onClose = closeWindow)
+            commands = commands,
+            onClose = closeWindow
+        )
+    }
+}
 
-                if (uiState.hasSystemFrame) {
-                    SystemMenuBar(commands = commands)
+@Composable
+private fun FrameWindowScope.ThemedContent(
+    rootComponent: RootGraphComponent,
+    uiState: UiState,
+    windowState: WindowState,
+    minSize: DpSize,
+    refreshRequests: RefreshRequests,
+    commands: AppCommands,
+    onClose: () -> Unit
+) {
+    val isDarkTheme = uiState.themeMode.isDarkTheme()
 
+    if (uiState.hasSystemFrame) SystemTitleBarEffect(isDarkTheme)
+
+    AppTheme(
+        isDarkTheme = isDarkTheme,
+        languageTag = uiState.languageTag,
+        animationFactor = uiState.animationSpeed.factor,
+        motion = uiState.motion,
+        haptics = uiState.haptics,
+        glassLook = uiState.glassLook,
+        photoGridMode = uiState.photoLayout.gridMode,
+        photoGridColumns = uiState.photoColumns,
+        windowTypeOverride = uiState.screenLayout.windowType,
+        refreshRequests = refreshRequests,
+        windowCaption = rememberWindowCaption(windowState, uiState.hasSystemFrame)
+    ) {
+        CompositionLocalProvider(LocalAppCommands provides commands) {
+            WindowCommands(windowState = windowState, refreshRequests = refreshRequests, onClose = onClose)
+
+            if (uiState.hasSystemFrame) {
+                SystemMenuBar(commands = commands)
+
+                RootGraphUi(component = rootComponent)
+            } else {
+                WindowFrame(windowState = windowState, minSize = minSize, commands = commands, onClose = onClose) {
                     RootGraphUi(component = rootComponent)
-                } else {
-                    WindowFrame(
-                        windowState = windowState,
-                        minSize = DpSize(minimumWidth, windowSizes.minHeight),
-                        commands = commands,
-                        onClose = closeWindow
-                    ) {
-                        RootGraphUi(component = rootComponent)
-                    }
                 }
             }
         }
     }
 }
 
-/**
- * The corner the window buttons take: the system ones if [hasSystemFrame], where the transparent title bar also
- * moves the window, and the app's own otherwise ([WindowFrame]). The system hides its buttons in full screen.
- */
+/** The system hides its buttons in full screen, and its transparent title bar moves the window by itself. */
 @Composable
 private fun FrameWindowScope.rememberWindowCaption(
     windowState: WindowState,
@@ -159,10 +175,7 @@ private fun FrameWindowScope.rememberWindowCaption(
     }
 }
 
-/**
- * Picking a screen layout in the settings gives the window a width of that layout. The first value read from the
- * settings is only the starting point, so the saved window size is kept at the start.
- */
+/** The first value read from the settings is only the starting point, so the saved window size is kept at the start. */
 @Composable
 private fun WindowWidthByLayoutEffect(
     windowState: WindowState,
@@ -208,9 +221,7 @@ private fun SaveWindowEffect(windowState: WindowState, geometrySaver: WindowGeom
     }
 }
 
-/**
- * The window cannot be made smaller than the screens can lay out; a forced layout needs the room of its navigation.
- */
+/** A forced layout needs the room of its navigation. */
 private fun WindowSizes.minimumWidth(windowType: WindowType?): Dp = when (windowType) {
     WindowType.Medium -> mediumMinWidth
     WindowType.Expanded -> expandedMinWidth
@@ -225,7 +236,6 @@ private fun FrameWindowScope.MinimumSizeEffect(minimumWidth: Dp, minimumHeight: 
     }
 }
 
-/** The title bar is transparent without a title text and the window buttons are in the tone of the scheme. */
 @Composable
 private fun FrameWindowScope.SystemTitleBarEffect(isDarkTheme: Boolean) {
     val rootPane = window.rootPane

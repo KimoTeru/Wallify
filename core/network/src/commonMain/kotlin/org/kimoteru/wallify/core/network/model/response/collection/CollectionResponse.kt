@@ -9,7 +9,7 @@ import org.kimoteru.wallify.core.network.model.response.photo.toDomain
 import org.kimoteru.wallify.core.network.model.response.user.UserResponse
 import org.kimoteru.wallify.core.network.model.response.user.toDomain
 
-/** Collection. `coverPhoto` and `user` are `null` where the backend sends a short form (e.g. inside a photo). */
+/** `coverPhoto` and `user` are `null` where the backend sends a short form (e.g. inside a photo). */
 @Serializable
 data class CollectionResponse(
     @SerialName("id")
@@ -67,7 +67,6 @@ data class CollectionLinksResponse(
     val related: String? = null
 )
 
-/** Answer of the add and remove photo endpoints. */
 @Serializable
 data class CollectionPhotoChangeResponse(
     @SerialName("photo")
@@ -83,6 +82,7 @@ data class CollectionPhotoChangeResponse(
     val createdAt: String? = null
 )
 
+/** A missing counter is zero, a missing `private` mark is a public collection. */
 fun CollectionResponse.toDomain(): PhotoCollection = PhotoCollection(
     id = id,
     title = title,

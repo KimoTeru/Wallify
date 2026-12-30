@@ -20,10 +20,7 @@ import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 
-/**
- * Every domain value has its own screen value and back. The mappers find the value by `domain` instead of a `when`,
- * so a value missing in `XxxUi` fails here, not on the screen.
- */
+/** The mappers find the value by `domain` instead of a `when`, so only a test catches a value missing in `XxxUi`. */
 class SettingsUiTest {
 
     @Test
@@ -69,10 +66,10 @@ class SettingsUiTest {
     fun motionReachesTheDesignSystem() {
         mapOf(
             MotionSettings() to AppMotion(),
-            MotionSettings(transitions = false) to AppMotion(transitions = false),
-            MotionSettings(entrances = false) to AppMotion(entrances = false),
-            MotionSettings(presses = false) to AppMotion(presses = false),
-            MotionSettings(parallax = false) to AppMotion(parallax = false)
+            MotionSettings(isEnabledTransitions = false) to AppMotion(isEnabledTransitions = false),
+            MotionSettings(isEnabledEntrances = false) to AppMotion(isEnabledEntrances = false),
+            MotionSettings(isEnabledPresses = false) to AppMotion(isEnabledPresses = false),
+            MotionSettings(isEnabledParallax = false) to AppMotion(isEnabledParallax = false)
         ).forEach { (settings, motion) ->
             assertEquals(motion, UserSettings(motion = settings).toAppMotion(DeviceTier.High))
         }
@@ -80,10 +77,14 @@ class SettingsUiTest {
 
     @Test
     fun noMotionIsLeftWithTheAnimationsOff() {
-        assertEquals(
-            AppMotion(transitions = false, entrances = false, presses = false, parallax = false),
-            UserSettings(animationSpeed = AnimationSpeed.Off).toAppMotion(DeviceTier.High)
+        val motionless = AppMotion(
+            isEnabledTransitions = false,
+            isEnabledEntrances = false,
+            isEnabledPresses = false,
+            isEnabledParallax = false
         )
+
+        assertEquals(motionless, UserSettings(animationSpeed = AnimationSpeed.Off).toAppMotion(DeviceTier.High))
     }
 
     @Test
@@ -95,10 +96,10 @@ class SettingsUiTest {
         }
 
         assertEquals(HapticLook(), HapticSettings().toHapticLook())
-        assertEquals(HapticLook(presses = false), HapticSettings(presses = false).toHapticLook())
-        assertEquals(HapticLook(choices = false), HapticSettings(choices = false).toHapticLook())
-        assertEquals(HapticLook(gestures = false), HapticSettings(gestures = false).toHapticLook())
-        assertEquals(HapticLook(results = false), HapticSettings(results = false).toHapticLook())
+        assertEquals(HapticLook(isEnabledPresses = false), HapticSettings(isEnabledPresses = false).toHapticLook())
+        assertEquals(HapticLook(isEnabledChoices = false), HapticSettings(isEnabledChoices = false).toHapticLook())
+        assertEquals(HapticLook(isEnabledGestures = false), HapticSettings(isEnabledGestures = false).toHapticLook())
+        assertEquals(HapticLook(isEnabledResults = false), HapticSettings(isEnabledResults = false).toHapticLook())
     }
 
     @Test
@@ -156,7 +157,9 @@ class SettingsUiTest {
 
     @Test
     fun slowDeviceHasNoHeavyMotion() {
-        assertEquals(AppMotion(entrances = false, parallax = false), UserSettings().toAppMotion(DeviceTier.Low))
+        val light = AppMotion(isEnabledEntrances = false, isEnabledParallax = false)
+
+        assertEquals(light, UserSettings().toAppMotion(DeviceTier.Low))
         assertEquals(AppMotion(), UserSettings().toAppMotion(DeviceTier.Mid))
     }
 }

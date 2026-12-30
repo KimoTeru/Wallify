@@ -6,7 +6,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.order_latest
 import org.kimoteru.wallify.core.resources.generated.resources.order_relevant
 
-/** Label of a search order. */
 enum class SearchOrderUi(
     internal val domain: SearchOrder,
     val label: StringResource
