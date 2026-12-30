@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,10 +30,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import org.kimoteru.wallify.core.common.constants.Constants
 import org.kimoteru.wallify.core.common.extensions.isOne
 import org.kimoteru.wallify.core.common.extensions.times2
@@ -41,8 +41,8 @@ import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 @Composable
 fun DefaultTextField(
     modifier: Modifier = Modifier,
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    value: String,
+    onValueChange: (String) -> Unit,
     hint: String,
     minLines: Int = Constants.DEFAULT_TEXT_FIELD_MIN_LINES,
     maxLines: Int = Constants.DEFAULT_TEXT_FIELD_MAX_LINES,
@@ -54,17 +54,24 @@ fun DefaultTextField(
     leadingIcon: @Composable (RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Unspecified),
-    keyboardActions: KeyboardActions = KeyboardActions(),
+    onKeyboardAction: KeyboardActionHandler? = null,
     paddingValues: PaddingValues = PaddingValues(
         start = AppTheme.padding.small, end = AppTheme.padding.smallSpecial,
         top = AppTheme.padding.medium, bottom = AppTheme.padding.medium
     ),
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    filterInput: (TextFieldValue) -> TextFieldValue = { it }
+    outputTransformation: OutputTransformation? = null,
+    inputTransformation: InputTransformation = InputTransformation
 ) {
     val appColor = AppTheme.color
     var isFocused by rememberSaveable { mutableStateOf(false) }
-    var localValue by rememberFieldValue(value, isFocused)
+    // While the field is focused a value from outside only clears it.
+    val field = rememberValueFieldState(value = value, onValueChange = onValueChange, isHeld = isFocused)
+    val reportingAction = onKeyboardAction?.let { action ->
+        KeyboardActionHandler { performDefaultAction ->
+            field.reportTyped()
+            action.onKeyboardAction(performDefaultAction)
+        }
+    }
 
     FieldSurface(
         modifier = modifier,
@@ -79,21 +86,16 @@ fun DefaultTextField(
                 .weight(1f)
                 .padding(paddingValues)
                 .onFocusChanged { isFocused = it.isFocused || it.hasFocus },
-            value = localValue,
+            state = field.textFieldState,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            onValueChange = { new ->
-                val applied = filterInput(new).limitTo(maxLength)
-                localValue = applied
-                onValueChange(applied)
-            },
+            onKeyboardAction = reportingAction,
+            inputTransformation = inputTransformation.maxLengthTrim(maxLength),
             enabled = enabled,
-            maxLines = maxLines,
-            minLines = minLines,
-            visualTransformation = visualTransformation,
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = maxLines),
+            outputTransformation = outputTransformation,
             textStyle = textStyle,
-            decorationBox = { innerTextField ->
-                FieldDecoration(localValue.text.isEmpty(), hint, textStyle, innerTextField)
+            decorator = TextFieldDecorator { innerTextField ->
+                FieldDecoration(field.textFieldState.text.isEmpty(), hint, textStyle, innerTextField)
             },
             cursorBrush = SolidColor(appColor.text.title)
         )
@@ -128,35 +130,6 @@ private fun FieldSurface(
             content = content
         )
     }
-}
-
-private fun TextFieldValue.limitTo(max: Int): TextFieldValue {
-    val shortened = text.take(max)
-
-    return if (text.length <= max) {
-        this
-    } else {
-        copy(text = shortened, selection = TextRange(shortened.length), composition = null)
-    }
-}
-
-/** [value] from outside does not replace the text while the field [isFocused]: that would reset the keyboard. */
-@Composable
-private fun rememberFieldValue(
-    value: TextFieldValue,
-    isFocused: Boolean
-): MutableState<TextFieldValue> {
-    val fieldValue = rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(value) }
-
-    LaunchedEffect(value.text, isFocused) {
-        val canReplace = !isFocused || value.text.isEmpty()
-
-        if (canReplace && value.text != fieldValue.value.text) {
-            fieldValue.value = value.copy(composition = null)
-        }
-    }
-
-    return fieldValue
 }
 
 @Composable

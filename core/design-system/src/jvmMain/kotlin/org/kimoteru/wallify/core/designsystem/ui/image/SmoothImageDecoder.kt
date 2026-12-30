@@ -3,18 +3,34 @@ package org.kimoteru.wallify.core.designsystem.ui.image
 import coil3.ImageLoader
 import coil3.asImage
 import coil3.decode.DecodeResult
-import coil3.decode.DecodeUtils
 import coil3.decode.Decoder
 import coil3.decode.ImageSource
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
-import coil3.request.maxBitmapSize
+import coil3.size.Dimension
 import coil3.size.Precision
+import coil3.size.Scale
+import coil3.size.Size
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
+
+/** The default limit of Coil, which all modern devices support. */
+private const val MAX_BITMAP_SIDE_PX = 4_096
+
+/** How much to multiply the sides of a source to [scale] it to [size]; a side that is not set asks for nothing. */
+internal fun decodeScale(srcWidth: Int, srcHeight: Int, size: Size, scale: Scale): Double {
+    val asked = listOfNotNull(size.width.scaleOf(srcWidth), size.height.scaleOf(srcHeight))
+    val wanted = if (scale == Scale.FILL) asked.maxOrNull() else asked.minOrNull()
+    val limit = MAX_BITMAP_SIDE_PX / maxOf(srcWidth, srcHeight).toDouble()
+
+    return (wanted ?: 1.0).coerceAtMost(limit)
+}
+
+private fun Dimension.scaleOf(sourceSide: Int): Double? =
+    (this as? Dimension.Pixels)?.let { pixels -> pixels.px / sourceSide.toDouble() }
 
 /**
  * The own decoder of Coil for Desktop makes an image smaller by the nearest pixel: most of the pixels are thrown away,
@@ -43,21 +59,7 @@ internal class SmoothImageDecoder(
     }
 
     private fun Image.scale(): Double {
-        val target = DecodeUtils.computeDstSize(
-            srcWidth = width,
-            srcHeight = height,
-            targetSize = options.size,
-            scale = options.scale,
-            maxSize = options.maxBitmapSize
-        )
-        val scale = DecodeUtils.computeSizeMultiplier(
-            srcWidth = width,
-            srcHeight = height,
-            dstWidth = target.first,
-            dstHeight = target.second,
-            scale = options.scale,
-            maxSize = options.maxBitmapSize
-        )
+        val scale = decodeScale(srcWidth = width, srcHeight = height, size = options.size, scale = options.scale)
 
         return if (options.precision == Precision.INEXACT) scale.coerceAtMost(1.0) else scale
     }

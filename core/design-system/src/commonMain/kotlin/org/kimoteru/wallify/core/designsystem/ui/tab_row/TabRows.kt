@@ -2,9 +2,8 @@ package org.kimoteru.wallify.core.designsystem.ui.tab_row
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -12,16 +11,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabPosition
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,8 +32,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.kimoteru.wallify.core.common.extensions.half
@@ -57,14 +54,12 @@ fun DefaultTabRow(
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
 
-    TabRow(
+    PrimaryTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier.clip(CircleShape),
         containerColor = appColor.basic.primary.copy(alpha = appAlpha.smallSpecial),
-        indicator = { tabPositions ->
-            if (tabPositions.size > selectedTabIndex) {
-                TabMark(tabPositions = tabPositions, selectedTabIndex = selectedTabIndex)
-            }
+        indicator = {
+            if (selectedTabIndex in tabs.indices) TabMark(selectedTabIndex = selectedTabIndex)
         },
         divider = {}
     ) {
@@ -79,38 +74,31 @@ fun DefaultTabRow(
 }
 
 @Composable
-private fun TabMark(
-    tabPositions: List<TabPosition>,
-    selectedTabIndex: Int
-) {
+private fun TabIndicatorScope.TabMark(selectedTabIndex: Int) {
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
 
-    val transition = updateTransition(selectedTabIndex)
-
-    val offset by transition.animateDp(
-        transitionSpec = { spring(stiffness = Spring.StiffnessMedium) }
-    ) { page -> tabPositions[page].left }
-
-    val width by transition.animateDp(
-        transitionSpec = { spring(stiffness = Spring.StiffnessMedium) }
-    ) { page -> tabPositions[page].width }
+    val position by animateFloatAsState(
+        targetValue = selectedTabIndex.toFloat(),
+        animationSpec = spring(stiffness = Spring.StiffnessMedium)
+    )
 
     Box(
         modifier = Modifier
+            .tabIndicatorLayout { measurable, constraints, _ ->
+                // The row gives the mark the width of one tab, and all tabs are equal.
+                val placeable = measurable.measure(constraints)
+
+                layout(placeable.width, placeable.height) {
+                    placeable.placeRelative(x = (placeable.width * position).roundToInt(), y = 0)
+                }
+            }
+            .zIndex(-1f)
             .fillMaxSize()
             .padding(appPadding.smallExtra.half)
-            .zIndex(-1f)
-    ) {
-        Box(
-            modifier = Modifier
-                .offset { IntOffset(x = offset.roundToPx(), y = 0) }
-                .width(width)
-                .fillMaxHeight()
-                .clip(CircleShape)
-                .background(appColor.basic.primary)
-        )
-    }
+            .clip(CircleShape)
+            .background(appColor.basic.primary)
+    )
 }
 
 @Composable
