@@ -16,7 +16,6 @@ import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.successData
 import org.kimoteru.wallify.core.model.photo.ImageQuality
-import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
 import org.kimoteru.wallify.core.model.stats.Statistics
@@ -26,10 +25,8 @@ import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.collection.toCardUi
 import org.kimoteru.wallify.core.presentation.errors.ProfileApiError
-import org.kimoteru.wallify.core.presentation.paging.ListRetries
 import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.feature.profile.domain.ProfileScreenRepository
@@ -56,8 +53,6 @@ class ProfileLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
-
     private val username: Flow<String> = when (args) {
         is ProfileArgs.CurrentUser -> repository.currentUser.filterNotNull().mapDistinctBy { it.username }
         is ProfileArgs.Username -> followedUsername(args.username)
@@ -82,7 +77,10 @@ class ProfileLogic(
             val (orientation, order) = filters
             repository.getPhotosFlow(username = login, order = order, orientation = orientation)
         }
-        .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCard(quality) }
+        // All photos of a profile are the same author's, so the cards show none.
+        .cachedCards(coroutineScope, listImageQuality) { photo, quality ->
+            photo.toCardUi(quality, withAuthor = false)
+        }
 
     val collections: Flow<PagingData<CollectionCardUi>> = username
         .flatMapLatest { login -> repository.getCollectionsFlow(login) }
@@ -131,9 +129,8 @@ class ProfileLogic(
             is UiEvent.HideEdit -> updateEditForm(null)
             is UiEvent.UpdateEditField -> updateEditField(event.field, event.value)
             is UiEvent.SaveEdit -> saveEdit()
-            is UiEvent.ListRefreshError ->
-                showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
-            is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
+            is UiEvent.RefreshFailed ->
+                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
         }
     }
 
@@ -253,15 +250,4 @@ class ProfileLogic(
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
-
-    private fun updateListRetries(retries: Set<Long>) {
-        uiState.update { it.copy(listRetries = retries) }
-    }
-
-    /** All photos of a profile are the same author's, so the cards show none. */
-    private fun Photo.toCard(quality: ImageQuality): PhotoCardUi = toCardUi(
-        imageUrl = urls.forQuality(quality),
-        lowImageUrl = urls.forQuality(ImageQuality.Low),
-        withAuthor = false
-    )
 }

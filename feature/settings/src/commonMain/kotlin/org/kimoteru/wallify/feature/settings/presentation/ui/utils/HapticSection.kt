@@ -1,11 +1,8 @@
 package org.kimoteru.wallify.feature.settings.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
 import org.kimoteru.wallify.core.designsystem.ui.haptic.Haptic
 import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
@@ -25,12 +22,11 @@ internal fun HapticSection(
     val haptics = LocalHaptics.current
 
     SettingsSection(title = stringResource(Res.string.settings_haptic)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.hapticStrengths.map { strength -> stringResource(strength.label) },
-            selectedIndex = uiState.hapticStrengths.indexOf(uiState.haptics.strength.toPresentation()),
-            onSelect = { index ->
-                val strength = uiState.hapticStrengths[index]
+        SettingsChoice(
+            options = uiState.hapticStrengths,
+            selected = uiState.haptics.strength.toPresentation(),
+            label = { strength -> stringResource(strength.label) },
+            onSelect = { strength ->
                 haptics.preview(haptic = Haptic.Success, strength = strength.factor)
                 obtainEvent(UiEvent.SelectHapticStrength(strength))
             }

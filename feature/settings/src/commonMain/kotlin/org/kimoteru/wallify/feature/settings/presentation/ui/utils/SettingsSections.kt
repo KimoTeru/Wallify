@@ -12,7 +12,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
@@ -94,13 +93,11 @@ internal fun AppearanceSection(
     obtainEvent: (UiEvent) -> Unit
 ) {
     SettingsSection(title = stringResource(Res.string.settings_appearance)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.themeModes.map { mode -> stringResource(mode.label) },
-            selectedIndex = uiState.themeModes.indexOf(uiState.themeMode),
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectTheme(uiState.themeModes[index]))
-            }
+        SettingsChoice(
+            options = uiState.themeModes,
+            selected = uiState.themeMode,
+            label = { mode -> stringResource(mode.label) },
+            onSelect = { mode -> obtainEvent(UiEvent.SelectTheme(mode)) }
         )
     }
 }
@@ -111,11 +108,11 @@ internal fun GraphicsSection(
     obtainEvent: (UiEvent) -> Unit
 ) {
     SettingsSection(title = stringResource(Res.string.settings_graphics)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.graphicsModes.map { mode -> stringResource(mode.label) },
-            selectedIndex = uiState.graphicsModes.indexOf(uiState.graphicsMode),
-            onSelect = { index -> obtainEvent(UiEvent.SelectGraphics(uiState.graphicsModes[index])) }
+        SettingsChoice(
+            options = uiState.graphicsModes,
+            selected = uiState.graphicsMode,
+            label = { mode -> stringResource(mode.label) },
+            onSelect = { mode -> obtainEvent(UiEvent.SelectGraphics(mode)) }
         )
 
         SectionNote(
@@ -133,13 +130,11 @@ internal fun AnimationSection(
     obtainEvent: (UiEvent) -> Unit
 ) {
     SettingsSection(title = stringResource(Res.string.settings_animation)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.animationSpeeds.map { speed -> stringResource(speed.label) },
-            selectedIndex = uiState.animationSpeeds.indexOf(uiState.animationSpeed),
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectAnimationSpeed(uiState.animationSpeeds[index]))
-            }
+        SettingsChoice(
+            options = uiState.animationSpeeds,
+            selected = uiState.animationSpeed,
+            label = { speed -> stringResource(speed.label) },
+            onSelect = { speed -> obtainEvent(UiEvent.SelectAnimationSpeed(speed)) }
         )
 
         if (uiState.isMotionAvailable) {
@@ -164,15 +159,11 @@ internal fun LanguageSection(
     obtainEvent: (UiEvent) -> Unit
 ) {
     SettingsSection(title = stringResource(Res.string.settings_language)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.languages.map { language -> language.name },
-            selectedIndex = uiState.languages.indexOfFirst { language ->
-                language.tag == uiState.languageTag
-            },
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectLanguage(uiState.languages[index].tag))
-            }
+        SettingsChoice(
+            options = uiState.languages,
+            selected = uiState.languages.find { language -> language.tag == uiState.languageTag },
+            label = { language -> language.name },
+            onSelect = { language -> obtainEvent(UiEvent.SelectLanguage(language.tag)) }
         )
 
         SectionNote(text = stringResource(Res.string.settings_language_description))
@@ -185,13 +176,11 @@ internal fun ScreenLayoutSection(
     obtainEvent: (UiEvent) -> Unit
 ) {
     SettingsSection(title = stringResource(Res.string.settings_screen_layout)) {
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = uiState.screenLayouts.map { screenLayout -> stringResource(screenLayout.label) },
-            selectedIndex = uiState.screenLayouts.indexOf(uiState.screenLayout),
-            onSelect = { index ->
-                obtainEvent(UiEvent.SelectScreenLayout(uiState.screenLayouts[index]))
-            }
+        SettingsChoice(
+            options = uiState.screenLayouts,
+            selected = uiState.screenLayout,
+            label = { screenLayout -> stringResource(screenLayout.label) },
+            onSelect = { screenLayout -> obtainEvent(UiEvent.SelectScreenLayout(screenLayout)) }
         )
 
         SectionNote(text = stringResource(Res.string.settings_screen_layout_description))

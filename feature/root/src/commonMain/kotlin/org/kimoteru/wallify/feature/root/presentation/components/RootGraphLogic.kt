@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.getString
 import org.kimoteru.wallify.core.common.flow.combineState
 import org.kimoteru.wallify.core.common.response.onError
@@ -217,7 +216,6 @@ class RootGraphLogic(
      * A string is read from the file on its first use, on the main thread: a sheet with twenty new ones opens with a
      * hitch. Read here in the background, they all come from the memory.
      */
-    @OptIn(ExperimentalResourceApi::class)
     private fun loadStrings() {
         coroutineScope.launch(dispatchers.io) {
             Res.allStringResources.values.forEach { resource -> getString(resource) }

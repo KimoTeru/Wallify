@@ -15,9 +15,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
-import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridLayout
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
@@ -37,24 +35,12 @@ fun HeaderPhotoGrid(
     paging: LazyPagingItems<*>?,
     state: LazyStaggeredGridState,
     contentPadding: PaddingValues,
-    refreshRetries: Set<Long>,
-    onRefreshError: (listKey: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRefreshRetried: (listKey: Long) -> Unit,
     onRefresh: () -> Unit = { paging?.refresh() },
     mode: PhotoGridMode = PhotoGridMode.Grid,
     isHeaderEdgeToEdge: Boolean = false,
     header: @Composable () -> Unit,
     items: LazyStaggeredGridScope.() -> Unit
 ) {
-    paging?.let {
-        RefreshErrorEffect(
-            paging = it,
-            retryLists = refreshRetries,
-            onChange = onRefreshError,
-            onRetried = onRefreshRetried
-        )
-    }
-
     PhotoGridLayout(
         modifier = modifier,
         mode = mode,

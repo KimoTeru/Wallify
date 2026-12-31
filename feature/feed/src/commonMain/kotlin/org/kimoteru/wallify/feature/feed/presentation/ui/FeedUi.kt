@@ -7,6 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
@@ -41,9 +42,10 @@ import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedBar
-import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedContent
 import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedFiltersLayer
-import org.kimoteru.wallify.feature.feed.presentation.ui.utils.feedBackAction
+import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedHome
+import org.kimoteru.wallify.feature.feed.presentation.ui.utils.FeedResults
+import org.kimoteru.wallify.feature.feed.presentation.ui.utils.ResultsPlace
 
 @Serializable
 data class FeedArgs(val initialQuery: String = String.Empty)
@@ -69,9 +71,7 @@ object FeedContract {
         val colors: List<PhotoColorUi> = PhotoColorUi.entries,
         val orders: List<SearchOrderUi> = SearchOrderUi.entries,
         val contentFilters: List<ContentFilterUi> = ContentFilterUi.entries,
-        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
-        val listRetries: Set<Long> = emptySet()
+        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
     ) : BaseContract.UiState {
 
         val isSearching: Boolean
@@ -127,10 +127,8 @@ object FeedContract {
 
         data class OpenColor(val color: PhotoColor) : UiEvent
 
-        /** A `null` [error] means that the failure is over. */
-        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
-
-        data class ListRefreshRetried(val listKey: Long) : UiEvent
+        /** The list keeps its old items; [onRetry] repeats the refresh. */
+        data class RefreshFailed(val error: ResponseError, val onRetry: () -> Unit) : UiEvent
     }
 }
 
@@ -181,7 +179,13 @@ fun FeedUi(
                 uiState = uiState,
                 screenPadding = screenPadding,
                 isCentered = !component.canNavigateBack,
-                onBack = feedBackAction(component, uiState.isSearching, closeSearch),
+                onBack = when {
+                    component.canNavigateBack -> {
+                        { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
+                    }
+                    uiState.isSearching -> closeSearch
+                    else -> null
+                },
                 obtainEvent = obtainEvent
             )
         }
@@ -193,7 +197,25 @@ fun FeedUi(
             bottom = screenPadding.bottom
         )
 
-        FeedContent(uiState, component, gridState, contentPadding, obtainEvent)
+        if (uiState.isSearching || component.canNavigateBack) {
+            FeedResults(
+                selectedTab = uiState.selectedTab,
+                photos = component.photos,
+                collections = component.collections,
+                users = component.users,
+                place = ResultsPlace(gridState, contentPadding, obtainEvent)
+            )
+        } else {
+            FeedHome(
+                colors = uiState.colors,
+                photos = component.photos.collectAsLazyPagingItems(),
+                topics = component.topics.collectAsLazyPagingItems(),
+                showcase = component.showcase.collectAsLazyPagingItems(),
+                state = gridState,
+                contentPadding = contentPadding,
+                obtainEvent = obtainEvent
+            )
+        }
     }
 
     FeedFiltersLayer(uiState = uiState, obtainEvent = obtainEvent)

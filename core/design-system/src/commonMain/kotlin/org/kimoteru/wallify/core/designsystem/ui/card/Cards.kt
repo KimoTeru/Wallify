@@ -35,23 +35,9 @@ fun DefaultColumnCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val appCorner = AppTheme.corner
-
-    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.medium)
-
     Column(
         modifier = modifier
-            .applyIfNotNull {
-                elevation?.let { dp ->
-                    shadow(elevation = dp, shape = finalShape, spotColor = shadowColor)
-                }
-            }
-            .clip(finalShape)
-            .applyIfNotNull {
-                onClick?.let { onClick ->
-                    debouncedClickable(onClick = onClick)
-                }
-            }
+            .cardSurface(cardShape(shape, corners), elevation, shadowColor, onClick)
             .background(backgroundColor)
             .padding(paddingValues),
         verticalArrangement = verticalArrangement,
@@ -74,23 +60,9 @@ fun DefaultRowCard(
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit = {}
 ) {
-    val appCorner = AppTheme.corner
-
-    val finalShape = shape ?: RoundedCornerShape(corners ?: appCorner.medium)
-
     Row(
         modifier = modifier
-            .applyIfNotNull {
-                elevation?.let { dp ->
-                    shadow(elevation = dp, shape = finalShape, spotColor = shadowColor)
-                }
-            }
-            .clip(finalShape)
-            .applyIfNotNull {
-                onClick?.let { onClick ->
-                    debouncedClickable(onClick = onClick)
-                }
-            }
+            .cardSurface(cardShape(shape, corners), elevation, shadowColor, onClick)
             .background(backgroundColor)
             .padding(paddingValues),
         horizontalArrangement = horizontalArrangement,
@@ -98,3 +70,19 @@ fun DefaultRowCard(
         content = content
     )
 }
+
+@Composable
+private fun cardShape(shape: RoundedCornerShape?, corners: Dp?): RoundedCornerShape {
+    val appCorner = AppTheme.corner
+
+    return shape ?: RoundedCornerShape(corners ?: appCorner.medium)
+}
+
+private fun Modifier.cardSurface(
+    shape: RoundedCornerShape,
+    elevation: Dp?,
+    shadowColor: Color,
+    onClick: (() -> Unit)?
+): Modifier = applyIfNotNull { elevation?.let { dp -> shadow(dp, shape, spotColor = shadowColor) } }
+    .clip(shape)
+    .applyIfNotNull { onClick?.let { debouncedClickable(onClick = it) } }

@@ -6,37 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
-import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 import org.kimoteru.wallify.core.designsystem.ui.full_screen_loader.DefaultFullScreenLoader
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
-import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
-import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
-
-@Composable
-internal fun PhotoTopBar(onBack: () -> Unit) {
-    DefaultTopBar(
-        modifier = Modifier.screenCover(),
-        paddingValues = rememberScreenPadding().startHeader,
-        actionsLeft = {
-            GlassIconButton(
-                icon = AppIcons.Back,
-                contentDescription = stringResource(Res.string.common_back),
-                onClick = onBack
-            )
-        }
-    )
-}
 
 @Composable
 internal fun PhotoBody(

@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.presentation.collection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,29 +28,46 @@ import org.kimoteru.wallify.core.resources.generated.resources.profile_collectio
 fun CollectionCard(
     modifier: Modifier = Modifier,
     card: CollectionCardUi,
+    aspectRatio: Float = AppTheme.ratio.image.landscape,
     onClick: () -> Unit
 ) {
-    val appRatio = AppTheme.ratio
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
 
-    CollectionTile(
+    CoverTile(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(appRatio.image.landscape),
-        card = card,
+            .aspectRatio(aspectRatio),
+        coverUrl = card.coverUrl,
         onClick = onClick
-    )
+    ) {
+        Text(
+            text = card.title,
+            style = appTypography.h6.semiBold,
+            color = appColor.basic.white,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
+            style = appTypography.h8.medium,
+            color = appColor.basic.white
+        )
+    }
 }
 
+/** A tappable cover with its [caption] on a shade at the bottom. */
 @Composable
-fun CollectionTile(
+fun CoverTile(
     modifier: Modifier = Modifier,
-    card: CollectionCardUi,
-    onClick: () -> Unit
+    coverUrl: String?,
+    onClick: () -> Unit,
+    caption: @Composable ColumnScope.() -> Unit
 ) {
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appGradient = AppTheme.gradient
-    val appTypography = AppTheme.typography
 
     Box(
         modifier = modifier
@@ -59,7 +77,7 @@ fun CollectionTile(
     ) {
         CachedAsyncImage(
             modifier = Modifier.fillMaxSize(),
-            model = card.coverUrl
+            model = coverUrl
         )
 
         Column(
@@ -67,21 +85,8 @@ fun CollectionTile(
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(appGradient.blackOverlayGradient))
-                .padding(appPadding.mediumSpecial)
-        ) {
-            Text(
-                text = card.title,
-                style = appTypography.h6.semiBold,
-                color = appColor.basic.white,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Text(
-                text = stringResource(Res.string.profile_collection_photos, card.totalPhotos),
-                style = appTypography.h8.medium,
-                color = appColor.basic.white
-            )
-        }
+                .padding(appPadding.mediumSpecial),
+            content = caption
+        )
     }
 }

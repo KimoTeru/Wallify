@@ -3,6 +3,7 @@ package org.kimoteru.wallify.feature.feed.presentation.ui.utils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,8 +12,8 @@ import androidx.paging.compose.LazyPagingItems
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.paging.keyAt
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
+import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
-import org.kimoteru.wallify.core.presentation.collection.CollectionTile
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
 @Composable
@@ -30,15 +31,16 @@ internal fun CollectionRow(
             count = collections.itemCount.takeIf { it > 0 } ?: PLACEHOLDER_TILES,
             key = { index -> if (collections.itemCount > 0) collections.keyAt(index) { it.id } else index }
         ) { index ->
-            val tileModifier = Modifier.size(appSize.showcase.collection)
+            val tileSize = appSize.showcase.collection
             val card = if (collections.itemCount > 0) collections[index] else null
 
             if (card == null) {
-                ShimmerBox(modifier = tileModifier, shape = RectangleShape)
+                ShimmerBox(modifier = Modifier.size(tileSize), shape = RectangleShape)
             } else {
-                CollectionTile(
-                    modifier = tileModifier,
+                CollectionCard(
+                    modifier = Modifier.width(tileSize.width),
                     card = card,
+                    aspectRatio = tileSize.width / tileSize.height,
                     onClick = { obtainEvent(UiEvent.OpenCollection(card.id)) }
                 )
             }

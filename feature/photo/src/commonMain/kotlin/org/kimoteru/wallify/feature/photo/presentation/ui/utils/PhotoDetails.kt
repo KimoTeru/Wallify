@@ -151,7 +151,14 @@ private fun AboutSection(photo: Photo) {
         DateRow(label = stringResource(Res.string.photo_promoted), date = photo.promotedAt)
         DateRow(label = stringResource(Res.string.photo_updated), date = photo.updatedAt)
 
-        photo.isPublicDomain?.let { isPublicDomain -> LicenseRow(isPublicDomain = isPublicDomain) }
+        photo.isPublicDomain?.let { isPublicDomain ->
+            DetailRow(
+                label = stringResource(Res.string.photo_license),
+                value = stringResource(
+                    if (isPublicDomain) Res.string.photo_license_public else Res.string.photo_license_service
+                )
+            )
+        }
     }
 }
 
@@ -176,16 +183,6 @@ private fun ColumnScope.Description(photo: Photo) {
             color = appColor.text.subtitle
         )
     }
-}
-
-@Composable
-private fun LicenseRow(isPublicDomain: Boolean) {
-    DetailRow(
-        label = stringResource(Res.string.photo_license),
-        value = stringResource(
-            if (isPublicDomain) Res.string.photo_license_public else Res.string.photo_license_service
-        )
-    )
 }
 
 @Composable

@@ -169,19 +169,6 @@ class ProfileLogicTest {
     }
 
     @Test
-    fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
-        val logic = createLogic(ProfileArgs.Username("kim"))
-
-        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
-        assertNotNull(notifierManager.awaitShown().onAction)()
-        runCurrent()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
-
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
-    }
-
-    @Test
     fun filtersAskForThePhotosAgain() = runTest(dispatcher) {
         val logic = createLogic(ProfileArgs.Username("kim"))
         backgroundScope.launch { logic.photos.collect {} }
@@ -259,7 +246,7 @@ class ProfileLogicTest {
         logic.obtainUiEvent(UiEvent.SaveEdit)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
-        assertEquals("One", logic.uiState.value.editForm?.bio)
+        assertEquals("One", logic.uiState.value.editForm?.get(EditField.Bio))
 
         logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "Two"))
         userRepository.updateAnswer = { Response.Success(user()) }
@@ -331,6 +318,18 @@ class ProfileLogicTest {
         assertEquals(listOf(userRepository.uploadPageUrl), intentNavigator.openedUrls)
         assertEquals(listOf("jane"), userRepository.invalidated)
         assertEquals(listOf("jane", "jane"), userRepository.photoRequests)
+    }
+
+    @Test
+    fun failedRefreshIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
+        val logic = createLogic(ProfileArgs.Username("kim"))
+        var retries = 0
+
+        logic.obtainUiEvent(UiEvent.RefreshFailed(FAILURE, onRetry = { retries++ }))
+        assertNotNull(notifierManager.awaitShown().onAction)()
+        runCurrent()
+
+        assertEquals(1, retries)
     }
 
     private fun createOwnLogic(): ProfileLogic {

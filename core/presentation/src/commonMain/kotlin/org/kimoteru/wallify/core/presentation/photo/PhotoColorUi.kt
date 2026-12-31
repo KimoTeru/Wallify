@@ -7,7 +7,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.PhotoColors
-import org.kimoteru.wallify.core.designsystem.ui.glass.ColorSwatch
 import org.kimoteru.wallify.core.designsystem.ui.glass.ColorTile
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -42,7 +41,7 @@ enum class PhotoColorUi(
 
 fun PhotoColorUi.toDomain(): PhotoColor = domain
 
-private fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
+fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
     PhotoColorUi.BlackAndWhite, PhotoColorUi.Black -> colors.black
     PhotoColorUi.White -> colors.white
     PhotoColorUi.Yellow -> colors.yellow
@@ -55,27 +54,8 @@ private fun PhotoColorUi.sample(colors: PhotoColors): Color = when (this) {
     PhotoColorUi.Blue -> colors.blue
 }
 
-private fun PhotoColorUi.secondSample(colors: PhotoColors): Color =
+fun PhotoColorUi.secondSample(colors: PhotoColors): Color =
     if (this == PhotoColorUi.BlackAndWhite) colors.white else sample(colors)
-
-@Composable
-fun PhotoColorSwatch(
-    modifier: Modifier = Modifier,
-    color: PhotoColorUi,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val appPhotoColor = AppTheme.color.photo
-
-    ColorSwatch(
-        modifier = modifier,
-        color = color.sample(appPhotoColor),
-        secondColor = color.secondSample(appPhotoColor),
-        contentDescription = stringResource(color.label),
-        selected = selected,
-        onClick = onClick
-    )
-}
 
 @Composable
 fun PhotoColorTile(

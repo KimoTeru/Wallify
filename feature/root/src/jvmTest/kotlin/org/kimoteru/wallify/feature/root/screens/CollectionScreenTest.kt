@@ -120,7 +120,7 @@ class CollectionScreenTest {
             override fun getUiState() = state
 
             override fun obtainUiEvent(event: UiEvent) {
-                if (event !is UiEvent.ListRefreshError) events.add(event)
+                events.add(event)
             }
 
             override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = events.add(baseEvent)

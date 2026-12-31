@@ -124,20 +124,21 @@ The code is read like a list of actions, and the names tell what each part does.
    through `=`, even if it is one line long. Such functions stand in a row in a `Logic`:
 
    ```kotlin
-   private fun updateListRetries(retries: Set<Long>) {
-       uiState.update { it.copy(listRetries = retries) }
+   private fun updateIsSaving(isSaving: Boolean) {
+       uiState.update { it.copy(isSaving = isSaving) }
    }
    ```
 
-   Not `private fun updateListRetries(retries: Set<Long>) = uiState.update { … }`: the lambda and the signature on one
+   Not `private fun updateIsSaving(isSaving: Boolean) = uiState.update { … }`: the lambda and the signature on one
    line are hard to read. A function that only passes the call on stays one line through `=`:
    `override fun update(node: AnimatedIconNode) = node.update(icon, tint, isActive, isLooping)`.
 6. **States are told apart by `when { … }`** with a full set of steps in every branch, even if a step repeats: each
    case is read by itself, without looking into the neighboring one.
 7. **A screen is one tree from top to bottom.** Every modifier is on its own line, arguments are named. A block of up
    to 16 lines that is called once stays in place: the screen is read whole, without jumps. It becomes a function when it
-   is used twice, has a state or an effect of its own, keeps a value that changes every frame away from its caller, or
-   the caller is past its limit (`code/quality.md` § Size and complexity).
+   is used twice, has a state of its own, keeps a value that changes every frame away from its caller, or the caller is
+   past its limit (`code/quality.md` § Size and complexity). An effect is not a reason: `LaunchedEffect` and
+   `CommandHandler` stand in the screen they work for, not in a `TopicsEffects` called once.
 8. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
    in a function with a plain name, so the caller stays plain.
 9. **No empty wrapper.** A function or a class that only passes a call on is deleted, the caller calls the target
@@ -165,6 +166,12 @@ The code is read like a list of actions, and the names tell what each part does.
     `ReportContentShown { isSettled }`, and never a lambda with a constant (`{ true }`). A lambda that returns a value
     stays only where the value is read later than the call: on every frame while drawing (`scrolledPx`, `progress`), or
     in a class that asks it again (`nowMillis`).
+13. **One call instead of a row of the same calls.** Three and more calls in a row that differ only in data are one call
+    that takes everything (`CommandHandler { on(…) }`) or a loop over an `enum` that holds the data (its label, its
+    side). The same group of arguments or callbacks in several screens is one type and one callback. The shared one must
+    read easier than the row and have no flags (§ No repetition). A line that already says everything stays whole where
+    it is, even if it repeats: a transition in a graph (`openProfile = { username -> navigate(Config.Profile(…)) }`), the
+    arguments of `AppTheme` in the window of each platform. A function or a wrapper around it only hides what it does.
 
 Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
 a thousand lines.

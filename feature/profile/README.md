@@ -33,7 +33,7 @@ flowchart LR
 flowchart TB
     ui["ProfileUi"] --> grid["ProfileGrid"]
     grid --> header["ProfileHeader"]
-    ui --> edit["ProfileNameFields, ProfileAboutFields"]
+    ui --> edit["ProfileFields"]
     ui -->|UiEvent| component["ProfileDefaultComponent"]
     component --> logic["ProfileLogic"]
     logic -.->|UiState, pages| ui

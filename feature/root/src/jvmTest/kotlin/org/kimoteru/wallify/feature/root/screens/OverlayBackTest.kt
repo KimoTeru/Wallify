@@ -68,7 +68,7 @@ class OverlayBackTest {
             override fun getUiState() = FeedContract.UiState(isVisibleFilters = true)
 
             override fun obtainUiEvent(event: FeedContract.UiEvent) {
-                if (event !is FeedContract.UiEvent.ListRefreshError) events.add(event)
+                events.add(event)
             }
         }
     )
@@ -84,7 +84,7 @@ class OverlayBackTest {
             override fun getUiState() = ProfileContract.UiState(editForm = ProfileContract.EditForm.of(user()))
 
             override fun obtainUiEvent(event: ProfileContract.UiEvent) {
-                if (event !is ProfileContract.UiEvent.ListRefreshError) events.add(event)
+                events.add(event)
             }
         }
     )

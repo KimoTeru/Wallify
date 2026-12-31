@@ -32,10 +32,10 @@ class ProfileEditFormTest {
     fun `form starts with the saved values and empty text for missing ones`() {
         val form = EditForm.of(user)
 
-        assertEquals("jimmy", form.username)
-        assertEquals("Jimmy", form.firstName)
-        assertEquals("", form.lastName)
-        assertEquals("jimmy@example.com", form.email)
+        assertEquals("jimmy", form[EditField.Username])
+        assertEquals("Jimmy", form[EditField.FirstName])
+        assertEquals("", form[EditField.LastName])
+        assertEquals("jimmy@example.com", form[EditField.Email])
     }
 
     @Test

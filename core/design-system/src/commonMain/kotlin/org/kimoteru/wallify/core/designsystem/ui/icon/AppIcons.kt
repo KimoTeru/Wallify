@@ -20,7 +20,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.resources.generated.resources.Res
-import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 /**
@@ -397,19 +396,6 @@ fun AppIcon(
                 }
             }
             .animatedIcon(icon = icon, tint = tint, isActive = isActive, isLooping = isLooping)
-    )
-}
-
-@Composable
-fun IconBack(
-    modifier: Modifier = Modifier,
-    tint: Color = AppTheme.color.basic.primary
-) {
-    AppIcon(
-        modifier = modifier,
-        icon = AppIcons.Back,
-        contentDescription = stringResource(Res.string.common_back),
-        tint = tint
     )
 }
 

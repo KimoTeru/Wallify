@@ -13,19 +13,16 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.model.photo.ImageQuality
-import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.collection.toCardUi
-import org.kimoteru.wallify.core.presentation.paging.ListRetries
 import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.core.presentation.paging.cachedForScreen
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.UserCardUi
-import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.forScreen
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
@@ -57,8 +54,6 @@ class FeedLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState(queryInput = args.initialQuery, query = args.initialQuery))
 
-    private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
-
     /** So that the lists restart only when the submitted text changes. */
     private val query: Flow<String> = uiState.mapDistinctBy { state -> state.query }
 
@@ -68,7 +63,9 @@ class FeedLogic(
     val photos: Flow<PagingData<PhotoCardUi>> = uiState
         .mapDistinctBy { state -> state.filters.toQuery(state.query) }
         .flatMapLatest { request -> repository.getPhotosFlow(request) }
-        .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCard(quality) }
+        .cachedCards(coroutineScope, listImageQuality) { photo, quality ->
+            photo.toCardUi(quality, largeImageUrl = photo.urls.forScreen(ImageQuality.High))
+        }
 
     val collections: Flow<PagingData<CollectionCardUi>> = query
         .flatMapLatest { query -> repository.getCollectionsFlow(query) }
@@ -111,8 +108,8 @@ class FeedLogic(
             is UiEvent.OpenUser -> navigate(FeedNavigationEvent.OpenProfile(event.username))
             is UiEvent.OpenTopic -> navigate(FeedNavigationEvent.OpenTopic(event.slug))
             is UiEvent.OpenColor -> searchByColor(event.color)
-            is UiEvent.ListRefreshError -> showRefreshError(event)
-            is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
+            is UiEvent.RefreshFailed ->
+                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
         }
     }
 
@@ -122,10 +119,6 @@ class FeedLogic(
 
     private fun selectContentFilter(event: UiEvent.SelectContentFilter) {
         updateDraftFilters(uiState.value.draftFilters.copy(contentFilter = event.contentFilter))
-    }
-
-    private fun showRefreshError(event: UiEvent.ListRefreshError) {
-        showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
     }
 
     /** The other filters were chosen for another search and are dropped. */
@@ -187,16 +180,6 @@ class FeedLogic(
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
-
-    private fun updateListRetries(retries: Set<Long>) {
-        uiState.update { it.copy(listRetries = retries) }
-    }
-
-    private fun Photo.toCard(quality: ImageQuality): PhotoCardUi = toCardUi(
-        imageUrl = urls.forQuality(quality),
-        lowImageUrl = urls.forQuality(ImageQuality.Low),
-        largeImageUrl = urls.forScreen(ImageQuality.High)
-    )
 
     private fun SearchFilters.toQuery(query: String) = SearchPhotosQuery(
         query = query,

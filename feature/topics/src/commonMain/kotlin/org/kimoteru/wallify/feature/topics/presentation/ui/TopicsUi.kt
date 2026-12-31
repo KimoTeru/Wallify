@@ -4,16 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import org.kimoteru.wallify.core.common.response.ResponseError
+import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
-import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
@@ -25,10 +30,10 @@ import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
 import org.kimoteru.wallify.core.presentation.photo.PhotosOrderUi
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
+import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsBar
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsContent
-import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsEffects
 
 object TopicsContract {
 
@@ -42,9 +47,7 @@ object TopicsContract {
         val orders: List<PhotosOrderUi> = PhotosOrderUi.entries,
         /** The backend sorts by the date too when it is not told the order. */
         val order: PhotosOrder = PhotosOrder.Latest,
-        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
-        val listRetries: Set<Long> = emptySet()
+        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
@@ -60,10 +63,8 @@ object TopicsContract {
 
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
-        /** A `null` [error] means that the failure is over. */
-        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
-
-        data class ListRefreshRetried(val listKey: Long) : UiEvent
+        /** The list keeps its old items; [onRetry] repeats the refresh. */
+        data class RefreshFailed(val error: ResponseError, val onRetry: () -> Unit) : UiEvent
     }
 }
 
@@ -95,7 +96,22 @@ fun TopicsUi(
     val photos = component.photos.collectAsLazyPagingItems()
     val screenPadding = rememberScreenPadding()
 
-    TopicsEffects(topics = topics, listRetries = uiState.listRetries, obtainEvent = obtainEvent)
+    listOf(topics, photos).forEach { paging ->
+        val refreshError = paging.refreshError?.takeIf { paging.itemCount > 0 }
+        LaunchedEffect(refreshError) {
+            if (refreshError != null) {
+                obtainEvent(UiEvent.RefreshFailed(refreshError.responseError, paging::retry))
+            }
+        }
+    }
+
+    // `peek` reads one item without copying the list (`itemSnapshotList` copies all of it) and without asking for the
+    // next page.
+    LaunchedEffect(topics) {
+        snapshotFlow { if (topics.itemCount > 0) topics.peek(0)?.slug else null }
+            .filterNotNull()
+            .collect { slug -> obtainEvent(UiEvent.FirstTopicShown(slug)) }
+    }
 
     // Another topic or filter is another list: it opens at the top, not at the place where the previous one was left.
     val gridState = rememberPhotoGridState(uiState.selectedSlug, uiState.orientation, uiState.order)

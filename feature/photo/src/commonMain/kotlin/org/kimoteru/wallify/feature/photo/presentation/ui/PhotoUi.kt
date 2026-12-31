@@ -11,11 +11,17 @@ import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -35,6 +41,7 @@ import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_both
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_home
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
@@ -45,7 +52,6 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
 /** [card] is drawn while the photo is read from the database. */
 @Serializable
@@ -249,7 +255,19 @@ fun PhotoUi(
         modifier = modifier,
         scrolledPx = { if (hasPanelBeside) panelScroll.value else sheetScroll.value },
         isBarPinned = true,
-        bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }) }
+        bar = {
+            DefaultTopBar(
+                modifier = Modifier.screenCover(),
+                paddingValues = rememberScreenPadding().startHeader,
+                actionsLeft = {
+                    GlassIconButton(
+                        icon = AppIcons.Back,
+                        contentDescription = stringResource(Res.string.common_back),
+                        onClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
+                    )
+                }
+            )
+        }
     ) { _ ->
         PhotoBody(
             uiState = uiState,

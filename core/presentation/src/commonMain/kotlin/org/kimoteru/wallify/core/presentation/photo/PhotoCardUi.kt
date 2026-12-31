@@ -7,6 +7,7 @@ import org.kimoteru.wallify.core.common.extensions.Bullet
 import org.kimoteru.wallify.core.common.extensions.Space
 import org.kimoteru.wallify.core.common.extensions.initials
 import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.user.User
 
@@ -39,14 +40,13 @@ data class AvatarUi(
 
 /** Without [withAuthor] the card shows no author: the photos of a profile are all the same author. */
 fun Photo.toCardUi(
-    imageUrl: String,
-    lowImageUrl: String,
+    quality: ImageQuality,
     largeImageUrl: String? = null,
     withAuthor: Boolean = true
 ): PhotoCardUi = PhotoCardUi(
     id = id,
-    imageUrl = imageUrl,
-    lowImageUrl = lowImageUrl,
+    imageUrl = urls.forQuality(quality),
+    lowImageUrl = urls.forQuality(ImageQuality.Low),
     aspectRatio = aspectRatioOrNull(),
     colorArgb = color.toArgbOrNull(),
     author = user?.takeIf { withAuthor }?.let { author -> author.toAvatarUi(imageUrl = author.profileImage?.small) },

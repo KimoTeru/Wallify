@@ -92,7 +92,7 @@ Compose:
     active: false
   LambdaParameterEventTrailing:
     active: false
-  # An event tells what has happened, so `onRefreshRetried` is right here (code/presentation.md, item 4).
+  # An event tells what has happened, so `onPhotoOfTheDaySettled` is right here (code/presentation.md, item 4).
   ParameterNaming:
     active: false
   # The theme and the glass are given through locals on purpose (design/foundations.md).

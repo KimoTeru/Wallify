@@ -311,29 +311,27 @@ class CollectionLogicsTest {
     }
 
     @Test
-    fun failedRefreshOfPhotosIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
+    fun failedRefreshOfPhotosIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
         val logic = createLogic()
+        var retries = 0
 
-        logic.obtainUiEvent(CollectionContract.UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
+        logic.obtainUiEvent(CollectionContract.UiEvent.RefreshFailed(FAILURE, onRetry = { retries++ }))
         assertNotNull(notifierManager.awaitShown().onAction)()
         runCurrent()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(CollectionContract.UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
+        assertEquals(1, retries)
     }
 
     @Test
-    fun failedRefreshOfCollectionsIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
+    fun failedRefreshOfCollectionsIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
         val logic = createListLogic()
+        var retries = 0
 
-        logic.obtainUiEvent(CollectionsContract.UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
+        logic.obtainUiEvent(CollectionsContract.UiEvent.RefreshFailed(FAILURE, onRetry = { retries++ }))
         assertNotNull(notifierManager.awaitShown().onAction)()
         runCurrent()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(CollectionsContract.UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
+        assertEquals(1, retries)
     }
 
     private fun createListLogic(): CollectionsLogic =

@@ -13,11 +13,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.extensions.half
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
 
 @Composable
 fun DefaultTopBar(
@@ -43,7 +47,12 @@ fun DefaultTopBar(
         paddingValues = paddingValues,
         actionsLeft = {
             onBack?.let { callback ->
-                IconBack(modifier = Modifier.iconContainer(onClick = callback))
+                AppIcon(
+                    modifier = Modifier.iconContainer(onClick = callback),
+                    icon = AppIcons.Back,
+                    contentDescription = stringResource(Res.string.common_back),
+                    tint = appColor.basic.primary
+                )
             }
         },
         actionsRight = {

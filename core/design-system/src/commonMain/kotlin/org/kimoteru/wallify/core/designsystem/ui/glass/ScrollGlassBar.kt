@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -24,9 +23,7 @@ fun ScrollGlassBar(
     scrolledPx: () -> Int,
     content: @Composable BoxScope.() -> Unit
 ) {
-    // The screen may pass another lambda (the photo switches its scroll with the window); the derived state follows.
-    val currentScrolledPx by rememberUpdatedState(scrolledPx)
-    val isScrolled by remember { derivedStateOf { currentScrolledPx() > 0 } }
+    val isScrolled by remember(scrolledPx) { derivedStateOf { scrolledPx() > 0 } }
 
     Box(modifier = modifier) {
         if (isScrolled) {
@@ -36,7 +33,7 @@ fun ScrollGlassBar(
                     // The size of the layer is known here already: a size kept from `onSizeChanged` arrives a frame
                     // later, and a scrolled tab opened again would show the bar without its glass for that frame.
                     .graphicsLayer {
-                        alpha = if (size.height <= 0f) 0f else (currentScrolledPx() / size.height).coerceIn(0f, 1f)
+                        alpha = if (size.height <= 0f) 0f else (scrolledPx() / size.height).coerceIn(0f, 1f)
                     }
                     .glassSurface(GlassLevel.Frosted, RectangleShape, edges = setOf(GlassEdge.Bottom))
             )

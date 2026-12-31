@@ -139,10 +139,7 @@ class InteractionsTest {
                 PagingPhotoGrid(
                     paging = pages.collectAsLazyPagingItems(),
                     itemKey = { it },
-                    emptyText = "Nothing",
-                    refreshRetries = emptySet(),
-                    onRefreshError = { _, _, _ -> },
-                    onRefreshRetried = {}
+                    emptyText = "Nothing"
                 ) { Text(it) }
             }
         ) {
@@ -161,10 +158,7 @@ class InteractionsTest {
                 PagingPhotoGrid(
                     paging = pages.collectAsLazyPagingItems(),
                     itemKey = { it },
-                    emptyText = "Nothing",
-                    refreshRetries = emptySet(),
-                    onRefreshError = { _, _, _ -> },
-                    onRefreshRetried = {}
+                    emptyText = "Nothing"
                 ) { Text(it) }
             }
         ) {

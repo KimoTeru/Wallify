@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.glass.ColorSwatch
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOption
@@ -25,8 +26,9 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
-import org.kimoteru.wallify.core.presentation.photo.PhotoColorSwatch
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
+import org.kimoteru.wallify.core.presentation.photo.sample
+import org.kimoteru.wallify.core.presentation.photo.secondSample
 import org.kimoteru.wallify.core.presentation.photo.toDomain
 import org.kimoteru.wallify.core.presentation.ui.PlatformBackHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -168,6 +170,7 @@ private fun ColorFilter(
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appPadding = AppTheme.padding
+    val appPhotoColor = AppTheme.color.photo
 
     FilterSection(title = stringResource(Res.string.feed_filter_color)) {
         Column(verticalArrangement = Arrangement.spacedBy(appPadding.smallExtra)) {
@@ -178,8 +181,10 @@ private fun ColorFilter(
                             modifier = Modifier.weight(1f),
                             contentAlignment = Alignment.Center
                         ) {
-                            PhotoColorSwatch(
-                                color = color,
+                            ColorSwatch(
+                                color = color.sample(appPhotoColor),
+                                secondColor = color.secondSample(appPhotoColor),
+                                contentDescription = stringResource(color.label),
                                 selected = uiState.draftFilters.color == color.toDomain(),
                                 onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
                             )

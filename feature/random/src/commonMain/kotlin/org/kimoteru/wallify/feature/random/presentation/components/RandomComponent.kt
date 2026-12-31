@@ -10,7 +10,6 @@ import org.kimoteru.wallify.core.common.functional.runIfOrNull
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.handleResponse
 import org.kimoteru.wallify.core.model.photo.ContentFilter
-import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
@@ -18,7 +17,6 @@ import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.feature.random.domain.RandomScreenRepository
@@ -48,12 +46,7 @@ class RandomLogic(
         coroutineScope.launch {
             launch {
                 combine(loadedPhotos, repository.listImageQuality) { photos, quality ->
-                    photos.map { photo ->
-                        photo.toCardUi(
-                            imageUrl = photo.urls.forQuality(quality),
-                            lowImageUrl = photo.urls.forQuality(ImageQuality.Low)
-                        )
-                    }
+                    photos.map { photo -> photo.toCardUi(quality) }
                 }.collect { cards -> updatePhotos(cards) }
             }
         }

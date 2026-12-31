@@ -502,8 +502,7 @@ class BrowseScreensTest {
                 override fun getUiState() = TopicsContract.UiState(selectedSlug = "travel")
 
                 override fun obtainUiEvent(event: TopicsContract.UiEvent) {
-                    // The lists report their state by themselves, nobody pressed that.
-                    if (event !is TopicsContract.UiEvent.ListRefreshError) events.add(event)
+                    events.add(event)
                 }
             }
         )

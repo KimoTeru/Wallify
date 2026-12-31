@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,17 +107,16 @@ private fun rememberIsHeldOpen(
     interactionSource: MutableInteractionSource,
     onFold: () -> Unit
 ): Boolean {
-    val currentOnFold by rememberUpdatedState(onFold)
     val isHovered by interactionSource.collectIsHoveredAsState()
 
     var isHeldOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(isHovered) {
+    LaunchedEffect(isHovered, onFold) {
         if (isHovered) {
             isHeldOpen = true
         } else if (isHeldOpen) {
             delay(HOVER_FOLD_DELAY_MILLIS)
             isHeldOpen = false
-            currentOnFold()
+            onFold()
         }
     }
 

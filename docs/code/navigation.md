@@ -137,7 +137,7 @@ platform.
   }
   ```
 - A command that both a screen and the whole app have (search, "back") is run by the screen: the last opened one goes
-  first. So `RootCommands` stands before the screens in `RootGraphUi`.
+  first. So the `CommandHandler` of `RootGraphUi` stands before the screens.
 - A command on a screen that is still opening is `AppCommands.runWhenOpened`.
 - Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. Add a new letter to
   `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.

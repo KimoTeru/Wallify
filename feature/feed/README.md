@@ -33,7 +33,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     ui["FeedUi"] --> home["FeedHome"]
-    ui --> results["FeedContent, ResultsGrid"]
+    ui --> results["FeedResults, ResultsGrid"]
     ui --> filters["FeedFiltersLayer"]
     ui -- "UiEvent" --> component["FeedDefaultComponent"]
     component --> logic["FeedLogic"]
@@ -58,7 +58,7 @@ flowchart TB
 | Where the lists come from | [FeedScreenRepositoryImpl.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/data/FeedScreenRepositoryImpl.kt) |
 | Contract and skeleton of the screen | [FeedUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/FeedUi.kt) |
 | Showcase above the feed | [FeedHome.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedHome.kt) |
-| Results of the search | [FeedContent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedContent.kt) |
+| Results of the search | [FeedResults.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedResults.kt) |
 | Filters sheet | [FeedFilters.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/feed/presentation/ui/utils/FeedFilters.kt) |
 | Logic tests | [commonTest](src/commonTest) |
 

@@ -275,15 +275,14 @@ class FeedLogicTest {
     }
 
     @Test
-    fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
+    fun failedRefreshIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
         val logic = createLogic()
+        var retries = 0
 
-        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = ResponseError("down", 500), hasItems = true))
+        logic.obtainUiEvent(UiEvent.RefreshFailed(ResponseError("down", 500), onRetry = { retries++ }))
         assertNotNull(notifierManager.awaitShown().onAction)()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
+        assertEquals(1, retries)
     }
 
     private fun TestScope.collectPhotos(logic: FeedLogic) {

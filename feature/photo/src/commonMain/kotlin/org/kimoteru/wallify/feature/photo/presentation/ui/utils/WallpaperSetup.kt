@@ -58,6 +58,8 @@ internal fun WallpaperSetup(
     wallpaper: WallpaperUi,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appPadding = AppTheme.padding
+
     val frames = rememberSetupFrames(photoId = image.photoId, hasRoomOver = wallpaper.hasRoomOver)
     val hide = { obtainEvent(UiEvent.Wallpaper(SetupEvent.Hide)) }
     val motion = rememberSetupMotion(onClosed = hide)
@@ -78,7 +80,19 @@ internal fun WallpaperSetup(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                SetupBar(motion = motion, onClose = { motion.close(hide) })
+                DefaultTopBar(
+                    modifier = Modifier.graphicsLayer { alpha = motion.progress },
+                    title = stringResource(Res.string.photo_set_wallpaper),
+                    paddingValues = rememberScreenPadding().startHeader,
+                    actionsLeft = {
+                        GlassIconButton(
+                            modifier = Modifier.padding(end = appPadding.mediumSpecial),
+                            icon = AppIcons.Close,
+                            contentDescription = stringResource(Res.string.common_close),
+                            onClick = { motion.close(hide) }
+                        )
+                    }
+                )
 
                 WallpaperScreens(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -107,30 +121,6 @@ internal fun WallpaperSetup(
             }
         }
     }
-}
-
-@Composable
-private fun SetupBar(
-    motion: SetupMotion,
-    onClose: () -> Unit
-) {
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    DefaultTopBar(
-        modifier = Modifier.graphicsLayer { alpha = motion.progress },
-        title = stringResource(Res.string.photo_set_wallpaper),
-        titleStyle = appTypography.h5.semiBold,
-        paddingValues = rememberScreenPadding().startHeader,
-        actionsLeft = {
-            GlassIconButton(
-                modifier = Modifier.padding(end = appPadding.mediumSpecial),
-                icon = AppIcons.Close,
-                contentDescription = stringResource(Res.string.common_close),
-                onClick = onClose
-            )
-        }
-    )
 }
 
 /** [hasRoomOver] lets the photo be moved down to open a place over it. */

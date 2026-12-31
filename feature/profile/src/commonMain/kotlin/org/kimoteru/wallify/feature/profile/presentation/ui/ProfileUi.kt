@@ -41,12 +41,10 @@ import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.profile_edit_title
 import org.kimoteru.wallify.feature.profile.presentation.components.ProfileComponent
-import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.EditField
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEvent
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
-import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileAboutFields
+import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileFields
 import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileGrid
-import org.kimoteru.wallify.feature.profile.presentation.ui.utils.ProfileNameFields
 
 @Serializable
 sealed interface ProfileArgs {
@@ -60,61 +58,52 @@ sealed interface ProfileArgs {
 object ProfileContract {
     enum class Tab { Photos, Collections }
 
-    enum class EditField { Username, FirstName, LastName, Email, Portfolio, Location, Bio, Instagram }
+    /** The order is the order of the fields in the form. */
+    enum class EditField { Username, FirstName, LastName, Email, Portfolio, Location, Instagram, Bio }
 
-    /** In every field an empty string means "not set". */
+    /** An empty text means "not set". */
     @Immutable
     data class EditForm(
-        val username: String,
-        val firstName: String,
-        val lastName: String,
-        val email: String,
-        val portfolio: String,
-        val location: String,
-        val bio: String,
-        val instagram: String
+        val values: Map<EditField, String>
     ) {
 
         /** The backend refuses a profile without a username. */
         val isValid: Boolean
-            get() = username.isNotBlank()
+            get() = this[EditField.Username].isNotBlank()
 
-        fun with(field: EditField, value: String): EditForm = when (field) {
-            EditField.Username -> copy(username = value)
-            EditField.FirstName -> copy(firstName = value)
-            EditField.LastName -> copy(lastName = value)
-            EditField.Email -> copy(email = value)
-            EditField.Portfolio -> copy(portfolio = value)
-            EditField.Location -> copy(location = value)
-            EditField.Bio -> copy(bio = value)
-            EditField.Instagram -> copy(instagram = value)
-        }
+        operator fun get(field: EditField): String = values[field].orEmpty()
+
+        fun with(field: EditField, value: String): EditForm = copy(values = values + (field to value))
 
         /** Only the fields that differ from [user] are sent; the others stay as they are on the backend. */
-        fun changesTo(user: User): UpdateUserParams = UpdateUserParams(
-            username = changedOf(username, user.username),
-            firstName = changedOf(firstName, user.firstName),
-            lastName = changedOf(lastName, user.lastName),
-            email = changedOf(email, user.email),
-            portfolioUrl = changedOf(portfolio, user.portfolioUrl),
-            location = changedOf(location, user.location),
-            bio = changedOf(bio, user.bio),
-            instagramUsername = changedOf(instagram, user.instagramUsername)
-        )
+        fun changesTo(user: User): UpdateUserParams {
+            val saved = of(user)
+            fun changedOf(field: EditField): String? = this[field].trim().takeIf { it != saved[field] }
 
-        /** `null` for an unchanged [text]: it is not sent. */
-        private fun changedOf(text: String, saved: String?): String? = text.trim().takeIf { it != saved.orEmpty() }
+            return UpdateUserParams(
+                username = changedOf(EditField.Username),
+                firstName = changedOf(EditField.FirstName),
+                lastName = changedOf(EditField.LastName),
+                email = changedOf(EditField.Email),
+                portfolioUrl = changedOf(EditField.Portfolio),
+                location = changedOf(EditField.Location),
+                bio = changedOf(EditField.Bio),
+                instagramUsername = changedOf(EditField.Instagram)
+            )
+        }
 
         companion object {
             fun of(user: User): EditForm = EditForm(
-                username = user.username,
-                firstName = user.firstName.orEmpty(),
-                lastName = user.lastName.orEmpty(),
-                email = user.email.orEmpty(),
-                portfolio = user.portfolioUrl.orEmpty(),
-                location = user.location.orEmpty(),
-                bio = user.bio.orEmpty(),
-                instagram = user.instagramUsername.orEmpty()
+                values = mapOf(
+                    EditField.Username to user.username,
+                    EditField.FirstName to user.firstName.orEmpty(),
+                    EditField.LastName to user.lastName.orEmpty(),
+                    EditField.Email to user.email.orEmpty(),
+                    EditField.Portfolio to user.portfolioUrl.orEmpty(),
+                    EditField.Location to user.location.orEmpty(),
+                    EditField.Instagram to user.instagramUsername.orEmpty(),
+                    EditField.Bio to user.bio.orEmpty()
+                )
             )
         }
     }
@@ -141,9 +130,7 @@ object ProfileContract {
         /** `null` while the form is closed. */
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
-        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
-        val listRetries: Set<Long> = emptySet()
+        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
@@ -169,10 +156,8 @@ object ProfileContract {
 
         data object SaveEdit : UiEvent
 
-        /** A `null` [error] means the failure of the refresh is over. */
-        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
-
-        data class ListRefreshRetried(val listKey: Long) : UiEvent
+        /** The list keeps its old items; [onRetry] repeats the refresh. */
+        data class RefreshFailed(val error: ResponseError, val onRetry: () -> Unit) : UiEvent
     }
 }
 
@@ -231,7 +216,6 @@ fun ProfileUi(
 
     uiState.editForm?.let { form ->
         val isEnabled = !uiState.isSaving
-        val updateField = { field: EditField, value: String -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
 
         ScreenOverlay {
             FormOverlay(
@@ -241,8 +225,10 @@ fun ProfileUi(
                 onSave = { obtainEvent(UiEvent.SaveEdit) },
                 onDismiss = { obtainEvent(UiEvent.HideEdit) }
             ) {
-                ProfileNameFields(form = form, enabled = isEnabled, onChange = updateField)
-                ProfileAboutFields(form = form, enabled = isEnabled, onChange = updateField)
+                ProfileFields(
+                    form = form,
+                    enabled = isEnabled
+                ) { field, value -> obtainEvent(UiEvent.UpdateEditField(field, value)) }
             }
         }
     }

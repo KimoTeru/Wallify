@@ -44,11 +44,6 @@ internal fun TopicGrid(
         paging = photos,
         state = state,
         contentPadding = contentPadding,
-        refreshRetries = uiState.listRetries,
-        onRefreshError = { listKey, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
-        },
-        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         header = {
             TopicHeader(
                 uiState = uiState,

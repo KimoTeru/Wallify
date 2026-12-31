@@ -1,7 +1,9 @@
 package org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.PermissionsController
 import dev.icerock.moko.permissions.camera.CAMERA
@@ -9,15 +11,16 @@ import dev.icerock.moko.permissions.compose.BindEffect
 import dev.icerock.moko.permissions.compose.PermissionsControllerFactory
 import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
+import org.kimoteru.wallify.core.designsystem.ui.compose.LifecycleHandler
 import org.kimoteru.wallify.core.designsystem.ui.dialog.DefaultDescriptionDialog
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiState
-import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.CheckPermissionOnStart
-import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.RequestPermissionEffect
+import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils.requestIfMissing
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.permission_allow_access
 import org.kimoteru.wallify.core.resources.generated.resources.permission_camera
@@ -65,15 +68,28 @@ fun TakePermissionUi(
         permissionFactory.createPermissionsController()
     }
 
+    val coroutineScope = rememberCoroutineScope()
+
     BindEffect(permissionController)
 
-    RequestPermissionEffect(uiState = uiState, controller = permissionController, obtainUiEvent = obtainUiEvent)
+    LaunchedEffect(uiState.shouldRequestPermission) {
+        uiState.permission?.let { permission ->
+            val stateBefore = permissionController.getPermissionState(permission)
+
+            if (uiState.shouldRequestPermission) {
+                permissionController.requestIfMissing(permission, stateBefore, obtainUiEvent)
+            }
+        }
+    }
 
     uiState.permission?.let { permission ->
-        CheckPermissionOnStart(
-            permission = permission,
-            controller = permissionController,
-            obtainUiEvent = obtainUiEvent
+        // At every return to the screen: the settings may have changed the permission.
+        LifecycleHandler(
+            onStart = {
+                coroutineScope.launch {
+                    obtainUiEvent(UiEvent.GrantPermission(permissionController.isPermissionGranted(permission)))
+                }
+            }
         )
     }
 
