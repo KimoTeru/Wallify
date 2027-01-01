@@ -24,8 +24,8 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
    `StringResource` in the `XxxApiError` enum (`code/presentation.md` § Action failure), `handleResponse` takes the
    string from it.
    A string is read from the file on first display, on the main thread, so `RootGraphLogic` reads all strings in the
-   background in advance (`readStrings`). For the same reason UI files have no top-level `Regex`: the first one in the
-   app costs Android tens of milliseconds.
+   background in advance (`loadStrings`), again after every change of the language (§ Language). For the same reason UI
+   files have no top-level `Regex`: the first one in the app costs Android tens of milliseconds.
 6. A string with a substitution is `%1$s`, `%2$s` in XML and `stringResource(Res.string.name, arg1, arg2)`; do not
    glue text from parts in code (word order depends on the language).
 7. The app name for Android (manifest, launcher) is `androidApp/src/main/res/values/strings.xml` (`app_name`);
@@ -99,7 +99,9 @@ root puts it into `UiState.languageTag`, the apps pass it to `AppTheme(languageT
 strings are read in the chosen language and change at once. The language changes by recomposition, not by
 recreation: `AppTheme` sets the default locale and provides the static `LocalAppLocale` (`ui/locale`), and the whole
 tree rereads the strings with its state kept. We do not use `key(language)` from the JetBrains docs: it builds the
-content anew, and the interface jumps (the scroll and the screens' state are lost). The chosen language also goes into
+content anew, and the interface jumps (the scroll and the screens' state are lost). `getString` of a logic reads the
+default locale too, so `RootGraphLogic` sets it (`setAppLocale` of `core:platform`) as soon as the settings give the
+language, before it loads the strings, and does not wait for the theme to draw. The chosen language also goes into
 the `Accept-Language` header and into the `lang` parameter of photo search (we do not send English). The language
 names are list data (`AppLanguage.name`, in the language itself), they are not in `strings.xml`. A new language is an
 entry in `SupportedLanguages` and `values-<code>/strings.xml` (rule 9).

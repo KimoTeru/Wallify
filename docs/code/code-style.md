@@ -304,7 +304,11 @@ files.
 
   The block holds only these aliases, an empty line separates it from the rest. Other `val`s keep the order of their
   meaning, and outside Ui (`Logic`, repositories, models) the rule does not apply.
-- The event callback of a component is a local `val obtainEvent = component::obtainUiEvent`.
+- The event callback of a component is a local `val obtainEvent = component::obtainUiEvent`, of the base events
+  `val obtainBaseEvent = component::obtainBaseEvent`. Only the reference is kept in a `val`, the lambda stands in the
+  argument: `onBack = { obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }`, not
+  `val navigateBack = { component.obtainBaseEvent(…) }`. A button that may be absent is
+  `onBack = runIfOrNull(hasResults) { { obtainBaseEvent(…) } }`.
 - Take string constants of one or two characters (`""`, `"/"`, `"_"`, `"; "`) from `String.Companion` in
   `core:common/.../extensions/StringExt.kt`: `String.Empty`, `String.Slash`, `String.Underscore`,
   `joinToString(String.SemicolonSpace)`. If the constant you need is missing, add it there instead of writing a

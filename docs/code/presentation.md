@@ -90,10 +90,10 @@ directly.
    with that screen, so it is seen whose event it is:
 
    ```kotlin
-   import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent as MainUiEvent
+   import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent as TopicsUiEvent
 
-   main.component.obtainUiEvent(MainUiEvent.SelectTab(tab))                  // we write
-   main.component.obtainUiEvent(MainGraphContract.UiEvent.SelectTab(tab))    // we do not write
+   topics.component.obtainUiEvent(TopicsUiEvent.SelectTopic(slug))             // we write
+   topics.component.obtainUiEvent(TopicsContract.UiEvent.SelectTopic(slug))    // we do not write
    ```
 
    The only event with a prefix is the shared one, `obtainBaseEvent(BaseContract.UiEvent.NavigateBack)`: it belongs to
@@ -289,6 +289,9 @@ fun XxxUi(
   the handling of a `UiEvent` in the logic. Ui reports a fact (`FirstTopicShown(slug)`, `ToggleColor(color)`), the
   logic decides what to do with it; Ui is left with layout, texts from resources and mapping the state to component
   parameters.
+- No `LaunchedEffect` that sends a value of `UiState` back to the logic as an event: the logic knows it already and
+  subscribes to its source in `onCreate()`. An effect with an event is only for what is known to Compose alone: the
+  `loadState` of a paged list, the end of an animation.
 - `CompositionLocal` is only for what any descendant of the subtree needs and has a good default value
   ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)): theme tokens, the user's
   app-wide choice from the root (`LocalPhotoGridMode`, `LocalWindowTypeOverride`), the environment

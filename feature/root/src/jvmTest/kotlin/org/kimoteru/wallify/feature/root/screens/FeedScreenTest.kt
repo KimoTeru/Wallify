@@ -328,6 +328,13 @@ class FeedScreenTest {
         events.assertNext(BaseContract.UiEvent.NavigateBack)
     }
 
+    @Test
+    fun searchOfTheFeedIsLeftWithTheSameEvent() = screenTest(screen = { Feed(Searching) }) {
+        press("Back")
+
+        events.assertNext(BaseContract.UiEvent.NavigateBack)
+    }
+
     @Composable
     private fun Feed(
         state: UiState = UiState(),

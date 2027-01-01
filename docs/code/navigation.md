@@ -12,12 +12,16 @@ Related: `code/presentation.md`, `code/di.md`.
    component; `data object` for screens without arguments, `data class Photo(val args: PhotoArgs)` with arguments
    (§ Screen arguments).
 3. `child(config, componentContext)` creates the child component and passes it **navigation callbacks**
-   (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next.
+   (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next. The component is
+   created right in the branch of its `Config`: all the transitions of a screen are seen in one place, and none of them
+   belongs to a neighbor.
 4. `Logic` starts a transition through `navigate(NavigationEvent)`; the component catches the event in
    `obtainNavigateEvent` and calls the graph's `navigate(config)` / `navigateClearBackStack(config)`.
 5. Navigation events are `sealed interface XxxNavigationEvent : BaseNavigationEvent`, one per screen/graph.
-6. Back is `onBackClicked()`; an empty stack closes the app through the `finishApp` callback that the platform gives
-   (Android: `finishAffinity`, Desktop: `exitApplication`).
+6. The button "back" of a screen and its own back handler send one event, `BaseContract.UiEvent.NavigateBack`. What it
+   does is decided by the `Logic` in `obtainBaseEvent` (`FeedLogic` closes the search first), not by the Ui. In the
+   graph back is `onBackClicked()`; an empty stack closes the app through the `finishApp` callback that the platform
+   gives (Android: `finishAffinity`, Desktop: `exitApplication`).
 7. The platform creates the root component once, and it gets `componentContext` from Decompose
    (Android: `defaultComponentContext()`, Desktop: `DefaultComponentContext(LifecycleRegistry)` +
    `LifecycleController`). Desktop creates it on the UI thread (`runOnUiThread`).
@@ -86,8 +90,9 @@ calls it itself on creation.
 
 1. A feature modeled on `splash` (`code/presentation.md`).
 2. If the screen is opened with data, its `XxxArgs` (§ Screen arguments).
-3. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` the creation of the component.
-4. In `RootGraphUi` (`when` over `Child`) a call of `XxxUi`.
+3. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` a branch that creates the component
+   with all its transitions.
+4. In the Ui of the graph (`RootGraphUi`, for a tab `MainGraphUi`) a call of `XxxUi` in the `when` over `Child`.
 5. The transition: an event in the logic → `obtainNavigateEvent` → `navigate(...)`.
 6. The graph's dependency on the feature module is in the graph's `build.gradle.kts`; add the feature module to
    `graphProjects` (`code/di.md`).
@@ -104,7 +109,10 @@ on the root.
    own `BackCallback`: from any tab except the start one (`Feed`) it leads to it, on the start one it is disabled, and
    "back" goes further to the root (the photo closes, otherwise the app finishes). Take the selected tab from the
    active child of the stack (`stack.subscribeAsState()`), do not keep it in state: otherwise "back" gets it out of
-   sync.
+   sync. Everything about the tabs is in `feature:main`, the root does not know the type `Tab`: the commands of the
+   tabs, of the search and of the downloads are in the `CommandHandler` of `MainGraphUi`. So they work only while the
+   tabs are on the screen: over a photo its own commands are available, a tab is opened after "back". The events of the
+   root itself are only about the session, `Main` and `Auth`.
 2. A tab screen knows nothing about the root: transitions outward (open a photo, a collection, a profile) go through
    callbacks that the tab graph gets from the root and passes to its children (`openPhoto`, `openCollection`). A photo,
    a collection and another user's profile sit in the root stack over the whole navigation (`Config.Photo`,
@@ -137,7 +145,7 @@ platform.
   }
   ```
 - A command that both a screen and the whole app have (search, "back") is run by the screen: the last opened one goes
-  first. So the `CommandHandler` of `RootGraphUi` stands before the screens.
+  first. So the `CommandHandler` of a graph (`RootGraphUi`, `MainGraphUi`) stands before its screens.
 - A command on a screen that is still opening is `AppCommands.runWhenOpened`.
 - Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. Add a new letter to
   `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.

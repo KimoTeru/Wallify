@@ -42,12 +42,13 @@ flowchart TB
     logic --> notifier["NotifierManagerLogic"]
     ui --> snackbar["NotifierManagerUi"]
     ui --> commands["CommandHandler"]
+    logic -->|"language"| locale["setAppLocale"]
 
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
     class ui,component,logic self
-    class app,children,notifier,snackbar,commands ui
+    class app,children,notifier,snackbar,commands,locale ui
     class repos,repository domain
 ```
 
@@ -56,9 +57,9 @@ flowchart TB
 | Task | File |
 |---|---|
 | New screen on top of the tabs | [RootGraphDefaultComponent][component] |
-| Session, offline, results of downloads and wallpaper | [RootGraphLogic][logic] |
+| Session, language, offline, results of downloads and wallpaper | [RootGraphLogic][logic] |
 | Transitions between screens | [RootAnimation](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/utils/RootAnimation.kt) |
-| Root `UiState`, keys and menu | [RootGraphUi](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/RootGraphUi.kt) |
+| Root `UiState`, screen stack, the "back" command (the keys of the tabs are in `:feature:main`) | [RootGraphUi](src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/ui/RootGraphUi.kt) |
 | Screen tests of all features | [jvmTest/screens](src/jvmTest/kotlin/org/kimoteru/wallify/feature/root/screens) |
 
 [component]: src/commonMain/kotlin/org/kimoteru/wallify/feature/root/presentation/components/RootGraphDefaultComponent.kt

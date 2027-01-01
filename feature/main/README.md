@@ -48,10 +48,12 @@ flowchart TB
     ui --> tabScreens["MainTabs"]
     tabScreens --> transition["rememberTabTransition"]
     transition --> shape["RevealShape"]
-    component -- "openPhoto, openCollection, openProfile" --> rootComponent["RootGraphDefaultComponent"]
+    component -- "openPhoto, openCollection, openProfile, openDownloads" --> rootComponent["RootGraphDefaultComponent"]
+    ui --> commands["CommandHandler"]
+    commands -- "SelectTab, OpenDownloads" --> component
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
-    class ui,navigation,tabScreens,dock,rail,component,logic,transition,shape self
+    class ui,navigation,dock,rail,component,logic,transition,shape,commands self
     class tabs,rootComponent ui
 ```
 
@@ -60,7 +62,7 @@ flowchart TB
 | Task | File |
 |---|---|
 | New tab, stack, "back" | [MainGraphDefaultComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/components/MainGraphDefaultComponent.kt) |
-| List of tabs, dock versus rail | [MainGraphUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/MainGraphUi.kt) |
+| List of tabs, dock versus rail, keys and menu items | [MainGraphUi.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/MainGraphUi.kt) |
 | Selected tab and rail expansion | [MainGraphComponent.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/components/MainGraphComponent.kt) |
 | Tab change animation | [TabTransition.kt](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/utils/TabTransition.kt) |
 | Dock and rail | [ui/utils](src/commonMain/kotlin/org/kimoteru/wallify/feature/main/presentation/ui/utils) |

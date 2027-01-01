@@ -196,16 +196,26 @@ class AppNavigationTest : AppTest() {
     }
 
     @Test
-    fun commandOpensATabOverAnyScreen() = appTest {
+    fun commandOpensATab() = appTest {
         waitForControl(FEED_PHOTO)
-        tap(FEED_PHOTO)
-        waitForControl("Download")
 
         run(AppCommand.Collections)
-        waitForControl("Collections")
 
         control("Collections").assertIsSelected()
-        assertFalse(commands.isAvailable(AppCommand.Back))
+    }
+
+    @Test
+    fun commandsOfTheTabsAreNotAvailableOverAPhotoAndReturnAfterIt() = appTest {
+        val ofTabs = listOf(AppCommand.Feed, AppCommand.Collections, AppCommand.Settings, AppCommand.Downloads)
+        waitForControl(FEED_PHOTO)
+
+        tap(FEED_PHOTO)
+        waitForControl("Download")
+        assertTrue(ofTabs.none(commands::isAvailable))
+
+        run(AppCommand.Back)
+        waitForControl(FEED_PHOTO)
+        assertTrue(ofTabs.all(commands::isAvailable))
     }
 
     @Test
@@ -233,8 +243,6 @@ class AppNavigationTest : AppTest() {
             }
         ) {
             waitForControl(FEED_PHOTO)
-            tap(FEED_PHOTO)
-            waitForControl("Set as wallpaper")
 
             isOpen = true
             settle()

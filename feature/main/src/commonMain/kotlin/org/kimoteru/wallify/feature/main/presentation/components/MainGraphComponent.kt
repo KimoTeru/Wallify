@@ -47,6 +47,7 @@ class MainGraphLogic : BaseNavigationLogicCore<UiState, UiEvent, MainGraphNaviga
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.SelectTab -> selectTab(event.tab)
+            is UiEvent.OpenDownloads -> navigate(MainGraphNavigationEvent.OpenDownloads)
             is UiEvent.UpdateIsRailExpanded -> updateIsRailExpanded(event.isExpanded)
         }
     }
@@ -72,8 +73,6 @@ class MainGraphLogic : BaseNavigationLogicCore<UiState, UiEvent, MainGraphNaviga
 }
 
 sealed interface MainGraphNavigationEvent : BaseNavigationEvent {
-
-    data class SelectTab(
-        val tab: Tab
-    ) : MainGraphNavigationEvent
+    data class SelectTab(val tab: Tab) : MainGraphNavigationEvent
+    data object OpenDownloads : MainGraphNavigationEvent
 }

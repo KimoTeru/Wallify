@@ -6,12 +6,15 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.kimoteru.wallify.core.common.flow.combineState
+import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.common.response.onError
 import org.kimoteru.wallify.core.domain.repository.DownloadResult
 import org.kimoteru.wallify.core.domain.repository.WallpaperResult
 import org.kimoteru.wallify.core.model.settings.UserSettings
+import org.kimoteru.wallify.core.platform.locale.setAppLocale
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationLogicCore
@@ -32,7 +35,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.downloads_saved
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_show
 import org.kimoteru.wallify.core.resources.generated.resources.error_no_internet
 import org.kimoteru.wallify.core.resources.generated.resources.photo_wallpaper_set
-import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.root.domain.RootGraphScreenRepository
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEvent
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiState
@@ -103,6 +105,16 @@ class RootGraphLogic(
             }
 
             launch {
+                repository.userSettings
+                    .mapDistinctBy { settings -> settings.languageTag }
+                    .collectLatest { languageTag ->
+                        // Before the strings: they are read in this locale, and the theme sets it only while drawing.
+                        setAppLocale(languageTag)
+                        loadStrings()
+                    }
+            }
+
+            launch {
                 isSplashFinished.first { it }
 
                 repository.isSignedIn.distinctUntilChanged().collectLatest { isSignedIn ->
@@ -119,9 +131,6 @@ class RootGraphLogic(
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.NotifierManagerEvent -> notifierManagerLogic.obtainUiEvent(event.event)
-            is UiEvent.OpenTab -> navigate(RootGraphNavigationEvent.OpenTab(event.tab))
-            is UiEvent.OpenDownloads -> navigate(RootGraphNavigationEvent.OpenDownloads)
-            is UiEvent.LanguageApplied -> loadStrings()
         }
     }
 
@@ -240,8 +249,8 @@ class RootGraphLogic(
      * A string is read from the file on its first use, on the main thread: a sheet with twenty new ones opens with a
      * hitch. Read here in the background, they all come from the memory.
      */
-    private fun loadStrings() {
-        coroutineScope.launch(dispatchers.io) {
+    private suspend fun loadStrings() {
+        withContext(dispatchers.io) {
             Res.allStringResources.values.forEach { resource -> getString(resource) }
         }
     }
@@ -250,8 +259,4 @@ class RootGraphLogic(
 sealed interface RootGraphNavigationEvent : BaseNavigationEvent {
     data object Main : RootGraphNavigationEvent
     data object Auth : RootGraphNavigationEvent
-
-    data class OpenTab(val tab: Tab) : RootGraphNavigationEvent
-
-    data object OpenDownloads : RootGraphNavigationEvent
 }

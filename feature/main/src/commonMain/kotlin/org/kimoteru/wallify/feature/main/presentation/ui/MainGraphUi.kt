@@ -23,6 +23,9 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.LocalDockSqueeze
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalNavigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberDockScroll
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
+import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
 import org.kimoteru.wallify.core.resources.generated.resources.nav_feed
@@ -31,10 +34,12 @@ import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 import org.kimoteru.wallify.core.resources.generated.resources.nav_studio
 import org.kimoteru.wallify.core.resources.generated.resources.nav_topics
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent
+import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.LastPress
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainNavigation
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainTabs
+import org.kimoteru.wallify.feature.main.presentation.ui.utils.command
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.remembersPress
 
 object MainGraphContract {
@@ -61,7 +66,7 @@ object MainGraphContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class SelectTab(val tab: Tab) : UiEvent
-
+        data object OpenDownloads : UiEvent
         data class UpdateIsRailExpanded(val isExpanded: Boolean) : UiEvent
     }
 }
@@ -78,6 +83,19 @@ fun MainGraphUi(
 
     val lastPress = remember { LastPress() }
     val dockScroll = rememberDockScroll()
+
+    val commands = LocalAppCommands.current
+
+    // Before the tabs: a tab goes first in a command they both have.
+    CommandHandler {
+        uiState.tabs.forEach { tab -> on(tab.command) { obtainEvent(UiEvent.SelectTab(tab)) } }
+        on(AppCommand.Downloads) { obtainEvent(UiEvent.OpenDownloads) }
+        // The search field is on the tab of the feed: it takes the focus as soon as the tab is open.
+        on(AppCommand.Search) {
+            commands?.runWhenOpened(AppCommand.Search)
+            obtainEvent(UiEvent.SelectTab(Tab.Feed))
+        }
+    }
 
     // The scroll beside the rail is counted too: the dock of a window made narrow starts whole.
     LaunchedEffect(uiState.selectedTab, windowType) { dockScroll.expand() }

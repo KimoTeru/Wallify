@@ -1,4 +1,4 @@
-package org.kimoteru.wallify.feature.root.presentation.ui.utils
+package org.kimoteru.wallify.feature.main.presentation.ui.utils
 
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
+import org.kimoteru.wallify.core.common.functional.runIfOrNull
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
@@ -50,7 +51,7 @@ import org.kimoteru.wallify.feature.feed.presentation.ui.utils.ResultsPlace
 @Serializable
 data class FeedArgs(val initialQuery: String = String.Empty)
 
-object FeedContract {
+object FeedContract : BaseContract {
     enum class Tab(val label: StringResource) {
         Photos(Res.string.profile_tab_photos),
         Collections(Res.string.profile_tab_collections),
@@ -94,9 +95,6 @@ object FeedContract {
         data class UpdateQuery(val query: String) : UiEvent
         data object Search : UiEvent
         data object ClearQuery : UiEvent
-
-        data object CloseSearch : UiEvent
-
         data class SelectTab(val tab: Tab) : UiEvent
         data object ShowFilters : UiEvent
         data object HideFilters : UiEvent
@@ -147,10 +145,14 @@ fun FeedUi(
 
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
+    val obtainBaseEvent = component::obtainBaseEvent
     val screenPadding = rememberScreenPadding()
-    val closeSearch = { obtainEvent(UiEvent.CloseSearch) }
-    val canCloseSearch = uiState.isSearching && !component.canNavigateBack
-    PlatformBackHandler(enabled = canCloseSearch, onBack = closeSearch)
+    val hasResults = uiState.isSearching || component.canNavigateBack
+
+    // A screen over the tabs is left by the stack of the root, with its own animation.
+    PlatformBackHandler(enabled = uiState.isSearching && !component.canNavigateBack) {
+        obtainBaseEvent(BaseContract.UiEvent.NavigateBack)
+    }
 
     // Another search is another list: it opens at the top, not at the place where the previous one was left.
     val gridState = rememberPhotoGridState(uiState.query, uiState.filters, uiState.selectedTab)
@@ -164,12 +166,8 @@ fun FeedUi(
                 uiState = uiState,
                 screenPadding = screenPadding,
                 isCentered = !component.canNavigateBack,
-                onBack = when {
-                    component.canNavigateBack -> {
-                        { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
-                    }
-                    uiState.isSearching -> closeSearch
-                    else -> null
+                onBack = runIfOrNull(hasResults) {
+                    { obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
                 },
                 obtainEvent = obtainEvent
             )
@@ -182,7 +180,7 @@ fun FeedUi(
             bottom = screenPadding.bottom
         )
 
-        if (uiState.isSearching || component.canNavigateBack) {
+        if (hasResults) {
             FeedResults(
                 selectedTab = uiState.selectedTab,
                 photos = component.photos,

@@ -1,7 +1,7 @@
 # `:core:platform`
 
 Everything system-level behind common interfaces: threads, time, clipboard, links, sign-in in the browser, wallpaper,
-photo files, the directory for downloaded files. No UI, business rules or backend calls here.
+photo files, the directory for downloaded files, the locale of the app. No UI, business rules or backend calls here.
 
 ## Connections
 
@@ -60,6 +60,7 @@ flowchart TB
 | Threads, shared `CoroutineScope` | [PlatformModule](src/commonMain/kotlin/org/kimoteru/wallify/core/platform/PlatformModule.kt) |
 | Add or change a system manager | [managers](src/commonMain/kotlin/org/kimoteru/wallify/core/platform/managers) |
 | Time and device clock | [time](src/commonMain/kotlin/org/kimoteru/wallify/core/platform/time) |
+| Locale of the strings read by a logic | [locale](src/commonMain/kotlin/org/kimoteru/wallify/core/platform/locale) |
 | Android implementations | [androidMain](src/androidMain/kotlin/org/kimoteru/wallify/core/platform) |
 | Desktop implementations (macOS, Windows) | [jvmMain](src/jvmMain/kotlin/org/kimoteru/wallify/core/platform) |
 
