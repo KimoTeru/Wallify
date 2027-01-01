@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.platform.managers.system
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import android.provider.Settings
 import java.io.File
 import org.koin.core.annotation.Singleton
 
@@ -19,7 +20,13 @@ class AndroidSystemFeatures(context: Context) : SystemFeatures {
     override val hasCommandKey: Boolean = false
 
     override val deviceTier: DeviceTier = context.deviceSpecs().tier()
+
+    override val hasAnimations: Boolean = context.animatorScale() > 0f
 }
+
+/** "Remove animations" of the accessibility settings has no value of its own: it sets this scale to zero. */
+private fun Context.animatorScale(): Float =
+    Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
 
 private fun Context.deviceSpecs(): DeviceSpecs {
     val activityManager = getSystemService(ActivityManager::class.java)

@@ -21,10 +21,11 @@ import org.koin.core.annotation.Singleton
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.data")
 class DataModule {
-    /** A field added to a saved value later does not break an old one. */
+    /** A field added to a saved value later and a choice removed from an `enum` do not break an old one. */
     @Singleton
     fun json(): Json = Json {
         ignoreUnknownKeys = true
+        coerceInputValues = true
         explicitNulls = false
     }
 

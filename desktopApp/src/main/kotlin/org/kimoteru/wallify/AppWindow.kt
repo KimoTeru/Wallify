@@ -157,7 +157,7 @@ private fun FrameWindowScope.ThemedContent(
     AppTheme(
         isDarkTheme = isDarkTheme,
         languageTag = uiState.languageTag,
-        animationFactor = uiState.animationSpeed.factor,
+        animationFactor = uiState.animationMode.factor,
         motion = uiState.motion,
         haptics = uiState.haptics,
         glassLook = uiState.glassLook,

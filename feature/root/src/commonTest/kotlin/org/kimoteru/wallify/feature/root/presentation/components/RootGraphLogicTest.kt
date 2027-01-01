@@ -27,18 +27,21 @@ import org.kimoteru.wallify.core.domain.repository.WallpaperResult
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperCrop
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.data.NotifierManagerImpl
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerLogic
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_saved
@@ -230,6 +233,19 @@ class RootGraphLogicTest {
         assertTrue(loaded.isSettingsLoaded)
         assertTrue(first.hasSystemFrame && first.hasCommandKey)
         assertTrue(loaded.hasSystemFrame && loaded.hasCommandKey)
+    }
+
+    @Test
+    fun slowDeviceHasNoAnimationsFromTheFirstState() = runTest(dispatcher) {
+        val logic = createLogic(FakeSystemFeatures(deviceTier = DeviceTier.Low))
+        assertEquals(AnimationModeUi.Off, logic.uiState.value.animationMode)
+
+        runCurrent()
+        assertEquals(AnimationModeUi.Off, logic.uiState.value.animationMode)
+
+        settingsRepository.settings.value = UserSettings(animationMode = AnimationMode.On)
+        runCurrent()
+        assertEquals(AnimationModeUi.On, logic.uiState.value.animationMode)
     }
 
     @Test

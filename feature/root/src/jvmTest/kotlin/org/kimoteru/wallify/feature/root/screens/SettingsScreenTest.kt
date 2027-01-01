@@ -22,7 +22,7 @@ import org.kimoteru.wallify.core.model.settings.PhotoLayout
 import org.kimoteru.wallify.core.model.settings.ScreenLayout
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
-import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
 import org.kimoteru.wallify.core.presentation.settings.GraphicsModeUi
@@ -53,10 +53,8 @@ class SettingsScreenTest {
             ("Light" to 0) to UiEvent.SelectGraphics(GraphicsModeUi.Light),
             ("Balanced" to 0) to UiEvent.SelectGraphics(GraphicsModeUi.Balanced),
             ("Full" to 0) to UiEvent.SelectGraphics(GraphicsModeUi.Full),
-            ("Off" to 0) to UiEvent.SelectAnimationSpeed(AnimationSpeedUi.Off),
-            ("Fast" to 0) to UiEvent.SelectAnimationSpeed(AnimationSpeedUi.Fast),
-            ("Normal" to 0) to UiEvent.SelectAnimationSpeed(AnimationSpeedUi.Normal),
-            ("Slow" to 0) to UiEvent.SelectAnimationSpeed(AnimationSpeedUi.Slow),
+            ("Off" to 0) to UiEvent.SelectAnimationMode(AnimationModeUi.Off),
+            ("On" to 0) to UiEvent.SelectAnimationMode(AnimationModeUi.On),
             ("Screen transitions" to 0) to UiEvent.ToggleMotion(MotionUi.Transitions, isOn = false),
             ("Cards coming in" to 0) to UiEvent.ToggleMotion(MotionUi.Entrances, isOn = false),
             ("Reaction to a press" to 0) to UiEvent.ToggleMotion(MotionUi.Presses, isOn = false),

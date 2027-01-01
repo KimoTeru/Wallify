@@ -16,7 +16,7 @@ import androidx.compose.ui.test.swipe
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
@@ -44,14 +44,14 @@ abstract class TopBarGlassTest(private val glass: GlassMaterial) : AppTest() {
     fun barIsTheSameAfterTheSettingsAreChanged() = everyTab(Titles - "Settings") { tab ->
         val left = header()
 
-        AnimationSpeed.entries.forEach { speed ->
+        AnimationMode.entries.forEach { mode ->
             tapInTheDock("Studio")
             tapInTheDock("Settings")
-            settingsRepository.settings.value = UserSettings(animationSpeed = speed)
+            settingsRepository.settings.value = UserSettings(animationMode = mode)
             settle()
 
             tapInTheDock(tab)
-            waitForHeader(left, "$tab after $speed")
+            waitForHeader(left, "$tab after $mode")
         }
     }
 

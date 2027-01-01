@@ -131,10 +131,10 @@ internal fun AnimationSection(
 ) {
     SettingsSection(title = stringResource(Res.string.settings_animation)) {
         SettingsChoice(
-            options = uiState.animationSpeeds,
-            selected = uiState.animationSpeed,
-            label = { speed -> stringResource(speed.label) },
-            onSelect = { speed -> obtainEvent(UiEvent.SelectAnimationSpeed(speed)) }
+            options = uiState.animationModes,
+            selected = uiState.animationMode,
+            label = { mode -> stringResource(mode.label) },
+            onSelect = { mode -> obtainEvent(UiEvent.SelectAnimationMode(mode)) }
         )
 
         if (uiState.isMotionAvailable) {

@@ -7,7 +7,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassMaterial
 import org.kimoteru.wallify.core.designsystem.ui.haptic.HapticLook
 import org.kimoteru.wallify.core.model.photo.ImageQuality
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.GlassMode
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.GraphicsMode
@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.model.settings.ScreenLayout
 import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
+import org.kimoteru.wallify.core.testing.fake.FakeSystemFeatures
 
 /** The mappers find the value by `domain` instead of a `when`, so only a test catches a value missing in `XxxUi`. */
 class SettingsUiTest {
@@ -36,9 +37,25 @@ class SettingsUiTest {
     }
 
     @Test
-    fun everyAnimationSpeedMapsBothWays() {
-        AnimationSpeed.entries.forEach { speed -> assertEquals(speed, speed.toPresentation().toDomain()) }
-        AnimationSpeedUi.entries.forEach { speed -> assertEquals(speed, speed.toDomain().toPresentation()) }
+    fun everyAnimationModeMapsBothWays() {
+        AnimationMode.entries.forEach { mode -> assertEquals(mode, mode.toPresentation().toDomain()) }
+        AnimationModeUi.entries.forEach { mode -> assertEquals(mode, mode.toDomain().toPresentation()) }
+    }
+
+    @Test
+    fun animationsFollowTheSystemUntilTheUserChooses() {
+        mapOf(
+            FakeSystemFeatures(deviceTier = DeviceTier.Low) to AnimationModeUi.Off,
+            FakeSystemFeatures(deviceTier = DeviceTier.Mid) to AnimationModeUi.On,
+            FakeSystemFeatures(deviceTier = DeviceTier.High) to AnimationModeUi.On,
+            FakeSystemFeatures(deviceTier = DeviceTier.High, hasAnimations = false) to AnimationModeUi.Off
+        ).forEach { (system, default) ->
+            assertEquals(default, UserSettings().animationModeOn(system))
+
+            AnimationMode.entries.forEach { mode ->
+                assertEquals(mode.toPresentation(), UserSettings(animationMode = mode).animationModeOn(system))
+            }
+        }
     }
 
     @Test
@@ -72,7 +89,7 @@ class SettingsUiTest {
             MotionSettings(isEnabledPresses = false) to AppMotion(isEnabledPresses = false),
             MotionSettings(isEnabledParallax = false) to AppMotion(isEnabledParallax = false)
         ).forEach { (settings, motion) ->
-            assertEquals(motion, UserSettings(motion = settings).toAppMotion(DeviceTier.High))
+            assertEquals(motion, UserSettings(motion = settings).toAppMotion(FakeSystemFeatures()))
         }
     }
 
@@ -85,7 +102,8 @@ class SettingsUiTest {
             isEnabledParallax = false
         )
 
-        assertEquals(motionless, UserSettings(animationSpeed = AnimationSpeed.Off).toAppMotion(DeviceTier.High))
+        assertEquals(motionless, UserSettings(animationMode = AnimationMode.Off).toAppMotion(FakeSystemFeatures()))
+        assertEquals(motionless, UserSettings().toAppMotion(FakeSystemFeatures(deviceTier = DeviceTier.Low)))
     }
 
     @Test
@@ -159,10 +177,15 @@ class SettingsUiTest {
 
     @Test
     fun slowDeviceHasNoHeavyMotion() {
-        assertEquals(
-            AppMotion(isEnabledEntrances = false, isEnabledParallax = false),
-            UserSettings().toAppMotion(DeviceTier.Low)
-        )
-        assertEquals(AppMotion(), UserSettings().toAppMotion(DeviceTier.Mid))
+        val settings = UserSettings(animationMode = AnimationMode.On)
+        val light = AppMotion(isEnabledEntrances = false, isEnabledParallax = false)
+
+        val slow = FakeSystemFeatures(deviceTier = DeviceTier.Low)
+        val fast = FakeSystemFeatures(deviceTier = DeviceTier.High)
+
+        assertEquals(light, settings.toAppMotion(slow))
+        assertEquals(light, settings.copy(graphicsMode = GraphicsMode.Light).toAppMotion(fast))
+        assertEquals(AppMotion(), settings.copy(graphicsMode = GraphicsMode.Full).toAppMotion(slow))
+        assertEquals(AppMotion(), settings.toAppMotion(FakeSystemFeatures(deviceTier = DeviceTier.Mid)))
     }
 }

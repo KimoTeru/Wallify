@@ -31,21 +31,20 @@ internal enum class Look(
         choices = listOf(
             APPEARANCE to "Day",
             GRAPHICS to "Full",
-            ANIMATIONS to "Slow",
+            ANIMATIONS to "On",
             VIBRATION to "Strong",
             GLASS to "Liquid Glass",
             PHOTO_LAYOUT to "List",
             IN_LISTS to "High",
             ON_PHOTO_SCREEN to "High"
-        ),
-        transitionMillis = 1_200L
+        )
     ),
 
-    FastWithManyColumns(
+    BalancedWithManyColumns(
         choices = listOf(
             APPEARANCE to "Night",
             GRAPHICS to "Balanced",
-            ANIMATIONS to "Fast",
+            ANIMATIONS to "On",
             VIBRATION to "Light",
             PHOTO_LAYOUT to "Masonry",
             COLUMNS to "4"

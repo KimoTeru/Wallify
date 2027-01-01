@@ -22,8 +22,9 @@ data class UserSettings(
     @SerialName("glass")
     val glass: GlassSettings = GlassSettings(),
 
+    /** `null` lets the power of the device decide. */
     @SerialName("animation_speed")
-    val animationSpeed: AnimationSpeed = AnimationSpeed.Normal,
+    val animationMode: AnimationMode? = null,
 
     @SerialName("motion")
     val motion: MotionSettings = MotionSettings(),
@@ -88,9 +89,9 @@ data class GlassSettings(
 )
 
 @Serializable
-enum class AnimationSpeed { Off, Fast, Normal, Slow }
+enum class AnimationMode { Off, On }
 
-/** [AnimationSpeed.Off] turns all of them off. */
+/** [AnimationMode.Off] turns all of them off. */
 @Serializable
 data class MotionSettings(
     @SerialName("transitions")

@@ -34,7 +34,7 @@ class EverySettingTest {
 
     @Test
     fun motionAndVibration() = chooseEach(
-        ANIMATIONS to listOf("Normal", "Slow", "Off", "Fast"),
+        ANIMATIONS to listOf("Off", "On"),
         VIBRATION to listOf("Off", "Light", "Normal", "Strong")
     )
 

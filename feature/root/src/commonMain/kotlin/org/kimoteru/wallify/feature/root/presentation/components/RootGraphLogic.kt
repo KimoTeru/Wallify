@@ -23,6 +23,7 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.model.NotifierModel
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.getNotifierManagerLogic
+import org.kimoteru.wallify.core.presentation.settings.animationModeOn
 import org.kimoteru.wallify.core.presentation.settings.drawnTier
 import org.kimoteru.wallify.core.presentation.settings.toAppMotion
 import org.kimoteru.wallify.core.presentation.settings.toGlassLook
@@ -143,7 +144,8 @@ class RootGraphLogic(
         hasSystemFrame = systemFeatures.hasSystemFrame,
         hasCommandKey = systemFeatures.hasCommandKey,
         glassLook = UserSettings.Default.toGlassLook(systemFeatures.deviceTier),
-        motion = UserSettings.Default.toAppMotion(systemFeatures.deviceTier)
+        animationMode = UserSettings.Default.animationModeOn(systemFeatures),
+        motion = UserSettings.Default.toAppMotion(systemFeatures)
     )
 
     private fun toUiState(
@@ -156,8 +158,8 @@ class RootGraphLogic(
             notifierManagerState = notifierManagerState,
             themeMode = settings.themeMode.toPresentation(),
             glassLook = settings.toGlassLook(tier),
-            animationSpeed = settings.animationSpeed.toPresentation(),
-            motion = settings.toAppMotion(tier),
+            animationMode = settings.animationModeOn(systemFeatures),
+            motion = settings.toAppMotion(systemFeatures),
             haptics = settings.haptics.toHapticLook(),
             photoLayout = settings.photoLayout.toPresentation(),
             photoColumns = settings.photoColumns,

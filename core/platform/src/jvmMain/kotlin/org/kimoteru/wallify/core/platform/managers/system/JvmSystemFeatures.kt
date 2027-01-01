@@ -13,4 +13,7 @@ class JvmSystemFeatures : SystemFeatures {
 
     /** Even an old computer has more power than the panels of the app need. */
     override val deviceTier: DeviceTier = DeviceTier.High
+
+    /** Java does not tell whether the system reduces the motion. */
+    override val hasAnimations: Boolean = true
 }

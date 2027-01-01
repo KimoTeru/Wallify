@@ -20,7 +20,7 @@ internal class Phone {
 
     var isRussian = false
 
-    /** A press during a transition would reach the screen that leaves; slow animations need more. */
+    /** A press during a transition would reach the screen that leaves. */
     var transitionMillis = 600L
 
     private val Word.text get() = if (isRussian) russian else english

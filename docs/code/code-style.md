@@ -216,7 +216,8 @@ take the value ready-made: do not hardcode it and do not read the setting a seco
 - Logic that needs a setting subscribes to it (`UserSettingsRepository.observe()` through the repository of its screen) and changes at once, without restarting
   the screen.
 - A new setting is a field with a default value in `UserSettings`: settings saved earlier must still be readable. It
-  takes effect on all screens it applies to, not only on the one where it was needed.
+  takes effect on all screens it applies to, not only on the one where it was needed. A value removed from an `enum`
+  of the settings is read as the default of its field, the other settings stay (`DataModule.json`).
 - Check more than the default values: both themes, matte and liquid glass, light graphics, animations "Off".
 
 ## Formatting

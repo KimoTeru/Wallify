@@ -495,16 +495,12 @@
     <string name="settings_graphics_full">Полная</string>
     <!-- Explanation under the choice of the graphics; the value is the label of the choice the app makes by itself -->
     <string name="settings_graphics_description">Лёгкая — без размытия и с меньшим движением, для слабых телефонов. Средняя — матовое стекло, полная — всё сразу. «Авто» на этом устройстве: %1$s.</string>
-    <!-- Label of the choice of how long the transitions of the interface are -->
+    <!-- Label of the choice whether the interface is animated -->
     <string name="settings_animation">Анимации</string>
     <!-- Choice of the animations: none -->
     <string name="settings_animation_off">Выкл.</string>
-    <!-- Choice of the animations: shorter than usual -->
-    <string name="settings_animation_fast">Быстро</string>
-    <!-- Choice of the animations: the usual length -->
-    <string name="settings_animation_normal">Обычно</string>
-    <!-- Choice of the animations: longer than usual -->
-    <string name="settings_animation_slow">Плавно</string>
+    <!-- Choice of the animations: turned on -->
+    <string name="settings_animation_on">Вкл.</string>
     <!-- Switch: changes of the screens, a photo that flies out of its card -->
     <string name="settings_motion_transitions">Переходы между экранами</string>
     <!-- Switch: cards that come one after another when a screen opens -->

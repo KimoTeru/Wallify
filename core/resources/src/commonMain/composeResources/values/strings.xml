@@ -495,16 +495,12 @@
     <string name="settings_graphics_full">Full</string>
     <!-- Explanation under the choice of the graphics; the value is the label of the choice the app makes by itself -->
     <string name="settings_graphics_description">Light has no blur and less motion and suits slow phones. Balanced has matte glass, full has everything. Auto on this device: %1$s.</string>
-    <!-- Label of the choice of how long the transitions of the interface are -->
+    <!-- Label of the choice whether the interface is animated -->
     <string name="settings_animation">Animations</string>
     <!-- Choice of the animations: none -->
     <string name="settings_animation_off">Off</string>
-    <!-- Choice of the animations: shorter than usual -->
-    <string name="settings_animation_fast">Fast</string>
-    <!-- Choice of the animations: the usual length -->
-    <string name="settings_animation_normal">Normal</string>
-    <!-- Choice of the animations: longer than usual -->
-    <string name="settings_animation_slow">Slow</string>
+    <!-- Choice of the animations: turned on -->
+    <string name="settings_animation_on">On</string>
     <!-- Switch: changes of the screens, a photo that flies out of its card -->
     <string name="settings_motion_transitions">Screen transitions</string>
     <!-- Switch: cards that come one after another when a screen opens -->
