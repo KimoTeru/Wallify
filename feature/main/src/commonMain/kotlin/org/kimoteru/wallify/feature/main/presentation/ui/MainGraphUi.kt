@@ -42,7 +42,6 @@ import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.LastPress
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainNavigation
-import org.kimoteru.wallify.feature.main.presentation.ui.utils.command
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.rememberTabTransition
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.remembersPress
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileUi
@@ -54,14 +53,15 @@ object MainGraphContract {
 
     enum class Tab(
         val icon: @Composable () -> Unit,
-        val label: StringResource
+        val label: StringResource,
+        val command: AppCommand
     ) {
-        Feed({ IconGridView() }, Res.string.nav_feed),
-        Topics({ IconAutoAwesome() }, Res.string.nav_topics),
-        Collections({ IconBookmarkBorder() }, Res.string.nav_collections),
-        Random({ IconShuffle() }, Res.string.nav_random),
-        Studio({ IconCamera() }, Res.string.nav_studio),
-        Settings({ IconSettings() }, Res.string.nav_settings)
+        Feed({ IconGridView() }, Res.string.nav_feed, AppCommand.Feed),
+        Topics({ IconAutoAwesome() }, Res.string.nav_topics, AppCommand.Topics),
+        Collections({ IconBookmarkBorder() }, Res.string.nav_collections, AppCommand.Collections),
+        Random({ IconShuffle() }, Res.string.nav_random, AppCommand.Random),
+        Studio({ IconCamera() }, Res.string.nav_studio, AppCommand.Studio),
+        Settings({ IconSettings() }, Res.string.nav_settings, AppCommand.Settings)
     }
 
     @Immutable

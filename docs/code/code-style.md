@@ -242,6 +242,8 @@ files.
 - **`when` over types.** If the branches are types from a `sealed` hierarchy (`class`, `data class`, `data object`),
   always write `is`: `is UiEvent.Close -> …`, `is Child.Home -> …`. Without `is` only values: `enum` and constants
   (`BlurLevel.Small -> …`).
+- **What an element always has is its property**, not a `when (this)` in an extension beside it: `Child(val tab: Tab)`,
+  `Tab.command`. A `when` is for actions and for what the type must not know about (`Tab` knows no `Config`).
 - **Empty lines.** One empty line between class members and between blocks of logic; never two in a row. No empty lines
   at the start and end of the body of a function, lambda or `when`; one empty line is allowed after the header of a
   class or interface. The exception is a list of elements or fields, see the next item.
@@ -250,22 +252,24 @@ files.
   Reference: `MainGraphComponent`.
 
   ```kotlin
-  sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {        // we write
-      class Feed(val component: FeedComponent) : Child
-      class Topics(val component: TopicsComponent) : Child
+  sealed class Child(val tab: Tab) : BaseNavigationComponentCore.BaseNavigationChild {        // we write
+      class Feed(val component: FeedComponent) : Child(Tab.Feed)
+      class Topics(val component: TopicsComponent) : Child(Tab.Topics)
   }
 
-  sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {        // we do not write
+  sealed class Child(val tab: Tab) : BaseNavigationComponentCore.BaseNavigationChild {        // we do not write
 
       class Feed(
           val component: FeedComponent
-      ) : Child
+      ) : Child(Tab.Feed)
 
       class Topics(
           val component: TopicsComponent
-      ) : Child
+      ) : Child(Tab.Topics)
   }
   ```
+
+  A `sealed interface` is the usual choice; a `sealed class` only when all the elements share a value, as `tab` here.
 
   The parameters of an element go on lines of their own only when it is longer than 120 characters. An element with
   an annotation or a comment (`@Serializable` in `Config`) keeps an empty line before it, unless it is the first one:

@@ -31,7 +31,6 @@ import kotlin.math.abs
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent.Child
-import org.kimoteru.wallify.feature.main.presentation.components.toTab
 
 /** The screens are pushed only outwards, or their edges would show. */
 private const val PUSH_SHARE = 0.08f
@@ -80,7 +79,7 @@ private fun tabAnimation(
         val modifier = remember(direction) {
             if (direction.isEnter) {
                 Modifier.zIndex(1f).revealed(
-                    reveal = Reveal(shape = child.instance.toTab().revealShape(), origin = press.position, rim = rim),
+                    reveal = Reveal(shape = child.instance.tab.revealShape(), origin = press.position, rim = rim),
                     progress = progress
                 )
             } else {

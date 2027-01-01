@@ -63,7 +63,7 @@ class MainGraphDefaultComponent(
 
         stack.subscribe { state ->
             backToFeedCallback.isEnabled = state.active.configuration !is Config.Feed
-            logic.updateShownTab(state.active.instance.toTab())
+            logic.updateShownTab(state.active.instance.tab)
         }
     }
 
