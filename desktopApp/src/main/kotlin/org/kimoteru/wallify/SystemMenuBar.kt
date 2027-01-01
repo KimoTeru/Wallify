@@ -10,12 +10,14 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.AppMenu
+import org.kimoteru.wallify.core.presentation.commands.KeyModifier
+import org.kimoteru.wallify.core.presentation.commands.Shortcut
 
 private val GroupStarts = setOf(AppCommand.CloseWindow, AppCommand.ZoomIn, AppCommand.Feed)
 
 /**
  * Where the system has no menu bar it would take a strip of the window: there the commands open from a button in its
- * corner ([WindowFrame]). The keys are handled by the window ([toAppCommand]) before the menu, so nothing runs twice.
+ * corner ([WindowFrame]). The keys are handled by the window ([AppWindow]) before the menu, so nothing runs twice.
  */
 @Composable
 internal fun FrameWindowScope.SystemMenuBar(commands: AppCommands) {
@@ -28,7 +30,7 @@ internal fun FrameWindowScope.SystemMenuBar(commands: AppCommands) {
                     Item(
                         text = stringResource(command.label),
                         enabled = commands.isAvailable(command),
-                        shortcut = KeyShortcut(key = command.key, meta = true, shift = command.isShift),
+                        shortcut = commands.keyMapping.shortcutOf(command).toKeyShortcut(),
                         onClick = { commands.run(command) }
                     )
                 }
@@ -48,3 +50,11 @@ internal fun FrameWindowScope.SystemMenuBar(commands: AppCommands) {
         }
     }
 }
+
+private fun Shortcut.toKeyShortcut() = KeyShortcut(
+    key = key,
+    ctrl = KeyModifier.Ctrl in modifiers,
+    meta = KeyModifier.Meta in modifiers,
+    alt = KeyModifier.Alt in modifiers,
+    shift = KeyModifier.Shift in modifiers
+)

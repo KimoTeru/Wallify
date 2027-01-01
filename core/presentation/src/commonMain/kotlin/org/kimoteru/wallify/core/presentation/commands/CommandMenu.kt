@@ -102,7 +102,7 @@ private fun CommandMenuPanel(
             AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
                 CommandItem(
                     label = stringResource(command.label),
-                    keys = commands.shortcutOf(command),
+                    keys = commands.keyMapping.textOf(command),
                     isEnabled = commands.isAvailable(command),
                     onClick = {
                         onDismiss()

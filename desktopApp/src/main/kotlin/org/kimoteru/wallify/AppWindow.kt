@@ -8,6 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -39,6 +43,8 @@ import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
+import org.kimoteru.wallify.core.presentation.commands.MacKeyMapping
+import org.kimoteru.wallify.core.presentation.commands.WindowsKeyMapping
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.app_name
@@ -63,7 +69,9 @@ internal fun ApplicationScope.AppWindow(
     val minSize = DpSize(windowSizes.minimumWidth(requestedWindowType), windowSizes.minHeight)
     // F5 and Cmd/Ctrl+R refresh the list on screen: `AppTheme` hands the requests to the refresh line of the lists.
     val refreshRequests = rememberRefreshRequests()
-    val commands = remember(uiState.hasCommandKey) { appCommands(uiState.hasCommandKey) }
+    val commands = remember(uiState.hasCommandKey) {
+        AppCommands(if (uiState.hasCommandKey) MacKeyMapping else WindowsKeyMapping)
+    }
 
     WindowWidthByLayoutEffect(windowState, uiState.isSettingsLoaded, requestedWindowType, windowSizes)
 
@@ -87,8 +95,12 @@ internal fun ApplicationScope.AppWindow(
         title = stringResource(Res.string.app_name),
         // The system frame stays with a transparent title bar; without it the app draws the frame itself.
         undecorated = !uiState.hasSystemFrame,
-        onPreviewKeyEvent = { event -> event.toAppCommand(uiState.hasCommandKey)?.let(commands::run) == true },
-        onKeyEvent = { event -> event.isBack() && commands.run(AppCommand.Back) }
+        onPreviewKeyEvent = { event -> commands.run(event) },
+        onKeyEvent = { event ->
+            // Esc nobody else took (a dialog closes itself by it) leads back.
+            val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            isEscape && commands.run(AppCommand.Back)
+        }
     ) {
         // A window already below the new minimum is enlarged by the platform.
         LaunchedEffect(minSize) {

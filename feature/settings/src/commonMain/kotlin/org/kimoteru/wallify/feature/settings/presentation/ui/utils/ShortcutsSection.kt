@@ -25,7 +25,7 @@ internal fun ShortcutsSection(commands: AppCommands) {
             SectionCaption(text = stringResource(menu.label))
 
             AppCommand.entries.filter { command -> command.menu == menu }.forEach { command ->
-                ShortcutRow(label = stringResource(command.label), keys = commands.shortcutOf(command))
+                ShortcutRow(label = stringResource(command.label), keys = commands.keyMapping.textOf(command))
             }
         }
     }

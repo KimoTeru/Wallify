@@ -7,13 +7,76 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
-import org.kimoteru.wallify.core.common.extensions.Empty
+import androidx.compose.ui.input.key.KeyEvent
+import org.jetbrains.compose.resources.StringResource
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.command_close_window
+import org.kimoteru.wallify.core.resources.generated.resources.command_full_screen
+import org.kimoteru.wallify.core.resources.generated.resources.command_minimize
+import org.kimoteru.wallify.core.resources.generated.resources.command_refresh
+import org.kimoteru.wallify.core.resources.generated.resources.command_search
+import org.kimoteru.wallify.core.resources.generated.resources.command_zoom_reset
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.common_zoom_in
+import org.kimoteru.wallify.core.resources.generated.resources.common_zoom_out
+import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
+import org.kimoteru.wallify.core.resources.generated.resources.menu_file
+import org.kimoteru.wallify.core.resources.generated.resources.menu_go
+import org.kimoteru.wallify.core.resources.generated.resources.menu_view
+import org.kimoteru.wallify.core.resources.generated.resources.menu_window
+import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
+import org.kimoteru.wallify.core.resources.generated.resources.nav_feed
+import org.kimoteru.wallify.core.resources.generated.resources.nav_random
+import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
+import org.kimoteru.wallify.core.resources.generated.resources.nav_studio
+import org.kimoteru.wallify.core.resources.generated.resources.nav_topics
+import org.kimoteru.wallify.core.resources.generated.resources.photo_download
+import org.kimoteru.wallify.core.resources.generated.resources.photo_open_source
+import org.kimoteru.wallify.core.resources.generated.resources.photo_set_wallpaper
+import org.kimoteru.wallify.core.resources.generated.resources.photo_share
+
+enum class AppMenu(val label: StringResource) {
+    File(Res.string.menu_file),
+    View(Res.string.menu_view),
+    Go(Res.string.menu_go),
+    Window(Res.string.menu_window)
+}
+
+/** The keys are apart, in the table of each system: [MacKeyMapping], [WindowsKeyMapping]. */
+enum class AppCommand(
+    val menu: AppMenu,
+    val label: StringResource
+) {
+    Download(AppMenu.File, Res.string.photo_download),
+    SetWallpaper(AppMenu.File, Res.string.photo_set_wallpaper),
+    OpenSource(AppMenu.File, Res.string.photo_open_source),
+    Share(AppMenu.File, Res.string.photo_share),
+    CloseWindow(AppMenu.File, Res.string.command_close_window),
+
+    Refresh(AppMenu.View, Res.string.command_refresh),
+    ZoomIn(AppMenu.View, Res.string.common_zoom_in),
+    ZoomOut(AppMenu.View, Res.string.common_zoom_out),
+    ZoomReset(AppMenu.View, Res.string.command_zoom_reset),
+
+    Back(AppMenu.Go, Res.string.common_back),
+    Search(AppMenu.Go, Res.string.command_search),
+    Feed(AppMenu.Go, Res.string.nav_feed),
+    Topics(AppMenu.Go, Res.string.nav_topics),
+    Collections(AppMenu.Go, Res.string.nav_collections),
+    Random(AppMenu.Go, Res.string.nav_random),
+    Studio(AppMenu.Go, Res.string.nav_studio),
+    Downloads(AppMenu.Go, Res.string.downloads_title),
+    Settings(AppMenu.Go, Res.string.nav_settings),
+
+    Minimize(AppMenu.Window, Res.string.command_minimize),
+    FullScreen(AppMenu.Window, Res.string.command_full_screen)
+}
 
 /**
  * A screen adds its own commands while it is shown, so the menu bar and the keys need not know which screen is open.
  */
 @Stable
-class AppCommands(private val modifierName: String, private val shiftName: String) {
+class AppCommands(val keyMapping: KeyMapping) {
 
     private val handlers = mutableStateListOf<State<Map<AppCommand, () -> Unit>>>()
 
@@ -29,12 +92,12 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
         return onRun != null
     }
 
+    /** `false` leaves the key to the focused element. */
+    fun run(event: KeyEvent): Boolean = keyMapping.commandOf(event)?.let { command -> run(command) } == true
+
     fun runWhenOpened(command: AppCommand) {
         awaited = command
     }
-
-    fun shortcutOf(command: AppCommand): String =
-        modifierName + (if (command.isShift) shiftName else String.Empty) + command.keyName
 
     internal fun add(handler: State<Map<AppCommand, () -> Unit>>) {
         handlers += handler

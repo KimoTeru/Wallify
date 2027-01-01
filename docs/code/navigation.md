@@ -128,10 +128,19 @@ on the root.
 
 The computer's menu and keys are built from one list, `AppCommand` (`core:presentation`, `commands`): the macOS menu
 bar, the menu button in the corner of the Windows and Linux window (`CommandMenu`), key handling and the card in the
-settings. A key is pressed with Cmd on macOS and with Ctrl on other systems, so there are no separate lists per
-platform.
+settings. The keys are apart from the commands, in a table for each system, `MacKeyMapping` and `WindowsKeyMapping`: the
+common part is pressed with Cmd on macOS and with Ctrl elsewhere, and what a system does its own way (`Cmd+[` and
+`Alt+←`, `Ctrl+Cmd+F` and `F11`) stands in its table. Compose does the same with the keys of a text field, and so do
+[Zed](https://zed.dev/docs/key-bindings) and
+[VS Code](https://code.visualstudio.com/api/references/contribution-points#contributes.keybindings).
 
-- A new command is an `AppCommand` value (the key is not repeated, `AppCommandsTest` checks this) and a line
+- A key is the first letter of the verb (Download is `D`, Install the wallpaper is `I`, Open is `O`), unless people know
+  another one from other programs
+  ([macOS](https://support.apple.com/102650),
+  [Windows](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec),
+  [Chrome](https://support.google.com/chrome/answer/157179)). One more key for a command is one more line of the table;
+  the menus show the first.
+- A new command is an `AppCommand` value, a line in the table of the keys (`KeyMappingTest` checks it) and a line
   `on(command) { … }` in the `CommandHandler` of the screen that performs it, with the same event as the button.
 - A screen has one `CommandHandler { … }` with all its commands, not a call per command. A command that is not available
   now is not added: a plain `if` with the button's condition around `on(…)`; the menu item becomes inactive by itself.
@@ -147,8 +156,8 @@ platform.
 - A command that both a screen and the whole app have (search, "back") is run by the screen: the last opened one goes
   first. So the `CommandHandler` of a graph (`RootGraphUi`, `MainGraphUi`) stands before its screens.
 - A command on a screen that is still opening is `AppCommands.runWhenOpened`.
-- Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. Add a new letter to
-  `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.
+- Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. A Russian keyboard layout needs
+  nothing: with Cmd or Ctrl held the system reports the Latin key.
 
 ## Animations
 
