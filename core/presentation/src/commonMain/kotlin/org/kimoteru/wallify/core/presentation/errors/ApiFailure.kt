@@ -12,7 +12,6 @@ sealed interface ApiFailure<out E : ApiError> {
 
     /** No repeat: it would only spend the next hour's quota. */
     data object RateLimited : ApiFailure<Nothing>
-
     data object Retryable : ApiFailure<Nothing>
 }
 

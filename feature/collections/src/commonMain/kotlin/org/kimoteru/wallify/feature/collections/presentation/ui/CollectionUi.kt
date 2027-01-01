@@ -65,31 +65,18 @@ object CollectionContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
-
         data object RetryRelated : UiEvent
-
         data class SelectTab(val tab: Tab) : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
-
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data object OpenAuthor : UiEvent
-
         data object ShowEdit : UiEvent
-
         data object HideEdit : UiEvent
-
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
-
         data object SaveEdit : UiEvent
-
         data object ShowDelete : UiEvent
-
         data object HideDelete : UiEvent
-
         data object Delete : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */

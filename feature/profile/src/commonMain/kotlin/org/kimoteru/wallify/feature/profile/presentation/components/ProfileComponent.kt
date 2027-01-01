@@ -19,6 +19,5 @@ interface ProfileComponent : BaseComponent<UiState, UiEvent> {
 
 sealed interface ProfileNavigationEvent : BaseNavigationEvent {
     data class OpenPhoto(val card: PhotoCardUi) : ProfileNavigationEvent
-
     data class OpenCollection(val collectionId: String) : ProfileNavigationEvent
 }

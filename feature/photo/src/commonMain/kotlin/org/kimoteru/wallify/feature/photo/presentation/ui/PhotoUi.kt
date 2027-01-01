@@ -183,31 +183,18 @@ object PhotoContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
-
         data object Download : UiEvent
-
         data object ShowWallpaper : UiEvent
-
         data class Wallpaper(val event: WallpaperSetupContract.UiEvent) : UiEvent
-
         data class SetWallpaper(val placement: WallpaperPlacement) : UiEvent
-
         data object OpenLockScreenSettings : UiEvent
-
         data object OpenSource : UiEvent
-
         data object Share : UiEvent
-
         data object OpenAuthor : UiEvent
-
         data class OpenTag(val tag: String) : UiEvent
-
         data class ToggleCollection(val collectionId: String) : UiEvent
-
         data object ShowEdit : UiEvent
-
         data class Edit(val event: PhotoEditContract.UiEvent) : UiEvent
-
         data object SaveEdit : UiEvent
     }
 }

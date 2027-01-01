@@ -137,7 +137,6 @@ class MainGraphDefaultComponent(
 
     @Serializable
     sealed interface Config : BaseNavigationConfig {
-
         @Serializable
         data object Feed : Config
 

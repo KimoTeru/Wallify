@@ -28,9 +28,7 @@ object AuthContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data object SignIn : UiEvent
-
         data object CancelSignIn : UiEvent
     }
 }

@@ -38,16 +38,12 @@ object DownloadsContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class OpenPhoto(val photoId: String) : UiEvent
-
         data class OpenFile(val id: String) : UiEvent
-
         data class RevealFile(val id: String) : UiEvent
-
         data class Retry(val id: String) : UiEvent
 
         /** Stops a running download, an ended one only leaves the list. */
         data class Remove(val id: String) : UiEvent
-
         data object RemoveEnded : UiEvent
     }
 }

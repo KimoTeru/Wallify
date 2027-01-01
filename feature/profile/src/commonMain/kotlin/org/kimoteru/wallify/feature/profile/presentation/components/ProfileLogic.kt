@@ -91,13 +91,17 @@ class ProfileLogic(
     override fun onCreate() {
         coroutineScope.launch {
             launch {
-                repository.listImageQuality.collect { quality -> updateListImageQuality(quality) }
+                repository.listImageQuality.collect { quality ->
+                    updateListImageQuality(quality)
+                }
             }
 
             launch {
                 profileUsername
                     .flatMapLatest { login -> repository.getUserFlow(login) }
-                    .collect { resource -> showResource(resource) }
+                    .collect { resource ->
+                        showResource(resource)
+                    }
             }
 
             // One number for one more request: worth it for the author of the photos, not for every opened profile.
@@ -105,7 +109,9 @@ class ProfileLogic(
                 profileUsername
                     .flatMapLatest { login -> repository.getStatisticsFlow(login) }
                     .successData()
-                    .collect { statistics -> updateStatistics(statistics) }
+                    .collect { statistics ->
+                        updateStatistics(statistics)
+                    }
             }
         }
 
@@ -130,7 +136,11 @@ class ProfileLogic(
             is UiEvent.UpdateEditField -> updateEditField(event.field, event.value)
             is UiEvent.SaveEdit -> saveEdit()
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
         }
     }
 

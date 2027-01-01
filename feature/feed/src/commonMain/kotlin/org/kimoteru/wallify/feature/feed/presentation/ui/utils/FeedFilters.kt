@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.feature.feed.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -10,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
@@ -177,18 +176,16 @@ private fun ColorFilter(
             uiState.colors.chunked(COLORS_IN_ROW).forEach { row ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     row.forEach { color ->
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            ColorSwatch(
-                                color = color.sample(appPhotoColor),
-                                secondColor = color.secondSample(appPhotoColor),
-                                contentDescription = stringResource(color.label),
-                                selected = uiState.draftFilters.color == color.toDomain(),
-                                onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
-                            )
-                        }
+                        ColorSwatch(
+                            modifier = Modifier
+                                .weight(1f)
+                                .wrapContentWidth(),
+                            color = color.sample(appPhotoColor),
+                            secondColor = color.secondSample(appPhotoColor),
+                            contentDescription = stringResource(color.label),
+                            selected = uiState.draftFilters.color == color.toDomain(),
+                            onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
+                        )
                     }
 
                     // The last row is shorter: its samples stay under the ones above.

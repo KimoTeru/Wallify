@@ -56,7 +56,6 @@ object MainGraphContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data class SelectTab(val tab: Tab) : UiEvent
 
         data class UpdateIsRailExpanded(val isExpanded: Boolean) : UiEvent

@@ -131,7 +131,9 @@ directly.
            launch {
                observeUserSettings()
                    .mapDistinctBy { settings -> settings.listImageQuality }
-                   .collect { quality -> updateListImageQuality(quality) }
+                   .collect { quality ->
+                       updateListImageQuality(quality)
+                   }
            }
        }
 

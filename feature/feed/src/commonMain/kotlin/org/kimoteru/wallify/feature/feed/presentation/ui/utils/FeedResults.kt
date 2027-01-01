@@ -43,6 +43,7 @@ internal fun FeedResults(
                 onClick = { place.obtainEvent(UiEvent.OpenPhoto(card)) }
             )
         }
+
         Tab.Collections -> ResultsGrid(
             paging = collections.collectAsLazyPagingItems(),
             itemKey = { card -> card.id },
@@ -55,6 +56,7 @@ internal fun FeedResults(
                 onClick = { place.obtainEvent(UiEvent.OpenCollection(card.id)) }
             )
         }
+
         Tab.Users -> ResultsGrid(
             paging = users.collectAsLazyPagingItems(),
             itemKey = { card -> card.username },

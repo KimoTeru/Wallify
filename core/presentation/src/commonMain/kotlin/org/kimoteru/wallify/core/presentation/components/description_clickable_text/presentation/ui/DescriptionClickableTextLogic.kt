@@ -39,8 +39,6 @@ class DescriptionClickableTextLogic :
 
 sealed interface DescriptionClickableTextNavigationEvent : BaseNavigationEvent {
     data object PrivacyPolicy : DescriptionClickableTextNavigationEvent
-
     data object TermsOfService : DescriptionClickableTextNavigationEvent
-
     data object SubscriptionPolicy : DescriptionClickableTextNavigationEvent
 }

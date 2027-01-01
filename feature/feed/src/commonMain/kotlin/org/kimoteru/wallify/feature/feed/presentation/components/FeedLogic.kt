@@ -84,7 +84,9 @@ class FeedLogic(
 
     override fun onCreate() {
         coroutineScope.launch {
-            repository.listImageQuality.collect { quality -> updateListImageQuality(quality) }
+            repository.listImageQuality.collect { quality ->
+                updateListImageQuality(quality)
+            }
         }
     }
 
@@ -109,7 +111,11 @@ class FeedLogic(
             is UiEvent.OpenTopic -> navigate(FeedNavigationEvent.OpenTopic(event.slug))
             is UiEvent.OpenColor -> searchByColor(event.color)
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
         }
     }
 

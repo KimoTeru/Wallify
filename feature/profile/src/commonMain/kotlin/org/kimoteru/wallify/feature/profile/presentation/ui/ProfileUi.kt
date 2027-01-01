@@ -124,9 +124,7 @@ object ProfileContract {
         val order: UserPhotosOrder = UserPhotosOrder.Latest,
         val isLoading: Boolean = true,
         val error: ResponseError? = null,
-
         val isOwn: Boolean = false,
-
         /** `null` while the form is closed. */
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
@@ -135,25 +133,15 @@ object ProfileContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
-
         data class SelectTab(val tab: Tab) : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class SelectOrder(val order: UserPhotosOrder) : UiEvent
-
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
-
         data object Upload : UiEvent
-
         data object ShowEdit : UiEvent
-
         data object HideEdit : UiEvent
-
         data class UpdateEditField(val field: EditField, val value: String) : UiEvent
-
         data object SaveEdit : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */

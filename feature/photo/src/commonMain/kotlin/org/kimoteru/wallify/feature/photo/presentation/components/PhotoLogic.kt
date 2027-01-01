@@ -80,7 +80,9 @@ class PhotoLogic(
         coroutineScope.launch {
             launch {
                 combine(repository.detailImageQuality, repository.listImageQuality, ::Pair)
-                    .collect { (detail, listQuality) -> updateImageQualities(detail, listQuality) }
+                    .collect { (detail, listQuality) ->
+                        updateImageQualities(detail, listQuality)
+                    }
             }
 
             launch {
@@ -95,9 +97,17 @@ class PhotoLogic(
                     }
             }
 
-            launch { repository.getDownloadFlow(args.photoId).collect { download -> updateDownload(download) } }
+            launch {
+                repository.getDownloadFlow(args.photoId).collect { download ->
+                    updateDownload(download)
+                }
+            }
 
-            launch { repository.getWallpaperStageFlow(args.photoId).collect { stage -> updateWallpaperStage(stage) } }
+            launch {
+                repository.getWallpaperStageFlow(args.photoId).collect { stage ->
+                    updateWallpaperStage(stage)
+                }
+            }
 
             launch { wallpaperLogic.followClock() }
 
@@ -106,10 +116,16 @@ class PhotoLogic(
                 screenState
                     .mapNotNull { state -> state.photo }
                     .distinctUntilChangedBy { photo -> photo.urls.raw }
-                    .collectLatest { photo -> updateOriginalSize(repository.getOriginalSize(photo).getOrNull()) }
+                    .collectLatest { photo ->
+                        updateOriginalSize(repository.getOriginalSize(photo).getOrNull())
+                    }
             }
 
-            launch { repository.currentUserId.collect { userId -> updateCurrentUserId(userId) } }
+            launch {
+                repository.currentUserId.collect { userId ->
+                    updateCurrentUserId(userId)
+                }
+            }
         }
     }
 
@@ -143,7 +159,8 @@ class PhotoLogic(
     }
 
     private fun startDownload() {
-        screenState.value.photo?.let { photo -> coroutineScope.launch { repository.download(photo) } }
+        val photo = screenState.value.photo ?: return
+        coroutineScope.launch { repository.download(photo) }
     }
 
     /** The file may have been deleted; the button then offers the download again by itself. */
@@ -178,7 +195,8 @@ class PhotoLogic(
     }
 
     private fun share() {
-        screenState.value.photo?.let { photo -> coroutineScope.launch { sharing.share(photo) } }
+        val photo = screenState.value.photo ?: return
+        coroutineScope.launch { sharing.share(photo) }
     }
 
     private fun openSource() {

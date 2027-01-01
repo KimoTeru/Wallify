@@ -59,17 +59,23 @@ class CollectionLogic(
     override fun onCreate() {
         coroutineScope.launch {
             launch {
-                repository.listImageQuality.collect { quality -> updateListImageQuality(quality) }
+                repository.listImageQuality.collect { quality ->
+                    updateListImageQuality(quality)
+                }
             }
 
             launch {
                 reloadKey
                     .flatMapLatest { repository.getCollectionFlow(args.collectionId) }
-                    .collect { resource -> showResource(resource) }
+                    .collect { resource ->
+                        showResource(resource)
+                    }
             }
 
             launch {
-                repository.currentUserId.collect { userId -> updateCurrentUserId(userId) }
+                repository.currentUserId.collect { userId ->
+                    updateCurrentUserId(userId)
+                }
             }
 
             launch {
@@ -81,7 +87,9 @@ class CollectionLogic(
                         if (isShown) repository.getRelatedCollectionsFlow(args.collectionId) else emptyFlow()
                     }
                     .combine(listImageQuality) { resource, quality -> resource to quality }
-                    .collect { (resource, quality) -> showRelatedResource(resource, quality) }
+                    .collect { (resource, quality) ->
+                        showRelatedResource(resource, quality)
+                    }
             }
         }
     }
@@ -103,7 +111,11 @@ class CollectionLogic(
             is UiEvent.HideDelete -> updateIsVisibleDelete(false)
             is UiEvent.Delete -> deleteCollection()
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
         }
     }
 

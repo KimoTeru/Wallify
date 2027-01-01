@@ -51,6 +51,5 @@ sealed interface DownloadResult {
     val download: PhotoDownload
 
     data class Saved(override val download: PhotoDownload) : DownloadResult
-
     data class Failed(override val download: PhotoDownload, val error: ResponseError) : DownloadResult
 }

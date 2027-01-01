@@ -220,7 +220,9 @@ private class AnimatedIconNode(
     /** The first moment is set at once: a coroutine starts later, and the drawn look would flash for a frame. */
     private fun start(animation: suspend Animatable<Float, AnimationVector1D>.() -> Unit) {
         job?.cancel()
-        moment = Animatable(0f).also { started -> job = coroutineScope.launch { started.animation() } }
+        val started = Animatable(0f)
+        moment = started
+        job = coroutineScope.launch { started.animation() }
         invalidateDraw()
     }
 }

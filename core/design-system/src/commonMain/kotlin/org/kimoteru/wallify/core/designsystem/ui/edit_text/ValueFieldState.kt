@@ -26,7 +26,9 @@ internal fun rememberValueFieldState(
     val field = remember(state) { ValueFieldState(state, report) }
 
     LaunchedEffect(field) {
-        snapshotFlow { state.text.toString() }.collect { field.reportTyped() }
+        snapshotFlow { state.text.toString() }.collect {
+            field.reportTyped()
+        }
     }
 
     LaunchedEffect(value, isHeld) {

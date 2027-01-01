@@ -172,6 +172,23 @@ The code is read like a list of actions, and the names tell what each part does.
     read easier than the row and have no flags (§ No repetition). A line that already says everything stays whole where
     it is, even if it repeats: a transition in a graph (`openProfile = { username -> navigate(Config.Profile(…)) }`), the
     arguments of `AppTheme` in the window of each platform. A function or a wrapper around it only hides what it does.
+14. **No `Box` only to place one component.** To place, limit or pad a single component use its own `modifier`. A `Box`
+    is for several elements over each other, or when it is something itself: the circle under an icon, the area of a
+    press, the viewport of a zoom. In the middle of a wide window with a limited width:
+
+    ```kotlin
+    DefaultTopBar(
+        modifier = Modifier
+            .fillMaxWidth()                 // takes the whole width
+            .wrapContentWidth()             // lets the content be narrower and centers it
+            .widthIn(max = maxWidth)        // the limit itself
+    )
+    ```
+
+    In a corner or at an edge it is `fillMaxSize().wrapContentSize(Alignment.BottomCenter)`, in a cell of a `Row`
+    `weight(1f).wrapContentWidth()`. The order matters: every modifier changes the limits for the next one. Inside a
+    `Column` or a `LazyColumn` `horizontalAlignment` of the parent does the same. Source:
+    [Constraints and modifier order](https://developer.android.com/develop/ui/compose/layouts/constraints-modifiers).
 
 Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
 a thousand lines.
@@ -225,7 +242,48 @@ files.
   (`BlurLevel.Small -> …`).
 - **Empty lines.** One empty line between class members and between blocks of logic; never two in a row. No empty lines
   at the start and end of the body of a function, lambda or `when`; one empty line is allowed after the header of a
-  class or interface.
+  class or interface. The exception is a list of elements or fields, see the next item.
+- **Elements of a `sealed` type** (`Child`, `UiEvent`, `XxxNavigationEvent`) **and fields of a constructor** (`UiState`,
+  any `data class`) are a list: each one is on one line, with no empty lines between them and none after the header.
+  Reference: `MainGraphComponent`.
+
+  ```kotlin
+  sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {        // we write
+      class Feed(val component: FeedComponent) : Child
+      class Topics(val component: TopicsComponent) : Child
+  }
+
+  sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {        // we do not write
+
+      class Feed(
+          val component: FeedComponent
+      ) : Child
+
+      class Topics(
+          val component: TopicsComponent
+      ) : Child
+  }
+  ```
+
+  The parameters of an element go on lines of their own only when it is longer than 120 characters. An element with
+  an annotation or a comment (`@Serializable` in `Config`) keeps an empty line before it, unless it is the first one:
+  detekt requires it. An element with a body keeps an empty line around it. In `UiState` a field with a comment has no
+  empty line before it either (reference: `MainGraphContract.UiState`). It stays in the models of `core` where every
+  field has a comment or an annotation (`UserSettings`, `@SerialName` in a response): there it separates the pairs.
+- **Braces of a coroutine.** The body of `collect { … }` and `collectLatest { … }` is always on a line of its own, and a
+  `launch { … }` with another lambda inside opens every brace: what is listened to and what is done with it stand on
+  different lines. Only a `launch` with one plain call stays in a line: `coroutineScope.launch { sendChanges(changes) }`.
+  Short lambdas of tests are not touched.
+
+  ```kotlin
+  launch {                                                                          // we write
+      repository.downloadResults.collect { result ->
+          showDownloadResult(result)
+      }
+  }
+
+  launch { repository.downloadResults.collect { result -> showDownloadResult(result) } }    // we do not write
+  ```
 - **Imports.** One flat alphabetical list, no empty lines between groups, no wildcard imports and no unused ones.
 - **Reformat Code.** Before handing the work over, the user may run Reformat Code with Optimize imports over the project
   in the IDE: the formatter rules are in `.editorconfig` (turn on "Enable EditorConfig support" in the Code Style

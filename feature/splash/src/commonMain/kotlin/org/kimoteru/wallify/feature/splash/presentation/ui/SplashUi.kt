@@ -26,7 +26,6 @@ sealed interface SplashContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data object EndAnimation : UiEvent
     }
 }

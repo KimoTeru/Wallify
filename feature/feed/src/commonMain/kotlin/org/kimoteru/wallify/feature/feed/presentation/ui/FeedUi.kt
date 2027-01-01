@@ -92,39 +92,24 @@ object FeedContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class UpdateQuery(val query: String) : UiEvent
-
         data object Search : UiEvent
-
         data object ClearQuery : UiEvent
 
         data object CloseSearch : UiEvent
 
         data class SelectTab(val tab: Tab) : UiEvent
-
         data object ShowFilters : UiEvent
-
         data object HideFilters : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class ToggleColor(val color: PhotoColor) : UiEvent
-
         data class SelectOrder(val order: SearchOrder?) : UiEvent
-
         data class SelectContentFilter(val contentFilter: ContentFilter?) : UiEvent
-
         data object ResetFilters : UiEvent
-
         data object ApplyFilters : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
-
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data class OpenUser(val username: String) : UiEvent
-
         data class OpenTopic(val slug: String) : UiEvent
-
         data class OpenColor(val color: PhotoColor) : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */

@@ -64,8 +64,9 @@ class TopicsLogic(
     override fun onCreate() {
         coroutineScope.launch {
             launch {
-                repository.listImageQuality
-                    .collect { quality -> updateListImageQuality(quality) }
+                repository.listImageQuality.collect { quality ->
+                    updateListImageQuality(quality)
+                }
             }
         }
     }
@@ -78,7 +79,11 @@ class TopicsLogic(
             is UiEvent.SelectOrder -> updateOrder(event.order)
             is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.card))
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
         }
     }
 
@@ -105,6 +110,5 @@ class TopicsLogic(
 }
 
 sealed interface TopicsNavigationEvent : BaseNavigationEvent {
-
     data class OpenPhoto(val card: PhotoCardUi) : TopicsNavigationEvent
 }

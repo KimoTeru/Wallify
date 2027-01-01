@@ -62,21 +62,45 @@ class RootGraphLogic(
 
     override fun onCreate() {
         coroutineScope.launch {
-            launch { notifierManager.snackbarRequests.collectLatest { model -> showRequestedSnackbar(model) } }
-
-            launch { repository.isOnline.collectLatest { isOnline -> updateOfflineNotice(isOnline) } }
-
-            launch { notifierManager.dismissRequests.collectLatest { model -> notifierManagerLogic.dismiss(model) } }
-
             launch {
-                repository.currentUserLoadError.collectLatest { error ->
-                    if (error != null) showErrorWithRetry(error) { repository.retryCurrentUserLoad() }
+                notifierManager.snackbarRequests.collectLatest { model ->
+                    showRequestedSnackbar(model)
                 }
             }
 
-            launch { repository.downloadResults.collect { result -> showDownloadResult(result) } }
+            launch {
+                repository.isOnline.collectLatest { isOnline ->
+                    updateOfflineNotice(isOnline)
+                }
+            }
 
-            launch { repository.wallpaperResults.collect { result -> showWallpaperResult(result) } }
+            launch {
+                notifierManager.dismissRequests.collectLatest { model ->
+                    notifierManagerLogic.dismiss(model)
+                }
+            }
+
+            launch {
+                repository.currentUserLoadError.collectLatest { error ->
+                    if (error != null) {
+                        showErrorWithRetry(error) {
+                            repository.retryCurrentUserLoad()
+                        }
+                    }
+                }
+            }
+
+            launch {
+                repository.downloadResults.collect { result ->
+                    showDownloadResult(result)
+                }
+            }
+
+            launch {
+                repository.wallpaperResults.collect { result ->
+                    showWallpaperResult(result)
+                }
+            }
 
             launch {
                 isSplashFinished.first { it }
@@ -224,9 +248,7 @@ class RootGraphLogic(
 }
 
 sealed interface RootGraphNavigationEvent : BaseNavigationEvent {
-
     data object Main : RootGraphNavigationEvent
-
     data object Auth : RootGraphNavigationEvent
 
     data class OpenTab(val tab: Tab) : RootGraphNavigationEvent

@@ -41,39 +41,25 @@ object RootGraphContract {
     @Immutable
     data class UiState(
         val hasSystemFrame: Boolean = false,
-
         val hasCommandKey: Boolean = false,
-
         val hasSystemSplash: Boolean = false,
-
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
-
         val themeMode: ThemeModeUi = ThemeModeUi.System,
-
         val glassLook: GlassLook = GlassLook(),
-
         val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
-
         val motion: AppMotion = AppMotion(),
-
         val haptics: HapticLook = HapticLook(),
-
         val photoLayout: PhotoLayoutUi = PhotoLayoutUi.Masonry,
-
         /** `null` to count the columns by the width. */
         val photoColumns: Int? = null,
-
         val screenLayout: ScreenLayoutUi = ScreenLayoutUi.Auto,
-
         /** One of [SupportedLanguages]. */
         val languageTag: String = SupportedLanguages.first().tag,
-
         /** Until then the values above are defaults. */
         val isSettingsLoaded: Boolean = false
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data class NotifierManagerEvent(val event: NotifierManagerContract.UiEvent) : UiEvent
 
         data class OpenTab(val tab: Tab) : UiEvent

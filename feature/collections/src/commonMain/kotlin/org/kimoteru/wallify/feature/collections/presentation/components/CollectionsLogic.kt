@@ -37,7 +37,9 @@ class CollectionsLogic(
     override fun onCreate() {
         coroutineScope.launch {
             launch {
-                repository.listImageQuality.collect { quality -> updateListImageQuality(quality) }
+                repository.listImageQuality.collect { quality ->
+                    updateListImageQuality(quality)
+                }
             }
         }
     }
@@ -50,7 +52,11 @@ class CollectionsLogic(
             is UiEvent.UpdateForm -> updateForm(uiState.value.form?.with(event.change))
             is UiEvent.SaveForm -> createCollection()
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
         }
     }
 

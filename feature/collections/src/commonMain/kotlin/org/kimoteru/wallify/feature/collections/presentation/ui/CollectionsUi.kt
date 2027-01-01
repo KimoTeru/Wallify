@@ -51,13 +51,9 @@ object CollectionsContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data object ShowForm : UiEvent
-
         data object HideForm : UiEvent
-
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
-
         data object SaveForm : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */

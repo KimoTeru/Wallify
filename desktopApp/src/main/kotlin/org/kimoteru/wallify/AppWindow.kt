@@ -71,7 +71,9 @@ internal fun ApplicationScope.AppWindow(
     LaunchedEffect(windowState) {
         snapshotFlow { Triple(windowState.size, windowState.position, windowState.placement) }
             .debounce(WINDOW_SAVE_DELAY_MILLIS)
-            .collect { geometrySaver.save(windowState) }
+            .collect {
+                geometrySaver.save(windowState)
+            }
     }
 
     val closeWindow = {

@@ -1,9 +1,9 @@
 package org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -72,25 +72,21 @@ fun NotifierManagerUi(
         }
     }
 
-    Box(
+    SnackbarHost(
         modifier = modifier
             .fillMaxSize()
             .zIndex(appZIndex.notifications)
-    ) {
-        SnackbarHost(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(appPadding.medium),
-            hostState = hostState
-        ) { data ->
-            // The logic closes the snackbar and runs the action: the host only draws it.
-            GlassSnackbar(
-                message = data.visuals.message,
-                imageUrl = (data.visuals as? NotifierVisuals)?.model?.imageUrl,
-                actionLabel = data.visuals.actionLabel,
-                onAction = { obtainUiEvent(UiEvent.PerformAction) }
-            )
-        }
+            .wrapContentSize(Alignment.BottomCenter)
+            .navigationBarsPadding()
+            .padding(appPadding.medium),
+        hostState = hostState
+    ) { data ->
+        // The logic closes the snackbar and runs the action: the host only draws it.
+        GlassSnackbar(
+            message = data.visuals.message,
+            imageUrl = (data.visuals as? NotifierVisuals)?.model?.imageUrl,
+            actionLabel = data.visuals.actionLabel,
+            onAction = { obtainUiEvent(UiEvent.PerformAction) }
+        )
     }
 }

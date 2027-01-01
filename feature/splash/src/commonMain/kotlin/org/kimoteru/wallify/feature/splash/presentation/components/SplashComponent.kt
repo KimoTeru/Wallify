@@ -28,6 +28,5 @@ class SplashLogic(
 }
 
 sealed interface SplashNavigationEvent : BaseNavigationEvent {
-
     data object Next : SplashNavigationEvent
 }

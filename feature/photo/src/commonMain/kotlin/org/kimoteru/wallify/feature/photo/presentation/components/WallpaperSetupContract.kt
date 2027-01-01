@@ -15,9 +15,7 @@ object WallpaperSetupContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Hide : UiEvent
-
         data class UpdateTarget(val target: WallpaperTargetUi) : UiEvent
-
         data class UpdateIsSameFrame(val isSame: Boolean) : UiEvent
     }
 }

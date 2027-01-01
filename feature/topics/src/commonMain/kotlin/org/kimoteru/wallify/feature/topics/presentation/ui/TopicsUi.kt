@@ -51,16 +51,11 @@ object TopicsContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         /** Also sent for a topic chosen on another screen. */
         data class SelectTopic(val slug: String) : UiEvent
-
         data class FirstTopicShown(val slug: String) : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class SelectOrder(val order: PhotosOrder) : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */
@@ -110,7 +105,9 @@ fun TopicsUi(
     LaunchedEffect(topics) {
         snapshotFlow { if (topics.itemCount > 0) topics.peek(0)?.slug else null }
             .filterNotNull()
-            .collect { slug -> obtainEvent(UiEvent.FirstTopicShown(slug)) }
+            .collect { slug ->
+                obtainEvent(UiEvent.FirstTopicShown(slug))
+            }
     }
 
     // Another topic or filter is another list: it opens at the top, not at the place where the previous one was left.

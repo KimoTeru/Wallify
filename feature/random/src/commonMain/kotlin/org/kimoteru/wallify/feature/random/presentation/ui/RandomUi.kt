@@ -41,13 +41,9 @@ object RandomContract {
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data object Shuffle : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data object ToggleStrictContent : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
     }
 }

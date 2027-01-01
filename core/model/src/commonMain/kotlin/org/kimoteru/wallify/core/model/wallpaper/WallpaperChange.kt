@@ -27,12 +27,9 @@ data class WallpaperPlacement(
 )
 
 enum class LockScreenWallpaper {
-
     /** The app sets it apart from the home screen. */
     Own,
-
     SameAsHome,
-
     InSettings,
 
     /** There is no common way to it. */
@@ -40,7 +37,6 @@ enum class LockScreenWallpaper {
 }
 
 sealed interface WallpaperStage {
-
     /** The wallpaper is still being set: the same photo is not asked for again. */
     val isRunning: Boolean
         get() = this != Done
@@ -50,8 +46,6 @@ sealed interface WallpaperStage {
 
     /** [progress] is 0…1. */
     data class Downloading(val progress: Float) : WallpaperStage
-
     data object Applying : WallpaperStage
-
     data object Done : WallpaperStage
 }

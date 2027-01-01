@@ -14,8 +14,6 @@ interface PhotoComponent : BaseComponent<UiState, UiEvent> {
 
 sealed interface PhotoNavigationEvent : BaseNavigationEvent {
     data class OpenProfile(val username: String) : PhotoNavigationEvent
-
     data class OpenSearch(val query: String) : PhotoNavigationEvent
-
     data object OpenDownloads : PhotoNavigationEvent
 }

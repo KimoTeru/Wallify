@@ -193,7 +193,6 @@ class RootGraphDefaultComponent(
 
     @Serializable
     sealed interface Config : BaseNavigationConfig {
-
         @Serializable
         data object Splash : Config
 
