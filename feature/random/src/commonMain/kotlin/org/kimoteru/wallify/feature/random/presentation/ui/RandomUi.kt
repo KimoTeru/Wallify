@@ -9,11 +9,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconRefresh
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.presentation.base.BaseContract
@@ -82,7 +82,7 @@ fun RandomUi(
         },
         action = {
             GlassActionButton(
-                icon = AppIcons.Refresh,
+                icon = { IconRefresh() },
                 contentDescription = stringResource(Res.string.random_shuffle),
                 isBusy = uiState.isLoading,
                 onClick = { obtainEvent(UiEvent.Shuffle) }

@@ -5,17 +5,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
@@ -33,7 +37,10 @@ fun PhotoFilterChips(
     onOrientationClick: (PhotoOrientation) -> Unit,
     otherChips: @Composable () -> Unit = {}
 ) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     val arrangement = Arrangement.spacedBy(
         appPadding.small,
@@ -42,12 +49,27 @@ fun PhotoFilterChips(
 
     val chips = @Composable {
         orientations.forEach { orientation ->
+            val isSelected = orientation.toDomain() == selectedOrientation
+            val contentColor = animateColor(if (isSelected) appColor.text.reversed else appColor.text.common)
+
             GlassChip(
-                text = stringResource(orientation.label),
-                icon = orientation.icon,
-                selected = orientation.toDomain() == selectedOrientation,
+                selected = isSelected,
                 onClick = { onOrientationClick(orientation.toDomain()) }
-            )
+            ) {
+                IconOrientation(
+                    modifier = Modifier.size(appSize.icon.small),
+                    orientation = orientation,
+                    tint = contentColor
+                )
+
+                Text(
+                    text = stringResource(orientation.label),
+                    style = appTypography.h7.medium,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         otherChips()

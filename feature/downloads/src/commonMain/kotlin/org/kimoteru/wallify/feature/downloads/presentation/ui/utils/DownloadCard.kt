@@ -21,12 +21,14 @@ import org.kimoteru.wallify.core.common.extensions.Space
 import org.kimoteru.wallify.core.common.extensions.toMillionsString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconFolder
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconRefresh
 import org.kimoteru.wallify.core.designsystem.ui.chart.ShareBar
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
@@ -147,7 +149,7 @@ private fun DownloadActions(
     Row(horizontalArrangement = Arrangement.spacedBy(appPadding.small)) {
         if (download.status == DownloadStatus.Failed) {
             GlassIconButton(
-                icon = AppIcons.Refresh,
+                icon = { IconRefresh() },
                 contentDescription = stringResource(Res.string.common_retry),
                 level = GlassLevel.Elevated,
                 onClick = { obtainEvent(UiEvent.Retry(download.id)) }
@@ -156,7 +158,7 @@ private fun DownloadActions(
 
         if (download.status == DownloadStatus.Done && canReveal) {
             GlassIconButton(
-                icon = AppIcons.Folder,
+                icon = { IconFolder() },
                 contentDescription = stringResource(Res.string.downloads_reveal),
                 level = GlassLevel.Elevated,
                 onClick = { obtainEvent(UiEvent.RevealFile(download.id)) }
@@ -164,7 +166,7 @@ private fun DownloadActions(
         }
 
         GlassIconButton(
-            icon = AppIcons.Close,
+            icon = { IconClose() },
             contentDescription = stringResource(
                 if (download.isActive) Res.string.downloads_cancel else Res.string.downloads_remove
             ),

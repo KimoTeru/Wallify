@@ -23,23 +23,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
 import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 
 private const val WIDEST_PERCENT = "100"
 
 /**
  * A change within a [stage] (percents) is not animated, or the label would never stand still. The icon lives apart from
- * the text: while it is the same one, its motion goes on through the stages, and only another icon pops up instead.
+ * the text, so its motion goes on through the stages.
  */
 @Composable
 internal fun ButtonLabel(
     text: String,
-    icon: ImageVector?,
+    icon: @Composable (() -> Unit)?,
     progress: ButtonProgress?,
     contentColor: Color,
     stage: Any?
@@ -81,10 +80,10 @@ internal fun ButtonLabel(
     }
 }
 
-/** `null` in place of the icon is the circle of an endless progress. */
+/** An endless progress draws its circle in place of the icon. */
 @Composable
 private fun LabelIcon(
-    icon: ImageVector?,
+    icon: @Composable (() -> Unit)?,
     progress: ButtonProgress?,
     contentColor: Color,
     isAnimated: Boolean
@@ -93,7 +92,8 @@ private fun LabelIcon(
     val appDurationAnim = AppTheme.durationAnim
 
     AnimatedContent(
-        targetState = icon.takeIf { progress != ButtonProgress.Endless },
+        modifier = Modifier.iconState(isLooping = progress != null),
+        targetState = progress == ButtonProgress.Endless,
         contentAlignment = Alignment.Center,
         transitionSpec = {
             if (isAnimated) {
@@ -104,19 +104,14 @@ private fun LabelIcon(
             }
         },
         label = "buttonIcon"
-    ) { shown ->
-        if (shown == null) {
+    ) { isEndless ->
+        if (isEndless) {
             DefaultCircularProgressIndicator(
                 modifier = Modifier.size(appSize.icon.mediumSpecial),
                 color = contentColor
             )
         } else {
-            AppIcon(
-                icon = shown,
-                tint = contentColor,
-                size = appSize.icon.mediumSpecial,
-                isLooping = progress != null
-            )
+            icon?.invoke()
         }
     }
 }

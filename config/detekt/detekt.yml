@@ -38,9 +38,6 @@ style:
   # code/code-style.md § Formatting: a file ends right after its last character.
   NewLineAtEndOfFile:
     active: false
-  # The path of an icon is one line of data.
-  MaxLineLength:
-    excludes: ['**/AppIcons.kt']
   # Sizes, colors and durations are tokens with names already; the rest are tests and the `combine` overloads.
   MagicNumber:
     active: false

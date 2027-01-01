@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,12 +17,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.extensions.half
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 @Composable
 fun DefaultTopBar(
@@ -37,6 +38,7 @@ fun DefaultTopBar(
     onClose: (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit) = {}
 ) {
+    val appSize = AppTheme.size
     val appColor = AppTheme.color
 
     DefaultTopBar(
@@ -47,9 +49,10 @@ fun DefaultTopBar(
         paddingValues = paddingValues,
         actionsLeft = {
             onBack?.let { callback ->
-                AppIcon(
-                    modifier = Modifier.iconContainer(onClick = callback),
-                    icon = AppIcons.Back,
+                IconBack(
+                    modifier = Modifier
+                        .iconContainer(onClick = callback)
+                        .size(appSize.icon.medium),
                     contentDescription = stringResource(Res.string.common_back),
                     tint = appColor.basic.primary
                 )
@@ -59,7 +62,10 @@ fun DefaultTopBar(
             actions()
             onClose?.let { callback ->
                 IconClose(
-                    modifier = Modifier.iconContainer(onClick = callback),
+                    modifier = Modifier
+                        .iconContainer(onClick = callback)
+                        .size(appSize.icon.medium),
+                    contentDescription = stringResource(Res.string.common_close),
                     tint = appColor.basic.primary
                 )
             }

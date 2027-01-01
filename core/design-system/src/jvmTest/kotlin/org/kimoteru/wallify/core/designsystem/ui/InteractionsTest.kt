@@ -52,8 +52,8 @@ import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.designsystem.componentTest
 import org.kimoteru.wallify.core.designsystem.press
+import org.kimoteru.wallify.core.designsystem.theme.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSnackbar
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.icon.animatedIcon
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconMotionScope
 import org.kimoteru.wallify.core.designsystem.ui.paging.PagingStaggeredInsert
@@ -202,7 +202,7 @@ class InteractionsTest {
                     modifier = Modifier
                         .testTag("icon")
                         .size(20.dp)
-                        .animatedIcon(AppIcons.Download, Color.Red, isActive = false, isLooping = false)
+                        .animatedIcon(AppIcons.Download, Color.Red)
                 )
                 ShimmerBox(modifier = Modifier.testTag("shimmer").size(20.dp))
             }

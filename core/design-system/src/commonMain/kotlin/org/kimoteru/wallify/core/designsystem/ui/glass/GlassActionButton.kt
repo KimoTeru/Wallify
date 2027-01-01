@@ -8,12 +8,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.lerp
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 
 /**
  * How small the dock is now, 0 is the whole one ([DockScroll.squeeze]). The navigation host provides it, so what floats
@@ -24,7 +25,7 @@ val LocalDockSqueeze = staticCompositionLocalOf { { 0f } }
 @Composable
 fun GlassActionButton(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
+    icon: @Composable () -> Unit,
     contentDescription: String,
     isBusy: Boolean = false,
     onClick: () -> Unit
@@ -42,10 +43,12 @@ fun GlassActionButton(
                 .alpha(if (isBusy) appAlpha.medium else appAlpha.full)
                 .sized(width = side, height = side)
                 .glassSurface(level = GlassLevel.Frosted, shape = CircleShape)
-                .debouncedClickable(enabled = !isBusy, role = Role.Button, onClick = onClick),
+                .semantics { this.contentDescription = contentDescription }
+                .debouncedClickable(enabled = !isBusy, role = Role.Button, onClick = onClick)
+                .iconState(isLooping = isBusy),
             contentAlignment = Alignment.Center
         ) {
-            AppIcon(icon = icon, contentDescription = contentDescription, isLooping = isBusy)
+            icon()
         }
     }
 }

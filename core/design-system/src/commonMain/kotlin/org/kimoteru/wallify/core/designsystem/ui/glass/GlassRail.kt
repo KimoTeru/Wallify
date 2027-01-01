@@ -31,11 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_menu
@@ -130,7 +131,8 @@ private fun RailButton(
     onClick: () -> Unit
 ) {
     val appSize = AppTheme.size
-    val appColor = AppTheme.color
+
+    val menuLabel = stringResource(Res.string.nav_menu)
 
     Box(
         modifier = Modifier
@@ -138,17 +140,11 @@ private fun RailButton(
             .glassSurface(GlassLevel.Frosted, CircleShape)
             // Under the open panel the button is not there for a screen reader.
             .applyIf(isCovered) { clearAndSetSemantics {} }
+            .semantics { contentDescription = menuLabel }
             .debouncedClickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        item?.let { current ->
-            AppIcon(
-                icon = current.icon,
-                contentDescription = stringResource(Res.string.nav_menu),
-                tint = appColor.text.title,
-                size = appSize.icon.medium
-            )
-        }
+        item?.icon?.invoke()
     }
 }
 

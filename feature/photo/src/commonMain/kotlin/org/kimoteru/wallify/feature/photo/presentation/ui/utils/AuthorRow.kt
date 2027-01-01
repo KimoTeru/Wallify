@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +15,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconChevronRight
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -54,6 +54,6 @@ internal fun AuthorRow(
             overflow = TextOverflow.Ellipsis
         )
 
-        AppIcon(icon = AppIcons.ChevronRight, tint = appColor.text.subtitle, size = appSize.icon.medium)
+        IconChevronRight(modifier = Modifier.size(appSize.icon.medium), tint = appColor.text.subtitle)
     }
 }

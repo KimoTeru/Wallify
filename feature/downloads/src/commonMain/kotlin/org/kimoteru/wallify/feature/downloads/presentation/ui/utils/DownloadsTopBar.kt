@@ -3,8 +3,9 @@ package org.kimoteru.wallify.feature.downloads.presentation.ui.utils
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDelete
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
@@ -21,7 +22,7 @@ internal fun DownloadsTopBar(
         paddingValues = paddingValues,
         actionsLeft = {
             GlassIconButton(
-                icon = AppIcons.Back,
+                icon = { IconBack() },
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = onBackClick
             )
@@ -29,7 +30,7 @@ internal fun DownloadsTopBar(
         actionsRight = {
             if (isVisibleClear) {
                 GlassIconButton(
-                    icon = AppIcons.Delete,
+                    icon = { IconDelete() },
                     contentDescription = stringResource(Res.string.downloads_clear),
                     onClick = onClearClick
                 )

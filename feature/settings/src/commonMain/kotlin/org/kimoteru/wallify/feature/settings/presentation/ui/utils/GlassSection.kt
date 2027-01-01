@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -19,13 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAutoAwesome
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconRefresh
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSlider
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass_description
@@ -65,7 +66,7 @@ internal fun GlassSection(
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.settings_glass_reset),
-            icon = AppIcons.Refresh,
+            icon = { IconRefresh() },
             enabled = uiState.canResetGlass,
             onClick = { obtainEvent(UiEvent.ResetGlass) }
         )
@@ -99,7 +100,7 @@ private fun GlassSample() {
             horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIcon(icon = AppIcons.AutoAwesome, tint = appColor.basic.primary, size = appSize.icon.medium)
+            IconAutoAwesome(modifier = Modifier.size(appSize.icon.medium), tint = appColor.basic.primary)
 
             Text(
                 text = stringResource(Res.string.settings_glass_sample),

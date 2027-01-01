@@ -17,13 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.photo_color
 import org.kimoteru.wallify.core.resources.generated.resources.photo_date
@@ -78,11 +76,10 @@ internal fun DetailRow(
 
 @Composable
 internal fun PhotoFact(
-    icon: ImageVector,
+    icon: @Composable () -> Unit,
     label: String,
     value: String
 ) {
-    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
@@ -91,7 +88,7 @@ internal fun PhotoFact(
         horizontalArrangement = Arrangement.spacedBy(appPadding.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppIcon(icon = icon, tint = appColor.text.subtitle, size = appSize.icon.medium)
+        icon()
 
         Column {
             Text(text = value, style = appTypography.h5.semiBold, color = appColor.text.title)

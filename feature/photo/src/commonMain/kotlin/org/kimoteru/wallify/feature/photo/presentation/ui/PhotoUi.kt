@@ -14,13 +14,13 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.PhotoDownload
@@ -248,7 +248,7 @@ fun PhotoUi(
                 paddingValues = rememberScreenPadding().startHeader,
                 actionsLeft = {
                     GlassIconButton(
-                        icon = AppIcons.Back,
+                        icon = { IconBack() },
                         contentDescription = stringResource(Res.string.common_back),
                         onClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
                     )

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -34,26 +34,51 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.animation.rememberSlidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
-/** Over photos pass [GlassLevel.Floating] as [level], so the chip is dense enough to stay readable. */
+/** A chip with nothing but a text. */
 @Composable
 fun GlassChip(
     modifier: Modifier = Modifier,
     text: String,
     selected: Boolean = false,
-    icon: ImageVector? = null,
-    leading: (@Composable () -> Unit)? = null,
     level: GlassLevel = GlassLevel.Standard,
     onClick: () -> Unit
+) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
+    GlassChip(
+        modifier = modifier,
+        selected = selected,
+        level = level,
+        onClick = onClick
+    ) {
+        Text(
+            text = text,
+            style = appTypography.h7.medium,
+            color = animateColor(if (selected) appColor.text.reversed else appColor.text.common),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * The [content] is `text.reversed` when [selected], else `text.common`. Over photos pass [GlassLevel.Floating] as
+ * [level], so the chip is dense enough to stay readable.
+ */
+@Composable
+fun GlassChip(
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    level: GlassLevel = GlassLevel.Standard,
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit
 ) {
     val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    val contentColor = animateColor(if (selected) appColor.text.reversed else appColor.text.common)
 
     Row(
         modifier = modifier
@@ -69,20 +94,9 @@ fun GlassChip(
             .debouncedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = appPadding.mediumSpecial),
         horizontalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        leading?.invoke()
-
-        icon?.let { AppIcon(icon = it, tint = contentColor, size = appSize.icon.small) }
-
-        Text(
-            text = text,
-            style = appTypography.h7.medium,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
 }
 
 /** Over photos pass [GlassLevel.Floating] as [level]. */

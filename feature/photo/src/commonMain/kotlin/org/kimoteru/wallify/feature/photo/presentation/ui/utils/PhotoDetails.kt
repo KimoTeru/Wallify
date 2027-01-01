@@ -16,13 +16,15 @@ import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
 import org.kimoteru.wallify.core.common.extensions.toCompactString
 import org.kimoteru.wallify.core.common.extensions.toMillionsString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCamera
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLocation
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoExif
+import org.kimoteru.wallify.core.presentation.photo.IconOrientation
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_orientation
 import org.kimoteru.wallify.core.resources.generated.resources.photo_about
@@ -87,7 +89,7 @@ internal fun PhotoDetails(
             DetailSection(title = stringResource(Res.string.photo_exif_title)) {
                 if (camera != null) {
                     PhotoFact(
-                        icon = AppIcons.Camera,
+                        icon = { IconCamera(tint = appColor.text.subtitle) },
                         label = stringResource(Res.string.photo_exif_camera),
                         value = camera
                     )
@@ -132,12 +134,14 @@ internal fun PhotoDetails(
 
 @Composable
 private fun AboutSection(photo: Photo) {
+    val appColor = AppTheme.color
+
     DetailSection(title = stringResource(Res.string.photo_about)) {
         Description(photo = photo)
 
         photo.location?.let { location ->
             PhotoFact(
-                icon = AppIcons.Location,
+                icon = { IconLocation(tint = appColor.text.subtitle) },
                 label = stringResource(Res.string.photo_edit_location),
                 value = location
             )
@@ -214,13 +218,15 @@ private fun FileSection(photo: Photo, originalSizeBytes: Long?) {
 /** Nothing if the backend left the size out. */
 @Composable
 private fun SizeRows(width: Int, height: Int) {
+    val appColor = AppTheme.color
+
     val ratio = ratioName(width, height)
 
     if (ratio != null) {
         val orientation = orientationOf(width, height)
 
         PhotoFact(
-            icon = orientation.icon,
+            icon = { IconOrientation(orientation = orientation, tint = appColor.text.subtitle) },
             label = stringResource(Res.string.photo_size),
             value = stringResource(Res.string.photo_dimensions, width, height)
         )

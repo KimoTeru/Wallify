@@ -1,10 +1,10 @@
 package org.kimoteru.wallify.core.designsystem.ui.glass
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.vector.ImageVector
 
 @Immutable
 data class GlassNavItem(
-    val icon: ImageVector,
+    val icon: @Composable () -> Unit,
     val label: String
 )

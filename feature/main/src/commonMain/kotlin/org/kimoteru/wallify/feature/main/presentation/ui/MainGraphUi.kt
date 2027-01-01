@@ -8,16 +8,20 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import org.jetbrains.compose.resources.StringResource
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAutoAwesome
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBookmarkBorder
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCamera
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconGridView
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconSettings
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconShuffle
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.navigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.click.onPressOrScroll
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalDockSqueeze
 import org.kimoteru.wallify.core.designsystem.ui.glass.LocalNavigationPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberDockScroll
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
@@ -36,15 +40,15 @@ import org.kimoteru.wallify.feature.main.presentation.ui.utils.remembersPress
 object MainGraphContract {
 
     enum class Tab(
-        val icon: ImageVector,
+        val icon: @Composable () -> Unit,
         val label: StringResource
     ) {
-        Feed(AppIcons.GridView, Res.string.nav_feed),
-        Topics(AppIcons.AutoAwesome, Res.string.nav_topics),
-        Collections(AppIcons.BookmarkBorder, Res.string.nav_collections),
-        Random(AppIcons.Shuffle, Res.string.nav_random),
-        Studio(AppIcons.Camera, Res.string.nav_studio),
-        Settings(AppIcons.Settings, Res.string.nav_settings)
+        Feed({ IconGridView() }, Res.string.nav_feed),
+        Topics({ IconAutoAwesome() }, Res.string.nav_topics),
+        Collections({ IconBookmarkBorder() }, Res.string.nav_collections),
+        Random({ IconShuffle() }, Res.string.nav_random),
+        Studio({ IconCamera() }, Res.string.nav_studio),
+        Settings({ IconSettings() }, Res.string.nav_settings)
     }
 
     @Immutable

@@ -24,8 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCheck
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 
 /**
@@ -101,7 +100,7 @@ private fun DoneImage(url: String) {
             highUrl = url
         )
 
-        AppIcon(
+        IconCheck(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .graphicsLayer {
@@ -109,10 +108,9 @@ private fun DoneImage(url: String) {
                     scaleY = pop.value
                 }
                 .background(appColor.basic.button.primary, CircleShape)
-                .padding(appPadding.smallExtra),
-            icon = AppIcons.Check,
-            tint = appColor.text.reversed,
-            size = appSize.icon.smallSpecial
+                .padding(appPadding.smallExtra)
+                .size(appSize.icon.smallSpecial),
+            tint = appColor.text.reversed
         )
     }
 }

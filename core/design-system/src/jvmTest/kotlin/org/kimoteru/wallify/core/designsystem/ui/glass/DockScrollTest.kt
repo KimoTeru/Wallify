@@ -29,7 +29,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.kimoteru.wallify.core.designsystem.press
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
 
 @OptIn(ExperimentalTestApi::class)
 class DockScrollTest {
@@ -105,7 +105,7 @@ class DockScrollTest {
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .testTag(DOCK),
-                        items = Tabs.map { name -> GlassNavItem(icon = AppIcons.Download, label = name) },
+                        items = Tabs.map { name -> GlassNavItem(icon = { IconDownload() }, label = name) },
                         selectedIndex = selected,
                         squeeze = scroll::squeeze,
                         onSelect = { index -> selected = index }

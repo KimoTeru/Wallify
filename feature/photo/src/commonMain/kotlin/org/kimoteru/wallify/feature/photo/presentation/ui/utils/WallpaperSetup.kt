@@ -14,11 +14,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.blur.LocalScreenCover
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperPlacement
@@ -87,7 +87,7 @@ internal fun WallpaperSetup(
                     actionsLeft = {
                         GlassIconButton(
                             modifier = Modifier.padding(end = appPadding.mediumSpecial),
-                            icon = AppIcons.Close,
+                            icon = { IconClose() },
                             contentDescription = stringResource(Res.string.common_close),
                             onClick = { motion.close(hide) }
                         )

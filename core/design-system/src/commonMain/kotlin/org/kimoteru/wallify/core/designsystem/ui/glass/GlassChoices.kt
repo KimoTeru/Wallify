@@ -5,12 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,38 +20,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCheck
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 
 /** Above this brightness a mark on a color is dark. */
 private const val BRIGHT_LUMINANCE = 0.45f
 
+/** The [content] is a picture over a label, `text.reversed` when [selected], else `text.common`. */
 @Composable
 fun GlassOption(
     modifier: Modifier = Modifier,
-    text: String,
-    icon: ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
 
     val shape = RoundedCornerShape(appCorner.medium)
-    val contentColor = animateColor(if (selected) appColor.text.reversed else appColor.text.common)
 
     Column(
         modifier = modifier
@@ -67,17 +62,9 @@ fun GlassOption(
             .debouncedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = appPadding.smallExtra, vertical = appPadding.mediumSpecial),
         verticalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        AppIcon(icon = icon, tint = contentColor, size = appSize.icon.largeSpecial)
-
-        Text(
-            text = text,
-            style = appTypography.h7.semiBold,
-            color = contentColor,
-            textAlign = TextAlign.Center
-        )
-    }
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content
+    )
 }
 
 private fun Modifier.colorSample(
@@ -148,10 +135,9 @@ fun ColorSwatch(
                     }
                     .padding(appPadding.smallExtra)
             ) {
-                AppIcon(
-                    icon = AppIcons.Check,
-                    tint = if (color.luminance() > BRIGHT_LUMINANCE) appColor.basic.black else appColor.basic.white,
-                    size = appSize.icon.small
+                IconCheck(
+                    modifier = Modifier.size(appSize.icon.small),
+                    tint = if (color.luminance() > BRIGHT_LUMINANCE) appColor.basic.black else appColor.basic.white
                 )
             }
         }

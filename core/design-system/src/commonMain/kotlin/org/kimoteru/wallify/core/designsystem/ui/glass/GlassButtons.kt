@@ -16,13 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.progress.DefaultCircularProgressIndicator
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
 
@@ -40,13 +41,15 @@ enum class GlassButtonStyle {
 /**
  * A button that goes through several labels (start, running, done) gives its [stage]: the label then changes with an
  * animation. The button itself is not dimmed while [progress] runs, the screen decides what a press on it does.
+ *
+ * The [icon] comes in the color of the label: `text.reversed` on the full button of a solid [style], else `text.title`.
  */
 @Composable
 fun GlassButton(
     modifier: Modifier = Modifier,
     text: String,
     style: GlassButtonStyle = GlassButtonStyle.Glass,
-    icon: ImageVector? = null,
+    icon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
     level: GlassLevel = GlassLevel.Elevated,
     progress: ButtonProgress? = null,
@@ -120,36 +123,32 @@ private fun Modifier.buttonSurface(
 @Composable
 fun GlassIconButton(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
+    icon: @Composable () -> Unit,
     contentDescription: String,
-    tint: Color = AppTheme.color.text.title,
     level: GlassLevel = GlassLevel.Floating,
     progress: ButtonProgress? = null,
     onClick: () -> Unit
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appBorderWidth = AppTheme.borderWidth
 
     Box(
         modifier = modifier
             .size(appSize.control.iconButton)
             .glassSurface(level = level, shape = CircleShape)
-            .debouncedClickable(role = Role.Button, onClick = onClick),
+            .semantics { this.contentDescription = contentDescription }
+            .debouncedClickable(role = Role.Button, onClick = onClick)
+            .iconState(isLooping = progress != null),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(
-            icon = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            size = appSize.icon.mediumSpecial,
-            isLooping = progress != null
-        )
+        icon()
 
         when (progress) {
-            is ButtonProgress.Share -> ShareRing(progress = progress, color = tint)
+            is ButtonProgress.Share -> ShareRing(progress = progress, color = appColor.text.title)
             is ButtonProgress.Endless -> DefaultCircularProgressIndicator(
                 modifier = Modifier.matchParentSize(),
-                color = tint,
+                color = appColor.text.title,
                 strokeWidth = appBorderWidth.large
             )
             null -> Unit

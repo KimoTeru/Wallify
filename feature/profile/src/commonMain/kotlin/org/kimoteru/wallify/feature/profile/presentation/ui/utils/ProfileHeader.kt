@@ -15,13 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconEdit
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconUpload
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
@@ -116,13 +117,13 @@ private fun ProfileActionsRow(isOwn: Boolean, obtainEvent: (UiEvent) -> Unit) {
     ) {
         if (isOwn) {
             GlassIconButton(
-                icon = AppIcons.Edit,
+                icon = { IconEdit() },
                 contentDescription = stringResource(Res.string.profile_edit),
                 onClick = { obtainEvent(UiEvent.ShowEdit) }
             )
 
             GlassIconButton(
-                icon = AppIcons.Upload,
+                icon = { IconUpload() },
                 contentDescription = stringResource(Res.string.profile_upload),
                 onClick = { obtainEvent(UiEvent.Upload) }
             )

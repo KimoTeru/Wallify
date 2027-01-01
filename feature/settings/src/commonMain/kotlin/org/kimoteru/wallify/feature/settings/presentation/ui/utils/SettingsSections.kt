@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLogout
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.auth_sign_out
@@ -44,7 +44,7 @@ internal fun AccountSection(
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.auth_sign_out),
-            icon = AppIcons.Logout,
+            icon = { IconLogout() },
             onClick = { obtainEvent(UiEvent.SignOut) }
         )
     }

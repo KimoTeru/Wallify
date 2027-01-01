@@ -40,20 +40,33 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
 
 ## Icons
 
-- Simple icons are an `ImageVector` drawn in code (`AppIcons` in `core:design-system`, `ui/icon`): a path in a 24×24
-  viewport, black fill, `tint` sets the color. A new icon is a new `val` in `AppIcons`; draw it through
-  `AppIcon(icon = AppIcons.Xxx, tint, size)`. An `IconXxx` function is needed only for an icon with a special default
-  look that several places need (`IconClose`).
+- Simple icons are an `ImageVector` drawn in code, all in one file, `theme/icon/Icons.kt` of `core:design-system`: a
+  path in a 24×24 viewport, black fill, `tint` sets the color. A new icon is a new `val` in `AppIcons` and its `IconXxx`
+  function in the same file. `tint` is by default a color of the theme (`AppTheme.color.text.title`). The call of
+  `AppIcon` opens its parentheses, an argument per line.
+- A screen draws an icon only by its function: `IconClose(tint = …)`, another size is `Modifier.size(…)`.
+  `AppIcons` is `internal`, nothing outside the design system names it.
+- A component takes an icon as a slot without parameters, `icon: @Composable () -> Unit`, not as an `ImageVector`, and
+  only calls it, `icon()`: no size, no color, no wrapper and no `CompositionLocal`. What the icon looks like is written
+  where it is passed: `GlassIconButton(icon = { IconClose() }, …)`. The icon of a full `Solid` button is
+  `appColor.text.reversed`.
+- A chip with an icon and a `GlassOption` take their whole content: the icon and the `Text` stand side by side, and one
+  `val contentColor = animateColor(if (isSelected) appColor.text.reversed else appColor.text.common)` is the color of
+  both. A chip without an icon is `GlassChip(text = …)`.
+- Two looks of one icon are a flag of its function, `IconDownload(isDone = isDone)`, not
+  `if (isDone) IconCheck() else IconDownload()`: for Compose the second one is two icons, and the change plays no motion.
 - Take the icon path from Material Symbols (24 px, Filled) as an SVG path string (`icon("Name", "M…")`); complex
   multicolor vectors are XML in `composeResources/drawable`.
-- An icon moves by itself: `AppIcon` plays its motion when the element around it is pressed (`debouncedClickable`),
-  when the cursor hovers over it or when the icon itself is changed. You write nothing for this on the screen. A state
-  that a press cannot express is the parameters `isActive` (the selected tab, a field in focus) and `isLooping` (work
-  is in progress).
-- Give a new icon a motion by its meaning in `iconMotion` (`ui/icon/IconMotion.kt`): an arrow drops, a lid opens.
-  Parts that move separately are separate paths in `icon("Name", "M…", "M…")`. The motion starts and ends in the drawn
-  look (`IconMotionTest` checks every icon), otherwise the icon jumps. Without its own motion the icon just gives way,
-  like a button. Do not use Material `Icon` directly: it stands still.
+- An icon moves by itself: it plays its motion when the element around it is pressed (`debouncedClickable`), when the
+  cursor hovers over it or when its look is changed. You write nothing for this on the screen. A state that a press
+  cannot express is `Modifier.iconState` of the control: `isActive` (the selected tab, a field in focus) and
+  `isLooping` (work is in progress).
+- The motion of an icon is written in the icon itself, `icon("Name", "M…", "M…", motion = turn())`, there is no list of
+  motions beside the icons. It follows the meaning: an arrow drops, a lid opens. The ready ones are in
+  `ui/icon/IconMotion.kt` (`turn`, `swing`, `squash`, `narrow`), one of its own is `IconMotion { part, moment -> … }`,
+  where the parts are the paths in the order they are written. The motion starts and ends in the drawn look
+  (`IconMotionTest` checks every icon), otherwise the icon jumps. Without `motion` the icon gives way like a button.
+  Do not use Material `Icon` directly: it stands still.
 - The app font (Plus Jakarta Sans, four faces) is in `composeResources/font`; `rememberAppFontFamily()` from
   `core:design-system` assembles it into a `FontFamily`, screens do not choose the font.
 - An icon that is not referenced anywhere does not stay in the project.

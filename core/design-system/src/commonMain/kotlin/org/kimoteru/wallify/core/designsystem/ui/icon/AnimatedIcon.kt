@@ -6,65 +6,67 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.VectorPath
-import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAction
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.findNearestAncestor
 import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.invalidateMeasurement
 import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalDurationAnim
 import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalMotion
 
-/** The moment at which an icon looks as it is drawn. */
-private const val REST = 1f
-
 private object IconMotionKey
 
-/** The moment is read only while drawing, so nothing is composed for it. */
+private object IconStateKey
+
+/**
+ * Draws the icon and gives the element its size, as `Modifier.paint` does; a size that stands before it in the chain
+ * wins. The moment is read only while drawing, so nothing is composed for it.
+ */
 internal fun Modifier.animatedIcon(
-    icon: ImageVector,
-    tint: Color,
-    isActive: Boolean,
-    isLooping: Boolean
-): Modifier = this then AnimatedIconElement(icon, tint, isActive, isLooping)
+    icon: MovingIcon,
+    tint: Color
+): Modifier = this then AnimatedIconElement(icon, tint)
+
+/**
+ * For a control: the icons in it play when it becomes [isActive] (a chosen tab, a field with the focus), and again and
+ * again while it [isLooping] (the work goes on). A press and the pointer move them without it.
+ * In the chain of modifiers it stands after the click.
+ */
+fun Modifier.iconState(
+    isActive: Boolean = false,
+    isLooping: Boolean = false
+): Modifier = this then IconStateElement(isActive, isLooping)
 
 /** A control answers for its own icons only: [playIcons] of a card around it stops here. */
 internal fun Modifier.iconMotionScope(): Modifier = this then IconMotionScopeElement
 
-internal fun DelegatableNode.playIcons() = traverseDescendants(IconMotionKey) { node ->
-    if (node is AnimatedIconNode) node.play()
-    TraverseDescendantsAction.SkipSubtreeAndContinueTraversal
-}
+internal fun DelegatableNode.playIcons() = forEachIcon { icon -> icon.play() }
 
-/** In the units of the viewport of the icon. */
-internal fun ImageVector.toParts(): List<Path> =
-    root.filterIsInstance<VectorPath>().map { part -> part.pathData.toPath().apply { fillType = part.pathFillType } }
-
-internal fun DrawScope.drawIcon(parts: List<Path>, motion: IconMotion, moment: Float, tint: Color) {
-    val scale = size.minDimension / ICON_VIEWPORT
-
-    withTransform({ scale(scale, scale, Offset.Zero) }) {
-        parts.forEachIndexed { index, part ->
-            withTransform({ if (moment < REST) motion.move(this, index, moment) }) { drawPath(part, tint) }
-        }
+private fun DelegatableNode.forEachIcon(action: (AnimatedIconNode) -> Unit) =
+    traverseDescendants(IconMotionKey) { node ->
+        if (node is AnimatedIconNode) action(node)
+        TraverseDescendantsAction.SkipSubtreeAndContinueTraversal
     }
-}
 
 private data object IconMotionScopeElement : ModifierNodeElement<IconMotionScopeNode>() {
 
@@ -81,35 +83,74 @@ private class IconMotionScopeNode : Modifier.Node(), TraversableNode {
     override val traverseKey: Any = IconMotionKey
 }
 
-private data class AnimatedIconElement(
-    private val icon: ImageVector,
-    private val tint: Color,
+private data class IconStateElement(
     private val isActive: Boolean,
     private val isLooping: Boolean
+) : ModifierNodeElement<IconStateNode>() {
+
+    override fun create() = IconStateNode(isActive, isLooping)
+
+    override fun update(node: IconStateNode) = node.update(isActive, isLooping)
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "iconState"
+        properties["isActive"] = isActive
+        properties["isLooping"] = isLooping
+    }
+}
+
+private class IconStateNode(
+    private var isActive: Boolean,
+    isLooping: Boolean
+) : Modifier.Node(), TraversableNode {
+
+    override val traverseKey: Any = IconStateKey
+
+    var isLooping = isLooping
+        private set
+
+    fun update(isActive: Boolean, isLooping: Boolean) {
+        val isActivated = isActive && !this.isActive
+        val isLoopChanged = isLooping != this.isLooping
+
+        this.isActive = isActive
+        this.isLooping = isLooping
+
+        when {
+            isLoopChanged -> forEachIcon { icon -> icon.updateIsLooping(isLooping) }
+            isActivated -> playIcons()
+        }
+    }
+}
+
+private data class AnimatedIconElement(
+    private val icon: MovingIcon,
+    private val tint: Color
 ) : ModifierNodeElement<AnimatedIconNode>() {
 
-    override fun create() = AnimatedIconNode(icon, tint, isActive, isLooping)
+    override fun create() = AnimatedIconNode(icon, tint)
 
-    override fun update(node: AnimatedIconNode) = node.update(icon, tint, isActive, isLooping)
+    override fun update(node: AnimatedIconNode) = node.update(icon, tint)
 
     override fun InspectorInfo.inspectableProperties() {
         name = "animatedIcon"
-        properties["icon"] = icon.name
+        properties["icon"] = icon.image.name
     }
 }
 
 private class AnimatedIconNode(
-    private var icon: ImageVector,
-    private var tint: Color,
-    private var isActive: Boolean,
-    private var isLooping: Boolean
-) : Modifier.Node(), DrawModifierNode, TraversableNode, CompositionLocalConsumerModifierNode {
+    private var icon: MovingIcon,
+    private var tint: Color
+) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, TraversableNode, CompositionLocalConsumerModifierNode {
 
     override val traverseKey: Any = IconMotionKey
 
-    private var parts = icon.toParts()
+    /** A color that changes on every frame must not lay the icon out again. */
+    override val shouldAutoInvalidate: Boolean = false
 
-    private var motion = iconMotion(icon.name)
+    private var isLooping = false
+
+    private var parts = icon.image.toParts()
 
     private var moment: Animatable<Float, AnimationVector1D> = Animatable(REST)
 
@@ -123,10 +164,14 @@ private class AnimatedIconNode(
      * That shows nothing new: a motion goes on from where it was, and an icon that was drawn in stays.
      */
     override fun onAttach() {
+        // A preview shows only the first frame, where a drawn in icon is empty.
+        val isPreview = currentValueOf(LocalInspectionMode)
+
+        isLooping = (findNearestAncestor(IconStateKey) as? IconStateNode)?.isLooping == true
         when {
             isLooping -> loop()
             moment.value < REST -> finish()
-            motion.isDrawnIn && !wasShown -> play()
+            icon.motion.isDrawnIn && !wasShown && !isPreview -> play()
         }
         wasShown = true
     }
@@ -142,31 +187,39 @@ private class AnimatedIconNode(
         wasShown = false
     }
 
-    override fun ContentDrawScope.draw() {
-        drawIcon(parts = parts, motion = motion, moment = moment.value, tint = tint.takeOrElse { Color.Black })
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(
+            Constraints.fixed(
+                width = constraints.constrainWidth(icon.image.defaultWidth.roundToPx()),
+                height = constraints.constrainHeight(icon.image.defaultHeight.roundToPx())
+            )
+        )
+
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 
-    fun update(icon: ImageVector, tint: Color, isActive: Boolean, isLooping: Boolean) {
+    override fun ContentDrawScope.draw() {
+        drawIcon(parts = parts, motion = icon.motion, moment = moment.value, tint = tint.takeOrElse { Color.Black })
+    }
+
+    fun update(icon: MovingIcon, tint: Color) {
         val isReplaced = icon != this.icon
-        val isActivated = isActive && !this.isActive
-        val isLoopChanged = isLooping != this.isLooping
 
         this.icon = icon
         this.tint = tint
-        this.isActive = isActive
-        this.isLooping = isLooping
 
         if (isReplaced) {
-            parts = icon.toParts()
-            motion = iconMotion(icon.name)
+            parts = icon.image.toParts()
+            invalidateMeasurement()
             job?.cancel()
-        }
-        when {
-            isLooping && (isLoopChanged || isReplaced) -> loop()
-            isLoopChanged && !isReplaced -> finish()
-            isReplaced || isActivated -> play()
+            if (isLooping) loop() else play()
         }
         invalidateDraw()
+    }
+
+    fun updateIsLooping(isLooping: Boolean) {
+        this.isLooping = isLooping
+        if (isLooping) loop() else finish()
     }
 
     /** A motion that runs is not started over: the pointer comes to a control right before it is pressed. */
