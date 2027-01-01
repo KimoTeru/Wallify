@@ -28,7 +28,7 @@ import org.kimoteru.wallify.core.model.stats.EndpointStat
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
-import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
 import org.kimoteru.wallify.core.presentation.settings.GraphicsModeUi
@@ -71,8 +71,8 @@ object SettingsContract {
         val glass: GlassSettings = GlassSettings(),
         val glassParameters: List<GlassParameterUi> = GlassParameterUi.entries,
         val canResetGlass: Boolean = false,
-        val animationSpeeds: List<AnimationSpeedUi> = AnimationSpeedUi.entries,
-        val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
+        val animationModes: List<AnimationModeUi> = AnimationModeUi.entries,
+        val animationMode: AnimationModeUi = AnimationModeUi.On,
         val motions: List<MotionUi> = MotionUi.entries,
         val motion: MotionSettings = MotionSettings(),
         /** With the animations off there is nothing to choose between. */
@@ -113,7 +113,7 @@ object SettingsContract {
         data class SelectGlass(val glassMode: GlassModeUi) : UiEvent
         data class ChangeGlass(val parameter: GlassParameterUi, val percent: Int) : UiEvent
         data object ResetGlass : UiEvent
-        data class SelectAnimationSpeed(val animationSpeed: AnimationSpeedUi) : UiEvent
+        data class SelectAnimationMode(val animationMode: AnimationModeUi) : UiEvent
         data class ToggleMotion(val motion: MotionUi, val isOn: Boolean) : UiEvent
         data class SelectHapticStrength(val strength: HapticStrengthUi) : UiEvent
         data class ToggleHaptic(val kind: HapticKindUi, val isOn: Boolean) : UiEvent

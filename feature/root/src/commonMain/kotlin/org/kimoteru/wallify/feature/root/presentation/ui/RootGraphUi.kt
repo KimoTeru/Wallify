@@ -23,7 +23,7 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerUi
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
 import org.kimoteru.wallify.core.presentation.photo.rememberPhotoFlight
-import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
@@ -49,7 +49,7 @@ object RootGraphContract {
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
         val themeMode: ThemeModeUi = ThemeModeUi.System,
         val glassLook: GlassLook = GlassLook(),
-        val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
+        val animationMode: AnimationModeUi = AnimationModeUi.On,
         val motion: AppMotion = AppMotion(),
         val haptics: HapticLook = HapticLook(),
         val photoLayout: PhotoLayoutUi = PhotoLayoutUi.Masonry,

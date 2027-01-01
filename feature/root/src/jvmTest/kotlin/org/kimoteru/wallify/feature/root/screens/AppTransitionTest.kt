@@ -18,7 +18,7 @@ import androidx.compose.ui.test.performClick
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.GraphicsMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
@@ -147,15 +147,15 @@ class AppTransitionTest : AppTest() {
             val tabs = listOf("Collections", "Random", "Studio", "Curated")
             val usual = usualPictures(tabs)
 
-            AnimationSpeed.entries.forEach { speed ->
+            AnimationMode.entries.forEach { mode ->
                 tabs.forEach { tab ->
                     tap("Settings")
-                    settingsRepository.settings.value = UserSettings(graphicsMode = graphics, animationSpeed = speed)
+                    settingsRepository.settings.value = UserSettings(graphicsMode = graphics, animationMode = mode)
                     settle()
 
                     tap(tab)
 
-                    waitForPicture(usual.getValue(tab), "$tab after $speed")
+                    waitForPicture(usual.getValue(tab), "$tab after $mode")
                 }
             }
         }

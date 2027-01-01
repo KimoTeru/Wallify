@@ -2,10 +2,10 @@ package org.kimoteru.wallify.core.presentation.settings
 
 import org.jetbrains.compose.resources.StringResource
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppMotion
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
 import org.kimoteru.wallify.core.model.settings.MotionSettings
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
+import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_entrances
 import org.kimoteru.wallify.core.resources.generated.resources.settings_motion_parallax
@@ -50,11 +50,10 @@ enum class MotionUi(
 fun motionsOn(tier: DeviceTier): List<MotionUi> =
     MotionUi.entries.filterNot { motion -> motion.isHeavy && tier == DeviceTier.Low }
 
-fun UserSettings.toAppMotion(tier: DeviceTier): AppMotion {
-    val shown = if (animationSpeed == AnimationSpeed.Off) {
-        emptyList()
-    } else {
-        motionsOn(tier).filter { it.isOn(motion) }
+fun UserSettings.toAppMotion(system: SystemFeatures): AppMotion {
+    val shown = when (animationModeOn(system)) {
+        AnimationModeUi.Off -> emptyList()
+        AnimationModeUi.On -> motionsOn(drawnTier(system.deviceTier)).filter { it.isOn(motion) }
     }
 
     return AppMotion(

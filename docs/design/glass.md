@@ -183,7 +183,7 @@ class is in `Build.VERSION`, and most fast phones are not listed in it even with
 
 | Level | Glass | Motion |
 |---|---|---|
-| `Low` | `GlassMaterial.Plain`: a dense tone without blur, refraction and shadow; darkening under a sheet | no card cascade and parallax |
+| `Low` | `GlassMaterial.Plain`: a dense tone without blur, refraction and shadow; darkening under a sheet | off until the user turns it on; no card cascade and parallax even then |
 | `Mid` | matte, whatever glass the user chose | all |
 | `High` | the user's choice | all |
 

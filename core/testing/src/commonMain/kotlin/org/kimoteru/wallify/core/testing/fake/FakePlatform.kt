@@ -165,7 +165,8 @@ class FakeShareManager : ShareManager {
 class FakeSystemFeatures(
     override val hasSystemFrame: Boolean = false,
     override val hasCommandKey: Boolean = false,
-    override val deviceTier: DeviceTier = DeviceTier.High
+    override val deviceTier: DeviceTier = DeviceTier.High,
+    override val hasAnimations: Boolean = true
 ) : SystemFeatures
 
 class FakeIntentNavigator : IntentNavigator {

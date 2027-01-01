@@ -5,7 +5,7 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.photo.PhotoCoordinates
 import org.kimoteru.wallify.core.model.photo.PhotoExif
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.GlassMode
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.GraphicsMode
@@ -140,7 +140,7 @@ object SampleData {
         themeMode = ThemeMode.Night,
         glassMode = GlassMode.Frosted,
         glass = GlassSettings(transparency = 80, blur = 20, refraction = 65),
-        animationSpeed = AnimationSpeed.Fast,
+        animationMode = AnimationMode.Off,
         motion = MotionSettings(
             isEnabledTransitions = false,
             isEnabledEntrances = false,

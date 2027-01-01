@@ -195,6 +195,17 @@ class AndroidManagersTest {
     }
 
     @Test
+    fun animationsRemovedInTheSystemAreSeen() {
+        assertTrue(AndroidSystemFeatures(context).hasAnimations)
+
+        listOf(0f to false, 0.5f to true).forEach { (scale, hasAnimations) ->
+            Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale)
+
+            assertEquals(hasAnimations, AndroidSystemFeatures(context).hasAnimations, "scale $scale")
+        }
+    }
+
+    @Test
     fun clockFollowsTheSettingsOfThePhone() {
         listOf("12" to false, "24" to true).forEach { (hours, is24Hour) ->
             Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, hours)

@@ -15,7 +15,7 @@ import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.model.photo.ImageQuality
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
+import org.kimoteru.wallify.core.model.settings.AnimationMode
 import org.kimoteru.wallify.core.model.settings.GlassMode
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.HapticSettings
@@ -31,6 +31,7 @@ import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.platform.managers.system.DeviceTier
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
 import org.kimoteru.wallify.core.presentation.settings.GraphicsModeUi
@@ -85,7 +86,7 @@ class SettingsLogicTest {
         logic.obtainUiEvent(UiEvent.SelectTheme(ThemeMode.Night.toPresentation()))
         logic.obtainUiEvent(UiEvent.SelectGlass(GlassMode.Frosted.toPresentation()))
         logic.obtainUiEvent(UiEvent.ChangeGlass(GlassParameterUi.Blur, percent = 80))
-        logic.obtainUiEvent(UiEvent.SelectAnimationSpeed(AnimationSpeed.Fast.toPresentation()))
+        logic.obtainUiEvent(UiEvent.SelectAnimationMode(AnimationMode.On.toPresentation()))
         logic.obtainUiEvent(UiEvent.ToggleMotion(MotionUi.Parallax, isOn = false))
         logic.obtainUiEvent(UiEvent.SelectHapticStrength(HapticStrength.Light.toPresentation()))
         logic.obtainUiEvent(UiEvent.ToggleHaptic(HapticKindUi.Gestures, isOn = false))
@@ -104,7 +105,7 @@ class SettingsLogicTest {
                 themeMode = ThemeMode.Night,
                 glassMode = GlassMode.Frosted,
                 glass = GlassSettings(blur = 80),
-                animationSpeed = AnimationSpeed.Fast,
+                animationMode = AnimationMode.On,
                 motion = MotionSettings(isEnabledParallax = false),
                 haptics = HapticSettings(strength = HapticStrength.Light, isEnabledGestures = false),
                 photoLayout = PhotoLayout.Grid,
@@ -125,11 +126,25 @@ class SettingsLogicTest {
         runCurrent()
         assertTrue(logic.uiState.value.isMotionAvailable)
 
-        logic.obtainUiEvent(UiEvent.SelectAnimationSpeed(AnimationSpeed.Off.toPresentation()))
+        logic.obtainUiEvent(UiEvent.SelectAnimationMode(AnimationMode.Off.toPresentation()))
         runCurrent()
 
         assertFalse(logic.uiState.value.isMotionAvailable)
         assertEquals(MotionSettings(), settingsRepository.settings.value.motion)
+    }
+
+    @Test
+    fun slowDeviceStartsWithTheAnimationsOffAndCanTurnThemOn() = runTest(dispatcher) {
+        val logic = createLogic(DeviceTier.Low)
+        runCurrent()
+        assertEquals(AnimationModeUi.Off, logic.uiState.value.animationMode)
+        assertFalse(logic.uiState.value.isMotionAvailable)
+
+        logic.obtainUiEvent(UiEvent.SelectAnimationMode(AnimationModeUi.On))
+        runCurrent()
+
+        assertEquals(AnimationModeUi.On, logic.uiState.value.animationMode)
+        assertTrue(logic.uiState.value.isMotionAvailable)
     }
 
     @Test

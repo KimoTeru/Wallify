@@ -56,7 +56,7 @@ class FakeRepositoriesTest {
             UserSettings::themeMode,
             UserSettings::glassMode,
             UserSettings::glass,
-            UserSettings::animationSpeed,
+            UserSettings::animationMode,
             UserSettings::motion,
             UserSettings::haptics,
             UserSettings::photoLayout,

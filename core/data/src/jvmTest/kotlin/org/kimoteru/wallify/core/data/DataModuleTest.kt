@@ -18,6 +18,8 @@ import org.kimoteru.wallify.core.data.download.FileDownloader
 import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
 import org.kimoteru.wallify.core.data.session.AccountChanges
 import org.kimoteru.wallify.core.data.session.SavedUserData
+import org.kimoteru.wallify.core.model.settings.AnimationMode
+import org.kimoteru.wallify.core.model.settings.ThemeMode
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
 import org.kimoteru.wallify.core.network.headers.HeadersCollectorRepositoryImpl
@@ -114,6 +116,22 @@ class DataModuleTest {
         val note = module.json().decodeFromString<Note>("""{"text":"lake","from":"a newer version"}""")
 
         assertEquals(Note(text = "lake", place = null), note)
+    }
+
+    @Test
+    fun removedChoiceOfTheAnimationsKeepsTheOtherSettings() {
+        listOf("Fast", "Normal", "Slow").forEach { removed ->
+            val saved = """{"theme_mode":"Night","animation_speed":"$removed"}"""
+
+            assertEquals(UserSettings(themeMode = ThemeMode.Night), module.json().decodeFromString(saved))
+        }
+    }
+
+    @Test
+    fun animationsTurnedOffEarlierStayOff() {
+        val settings = module.json().decodeFromString<UserSettings>("""{"animation_speed":"Off"}""")
+
+        assertEquals(AnimationMode.Off, settings.animationMode)
     }
 
     @Serializable

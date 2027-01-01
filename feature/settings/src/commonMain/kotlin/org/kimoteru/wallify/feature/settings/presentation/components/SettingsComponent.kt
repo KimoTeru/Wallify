@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.flow.combineState
-import org.kimoteru.wallify.core.model.settings.AnimationSpeed
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.UserSettings
 import org.kimoteru.wallify.core.model.user.User
@@ -16,9 +15,11 @@ import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
 import org.kimoteru.wallify.core.presentation.photo.handle
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
+import org.kimoteru.wallify.core.presentation.settings.AnimationModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassModeUi
 import org.kimoteru.wallify.core.presentation.settings.GlassParameterUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
+import org.kimoteru.wallify.core.presentation.settings.animationModeOn
 import org.kimoteru.wallify.core.presentation.settings.drawnTier
 import org.kimoteru.wallify.core.presentation.settings.glassModeOn
 import org.kimoteru.wallify.core.presentation.settings.motionsOn
@@ -60,6 +61,7 @@ class SettingsLogic(
         val photoLayout = userSettings.photoLayout.toPresentation()
         val tier = userSettings.drawnTier(systemFeatures.deviceTier)
         val glassMode = userSettings.glassModeOn(tier)
+        val animationMode = userSettings.animationModeOn(systemFeatures)
 
         UiState(
             account = user?.toAccount(),
@@ -71,11 +73,11 @@ class SettingsLogic(
             glass = userSettings.glass,
             glassParameters = GlassParameterUi.entries.filter { glassMode in it.modes },
             canResetGlass = userSettings.glass != GlassSettings(),
-            animationSpeed = userSettings.animationSpeed.toPresentation(),
+            animationMode = animationMode,
             motions = motionsOn(tier),
             motion = userSettings.motion,
             haptics = userSettings.haptics,
-            isMotionAvailable = userSettings.animationSpeed != AnimationSpeed.Off,
+            isMotionAvailable = animationMode != AnimationModeUi.Off,
             photoLayout = photoLayout,
             photoColumns = userSettings.photoColumns.toPhotoColumns(),
             isPhotoColumnsAvailable = photoLayout != PhotoLayoutUi.List,
@@ -101,7 +103,7 @@ class SettingsLogic(
             is UiEvent.SelectGlass -> saveSettings { copy(glassMode = event.glassMode.toDomain()) }
             is UiEvent.ChangeGlass -> saveSettings { copy(glass = event.parameter.change(glass, event.percent)) }
             is UiEvent.ResetGlass -> saveSettings { copy(glass = GlassSettings()) }
-            is UiEvent.SelectAnimationSpeed -> saveSettings { copy(animationSpeed = event.animationSpeed.toDomain()) }
+            is UiEvent.SelectAnimationMode -> saveSettings { copy(animationMode = event.animationMode.toDomain()) }
             is UiEvent.ToggleMotion -> saveSettings { copy(motion = event.motion.change(motion, event.isOn)) }
             is UiEvent.SelectHapticStrength -> saveSettings {
                 copy(haptics = haptics.copy(strength = event.strength.toDomain()))

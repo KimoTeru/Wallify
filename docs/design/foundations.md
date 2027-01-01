@@ -59,9 +59,12 @@ AsyncImage(
 
 ## Speed of animations
 
-The user chooses `AnimationSpeed`, and the root passes it to `AppTheme(animationFactor)`: all transitions of
-`AppTheme.durationAnim` become shorter, longer or turn off. So take durations only from `durationAnim`, never as a
-number. `large` and `largeExtra` are the tempo of infinite animations (loading); the choice does not affect them.
+The user turns the animations on or off (`AnimationMode`), and the root passes the choice to
+`AppTheme(animationFactor)`: all transitions of `AppTheme.durationAnim` get their length from it or turn off. So take
+durations only from `durationAnim`, never as a number. `large` and `largeExtra` are the tempo of infinite animations
+(loading); the choice does not affect them. Until the user chooses, the animations are off on a slow device
+(`DeviceTier.Low`) and where the user has removed them in the settings of Android (`SystemFeatures.hasAnimations`), on
+elsewhere (`UserSettings.animationModeOn`).
 
 The user turns off kinds of motion one by one (`MotionSettings` → `AppTheme.motion`): screen transitions, appearance of
 cards, response to a press, parallax. A new animation belongs to one of them and checks its flag; the ready
