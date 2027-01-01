@@ -165,7 +165,6 @@ class FakeShareManager : ShareManager {
 class FakeSystemFeatures(
     override val hasSystemFrame: Boolean = false,
     override val hasCommandKey: Boolean = false,
-    override val hasSystemSplash: Boolean = false,
     override val deviceTier: DeviceTier = DeviceTier.High
 ) : SystemFeatures
 

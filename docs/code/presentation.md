@@ -259,12 +259,12 @@ fun XxxUi(
   the `ui-tooling` preview renderer into the module's `androidRuntimeClasspath`: an Android-KMP library has no debug
   variant, and without the renderer Android Studio does not show the module's preview.
 - The contract is `object XxxContract` (or `interface`) in the Ui file; mark `UiState` with `@Immutable`.
-- `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the splash delay); the key is what really
-  restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if its change must
-  not restart it: otherwise the effect works with an old value
+- `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the animation of the splash); the key
+  is what really restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if
+  its change must not restart it: otherwise the effect works with an old value
   ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)). A lambda is a key by default:
   `LaunchedEffect(refreshError, obtainEvent)`. `rememberUpdatedState` is only for a restart that would break something: a
-  wait or an animation that must not start over (`FadingSplash`), an observer that must not be added twice
+  wait or an animation that must not start over (`SplashMark`), an observer that must not be added twice
   (`LifecycleHandler`).
 - A block gets only what it draws, a value and a lambda. The whole `UiState` goes only to the top blocks of a screen
   ([State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
@@ -296,9 +296,10 @@ fun XxxUi(
 - `CompositionLocal` is only for what any descendant of the subtree needs and has a good default value
   ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)): theme tokens, the user's
   app-wide choice from the root (`LocalPhotoGridMode`, `LocalWindowTypeOverride`), the environment
-  (`LocalNavigationPadding`) and design system infrastructure (`LocalOverlayHost`). What one or two components need is
-  passed as a parameter (`mode`, `onRetry`), and a link with scroll through inversion of control
-  (`nestedScroll` on the owner's container). A screen does not provide a local again to change the behavior of one
+  (`LocalNavigationPadding`) and design system infrastructure (`LocalOverlayHost`). The object
+  behind a local comes from its `rememberXxx()` in place: `LocalPhotoFlight provides rememberPhotoFlight()`. What one
+  or two components need is passed as a parameter (`mode`, `onRetry`), and a link with scroll through inversion of
+  control (`nestedScroll` on the owner's container). A screen does not provide a local again to change the behavior of one
   component: it passes a parameter. The theme (`AppTheme`) is the exception: like `MaterialTheme`, it explicitly
   provides all of its tokens, so that a nested theme resets outer overrides and does not depend on the locals'
   default values.

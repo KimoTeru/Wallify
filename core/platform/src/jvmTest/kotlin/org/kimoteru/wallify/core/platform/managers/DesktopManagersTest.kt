@@ -123,10 +123,9 @@ class DesktopManagersTest {
     }
 
     @Test
-    fun desktopDrawsItsOwnSplashAndIsNeverWeak() {
+    fun desktopIsNeverWeak() {
         val features = JvmSystemFeatures()
 
-        assertFalse(features.hasSystemSplash)
         assertEquals(DeviceTier.High, features.deviceTier)
         assertEquals(features.hasSystemFrame, features.hasCommandKey)
     }

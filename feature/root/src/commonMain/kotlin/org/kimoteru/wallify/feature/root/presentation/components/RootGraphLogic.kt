@@ -142,7 +142,6 @@ class RootGraphLogic(
     private fun getInitialState() = UiState(
         hasSystemFrame = systemFeatures.hasSystemFrame,
         hasCommandKey = systemFeatures.hasCommandKey,
-        hasSystemSplash = systemFeatures.hasSystemSplash,
         glassLook = UserSettings.Default.toGlassLook(systemFeatures.deviceTier),
         motion = UserSettings.Default.toAppMotion(systemFeatures.deviceTier)
     )

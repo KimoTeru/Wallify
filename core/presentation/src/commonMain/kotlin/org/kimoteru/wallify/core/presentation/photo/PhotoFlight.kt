@@ -114,6 +114,10 @@ class PhotoFlight {
 /** `null` where photos open without a flight (a preview, a test of a screen). */
 val LocalPhotoFlight = staticCompositionLocalOf<PhotoFlight?> { null }
 
+/** One for the whole stack of screens: the card and the photo lie on different ones. */
+@Composable
+fun rememberPhotoFlight(): PhotoFlight = remember { PhotoFlight() }
+
 /** 0 is the photo in the list, 1 is the photo on its screen; `null` for a screen without a flight. */
 val LocalPhotoFlightProgress = compositionLocalOf<State<Float>?> { null }
 

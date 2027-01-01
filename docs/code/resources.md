@@ -71,19 +71,17 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
   `core:design-system` assembles it into a `FontFamily`, screens do not choose the font.
 - An icon that is not referenced anywhere does not stay in the project.
 - The app icon is not an `AppIcons` item. The mark is a W of four colored ribbons on an almost black background.
-  Geometry and colors are the same in `androidApp/.../res/drawable/ic_launcher_*`, in the system splash
-  `drawable-v31/ic_splash.xml` and in `SplashMark` (`feature:splash`, colors are `AppTheme.gradient.mark`): change them
-  together. On Desktop the raster is in `desktopApp/src/main/resources/icons`: `icon.png` for the window and the Dock,
-  `icon.icns` and `icon.ico` for the built app. Do not put it into the title of your own window.
-- There is one splash. On Android 12+ the system shows it: the animated `ic_splash`, and `keepSplashUntilContent` lets
-  the animation finish and waits for the content of the first screen (`ReportContentShown`: in the feed it is the photo
-  of the day), but no longer than 10 s (`CONTENT_WAIT_MILLIS`): a request failure ends the waiting by itself, the
-  limit is for a hung request. The mark is visible on any launch (`icon_preferred`, Android 13+), and the background
-  is in the theme chosen in the app (`keepSplashTheme`): from the second launch, the app itself asks the system for
-  this. The `feature:splash` screen is empty there and gives way at once (`SystemFeatures.hasSystemSplash`). On Desktop
-  and old Android it draws the mark itself: first to the end (`SplashUi`), then the same drawing lies over the first
-  screen while that one loads (`SplashCover`). We do not take the `core-splashscreen` library: below Android 12 it shows
-  a still icon.
+  Geometry and colors are the same in `androidApp/.../res/drawable/ic_launcher_*` and in `SplashMark`
+  (`feature:splash`, colors are `AppTheme.gradient.mark`): change them together. On Desktop the raster is
+  in `desktopApp/src/main/resources/icons`: `icon.png` for the window and the Dock, `icon.icns` and `icon.ico` for the
+  built app. Do not put it into the title of your own window.
+- The splash is one still mark on every platform. Before the first frame of the app Android shows it: the system splash
+  on 12+, `launch_window` on older ones. Then `SplashUi` goes on with the same mark at the same size in the middle of
+  the window, so `MainActivity` takes the system one away without its animation; on Desktop `SplashUi` is the
+  first. It erases the mark stroke by stroke in the reverse order and then opens the first screen, without waiting for
+  its content.
+- The mark of the system splash is visible on any launch (`icon_preferred`, Android 13+), and the background is in the
+  theme chosen in the app (`setSplashScreenTheme`): from the second launch, the app itself asks the system for this.
 
 ## Images
 

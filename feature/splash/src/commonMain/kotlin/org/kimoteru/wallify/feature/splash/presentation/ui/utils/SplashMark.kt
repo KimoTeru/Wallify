@@ -1,10 +1,16 @@
 package org.kimoteru.wallify.feature.splash.presentation.ui.utils
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
@@ -37,17 +43,36 @@ private const val STROKE_SHARE = 1f / 3f
 /** A share of the whole time, not of one stroke. */
 private const val STROKE_STEP = 2f / 9f
 
+private const val ERASING_MILLIS = 600
+
+/** A computer has no splash of the system before this one: without the pause nobody would see the whole mark. */
+private const val WHOLE_MILLIS = 300
+
 /**
- * Written in the way and at the size of the system splash of Android (`ic_splash.xml`). [progress], from 0 to 1, is
- * read only while drawing.
+ * At the size the system splash of Android draws `ic_launcher_foreground.xml`, so it goes on from that one. Erases
+ * itself the way a letter is written, from the end to the start.
  */
 @Composable
 internal fun SplashMark(
     modifier: Modifier = Modifier,
-    progress: () -> Float
+    onEndAnimation: () -> Unit
 ) {
     val appSize = AppTheme.size
     val appGradient = AppTheme.gradient
+    val appDurationAnim = AppTheme.durationAnim
+
+    val currentOnEndAnimation by rememberUpdatedState(onEndAnimation)
+    val progress = remember { Animatable(1f) }
+
+    LaunchedEffect(Unit) {
+        if (appDurationAnim.medium > 0) {
+            progress.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(ERASING_MILLIS, delayMillis = WHOLE_MILLIS, easing = LinearEasing)
+            )
+        }
+        currentOnEndAnimation()
+    }
 
     val brushes = remember(appGradient) {
         appGradient.mark.map { colors ->
@@ -61,7 +86,7 @@ internal fun SplashMark(
             translate(left = -LETTER_LEFT, top = -LETTER_TOP)
         }) {
             DrawingOrder.forEach { index ->
-                val share = ((progress() - STROKE_STEP * index) / STROKE_SHARE).coerceIn(0f, 1f)
+                val share = ((progress.value - STROKE_STEP * index) / STROKE_SHARE).coerceIn(0f, 1f)
                 if (share > 0f) {
                     val start = LetterPoints[index]
                     drawLine(

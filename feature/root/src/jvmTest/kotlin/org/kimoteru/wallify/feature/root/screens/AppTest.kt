@@ -201,7 +201,7 @@ abstract class AppTest {
 
     private val logics = module {
         factory { (scope: CoroutineScope) -> NotifierManagerLogic(scope) }
-        factory { SplashLogic(get()) }
+        factory { SplashLogic() }
         factory { MainGraphLogic() }
     }
 }

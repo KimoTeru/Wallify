@@ -7,8 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -24,14 +22,11 @@ import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerUi
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
-import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
+import org.kimoteru.wallify.core.presentation.photo.rememberPhotoFlight
 import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
-import org.kimoteru.wallify.core.presentation.ui.ContentShown
-import org.kimoteru.wallify.core.presentation.ui.LocalContentShown
-import org.kimoteru.wallify.core.presentation.ui.ReportContentShown
 import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsUi
@@ -43,7 +38,6 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphCompon
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEvent
 import org.kimoteru.wallify.feature.root.presentation.ui.utils.rememberRootAnimation
-import org.kimoteru.wallify.feature.splash.presentation.ui.SplashCover
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashUi
 
 object RootGraphContract {
@@ -52,7 +46,6 @@ object RootGraphContract {
     data class UiState(
         val hasSystemFrame: Boolean = false,
         val hasCommandKey: Boolean = false,
-        val hasSystemSplash: Boolean = false,
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
         val themeMode: ThemeModeUi = ThemeModeUi.System,
         val glassLook: GlassLook = GlassLook(),
@@ -87,11 +80,7 @@ fun RootGraphUi(
 
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
-    val flight = remember { PhotoFlight() }
-    val content = remember { ContentShown() }
     val stack by component.stack.subscribeAsState()
-    // An app restored past the splash has nothing to cover.
-    val hasStartedWithSplash = rememberSaveable { component.stack.value.active.instance is Child.Splash }
 
     // Before the screens: a screen opened later goes first in a command they both have.
     CommandHandler {
@@ -105,15 +94,12 @@ fun RootGraphUi(
             .fillMaxSize()
             .background(appColor.basic.background)
     ) {
-        CompositionLocalProvider(LocalPhotoFlight provides flight, LocalContentShown provides content) {
+        CompositionLocalProvider(LocalPhotoFlight provides rememberPhotoFlight()) {
             Children(
                 stack = component.stack,
                 modifier = Modifier.fillMaxSize(),
-                animation = rememberRootAnimation(flight)
+                animation = rememberRootAnimation()
             ) { child ->
-                // The feed of the main screen tells it itself, when its photos are here.
-                if (child.instance !is Child.Splash && child.instance !is Child.Main) ReportContentShown()
-
                 BlurHost(modifier = Modifier.fillMaxSize()) {
                     when (val screen = child.instance) {
                         is Child.Splash -> SplashUi(component = screen.component)
@@ -129,10 +115,6 @@ fun RootGraphUi(
             }
         }
     }
-
-    val isCoverNeeded = hasStartedWithSplash && !uiState.hasSystemSplash && stack.active.instance !is Child.Splash
-
-    if (isCoverNeeded) SplashCover(isContentShown = content.isShown)
 
     NotifierManagerUi(
         uiState = uiState.notifierManagerState,

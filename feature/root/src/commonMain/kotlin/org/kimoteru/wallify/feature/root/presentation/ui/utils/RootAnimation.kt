@@ -14,6 +14,7 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.fade
 import com.arkivanov.decompose.extensions.compose.stack.animation.isBack
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
 import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 
@@ -21,10 +22,11 @@ import org.kimoteru.wallify.feature.root.presentation.components.RootGraphCompon
 // Only this overload tells the selector about the other screen; it is marked for `movableContentOf` inside.
 @OptIn(FaultyDecomposeApi::class)
 @Composable
-internal fun rememberRootAnimation(flight: PhotoFlight): StackAnimation<Any, Child> {
+internal fun rememberRootAnimation(): StackAnimation<Any, Child> {
     val appMotion = AppTheme.motion
     val appDurationAnim = AppTheme.durationAnim
 
+    val flight = LocalPhotoFlight.current
     val windowInfo = LocalWindowInfo.current
 
     return remember(flight, appDurationAnim, appMotion, windowInfo) {
@@ -39,7 +41,7 @@ internal fun rememberRootAnimation(flight: PhotoFlight): StackAnimation<Any, Chi
 }
 
 private fun isFlying(
-    flight: PhotoFlight,
+    flight: PhotoFlight?,
     child: Created<Any, Child>,
     otherChild: Created<Any, Child>,
     direction: Direction,
@@ -49,7 +51,7 @@ private fun isFlying(
     val flyingId = (child.instance as? Child.Photo)?.photoId
         ?: (otherChild.instance as? Child.Photo)?.photoId?.takeIf { direction.isBack }
 
-    return flyingId != null && flight.hasStart(photoId = flyingId, window = window)
+    return flight != null && flyingId != null && flight.hasStart(photoId = flyingId, window = window)
 }
 
 /** [flight] is set only while a photo flies. */

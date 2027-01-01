@@ -1,11 +1,14 @@
 package org.kimoteru.wallify.feature.root.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RoborazziOptions
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
+import org.kimoteru.wallify.core.designsystem.theme.compositions.AppDurationAnim
+import org.kimoteru.wallify.core.designsystem.theme.compositions.LocalDurationAnim
 
 private const val FOLDER = "src/jvmTest/screenshots"
 
@@ -28,8 +31,11 @@ class ScreenshotTest {
     }
     private val collections = List(CARDS) { index -> collectionCard("c$index", "Collection $index") }
 
+    /** Without animations: a picture is taken at their end, and the mark is erased by then. */
     @Test
-    fun splash() = look("splash") { SampleScreens.Splash() }
+    fun splash() = look("splash") {
+        CompositionLocalProvider(LocalDurationAnim provides AppDurationAnim.AnimOff) { SampleScreens.Splash() }
+    }
 
     @Test
     fun signIn() = look("sign-in") { SampleScreens.Auth() }

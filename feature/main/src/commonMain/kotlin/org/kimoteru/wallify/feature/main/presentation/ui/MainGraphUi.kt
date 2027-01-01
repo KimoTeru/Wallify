@@ -27,7 +27,6 @@ import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
-import org.kimoteru.wallify.core.presentation.ui.ReportContentShown
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
 import org.kimoteru.wallify.core.resources.generated.resources.nav_feed
@@ -129,9 +128,6 @@ fun MainGraphUi(
                     .nestedScroll(dockScroll),
                 animation = rememberTabTransition(lastPress)
             ) { child ->
-                // The feed tells it itself, when its photos are here; the app may be restored on another tab.
-                if (child.instance !is Child.Feed) ReportContentShown()
-
                 when (val screen = child.instance) {
                     is Child.Feed -> FeedUi(component = screen.component)
                     is Child.Topics -> TopicsUi(component = screen.component)
