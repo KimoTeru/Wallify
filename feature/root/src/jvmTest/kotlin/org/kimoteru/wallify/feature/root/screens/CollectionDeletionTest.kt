@@ -38,12 +38,15 @@ class CollectionDeletionTest : AppTest() {
 
         collection.obtainUiEvent(CollectionContract.UiEvent.Delete)
         queue.scheduler.runCurrent()
-        collection.obtainUiEvent(CollectionContract.UiEvent.OpenPhoto("lake"))
+        val card = card("lake", "Kim")
+        collection.obtainUiEvent(CollectionContract.UiEvent.OpenPhoto(card))
         queue.scheduler.runCurrent()
         answer.complete(Response.Success(Unit))
         queue.scheduler.runCurrent()
 
-        val stack = root.stack.value.items.map { child -> child.configuration }
-        assertEquals(listOf<Any>(Config.Main, Config.Photo(PhotoArgs("lake"))), stack)
+        assertEquals(
+            listOf<Any>(Config.Main, Config.Photo(PhotoArgs(photoId = "lake", card = card))),
+            root.stack.value.items.map { child -> child.configuration }
+        )
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,9 +20,9 @@ import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
+import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextButton
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiEvent
-import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetButton
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetHeader
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetOverlay
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetSurface
@@ -100,12 +101,17 @@ fun DefaultBottomSheet(
                     }
                 }
 
-                SheetButton(
-                    text = primaryButtonText,
-                    color = primaryButtonColor,
-                    isEnabled = isEnabledPrimaryButton && uiState.isEnabledPrimaryButton,
-                    onClick = onPrimaryClick
-                )
+                if (primaryButtonText != null && onPrimaryClick != null) {
+                    DefaultTextButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imePadding(),
+                        text = primaryButtonText,
+                        backgroundColor = primaryButtonColor,
+                        enabled = isEnabledPrimaryButton && uiState.isEnabledPrimaryButton,
+                        onClick = onPrimaryClick
+                    )
+                }
             }
         }
     }

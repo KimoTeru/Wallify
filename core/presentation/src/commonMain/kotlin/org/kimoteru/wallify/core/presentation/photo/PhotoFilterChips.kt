@@ -35,8 +35,10 @@ fun PhotoFilterChips(
 ) {
     val appPadding = AppTheme.padding
 
-    val alignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
-    val arrangement = Arrangement.spacedBy(appPadding.small, alignment)
+    val arrangement = Arrangement.spacedBy(
+        appPadding.small,
+        if (isCentered) Alignment.CenterHorizontally else Alignment.Start
+    )
 
     val chips = @Composable {
         orientations.forEach { orientation ->

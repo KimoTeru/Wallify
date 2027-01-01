@@ -43,7 +43,7 @@ Related: `setup/gradle-conventions.md` § Compose Resources, `design/foundations
 - Simple icons are an `ImageVector` drawn in code (`AppIcons` in `core:design-system`, `ui/icon`): a path in a 24×24
   viewport, black fill, `tint` sets the color. A new icon is a new `val` in `AppIcons`; draw it through
   `AppIcon(icon = AppIcons.Xxx, tint, size)`. An `IconXxx` function is needed only for an icon with a special default
-  look (`IconBack`, `IconClose`).
+  look that several places need (`IconClose`).
 - Take the icon path from Material Symbols (24 px, Filled) as an SVG path string (`icon("Name", "M…")`); complex
   multicolor vectors are XML in `composeResources/drawable`.
 - An icon moves by itself: `AppIcon` plays its motion when the element around it is pressed (`debouncedClickable`),

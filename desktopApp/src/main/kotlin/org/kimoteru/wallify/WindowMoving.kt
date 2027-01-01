@@ -22,6 +22,7 @@ import java.awt.MouseInfo
 import java.awt.Point
 import java.awt.Rectangle
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.compositions.WindowSizes
 
 /** The pointer is read in screen coordinates, as in [ResizeHandle]: the bar moves together with the window. */
 internal fun Modifier.windowDrag(window: java.awt.Window, windowState: WindowState): Modifier =
@@ -54,24 +55,24 @@ internal fun WindowState.toggleMaximized() {
     placement = if (placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
 }
 
+/** [horizontal] is -1 on the left and 1 on the right, [vertical] is -1 at the top and 1 at the bottom. */
 private enum class ResizeSide(
     val cursor: Int,
-    val isLeft: Boolean = false,
-    val isRight: Boolean = false,
-    val isTop: Boolean = false,
-    val isBottom: Boolean = false
+    val alignment: Alignment,
+    val horizontal: Int = 0,
+    val vertical: Int = 0
 ) {
-    Top(Cursor.N_RESIZE_CURSOR, isTop = true),
-    Bottom(Cursor.S_RESIZE_CURSOR, isBottom = true),
-    Left(Cursor.W_RESIZE_CURSOR, isLeft = true),
-    Right(Cursor.E_RESIZE_CURSOR, isRight = true),
-    TopLeft(Cursor.NW_RESIZE_CURSOR, isLeft = true, isTop = true),
-    TopRight(Cursor.NE_RESIZE_CURSOR, isRight = true, isTop = true),
-    BottomLeft(Cursor.SW_RESIZE_CURSOR, isLeft = true, isBottom = true),
-    BottomRight(Cursor.SE_RESIZE_CURSOR, isRight = true, isBottom = true)
+    Top(Cursor.N_RESIZE_CURSOR, Alignment.TopCenter, vertical = -1),
+    Bottom(Cursor.S_RESIZE_CURSOR, Alignment.BottomCenter, vertical = 1),
+    Left(Cursor.W_RESIZE_CURSOR, Alignment.CenterStart, horizontal = -1),
+    Right(Cursor.E_RESIZE_CURSOR, Alignment.CenterEnd, horizontal = 1),
+    TopLeft(Cursor.NW_RESIZE_CURSOR, Alignment.TopStart, horizontal = -1, vertical = -1),
+    TopRight(Cursor.NE_RESIZE_CURSOR, Alignment.TopEnd, horizontal = 1, vertical = -1),
+    BottomLeft(Cursor.SW_RESIZE_CURSOR, Alignment.BottomStart, horizontal = -1, vertical = 1),
+    BottomRight(Cursor.SE_RESIZE_CURSOR, Alignment.BottomEnd, horizontal = 1, vertical = 1)
 }
 
-/** The corners are drawn last, so they win over the edges. */
+/** The corners are the last entries: drawn last, they win over the edges. */
 @Composable
 internal fun BoxScope.WindowResizeHandles(
     window: java.awt.Window,
@@ -80,41 +81,21 @@ internal fun BoxScope.WindowResizeHandles(
 ) {
     val appSize = AppTheme.size
 
-    val edge = appSize.window.resizeEdge
-    val corner = appSize.window.resizeCorner
+    ResizeSide.entries.forEach { side ->
+        ResizeHandle(
+            modifier = Modifier.align(side.alignment).resizeArea(side, appSize.window),
+            window = window,
+            side = side,
+            minWidth = minWidth,
+            minHeight = minHeight
+        )
+    }
+}
 
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(edge),
-        window = window, side = ResizeSide.Top, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(edge),
-        window = window, side = ResizeSide.Bottom, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight().width(edge),
-        window = window, side = ResizeSide.Left, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(edge),
-        window = window, side = ResizeSide.Right, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopStart).size(corner),
-        window = window, side = ResizeSide.TopLeft, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.TopEnd).size(corner),
-        window = window, side = ResizeSide.TopRight, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomStart).size(corner),
-        window = window, side = ResizeSide.BottomLeft, minWidth = minWidth, minHeight = minHeight
-    )
-    ResizeHandle(
-        modifier = Modifier.align(Alignment.BottomEnd).size(corner),
-        window = window, side = ResizeSide.BottomRight, minWidth = minWidth, minHeight = minHeight
-    )
+private fun Modifier.resizeArea(side: ResizeSide, sizes: WindowSizes): Modifier = when {
+    side.vertical == 0 -> fillMaxHeight().width(sizes.resizeEdge)
+    side.horizontal == 0 -> fillMaxWidth().height(sizes.resizeEdge)
+    else -> size(sizes.resizeCorner)
 }
 
 /**
@@ -159,27 +140,10 @@ private fun ResizeHandle(
 
 /** [minimum] holds the smallest width and height as a point. */
 private fun Rectangle.resized(side: ResizeSide, dx: Int, dy: Int, minimum: Point): Rectangle {
-    val bounds = Rectangle(this)
+    val newWidth = maxOf(minimum.x, width + dx * side.horizontal)
+    val newHeight = maxOf(minimum.y, height + dy * side.vertical)
+    val newX = if (side.horizontal < 0) x + width - newWidth else x
+    val newY = if (side.vertical < 0) y + height - newHeight else y
 
-    if (side.isRight) {
-        bounds.width = maxOf(minimum.x, width + dx)
-    }
-
-    if (side.isBottom) {
-        bounds.height = maxOf(minimum.y, height + dy)
-    }
-
-    if (side.isLeft) {
-        val newWidth = maxOf(minimum.x, width - dx)
-        bounds.x = x + width - newWidth
-        bounds.width = newWidth
-    }
-
-    if (side.isTop) {
-        val newHeight = maxOf(minimum.y, height - dy)
-        bounds.y = y + height - newHeight
-        bounds.height = newHeight
-    }
-
-    return bounds
+    return Rectangle(newX, newY, newWidth, newHeight)
 }

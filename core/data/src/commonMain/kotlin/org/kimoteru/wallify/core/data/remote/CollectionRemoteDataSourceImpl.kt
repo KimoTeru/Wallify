@@ -71,9 +71,7 @@ class CollectionRemoteDataSourceImpl(
         ).map { it.toDomain() }
     }
 
-    override suspend fun deleteCollection(id: String): Response<Unit> {
-        return collectionsApi.deleteCollection(id = id)
-    }
+    override suspend fun deleteCollection(id: String): Response<Unit> = collectionsApi.deleteCollection(id = id)
 
     override suspend fun addPhotoToCollection(collectionId: String, photoId: String): Response<CollectionPhotoChange> {
         return collectionsApi.addPhoto(collectionId = collectionId, photoId = photoId)

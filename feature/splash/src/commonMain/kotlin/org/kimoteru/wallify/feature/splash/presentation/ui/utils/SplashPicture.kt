@@ -18,7 +18,7 @@ import org.kimoteru.wallify.core.resources.generated.resources.app_name
 @Composable
 internal fun SplashPicture(
     modifier: Modifier = Modifier,
-    progress: () -> Float,
+    progress: () -> Float = { 1f },
     nameModifier: Modifier = Modifier,
     isEmpty: Boolean = false
 ) {

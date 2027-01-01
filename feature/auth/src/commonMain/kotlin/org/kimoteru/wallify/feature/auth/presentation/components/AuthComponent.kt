@@ -38,8 +38,7 @@ class AuthLogic(
     }
 
     private fun signIn() {
-        val isWaiting = signInJob?.isActive == true
-        if (!isWaiting) signInJob = coroutineScope.launch { awaitSignIn() }
+        if (signInJob?.isActive != true) signInJob = coroutineScope.launch { awaitSignIn() }
     }
 
     private suspend fun awaitSignIn() {

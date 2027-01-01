@@ -11,7 +11,7 @@ import androidx.paging.compose.LazyPagingItems
 data class PagingStaggeredInsert(
     val globalIndex: Int,
     val key: Any = -1,
-    val span: StaggeredGridItemSpan,
+    val span: StaggeredGridItemSpan = StaggeredGridItemSpan.FullLine,
     val content: @Composable LazyStaggeredGridItemScope.() -> Unit
 )
 

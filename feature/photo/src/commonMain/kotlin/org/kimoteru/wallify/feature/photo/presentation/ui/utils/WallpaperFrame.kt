@@ -2,6 +2,7 @@ package org.kimoteru.wallify.feature.photo.presentation.ui.utils
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -10,12 +11,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
+import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomContent
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomGestures
@@ -48,7 +52,26 @@ internal fun WallpaperFrame(
             .zoomGestures(zoomState, hasWheel = true)
     ) {
         val hasGap by remember(zoomState) { derivedStateOf { zoomState.hasGap } }
-        if (hasGap) AroundPhoto(modifier = Modifier.fillMaxSize(), image = image, zoomState = zoomState)
+        // The setter of the platform writes the file in the same way: change the two together.
+        if (hasGap) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                listOf(WallpaperLayer.Fill, WallpaperLayer.Extension).forEach { layer ->
+                    ProgressiveAsyncImage(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .fadeIntoSurround(layer, zoomState)
+                            .blur(maxWidth * layer.blurShare)
+                            .drawnInBands(layer, zoomState),
+                        color = image.colorArgb?.let(::Color),
+                        lowUrl = null,
+                        highUrl = image.lowUrl,
+                        photoKey = image.photoId,
+                        // The bands give the photo its proportions back.
+                        contentScale = ContentScale.FillBounds
+                    )
+                }
+            }
+        }
 
         Box(
             modifier = Modifier
@@ -62,8 +85,7 @@ internal fun WallpaperFrame(
                     .covering(image.aspectRatio)
                     .zoomContent(zoomState),
                 image = image,
-                zoomState = zoomState,
-                contentScale = ContentScale.Crop
+                zoomState = zoomState
             )
         }
 

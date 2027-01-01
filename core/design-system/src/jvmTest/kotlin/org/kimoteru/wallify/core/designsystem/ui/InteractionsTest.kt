@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -119,11 +118,7 @@ class InteractionsTest {
                 LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(1)) {
                     pagingItemsWithInsert(
                         paging = paging,
-                        insert = PagingStaggeredInsert(
-                            globalIndex = 2,
-                            span = StaggeredGridItemSpan.FullLine,
-                            content = { Text("banner") }
-                        ),
+                        insert = PagingStaggeredInsert(globalIndex = 2, content = { Text("banner") }),
                         itemKey = { index -> paging.peek(index) ?: index }
                     ) { index -> Text(paging[index].orEmpty()) }
                 }
@@ -144,10 +139,7 @@ class InteractionsTest {
                 PagingPhotoGrid(
                     paging = pages.collectAsLazyPagingItems(),
                     itemKey = { it },
-                    emptyText = "Nothing",
-                    refreshRetries = emptySet(),
-                    onRefreshError = { _, _, _ -> },
-                    onRefreshRetried = {}
+                    emptyText = "Nothing"
                 ) { Text(it) }
             }
         ) {
@@ -166,10 +158,7 @@ class InteractionsTest {
                 PagingPhotoGrid(
                     paging = pages.collectAsLazyPagingItems(),
                     itemKey = { it },
-                    emptyText = "Nothing",
-                    refreshRetries = emptySet(),
-                    onRefreshError = { _, _, _ -> },
-                    onRefreshRetried = {}
+                    emptyText = "Nothing"
                 ) { Text(it) }
             }
         ) {

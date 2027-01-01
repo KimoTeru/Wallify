@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,11 +11,17 @@ import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -31,24 +36,26 @@ import org.kimoteru.wallify.core.model.wallpaper.WallpaperScreen
 import org.kimoteru.wallify.core.model.wallpaper.WallpaperStage
 import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.commands.AppCommand
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_both
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_home
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_lock
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContract
 import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract
-import org.kimoteru.wallify.feature.photo.presentation.components.toImageUi
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoCommands
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoTopBar
 
+/** [card] is drawn while the photo is read from the database. */
 @Serializable
-data class PhotoArgs(val photoId: String)
+data class PhotoArgs(val photoId: String, val card: PhotoCardUi? = null)
 
 object PhotoContract {
     /**
@@ -224,29 +231,45 @@ fun PreviewPhotoUi() {
 @Composable
 fun PhotoUi(
     modifier: Modifier = Modifier,
-    component: PhotoComponent,
-    openedCard: PhotoCardUi? = null
+    component: PhotoComponent
 ) {
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val windowType = rememberWindowType()
     val windowSize = LocalWindowInfo.current.containerSize
     // An upright tablet has no room for a photo beside the panel, so it gets the sheet of a phone.
-    val isWideLayout = windowType != WindowType.Compact
-    val hasPanelBeside = isWideLayout && windowSize.width > windowSize.height
+    val hasPanelBeside = windowType != WindowType.Compact && windowSize.width > windowSize.height
     val sheetScroll = rememberScrollState()
     val panelScroll = rememberScrollState()
 
-    PhotoCommands(uiState = uiState, obtainEvent = obtainEvent)
+    CommandHandler {
+        if (uiState.photo != null) {
+            on(AppCommand.Download) { obtainEvent(UiEvent.Download) }
+            on(AppCommand.SetWallpaper) { obtainEvent(UiEvent.ShowWallpaper) }
+            on(AppCommand.Share) { obtainEvent(UiEvent.Share) }
+        }
+        if (uiState.photo?.htmlUrl != null) on(AppCommand.OpenSource) { obtainEvent(UiEvent.OpenSource) }
+    }
 
     FloatingBarScreen(
         modifier = modifier,
         scrolledPx = { if (hasPanelBeside) panelScroll.value else sheetScroll.value },
         isBarPinned = true,
-        bar = { PhotoTopBar(onBack = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }) }
+        bar = {
+            DefaultTopBar(
+                modifier = Modifier.screenCover(),
+                paddingValues = rememberScreenPadding().startHeader,
+                actionsLeft = {
+                    GlassIconButton(
+                        icon = AppIcons.Back,
+                        contentDescription = stringResource(Res.string.common_back),
+                        onClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
+                    )
+                }
+            )
+        }
     ) { _ ->
         PhotoBody(
-            image = uiState.image ?: remember(openedCard) { openedCard?.toImageUi() },
             uiState = uiState,
             hasPanelBeside = hasPanelBeside,
             sheetScroll = sheetScroll,

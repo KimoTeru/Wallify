@@ -42,7 +42,7 @@ internal fun card(id: String, author: String): PhotoCardUi = PhotoCardUi(
     lowImageUrl = "",
     aspectRatio = 1f,
     colorArgb = 0xFF336699L,
-    author = AvatarUi(name = author, initials = "A", imageUrl = null)
+    author = AvatarUi(name = author, initials = "A")
 )
 
 internal fun user(): User = SampleData.currentUser

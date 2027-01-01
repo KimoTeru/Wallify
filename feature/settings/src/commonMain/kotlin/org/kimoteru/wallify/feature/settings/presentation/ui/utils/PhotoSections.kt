@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoLayoutCard
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -51,30 +50,18 @@ internal fun PhotoLayoutSection(
         }
 
         if (uiState.isPhotoColumnsAvailable) {
-            PhotoColumnsChoice(uiState = uiState, obtainEvent = obtainEvent)
+            SectionCaption(text = stringResource(Res.string.settings_columns))
+
+            SettingsChoice(
+                options = uiState.columnOptions,
+                selected = uiState.photoColumns,
+                label = { columns -> columns.count?.toString() ?: stringResource(Res.string.settings_columns_auto) },
+                onSelect = { columns -> obtainEvent(UiEvent.SelectPhotoColumns(columns)) }
+            )
         }
 
         SectionNote(text = stringResource(Res.string.settings_layout_description))
     }
-}
-
-@Composable
-private fun PhotoColumnsChoice(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    SectionCaption(text = stringResource(Res.string.settings_columns))
-
-    GlassSegmentedControl(
-        modifier = Modifier.fillMaxWidth(),
-        options = uiState.columnOptions.map { columns ->
-            columns.count?.toString() ?: stringResource(Res.string.settings_columns_auto)
-        },
-        selectedIndex = uiState.columnOptions.indexOf(uiState.photoColumns),
-        onSelect = { index ->
-            obtainEvent(UiEvent.SelectPhotoColumns(uiState.columnOptions[index]))
-        }
-    )
 }
 
 @Composable

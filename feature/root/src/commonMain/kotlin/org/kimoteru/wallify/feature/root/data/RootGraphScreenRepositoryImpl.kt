@@ -49,9 +49,8 @@ internal class RootGraphScreenRepositoryImpl(
 
     override fun retryDownload(id: String) = downloadRepository.retry(id)
 
-    override suspend fun showDownload(id: String): Response<Unit> {
-        return if (downloadRepository.canReveal) downloadRepository.reveal(id) else downloadRepository.open(id)
-    }
+    override suspend fun showDownload(id: String): Response<Unit> =
+        if (downloadRepository.canReveal) downloadRepository.reveal(id) else downloadRepository.open(id)
 
     override fun setWallpaper(photo: Photo, placement: WallpaperPlacement) =
         wallpaperRepository.set(photo, placement)

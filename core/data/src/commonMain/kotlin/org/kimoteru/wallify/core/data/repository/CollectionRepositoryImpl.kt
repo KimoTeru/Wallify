@@ -2,7 +2,6 @@ package org.kimoteru.wallify.core.data.repository
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import org.kimoteru.wallify.core.common.paging.DEFAULT_PAGE_SIZE
 import org.kimoteru.wallify.core.common.response.Resource
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.onSuccess
@@ -15,6 +14,7 @@ import org.kimoteru.wallify.core.data.cache.ListKeys
 import org.kimoteru.wallify.core.data.cache.ListSource
 import org.kimoteru.wallify.core.data.cache.LoadPolicy
 import org.kimoteru.wallify.core.data.cache.collectionRows
+import org.kimoteru.wallify.core.data.cache.ignoringFailure
 import org.kimoteru.wallify.core.data.cache.pager
 import org.kimoteru.wallify.core.data.cache.photoRows
 import org.kimoteru.wallify.core.data.cache.refreshableFlow
@@ -81,7 +81,7 @@ class CollectionRepositoryImpl(
         return cache.refreshableListFlow(
             entry = CacheEntry(listKey, CacheTtl.Feed),
             source = ListSource(
-                roomFlow = { collectionDao.observeList(listKey = listKey, limit = DEFAULT_PAGE_SIZE) },
+                roomFlow = { collectionDao.observeList(listKey) },
                 remoteCall = { collectionRemoteDataSource.getRelatedCollections(id = id) },
                 save = { collections -> cache.store.saveCollectionList(listKey, collections) },
                 toDomain = { entity -> entity.toDomain() }
@@ -118,7 +118,7 @@ class CollectionRepositoryImpl(
     override suspend fun deleteCollection(id: String): Response<Unit> = changes.await(cache.dispatchers.io) {
         collectionRemoteDataSource.deleteCollection(id = id)
             .onSuccess {
-                cache.loader.saveQuietly {
+                ignoringFailure {
                     collectionDao.delete(id)
                     cache.store.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
                 }
@@ -143,7 +143,7 @@ class CollectionRepositoryImpl(
 
     /** Every list of collections is loaded again on its next open: titles and counters changed. */
     private suspend fun saveChanged(collection: PhotoCollection) {
-        cache.loader.saveQuietly {
+        ignoringFailure {
             cache.store.saveCollection(collection)
             cache.store.invalidateLists(ListKeys.COLLECTIONS_PREFIX)
         }
@@ -152,7 +152,7 @@ class CollectionRepositoryImpl(
     /** Besides the collection, the photo itself changed: it carries the ids of the user's collections that hold it. */
     private suspend fun saveChangedMembership(change: CollectionPhotoChange, photoId: String, isMember: Boolean) {
         saveChanged(change.collection)
-        cache.loader.saveQuietly {
+        ignoringFailure {
             cache.store.changePhotoMembership(
                 photoId = photoId,
                 collectionId = change.collection.id,

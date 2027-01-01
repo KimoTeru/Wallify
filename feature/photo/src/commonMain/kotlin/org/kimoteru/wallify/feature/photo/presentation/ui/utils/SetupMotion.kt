@@ -51,9 +51,7 @@ internal class SetupMotion(
     }
 
     fun close(onClosed: () -> Unit) {
-        val canClose = !isClosing
-
-        if (canClose) {
+        if (!isClosing) {
             isClosing = true
             scope.launch {
                 animatable.animateTo(0f, tween(closeMillis, easing = SetupEasing))

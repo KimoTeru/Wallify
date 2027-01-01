@@ -34,7 +34,6 @@ fun GlassTextField(
     val appColor = AppTheme.color
     val appTypography = AppTheme.typography
 
-    val textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType)
     val lineLimits = if (maxLines == 1) {
         TextFieldLineLimits.SingleLine
     } else {
@@ -48,7 +47,7 @@ fun GlassTextField(
         modifier = modifier,
         enabled = enabled,
         lineLimits = lineLimits,
-        textStyle = textStyle,
+        textStyle = appTypography.h6.medium.copy(color = appColor.text.fieldType),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         cursorBrush = SolidColor(appColor.text.title),
         decorator = TextFieldDecorator { innerTextField -> LabeledPanel(label, innerTextField) }

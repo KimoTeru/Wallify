@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
-import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
@@ -30,7 +29,6 @@ import org.kimoteru.wallify.core.designsystem.ui.layout.ContentMessageLayout
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.paging.KnownItems
-import org.kimoteru.wallify.core.designsystem.ui.paging.RefreshErrorEffect
 import org.kimoteru.wallify.core.designsystem.ui.paging.isEmpty
 import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
@@ -144,32 +142,19 @@ fun PhotoGridShimmer(
     }
 }
 
-/**
- * A pull to refresh asks the backend whatever the age of the list. [onRefreshError], [refreshRetries] and
- * [onRefreshRetried] are those of [RefreshErrorEffect].
- */
+/** A pull to refresh asks the backend whatever the age of the list. */
 @Composable
 fun <T : Any> PagingPhotoGrid(
     modifier: Modifier = Modifier,
     paging: LazyPagingItems<T>,
     itemKey: (T) -> Any,
     emptyText: String,
-    refreshRetries: Set<Long>,
-    onRefreshError: (listKey: Long, error: ResponseError?, hasItems: Boolean) -> Unit,
-    onRefreshRetried: (listKey: Long) -> Unit,
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(),
     isEdgeToEdge: Boolean = true,
     itemContent: @Composable (T) -> Unit
 ) {
-    RefreshErrorEffect(
-        paging = paging,
-        retryLists = refreshRetries,
-        onChange = onRefreshError,
-        onRetried = onRefreshRetried
-    )
-
     val knownItems = rememberKnownItems(paging = paging, id = itemKey)
 
     // The placeholders give way to the cards (or to a message) with a fade, not a jump.

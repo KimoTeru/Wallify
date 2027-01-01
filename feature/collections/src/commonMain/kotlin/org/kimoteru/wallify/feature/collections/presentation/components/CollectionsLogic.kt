@@ -14,7 +14,6 @@ import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.collection.toCardUi
 import org.kimoteru.wallify.core.presentation.errors.CollectionApiError
-import org.kimoteru.wallify.core.presentation.paging.ListRetries
 import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.feature.collections.domain.CollectionsScreenRepository
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
@@ -29,8 +28,6 @@ class CollectionsLogic(
 
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
-
-    private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
 
     val collections: Flow<PagingData<CollectionCardUi>> = repository.collections.cachedCards(
         scope = coroutineScope,
@@ -52,9 +49,8 @@ class CollectionsLogic(
             is UiEvent.HideForm -> updateForm(null)
             is UiEvent.UpdateForm -> updateForm(uiState.value.form?.with(event.change))
             is UiEvent.SaveForm -> createCollection()
-            is UiEvent.ListRefreshError ->
-                showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
-            is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
+            is UiEvent.RefreshFailed ->
+                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
         }
     }
 
@@ -101,9 +97,5 @@ class CollectionsLogic(
 
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
-    }
-
-    private fun updateListRetries(retries: Set<Long>) {
-        uiState.update { it.copy(listRetries = retries) }
     }
 }

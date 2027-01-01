@@ -32,9 +32,9 @@ import org.jetbrains.skia.IRect
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
 import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlightProgress
-import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
 import org.kimoteru.wallify.feature.photo.presentation.components.PhotoComponent
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.PhotoImageUi
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
 
@@ -44,15 +44,6 @@ class PhotoFlightScreenTest {
 
     private val cardPlace = Rect(Offset(20f, 300f), Size(200f, 300f))
     private val window = IntSize(TestWindow.Phone.width.toInt(), TestWindow.Phone.height.toInt())
-    private val card = PhotoCardUi(
-        id = "p1",
-        imageUrl = "photo",
-        lowImageUrl = "photo",
-        aspectRatio = 200f / 300f,
-        colorArgb = null,
-        author = null
-    )
-
     @BeforeTest
     fun showStripes() = SingletonImageLoader.setUnsafe(
         ImageLoader.Builder(PlatformContext.INSTANCE)
@@ -85,7 +76,7 @@ class PhotoFlightScreenTest {
     }
 
     private fun flightTest(progress: Float, check: (PixelMap) -> Unit) {
-        val flight = PhotoFlight().also { it.begin(card = card, start = cardPlace, window = window) }
+        val flight = PhotoFlight().also { it.begin(photoId = "p1", start = cardPlace, window = window) }
 
         screenTest(
             screen = {
@@ -93,7 +84,7 @@ class PhotoFlightScreenTest {
                     LocalPhotoFlight provides flight,
                     LocalPhotoFlightProgress provides mutableFloatStateOf(progress)
                 ) {
-                    PhotoUi(component = LoadingPhoto, openedCard = card)
+                    PhotoUi(component = LoadingPhoto)
                 }
             }
         ) {
@@ -115,6 +106,16 @@ class PhotoFlightScreenTest {
         override val collections = loaded<PhotoCollection>()
 
         @Composable
-        override fun getUiState(): UiState = UiState()
+        override fun getUiState(): UiState = UiState(
+            image = PhotoImageUi(
+                photoId = "p1",
+                lowUrl = "photo",
+                highUrl = "photo",
+                fullUrl = "photo",
+                placeholderKey = "photo",
+                colorArgb = null,
+                aspectRatio = 200f / 300f
+            )
+        )
     }
 }

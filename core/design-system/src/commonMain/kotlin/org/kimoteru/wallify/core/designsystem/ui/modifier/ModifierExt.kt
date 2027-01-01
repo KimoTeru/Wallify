@@ -63,9 +63,8 @@ fun Modifier.fadingEdge(brush: Brush) = this
 
 /** A scrolling column above the keyboard that goes to its end when the keyboard opens. */
 fun Modifier.columnImePadding() = composed {
-    val density = LocalDensity.current
     val scrollState = rememberScrollState()
-    val keyboardHeight = WindowInsets.ime.getBottom(density)
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
     var previousKeyboardHeight by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(key1 = keyboardHeight) {

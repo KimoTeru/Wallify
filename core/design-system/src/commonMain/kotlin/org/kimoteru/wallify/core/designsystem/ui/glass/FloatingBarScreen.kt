@@ -84,7 +84,6 @@ private fun FloatingBarLayout(
     content: @Composable (topPadding: Dp) -> Unit
 ) {
     val appPadding = AppTheme.padding
-    val barGap = appPadding.small
 
     val screenPadding = rememberScreenPadding()
 
@@ -92,7 +91,7 @@ private fun FloatingBarLayout(
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
 
         val barPlaceables = subcompose(FloatingBarSlot.Bar) {
-            BarStrip(barScroll = barScroll, isBarPinned = isBarPinned, barGap = barGap, bar = bar)
+            BarStrip(barScroll = barScroll, isBarPinned = isBarPinned, barGap = appPadding.small, bar = bar)
         }.map { measurable -> measurable.measure(looseConstraints) }
 
         val barHeight = barPlaceables.maxOfOrNull { placeable -> placeable.height } ?: 0

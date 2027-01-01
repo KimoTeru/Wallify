@@ -66,12 +66,7 @@ class CacheStore(
 
     suspend fun savePhotoList(listKey: String, photos: List<Photo>) {
         savePhotoSummaries(photos)
-        listDao.putEntries(
-            listKey = listKey,
-            itemIds = photos.map { it.id },
-            startPosition = 0,
-            isRefresh = true
-        )
+        listDao.putEntries(listKey = listKey, itemIds = photos.map { it.id })
         listDao.upsertState(ListStateEntity(listKey = listKey, updatedAtEpochMillis = time.nowEpochMillis()))
     }
 
@@ -170,13 +165,7 @@ class CacheStore(
         // pages after it that the profile has saved stay while the first one is the same.
         val isEnded = collections.size < DEFAULT_PAGE_SIZE
 
-        listDao.putEntries(
-            listKey = listKey,
-            itemIds = collections.map { it.id },
-            startPosition = 0,
-            isRefresh = true,
-            canKeepTail = !isEnded
-        )
+        listDao.putEntries(listKey = listKey, itemIds = collections.map { it.id }, canKeepTail = !isEnded)
         listDao.upsertState(
             ListStateEntity(listKey = listKey, updatedAtEpochMillis = time.nowEpochMillis(), isEnded = isEnded)
         )

@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.presentation.commands
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,20 +15,18 @@ import org.kimoteru.wallify.core.common.extensions.Empty
 @Stable
 class AppCommands(private val modifierName: String, private val shiftName: String) {
 
-    private val handlers = mutableStateListOf<Handler>()
+    private val handlers = mutableStateListOf<State<Map<AppCommand, () -> Unit>>>()
 
     private var awaited: AppCommand? = null
 
-    fun isAvailable(command: AppCommand): Boolean = handlers.any { it.command == command }
+    fun isAvailable(command: AppCommand): Boolean = handlers.any { handler -> command in handler.value }
 
     /** `false` if nothing on screen has [command]. */
     fun run(command: AppCommand): Boolean {
-        val handler = handlers.lastOrNull { it.command == command && !it.isFallback }
-            ?: handlers.lastOrNull { it.command == command }
-            ?: return false
+        val onRun = handlers.lastOrNull { handler -> command in handler.value }?.value?.get(command)
+        onRun?.invoke()
 
-        handler.onRun()
-        return true
+        return onRun != null
     }
 
     fun runWhenOpened(command: AppCommand) {
@@ -37,44 +36,45 @@ class AppCommands(private val modifierName: String, private val shiftName: Strin
     fun shortcutOf(command: AppCommand): String =
         modifierName + (if (command.isShift) shiftName else String.Empty) + command.keyName
 
-    internal fun add(handler: Handler) {
+    internal fun add(handler: State<Map<AppCommand, () -> Unit>>) {
         handlers += handler
 
-        val isAwaited = handler.command == awaited && !handler.isFallback
-        if (isAwaited) {
+        val onRun = awaited?.let { command -> handler.value[command] }
+        if (onRun != null) {
             awaited = null
-            handler.onRun()
+            onRun()
         }
     }
 
-    internal fun remove(handler: Handler) {
+    internal fun remove(handler: State<Map<AppCommand, () -> Unit>>) {
         handlers -= handler
     }
-
-    internal class Handler(val command: AppCommand, val isFallback: Boolean, val onRun: () -> Unit)
 }
 
 /** `null` where there is neither a menu bar nor keys (Android, a test of a screen). */
 val LocalAppCommands = staticCompositionLocalOf<AppCommands?> { null }
 
+class CommandScope internal constructor() {
+
+    internal val commands = mutableMapOf<AppCommand, () -> Unit>()
+
+    fun on(command: AppCommand, onRun: () -> Unit) {
+        commands[command] = onRun
+    }
+}
+
 /**
- * Of several handlers the last added one runs: a dialog goes before the screen under it. A handler of the whole app is
- * a fallback ([isFallback]): any screen goes before it.
+ * All the commands of a screen in one call. The last opened screen that has a command runs it: a dialog goes before the
+ * screen under it, a screen before the app. A change of [commands] does not move the screen in this order.
  */
 @Composable
-fun CommandHandler(
-    command: AppCommand,
-    isEnabled: Boolean = true,
-    isFallback: Boolean = false,
-    onRun: () -> Unit
-) {
-    val commands = LocalAppCommands.current ?: return
-    val currentOnRun = rememberUpdatedState(onRun)
+fun CommandHandler(commands: CommandScope.() -> Unit) {
+    val appCommands = LocalAppCommands.current ?: return
+    val handler = rememberUpdatedState<Map<AppCommand, () -> Unit>>(CommandScope().apply(commands).commands)
 
-    DisposableEffect(commands, command, isEnabled, isFallback) {
-        val handler = AppCommands.Handler(command, isFallback) { currentOnRun.value() }
-        if (isEnabled) commands.add(handler)
+    DisposableEffect(appCommands, handler) {
+        appCommands.add(handler)
 
-        onDispose { commands.remove(handler) }
+        onDispose { appCommands.remove(handler) }
     }
 }

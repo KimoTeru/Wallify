@@ -182,7 +182,6 @@ class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
             "Settings" to { SampleScreens.Settings() }
         )
 
-        val gutter = AppPaddings().medium
         val caption = WindowCaption(height = AppPaddings().large, startWidth = AppSizes().avatar.profile)
 
         val tops = screens.map { (title, screen) ->
@@ -190,7 +189,7 @@ class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
             screenTest(window = TestWindow.Desktop, windowCaption = caption, screen = screen) {
                 val bounds = onAllNodesWithText(title).onFirst().getUnclippedBoundsInRoot()
 
-                assertEquals(gutter, bounds.left, title)
+                assertEquals(AppPaddings().medium, bounds.left, title)
                 assertTrue(bounds.top >= caption.height, title)
                 top = bounds.top
             }

@@ -61,7 +61,7 @@ remember what a doc says, reread it instead of guessing: a rule that is not in t
     strings in `core:resources`. Everything specific to the backend (address, headers, parameter names, request and
     response formats) lives in `core:network`: `apiNetworkConfig`, API classes, request and response models. The rest
     of the code does not depend on a particular backend (`architecture/data.md` § Network).
-14. The shape of code: a function up to 25 lines, a composable up to 40, up to 4 parameters and 2 levels of nesting; a
+14. The shape of code: a function up to 25 lines, a composable up to 60, up to 4 parameters and 2 levels of nesting; a
     condition has a name and stands around its action, no bare `if (…) return`; the name tells what the code does, a
     comment is only for a reason that is not visible; a function that changes the state through `update { … }` has a
     body in braces, one that only passes the call on stays `=` (`code/quality.md`, `code/code-style.md` § Plain code).

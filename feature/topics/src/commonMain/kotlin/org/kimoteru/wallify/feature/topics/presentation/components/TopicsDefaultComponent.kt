@@ -12,7 +12,7 @@ import org.koin.core.component.get
 
 class TopicsDefaultComponent(
     componentContext: ComponentContext,
-    private val openPhoto: (photoId: String) -> Unit
+    private val openPhoto: (card: PhotoCardUi) -> Unit
 ) : BaseDefaultComponent<TopicsLogic, UiState, UiEvent, TopicsNavigationEvent>(
     componentContext = componentContext
 ),
@@ -26,7 +26,7 @@ class TopicsDefaultComponent(
 
     override fun obtainNavigateEvent(event: TopicsNavigationEvent) {
         when (event) {
-            is TopicsNavigationEvent.OpenPhoto -> openPhoto(event.photoId)
+            is TopicsNavigationEvent.OpenPhoto -> openPhoto(event.card)
         }
     }
 }

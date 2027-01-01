@@ -39,8 +39,7 @@ internal class DemoPictures(private val directory: File) {
 
     /** Every size is the same file. */
     fun photo(index: Int): PhotoUrls {
-        val size = Size(WIDTH, heightOf(index % PHOTOS))
-        val address = addressOf("photo-$index", size, hueOf(index)) { canvas, paint ->
+        val address = addressOf("photo-$index", Size(WIDTH, heightOf(index % PHOTOS)), hueOf(index)) { canvas, paint ->
             drawStripes(canvas, paint, hueOf(index))
         }
 
@@ -48,8 +47,8 @@ internal class DemoPictures(private val directory: File) {
     }
 
     fun avatar(index: Int): ProfileImage {
-        val size = Size(AVATAR_SIDE, AVATAR_SIDE)
-        val address = addressOf("avatar-$index", size, hueOf(index * 5 + 2)) { canvas, paint ->
+        val side = Size(AVATAR_SIDE, AVATAR_SIDE)
+        val address = addressOf("avatar-$index", side, hueOf(index * 5 + 2)) { canvas, paint ->
             val middle = AVATAR_SIDE / 2f
             paint.color = hsv(hueOf(index * 5 + 7), saturation = 0.25f, value = 1f)
             canvas.drawCircle(middle, AVATAR_SIDE * 0.4f, AVATAR_SIDE * 0.19f, paint)

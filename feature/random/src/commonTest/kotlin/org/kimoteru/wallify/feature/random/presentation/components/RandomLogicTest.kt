@@ -24,6 +24,7 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.RandomPhotoQuery
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
@@ -198,10 +199,12 @@ class RandomLogicTest {
         val events = mutableListOf<RandomNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.OpenPhoto("photo"))
+        val card = PhotoCardUi(id = "photo", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
+
+        logic.obtainUiEvent(UiEvent.OpenPhoto(card))
         runCurrent()
 
-        assertEquals(listOf<RandomNavigationEvent>(RandomNavigationEvent.OpenPhoto("photo")), events)
+        assertEquals(listOf<RandomNavigationEvent>(RandomNavigationEvent.OpenPhoto(card)), events)
     }
 
     private fun createLogic(): RandomLogic = RandomLogic(repository).apply { onCreate() }

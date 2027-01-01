@@ -26,24 +26,17 @@ fun rememberAppFontFamily(): FontFamily {
     val family = remember(regular, medium, semiBold, bold) {
         FontFamily(regular, medium, semiBold, bold)
     }
-    LoadEveryWeight(family)
-
-    return family
-}
-
-/**
- * A weight is read from its file when the first text asks for it, in the middle of a frame: 3 ms on a fast phone. The
- * first screen does not use all of them, so the rest are read right after it, one per frame, and not when another
- * screen opens.
- */
-@Composable
-private fun LoadEveryWeight(family: FontFamily) {
     val resolver = LocalFontFamilyResolver.current
 
+    // A weight is read from its file when the first text asks for it, in the middle of a frame: 3 ms on a fast phone.
+    // The first screen does not use all of them, so the rest are read right after it, one per frame, and not when
+    // another screen opens.
     LaunchedEffect(resolver, family) {
         AppFontWeights.forEach { weight ->
             withFrameNanos { }
             resolver.resolve(fontFamily = family, fontWeight = weight)
         }
     }
+
+    return family
 }

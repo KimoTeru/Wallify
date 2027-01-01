@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,7 +21,6 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassStat
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.model.stats.Statistics
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
@@ -35,32 +33,12 @@ import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiEv
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract.UiState
 
 @Composable
-internal fun ProfileCard(
+internal fun ProfilePanel(
     modifier: Modifier = Modifier,
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appSize = AppTheme.size
-    val appCorner = AppTheme.corner
-
-    val isWaiting = uiState.user == null && (uiState.error == null || uiState.isLoading)
-
-    if (isWaiting) {
-        ShimmerBox(
-            modifier = modifier.height(appSize.avatar.profile),
-            shape = RoundedCornerShape(appCorner.panel)
-        )
-    } else {
-        ProfilePanel(modifier = modifier, uiState = uiState, obtainEvent = obtainEvent)
-    }
-}
-
-@Composable
-private fun ProfilePanel(
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit,
-    modifier: Modifier = Modifier
-) {
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
@@ -81,54 +59,39 @@ private fun ProfilePanel(
                 onRetry = { obtainEvent(UiEvent.Retry) }
             )
 
-            isWide -> WideProfile(user = user, uiState = uiState)
+            isWide -> Row(
+                horizontalArrangement = Arrangement.spacedBy(appPadding.large),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ProfileAbout(
+                    modifier = Modifier.weight(1f),
+                    user = user,
+                    avatar = uiState.avatar,
+                    subtitle = uiState.userSubtitle
+                )
 
-            else -> NarrowProfile(user = user, uiState = uiState)
+                ProfileStats(
+                    modifier = Modifier.width(appSize.panel.inspectorWidth),
+                    user = user,
+                    statistics = uiState.statistics
+                )
+            }
+
+            else -> Column(verticalArrangement = Arrangement.spacedBy(appPadding.medium)) {
+                ProfileAbout(
+                    modifier = Modifier.fillMaxWidth(),
+                    user = user,
+                    avatar = uiState.avatar,
+                    subtitle = uiState.userSubtitle
+                )
+
+                ProfileStats(
+                    modifier = Modifier.fillMaxWidth(),
+                    user = user,
+                    statistics = uiState.statistics
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun WideProfile(user: User, uiState: UiState) {
-    val appSize = AppTheme.size
-    val appPadding = AppTheme.padding
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(appPadding.large),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ProfileAbout(
-            modifier = Modifier.weight(1f),
-            user = user,
-            avatar = uiState.avatar,
-            subtitle = uiState.userSubtitle
-        )
-
-        ProfileStats(
-            modifier = Modifier.width(appSize.panel.inspectorWidth),
-            user = user,
-            statistics = uiState.statistics
-        )
-    }
-}
-
-@Composable
-private fun NarrowProfile(user: User, uiState: UiState) {
-    val appPadding = AppTheme.padding
-
-    Column(verticalArrangement = Arrangement.spacedBy(appPadding.medium)) {
-        ProfileAbout(
-            modifier = Modifier.fillMaxWidth(),
-            user = user,
-            avatar = uiState.avatar,
-            subtitle = uiState.userSubtitle
-        )
-
-        ProfileStats(
-            modifier = Modifier.fillMaxWidth(),
-            user = user,
-            statistics = uiState.statistics
-        )
     }
 }
 

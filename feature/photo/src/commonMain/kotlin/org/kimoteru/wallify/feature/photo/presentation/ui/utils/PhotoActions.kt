@@ -18,6 +18,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.ButtonProgress
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
@@ -51,30 +52,7 @@ private const val PERCENTS = 100
  * press would start two animations.
  */
 @Composable
-internal fun PhotoActions(
-    modifier: Modifier = Modifier,
-    photo: Photo,
-    uiState: UiState,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val appPadding = AppTheme.padding
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(appPadding.medium)
-    ) {
-        WallpaperButton(
-            modifier = Modifier.fillMaxWidth(),
-            stage = uiState.wallpaperStage,
-            onClick = { obtainEvent(UiEvent.ShowWallpaper) }
-        )
-
-        QuietActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
-    }
-}
-
-@Composable
-private fun QuietActions(
+internal fun QuietActions(
     photo: Photo,
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
@@ -179,6 +157,7 @@ private fun PhotoAction(
         GlassIconButton(
             icon = icon,
             contentDescription = contentDescription,
+            level = GlassLevel.Elevated,
             progress = progress,
             onClick = onClick
         )
@@ -195,7 +174,7 @@ private fun PhotoAction(
 }
 
 @Composable
-private fun WallpaperButton(
+internal fun WallpaperButton(
     modifier: Modifier = Modifier,
     stage: WallpaperStage?,
     onClick: () -> Unit

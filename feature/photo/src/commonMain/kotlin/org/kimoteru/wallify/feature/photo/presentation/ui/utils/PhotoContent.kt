@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -125,8 +124,7 @@ private fun SheetBackdrop(
                     .zoomContent(zoomState)
                     .photoFlight(),
                 image = image,
-                zoomState = zoomState,
-                contentScale = ContentScale.Crop
+                zoomState = zoomState
             )
         }
     } else {
@@ -170,12 +168,15 @@ internal fun PhotoBesidePanelContent(
     val screenPadding = rememberScreenPadding()
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val panelWidth = minOf(appSize.panel.detailsWidth, windowWidth * PANEL_MAX_SHARE)
-    val photoPadding = PaddingValues(
-        start = screenPadding.start,
-        end = panelWidth + screenPadding.end + appPadding.medium
-    )
 
-    PhotoBehindPanel(modifier = modifier, image = image, photoPadding = photoPadding) {
+    PhotoBehindPanel(
+        modifier = modifier,
+        image = image,
+        photoPadding = PaddingValues(
+            start = screenPadding.start,
+            end = panelWidth + screenPadding.end + appPadding.medium
+        )
+    ) {
         PhotoPanel(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -197,7 +198,6 @@ private fun PhotoBehindPanel(
     modifier: Modifier = Modifier,
     panel: @Composable BoxScope.() -> Unit
 ) {
-    val screenPadding = rememberScreenPadding()
     val zoomState = remember { ZoomState() }
 
     ZoomCommands(state = zoomState)
@@ -213,7 +213,15 @@ private fun PhotoBehindPanel(
             )
         }
     ) {
-        ZoomControlsUnderPhoto(padding = photoPadding, bottomPadding = screenPadding.bottom, zoomState = zoomState)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(photoPadding)
+                .padding(bottom = rememberScreenPadding().bottom),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            ZoomControls(modifier = Modifier.showAfterPhotoFlight(), state = zoomState)
+        }
 
         panel()
     }
@@ -230,23 +238,6 @@ private fun Modifier.asSidePanel(scroll: ScrollState): Modifier {
         .padding(appPadding.mediumSpecial)
 }
 
-@Composable
-private fun ZoomControlsUnderPhoto(
-    padding: PaddingValues,
-    bottomPadding: Dp,
-    zoomState: ZoomState
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(bottom = bottomPadding),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        ZoomControls(modifier = Modifier.showAfterPhotoFlight(), state = zoomState)
-    }
-}
-
 /** While the photo is read ([photo] is `null`), the image is on the screen already. */
 @Composable
 private fun PhotoPanel(
@@ -256,6 +247,8 @@ private fun PhotoPanel(
     collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
     Column(
@@ -263,26 +256,33 @@ private fun PhotoPanel(
         verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
     ) {
         if (photo == null) {
-            PanelShimmer()
+            listOf(appSize.avatar.large, appSize.control.height, appSize.avatar.profile).forEach { height ->
+                ShimmerBox(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(height),
+                    shape = RoundedCornerShape(appCorner.medium)
+                )
+            }
         } else {
-            PhotoSummary(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
+            photo.user?.let { user ->
+                AuthorRow(name = user.name, avatar = uiState.author, onClick = { obtainEvent(UiEvent.OpenAuthor) })
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(appPadding.medium)
+            ) {
+                WallpaperButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    stage = uiState.wallpaperStage,
+                    onClick = { obtainEvent(UiEvent.ShowWallpaper) }
+                )
+
+                QuietActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
+            }
 
             PhotoDetails(photo = photo, uiState = uiState, collections = collections, obtainEvent = obtainEvent)
         }
-    }
-}
-
-@Composable
-private fun PanelShimmer() {
-    val appSize = AppTheme.size
-    val appCorner = AppTheme.corner
-
-    listOf(appSize.avatar.large, appSize.control.height, appSize.avatar.profile).forEach { height ->
-        ShimmerBox(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(height),
-            shape = RoundedCornerShape(appCorner.medium)
-        )
     }
 }

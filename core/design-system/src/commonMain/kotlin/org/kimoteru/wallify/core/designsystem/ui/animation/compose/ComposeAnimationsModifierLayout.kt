@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,22 +41,8 @@ fun Modifier.animatedHeight(
     val density = LocalDensity.current
 
     var measuredHeight by remember { mutableStateOf<Dp?>(null) }
-    var animateNormally by remember { mutableStateOf(!visible) }
 
-    val targetHeight = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline
-    val currentAnimationSpec = if (!animateNormally && visible) snap() else animationSpec
-
-    val animatedHeight by animateDpAsState(
-        targetValue = targetHeight,
-        label = "AnimatedHeight",
-        animationSpec = currentAnimationSpec
-    )
-
-    LaunchedEffect(visible) {
-        if (!animateNormally && !visible) {
-            animateNormally = true
-        }
-    }
+    val animatedHeight by animateShownHeight(visible, measuredHeight, animationSpec)
 
     this
         .onGloballyPositioned {
@@ -79,10 +66,9 @@ fun Modifier.animatedWidth(
     val density = LocalDensity.current
 
     var measuredWidth by remember { mutableStateOf<Dp?>(null) }
-    val targetWidth = if (visible) measuredWidth ?: Dp.Hairline else Dp.Hairline
 
     val animatedWidth by animateDpAsState(
-        targetValue = targetWidth,
+        targetValue = if (visible) measuredWidth ?: Dp.Hairline else Dp.Hairline,
         label = "AnimatedWidth",
         animationSpec = animationSpec
     )
@@ -188,23 +174,8 @@ fun Modifier.animatedCollapsibleHeight(
     val density = LocalDensity.current
 
     var measuredHeight by remember { mutableStateOf<Dp?>(null) }
-    var animateNormally by remember { mutableStateOf(!visible) }
 
-    val targetHeight = if (visible) measuredHeight ?: Dp.Hairline else Dp.Hairline
-    val currentAnimationSpec = if (!animateNormally && visible) snap() else animationSpec
-
-    val animatedHeight by animateDpAsState(
-        targetValue = targetHeight,
-        label = "AnimatedCollapsibleHeight",
-        animationSpec = currentAnimationSpec,
-        finishedListener = finishedListener
-    )
-
-    LaunchedEffect(visible) {
-        if (!animateNormally && !visible) {
-            animateNormally = true
-        }
-    }
+    val animatedHeight by animateShownHeight(visible, measuredHeight, animationSpec, finishedListener)
 
     this
         .graphicsLayer {
@@ -226,4 +197,28 @@ fun Modifier.animatedCollapsibleHeight(
                 }
             }
         }
+}
+
+/** What is visible from the start takes its height at once: it animates only after it was hidden. */
+@Composable
+private fun animateShownHeight(
+    visible: Boolean,
+    height: Dp?,
+    animationSpec: AnimationSpec<Dp>,
+    finishedListener: ((Dp) -> Unit)? = null
+): State<Dp> {
+    var animateNormally by remember { mutableStateOf(!visible) }
+
+    LaunchedEffect(visible) {
+        if (!animateNormally && !visible) {
+            animateNormally = true
+        }
+    }
+
+    return animateDpAsState(
+        targetValue = if (visible) height ?: Dp.Hairline else Dp.Hairline,
+        label = "AnimatedHeight",
+        animationSpec = if (!animateNormally && visible) snap() else animationSpec,
+        finishedListener = finishedListener
+    )
 }

@@ -3,8 +3,7 @@ package org.kimoteru.wallify.core.common.extensions
 fun String.fileNameFromUrl(defaultName: String = "file"): String {
     val clean = lastPathSegment()
     val lastDot = clean.lastIndexOf('.')
-    val name = if (lastDot > 0) clean.take(lastDot) else clean
-    return name.ifBlank { defaultName }
+    return (if (lastDot > 0) clean.take(lastDot) else clean).ifBlank { defaultName }
 }
 
 fun String.formatFromUrl(): String {

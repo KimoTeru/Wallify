@@ -2,7 +2,6 @@ package org.kimoteru.wallify.core.presentation.base
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.retainedInstance
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
@@ -106,16 +105,10 @@ abstract class BaseDefaultComponentCore<
         retainedInstance(key = L::class) { factory().apply { onCreate() } }
 
     @Composable
-    override fun getUiState(): UiState {
-        val uiState by logic.uiState.collectAsState()
-        return uiState
-    }
+    override fun getUiState(): UiState = logic.uiState.collectAsState().value
 
     @Composable
-    override fun getBaseUiState(): BaseUiState {
-        val baseUiState by logic.baseUiState.collectAsState()
-        return baseUiState
-    }
+    override fun getBaseUiState(): BaseUiState = logic.baseUiState.collectAsState().value
 
     protected open fun obtainNavigateEvent(event: NavigationEvent) = Unit
 
@@ -125,8 +118,6 @@ abstract class BaseDefaultComponentCore<
 
     @Composable
     override fun collectComponentEvents(onEvent: (ComponentEvent) -> Unit) {
-        componentEvents.collectAsEffect { event ->
-            onEvent(event)
-        }
+        componentEvents.collectAsEffect(onEvent)
     }
 }

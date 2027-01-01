@@ -26,11 +26,7 @@ internal class EntranceTracker(
     }
 
     /** `null` when the card was seen before. */
-    fun enter(index: Int, nowMillis: Long): Entrance? {
-        val isNew = index > lastIndex
-
-        return if (isNew) enterNew(index, nowMillis) else null
-    }
+    fun enter(index: Int, nowMillis: Long): Entrance? = if (index > lastIndex) enterNew(index, nowMillis) else null
 
     private fun enterNew(index: Int, nowMillis: Long): Entrance {
         lastIndex = index
@@ -38,7 +34,7 @@ internal class EntranceTracker(
         val firstAt = firstShownAt ?: nowMillis.also { firstShownAt = it }
 
         return when {
-            nowMillis - firstAt > FIRST_SHOW_MILLIS -> Entrance(delayMillis = 0L, isRising = false)
+            nowMillis - firstAt > FIRST_SHOW_MILLIS -> Entrance(delayMillis = 0L)
             hasPlaceholders -> Entrance.InPlace
             else -> nextInCascade(nowMillis)
         }
@@ -52,9 +48,9 @@ internal class EntranceTracker(
     }
 
     /** [delayMillis] is `null` for a card that is shown at once. */
-    data class Entrance(val delayMillis: Long?, val isRising: Boolean) {
+    data class Entrance(val delayMillis: Long?, val isRising: Boolean = false) {
         companion object {
-            val InPlace = Entrance(delayMillis = null, isRising = false)
+            val InPlace = Entrance(delayMillis = null)
         }
     }
 }

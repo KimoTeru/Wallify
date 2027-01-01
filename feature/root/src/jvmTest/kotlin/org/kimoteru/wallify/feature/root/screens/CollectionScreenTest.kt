@@ -23,7 +23,7 @@ class CollectionScreenTest {
     @Test
     fun controlsOfTheOwnCollectionSendTheirEvents() = screenTest(screen = { Collection(Own) }) {
         press("Kim")
-        events.assertNext(UiEvent.OpenPhoto("p1"))
+        events.assertNext(UiEvent.OpenPhoto(card("p1", "Kim")))
 
         press("Similar")
         events.assertNext(UiEvent.SelectTab(Tab.Related))
@@ -120,7 +120,7 @@ class CollectionScreenTest {
             override fun getUiState() = state
 
             override fun obtainUiEvent(event: UiEvent) {
-                if (event !is UiEvent.ListRefreshError) events.add(event)
+                events.add(event)
             }
 
             override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) = events.add(baseEvent)
@@ -130,7 +130,7 @@ class CollectionScreenTest {
     private companion object {
         val Own = UiState(
             collection = collection("7", "Sea").copy(user = user()),
-            author = AvatarUi(name = "Jane Example", initials = "J", imageUrl = null),
+            author = AvatarUi(name = "Jane Example", initials = "J"),
             currentUserId = user().id,
             isLoading = false
         )

@@ -13,6 +13,8 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
+import org.kimoteru.wallify.core.common.response.responseError
+import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.paging.rememberKnownItems
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
@@ -38,8 +40,7 @@ private val BackdropSaver = listSaver<PhotoCardUi?, Any?>(
                 imageUrl = imageUrl as String,
                 lowImageUrl = lowImageUrl as String,
                 aspectRatio = null,
-                colorArgb = colorArgb as Long?,
-                author = null
+                colorArgb = colorArgb as Long?
             )
         }
     }
@@ -78,16 +79,19 @@ internal fun ProfileGrid(
     val knownPhotos = photoPaging?.let { paging -> rememberKnownItems(paging) { card -> card.id } }
     val knownCollections = collectionPaging?.let { paging -> rememberKnownItems(paging) { card -> card.id } }
 
+    val paging = photoPaging ?: collectionPaging
+    val refreshError = paging?.takeIf { it.itemCount > 0 }?.refreshError
+    LaunchedEffect(refreshError, obtainEvent) {
+        if (paging != null && refreshError != null) {
+            obtainEvent(UiEvent.RefreshFailed(refreshError.responseError, paging::retry))
+        }
+    }
+
     HeaderPhotoGrid(
         modifier = modifier,
-        paging = photoPaging ?: collectionPaging,
+        paging = paging,
         state = gridState,
         contentPadding = contentPadding,
-        refreshRetries = uiState.listRetries,
-        onRefreshError = { listKey, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
-        },
-        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         isHeaderEdgeToEdge = true,
         header = {
             ProfileHeader(
@@ -98,11 +102,11 @@ internal fun ProfileGrid(
         }
     ) {
         knownPhotos?.let { photos ->
-            photoItems(photos = photos, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
+            photoItems(photos = photos, onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) })
         }
         knownCollections?.let { collections ->
             collectionItems(collections = collections, onOpen = { id -> obtainEvent(UiEvent.OpenCollection(id)) })
         }
-        (photoPaging ?: collectionPaging)?.let { paging -> statusItems(paging = paging, emptyText = emptyText) }
+        if (paging != null) statusItems(paging = paging, emptyText = emptyText)
     }
 }

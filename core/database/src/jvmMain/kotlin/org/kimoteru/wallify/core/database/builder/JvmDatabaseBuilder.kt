@@ -8,8 +8,6 @@ import org.koin.core.annotation.Singleton
 
 @Singleton
 class JvmDatabaseBuilder : DatabaseBuilder {
-    override fun builder(): RoomDatabase.Builder<AppDatabase> {
-        val file = appDirectory().resolve(AppDatabase.FILE_NAME)
-        return Room.databaseBuilder<AppDatabase>(name = file.absolutePath)
-    }
+    override fun builder(): RoomDatabase.Builder<AppDatabase> =
+        Room.databaseBuilder<AppDatabase>(name = appDirectory().resolve(AppDatabase.FILE_NAME).absolutePath)
 }

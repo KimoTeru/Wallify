@@ -74,20 +74,29 @@ fun rememberRefreshIndicator(
     )
     val fraction = remember { derivedStateOf { max(pullFraction.floatValue, refreshProgress.value) } }
     val isArmed = remember { derivedStateOf { pullFraction.floatValue >= 1f } }
-    val source = remember { PullSource(pullFraction, refreshing, currentOnRefresh) }
-    val connection = rememberPullConnection(source)
+    val connection = rememberPullConnection(remember { PullSource(pullFraction, refreshing, currentOnRefresh) })
 
-    val indicator = RefreshIndicator(
+    val haptics = LocalHaptics.current
+    val refreshRequests = LocalRefreshRequests.current
+
+    LaunchedEffect(haptics) {
+        snapshotFlow { isArmed.value }.collect { isPulledEnough ->
+            if (isPulledEnough) haptics.play(Haptic.Threshold)
+        }
+    }
+
+    LaunchedEffect(refreshRequests) {
+        refreshRequests?.requests?.collect {
+            if (!refreshing.value) currentOnRefresh.value()
+        }
+    }
+
+    return RefreshIndicator(
         modifier = Modifier.nestedScroll(connection),
         fraction = fraction,
         isArmed = isArmed,
         isRefreshing = refreshing
     )
-
-    ArmedHapticEffect(indicator)
-    RefreshRequestsEffect(source)
-
-    return indicator
 }
 
 /** One object for the life of the indicator: its states are read when used. */
@@ -123,28 +132,6 @@ private fun rememberPullConnection(source: PullSource): PullConnection {
             onRefresh = { source.onRefresh.value() },
             nowMillis = { mark.elapsedNow().inWholeMilliseconds }
         )
-    }
-}
-
-@Composable
-private fun ArmedHapticEffect(indicator: RefreshIndicator) {
-    val haptics = LocalHaptics.current
-
-    LaunchedEffect(haptics, indicator.isArmed) {
-        snapshotFlow { indicator.isArmed.value }.collect { isPulledEnough ->
-            if (isPulledEnough) haptics.play(Haptic.Threshold)
-        }
-    }
-}
-
-@Composable
-private fun RefreshRequestsEffect(source: PullSource) {
-    val refreshRequests = LocalRefreshRequests.current
-
-    LaunchedEffect(refreshRequests) {
-        refreshRequests?.requests?.collect {
-            if (!source.isRefreshing.value) source.onRefresh.value()
-        }
     }
 }
 

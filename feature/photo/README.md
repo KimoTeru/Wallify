@@ -37,7 +37,7 @@ flowchart TB
     ui --> content["PhotoSheetContent / PhotoBesidePanelContent"]
     ui --> setup["WallpaperSetup"]
     ui --> edit["PhotoEditOverlay"]
-    content --> details["PhotoSummary, PhotoDetails"]
+    content --> details["AuthorRow, PhotoDetails"]
     logic --> small["WallpaperSetupLogic, PhotoEditLogic"]
     logic --> screen["PhotoScreenRepository"]
     screen --> photos["PhotoRepository"]

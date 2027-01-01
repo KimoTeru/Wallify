@@ -6,12 +6,15 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
+import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
+import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.paging.rememberKnownItems
 import org.kimoteru.wallify.core.presentation.collection.CollectionCard
 import org.kimoteru.wallify.core.presentation.photo.HeaderPhotoGrid
@@ -41,21 +44,23 @@ internal fun CollectionGrid(
     val photosEmptyText = stringResource(Res.string.common_photos_empty)
     val relatedEmptyText = stringResource(Res.string.collection_related_empty)
 
+    val refreshError = photoPaging?.takeIf { paging -> paging.itemCount > 0 }?.refreshError
+    LaunchedEffect(refreshError, obtainEvent) {
+        if (photoPaging != null && refreshError != null) {
+            obtainEvent(UiEvent.RefreshFailed(refreshError.responseError, photoPaging::retry))
+        }
+    }
+
     HeaderPhotoGrid(
         modifier = modifier,
         paging = photoPaging,
         state = state,
         contentPadding = contentPadding,
-        refreshRetries = uiState.listRetries,
-        onRefreshError = { listKey, error, hasItems ->
-            obtainEvent(UiEvent.ListRefreshError(listKey, error, hasItems))
-        },
-        onRefreshRetried = { listKey -> obtainEvent(UiEvent.ListRefreshRetried(listKey)) },
         onRefresh = { photoPaging?.refresh() ?: obtainEvent(UiEvent.RetryRelated) },
         header = { CollectionHeader(uiState = uiState, obtainEvent = obtainEvent) }
     ) {
         if (photoPaging != null && knownPhotos != null) {
-            photoItems(photos = knownPhotos, onOpen = { id -> obtainEvent(UiEvent.OpenPhoto(id)) })
+            photoItems(photos = knownPhotos, onOpen = { card -> obtainEvent(UiEvent.OpenPhoto(card)) })
             statusItems(
                 paging = photoPaging,
                 emptyText = photosEmptyText,

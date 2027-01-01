@@ -31,7 +31,7 @@ flowchart TB
     prefs["DataStorePrefs"]
     impl["DataStorePrefsImpl"]
     module["DataStoreModule"]
-    create["createDataStore"]
+    create["createPreferencesDataStore"]
     path["DataStorePathProvider"]
     store["DataStore<Preferences>"]
     file["preferences file on disk"]
@@ -40,7 +40,7 @@ flowchart TB
     impl -.->|"implements"| prefs
     impl --> store
     module --> create
-    create -->|"path"| path
+    module -->|"path"| path
     create -->|"creates"| store
     store --> file
 

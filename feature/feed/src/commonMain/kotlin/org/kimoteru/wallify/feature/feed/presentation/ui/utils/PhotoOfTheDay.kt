@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -33,7 +32,6 @@ import org.kimoteru.wallify.core.designsystem.ui.click.PRESSED_CARD_SCALE
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
-import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.rememberPhotoFlightStart
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -43,44 +41,22 @@ import org.kimoteru.wallify.core.resources.generated.resources.feed_photo_of_the
 private const val PARALLAX_SHARE = 0.35f
 
 @Composable
-internal fun PhotoOfTheDay(
-    modifier: Modifier = Modifier,
-    card: PhotoCardUi?,
-    scrolledPx: () -> Int,
-    contentPadding: PaddingValues,
-    onSettled: () -> Unit,
-    onClick: (photoId: String) -> Unit
-) {
-    if (card == null) {
-        ShimmerBox(modifier = modifier, shape = RectangleShape)
-    } else {
-        PhotoOfTheDayCard(
-            modifier = modifier,
-            card = card,
-            scrolledPx = scrolledPx,
-            contentPadding = contentPadding,
-            onSettled = onSettled,
-            onClick = onClick
-        )
-    }
-}
-
-@Composable
-private fun PhotoOfTheDayCard(
+internal fun PhotoOfTheDayCard(
     modifier: Modifier = Modifier,
     card: PhotoCardUi,
     scrolledPx: () -> Int,
     contentPadding: PaddingValues,
     onSettled: () -> Unit,
-    onClick: (photoId: String) -> Unit
+    onClick: () -> Unit
 ) {
     val appMotion = AppTheme.motion
 
-    val hasParallax = appMotion.isEnabledParallax
     // The photo goes up slower than the feed. What it uncovers is above the edge of the window by then.
-    val parallaxPx = { height: Int -> if (hasParallax) scrolledPx().coerceAtMost(height) * PARALLAX_SHARE else 0f }
+    val parallaxPx = { height: Int ->
+        if (appMotion.isEnabledParallax) scrolledPx().coerceAtMost(height) * PARALLAX_SHARE else 0f
+    }
     var photoHeight by remember { mutableIntStateOf(0) }
-    val flightStart = rememberPhotoFlightStart(card)
+    val flightStart = rememberPhotoFlightStart(card.id)
 
     Box(
         modifier = modifier
@@ -92,7 +68,7 @@ private fun PhotoOfTheDayCard(
                 pressedScale = PRESSED_CARD_SCALE,
                 onClick = {
                     flightStart.begin(pictureShift = Offset(x = 0f, y = parallaxPx(photoHeight)))
-                    onClick(card.id)
+                    onClick()
                 }
             )
     ) {

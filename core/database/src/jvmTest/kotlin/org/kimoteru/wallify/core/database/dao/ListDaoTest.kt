@@ -51,8 +51,8 @@ class ListDaoTest {
     fun endIsSetOnlyForAListWithAState() = runTest {
         listDao.upsertState(ListStateEntity(listKey = "list", updatedAtEpochMillis = 5))
 
-        listDao.setEnded("list", isEnded = true)
-        listDao.setEnded("unknown", isEnded = true)
+        listDao.setEnded("list")
+        listDao.setEnded("unknown")
 
         assertEquals(true, listDao.isEnded("list"))
         assertEquals(5, listDao.getUpdatedAt("list"))

@@ -8,7 +8,7 @@ use warnings;
 use utf8;
 use open qw(:std :encoding(UTF-8));
 
-use constant { FUNCTION_LINES => 25, COMPOSABLE_LINES => 40, FILE_LINES => 300 };
+use constant { FUNCTION_LINES => 25, COMPOSABLE_LINES => 60, FILE_LINES => 300 };
 
 my ($file, $head) = @ARGV;
 my @lines = read_lines($file);

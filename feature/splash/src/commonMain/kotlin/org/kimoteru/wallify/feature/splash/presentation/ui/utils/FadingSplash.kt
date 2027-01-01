@@ -33,8 +33,5 @@ internal fun FadingSplash(
         currentOnGone()
     }
 
-    SplashPicture(
-        modifier = modifier.graphicsLayer { this.alpha = alpha.value },
-        progress = { 1f }
-    )
+    SplashPicture(modifier = modifier.graphicsLayer { this.alpha = alpha.value })
 }

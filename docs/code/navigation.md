@@ -35,10 +35,10 @@ A new argument is then a new field, not a change of five signatures.
 
 ```kotlin
 @Serializable
-data class PhotoArgs(val photoId: String)                                     // PhotoUi.kt, above the contract
+data class PhotoArgs(val photoId: String, val card: PhotoCardUi? = null)      // PhotoUi.kt, above the contract
 
 data class Photo(val args: PhotoArgs) : Config                                // graph
-navigate(Config.Photo(PhotoArgs(photoId)))
+navigate(Config.Photo(PhotoArgs(photoId = card.id, card = card)))
 PhotoDefaultComponent(componentContext = context, args = config.args, …)
 
 retainedLogic { get<PhotoLogic> { parametersOf(args) } }                      // PhotoDefaultComponent
@@ -52,10 +52,15 @@ class PhotoLogic(@InjectedParam private val args: PhotoArgs, …)               
 | Can be opened without them | default values in `XxxArgs`, the component has `args: FeedArgs = FeedArgs()` |
 | Has nothing to pass | no `XxxArgs`, `data object` in `Config` |
 
-- Only the graph builds `XxxArgs`: a callback of a screen gives plain data (`openPhoto(photoId)`), because a screen does
+- Only the graph builds `XxxArgs`: a callback of a screen gives plain data (`openPhoto(card)`), because a screen does
   not know which one opens next.
 - A field is an id, a string, a number or an enum, not a model: the arguments are saved with the stack, and the screen
-  takes its data from the database by the id.
+  takes its data from the database by the id. One exception: what is drawn until the database answers comes as a small
+  `@Serializable` Ui model with a default of `null` (`PhotoArgs.card`), the logic puts it into the first `UiState`.
+- `XxxUi` has two parameters, `modifier` and `component`. Data for a screen never goes past the component as a third one
+  (`openedCard = …`): it is a field of `XxxArgs`.
+- `navigate(config)` returns to a screen that is already in the stack by comparing whole configs. When a field besides
+  the id may differ, the graph looks for the open screen by the id (`openPhoto` in `RootGraphDefaultComponent`).
 - The logic reads `args.photoId` in place, without a copy in a field of its own.
 - `args` is not `null`: `parametersOf` does not tell a missing value from `null`. An optional field has a default.
 - Callbacks (`navigateBack`, `openPhoto`) are separate parameters of the component: a lambda cannot be saved.
@@ -118,12 +123,23 @@ bar, the menu button in the corner of the Windows and Linux window (`CommandMenu
 settings. A key is pressed with Cmd on macOS and with Ctrl on other systems, so there are no separate lists per
 platform.
 
-- A new command is an `AppCommand` value (the key is not repeated, `AppCommandsTest` checks this) and a
-  `CommandHandler(command) { … }` on the screen that performs it, with the same event as the button. While there is no
-  such screen, the menu item becomes inactive by itself; `isEnabled` repeats the button's condition.
-- A command of the whole app (tabs, window) has `isFallback = true`: the screen's handler takes priority.
+- A new command is an `AppCommand` value (the key is not repeated, `AppCommandsTest` checks this) and a line
+  `on(command) { … }` in the `CommandHandler` of the screen that performs it, with the same event as the button.
+- A screen has one `CommandHandler { … }` with all its commands, not a call per command. A command that is not available
+  now is not added: a plain `if` with the button's condition around `on(…)`; the menu item becomes inactive by itself.
+
+  ```kotlin
+  CommandHandler {
+      if (uiState.photo != null) {
+          on(AppCommand.Download) { obtainEvent(UiEvent.Download) }
+          on(AppCommand.Share) { obtainEvent(UiEvent.Share) }
+      }
+  }
+  ```
+- A command that both a screen and the whole app have (search, "back") is run by the screen: the last opened one goes
+  first. So the `CommandHandler` of `RootGraphUi` stands before the screens.
 - A command on a screen that is still opening is `AppCommands.runWhenOpened`.
-- Only the window catches keys (`WindowCommands.kt`), screens do not subscribe to them. Add a new letter to
+- Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. Add a new letter to
   `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.
 
 ## Animations
@@ -139,7 +155,7 @@ together with the photo, and the neighboring cards move off past the edges (`gro
 list is not laid out again. We do not use Compose shared elements: they lay out both screens twice on every pass,
 together with the list.
 
-- The card a photo opens from is `PhotoCard(card)`; custom layout takes `rememberPhotoFlightStart(card)`: `modifier`
+- The card a photo opens from is `PhotoCard(card)`; custom layout takes `rememberPhotoFlightStart(card.id)`: `modifier`
   on the card, `begin()` before `onClick`. Without this the photo opens with the usual transition.
 - On the photo screen the picture is marked with `photoFlight()`, the panel and the buttons under it with
   `showAfterPhotoFlight()`. `photoFlight()` sits on the whole photo, in its aspect ratio; the flight mask crops it to the

@@ -23,7 +23,6 @@ internal fun rememberPhotoColumns(mode: PhotoGridMode): Int {
     val density = LocalDensity.current
     val windowInfo = LocalWindowInfo.current
     val windowType = rememberWindowType()
-    val chosenColumns = LocalPhotoGridColumns.current
 
     val expandedColumns by remember(density, windowInfo, appSize) {
         derivedStateOf {
@@ -39,7 +38,7 @@ internal fun rememberPhotoColumns(mode: PhotoGridMode): Int {
             WindowType.Medium, WindowType.Expanded -> appSize.photoGrid.listWideColumns
         }
 
-        PhotoGridMode.Masonry, PhotoGridMode.Grid -> chosenColumns ?: when (windowType) {
+        PhotoGridMode.Masonry, PhotoGridMode.Grid -> LocalPhotoGridColumns.current ?: when (windowType) {
             WindowType.Compact -> appSize.photoGrid.compactColumns
             WindowType.Medium -> appSize.photoGrid.mediumColumns
             WindowType.Expanded -> expandedColumns

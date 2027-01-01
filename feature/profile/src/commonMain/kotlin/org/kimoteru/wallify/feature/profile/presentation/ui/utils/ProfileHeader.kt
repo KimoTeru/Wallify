@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,11 +19,11 @@ import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassChip
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
+import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoFilterChips
 import org.kimoteru.wallify.core.presentation.photo.mosaicHeaderPadding
@@ -45,8 +46,6 @@ internal fun ProfileHeader(
 ) {
     val appPadding = AppTheme.padding
 
-    val screenPadding = rememberScreenPadding()
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -56,7 +55,7 @@ internal fun ProfileHeader(
         ProfileCover(uiState = uiState, backdrop = backdrop, obtainEvent = obtainEvent)
 
         ProfileFilters(
-            modifier = Modifier.mosaicHeaderPadding(screenPadding.full),
+            modifier = Modifier.mosaicHeaderPadding(rememberScreenPadding().full),
             uiState = uiState,
             obtainEvent = obtainEvent
         )
@@ -65,9 +64,12 @@ internal fun ProfileHeader(
 
 @Composable
 private fun ProfileCover(uiState: UiState, backdrop: PhotoCardUi?, obtainEvent: (UiEvent) -> Unit) {
+    val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
     val screenPadding = rememberScreenPadding()
+    val isWaiting = uiState.user == null && (uiState.error == null || uiState.isLoading)
 
     GlassBackdrop(
         modifier = Modifier.fillMaxWidth(),
@@ -83,13 +85,18 @@ private fun ProfileCover(uiState: UiState, backdrop: PhotoCardUi?, obtainEvent: 
         Column(modifier = Modifier.padding(top = screenPadding.top, bottom = appPadding.medium)) {
             ProfileActionsRow(isOwn = uiState.isOwn, obtainEvent = obtainEvent)
 
-            ProfileCard(
-                modifier = Modifier
-                    .padding(start = screenPadding.start, end = screenPadding.end)
-                    .fillMaxWidth(),
-                uiState = uiState,
-                obtainEvent = obtainEvent
-            )
+            val cardModifier = Modifier
+                .padding(start = screenPadding.start, end = screenPadding.end)
+                .fillMaxWidth()
+
+            if (isWaiting) {
+                ShimmerBox(
+                    modifier = cardModifier.height(appSize.avatar.profile),
+                    shape = RoundedCornerShape(appCorner.panel)
+                )
+            } else {
+                ProfilePanel(modifier = cardModifier, uiState = uiState, obtainEvent = obtainEvent)
+            }
         }
     }
 }
@@ -100,16 +107,26 @@ private fun ProfileActionsRow(isOwn: Boolean, obtainEvent: (UiEvent) -> Unit) {
     val appSize = AppTheme.size
     val appPadding = AppTheme.padding
 
-    val screenPadding = rememberScreenPadding()
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(end = screenPadding.headerEnd)
+            .padding(end = rememberScreenPadding().headerEnd)
             .height(appSize.avatar.profile),
         horizontalArrangement = Arrangement.spacedBy(appPadding.small, Alignment.End)
     ) {
-        if (isOwn) OwnProfileActions(obtainEvent = obtainEvent)
+        if (isOwn) {
+            GlassIconButton(
+                icon = AppIcons.Edit,
+                contentDescription = stringResource(Res.string.profile_edit),
+                onClick = { obtainEvent(UiEvent.ShowEdit) }
+            )
+
+            GlassIconButton(
+                icon = AppIcons.Upload,
+                contentDescription = stringResource(Res.string.profile_upload),
+                onClick = { obtainEvent(UiEvent.Upload) }
+            )
+        }
     }
 }
 
@@ -139,42 +156,22 @@ private fun ProfileFilters(
             onSelect = { index -> obtainEvent(UiEvent.SelectTab(Tab.entries[index])) }
         )
 
-        if (uiState.selectedTab == Tab.Photos) PhotoChips(uiState = uiState, obtainEvent = obtainEvent)
-    }
-}
-
-@Composable
-private fun PhotoChips(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {
-    PhotoFilterChips(
-        modifier = Modifier.fillMaxWidth(),
-        isCentered = true,
-        orientations = uiState.orientations,
-        selectedOrientation = uiState.orientation,
-        onOrientationClick = { orientation -> obtainEvent(UiEvent.ToggleOrientation(orientation)) }
-    ) {
-        uiState.orders.forEach { order ->
-            GlassChip(
-                text = stringResource(order.label),
-                selected = order.toDomain() == uiState.order,
-                onClick = { obtainEvent(UiEvent.SelectOrder(order.toDomain())) }
-            )
+        if (uiState.selectedTab == Tab.Photos) {
+            PhotoFilterChips(
+                modifier = Modifier.fillMaxWidth(),
+                isCentered = true,
+                orientations = uiState.orientations,
+                selectedOrientation = uiState.orientation,
+                onOrientationClick = { orientation -> obtainEvent(UiEvent.ToggleOrientation(orientation)) }
+            ) {
+                uiState.orders.forEach { order ->
+                    GlassChip(
+                        text = stringResource(order.label),
+                        selected = order.toDomain() == uiState.order,
+                        onClick = { obtainEvent(UiEvent.SelectOrder(order.toDomain())) }
+                    )
+                }
+            }
         }
     }
-}
-
-@Composable
-private fun OwnProfileActions(obtainEvent: (UiEvent) -> Unit) {
-    GlassIconButton(
-        icon = AppIcons.Edit,
-        contentDescription = stringResource(Res.string.profile_edit),
-        level = GlassLevel.Floating,
-        onClick = { obtainEvent(UiEvent.ShowEdit) }
-    )
-
-    GlassIconButton(
-        icon = AppIcons.Upload,
-        contentDescription = stringResource(Res.string.profile_upload),
-        level = GlassLevel.Floating,
-        onClick = { obtainEvent(UiEvent.Upload) }
-    )
 }

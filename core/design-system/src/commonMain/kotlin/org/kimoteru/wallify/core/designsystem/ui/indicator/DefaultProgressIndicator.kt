@@ -42,17 +42,14 @@ fun DefaultProgressIndicator(
     val appColor = AppTheme.color
 
     val motion = rememberIndicatorMotion(isCompleted)
-    val arcColor = appColor.text.subtitle
-    val checkColor = appColor.basic.primary
-    val strokeWidth = appSize.progressIndicator.strokeWidthSmall
 
     Spacer(
         modifier = modifier
             .size(appSize.progressIndicator.sizeMedium)
             .drawWithCache {
-                val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
+                val stroke = Stroke(width = appSize.progressIndicator.strokeWidthSmall.toPx(), cap = StrokeCap.Round)
 
-                drawIndicator(motion, indicatorShapes(stroke, arcColor, checkColor))
+                drawIndicator(motion, indicatorShapes(stroke, appColor.text.subtitle, appColor.basic.primary))
             }
     )
 }
@@ -136,10 +133,9 @@ private fun CacheDrawScope.drawIndicator(
     motion: IndicatorMotion,
     shapes: IndicatorShapes
 ): DrawResult = onDrawBehind {
-    val arcAlpha = motion.arcAlpha.value
     val checkAlpha = motion.checkAlpha.value
 
-    if (arcAlpha > 0f) {
+    if (motion.arcAlpha.value > 0f) {
         drawArcAt(motion.rotation.value, shapes)
     }
 

@@ -44,6 +44,21 @@ internal fun SettingsSection(
 }
 
 @Composable
+internal fun <T> SettingsChoice(
+    options: List<T>,
+    selected: T?,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit
+) {
+    GlassSegmentedControl(
+        modifier = Modifier.fillMaxWidth(),
+        options = options.map { option -> label(option) },
+        selectedIndex = options.indexOf(selected),
+        onSelect = { index -> onSelect(options[index]) }
+    )
+}
+
+@Composable
 internal fun ImageQualityChoice(
     title: String,
     qualities: List<ImageQualityUi>,
@@ -61,11 +76,11 @@ internal fun ImageQualityChoice(
             color = appColor.text.subtitle
         )
 
-        GlassSegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            options = qualities.map { quality -> stringResource(quality.label) },
-            selectedIndex = qualities.indexOf(selected),
-            onSelect = { index -> onSelect(qualities[index]) }
+        SettingsChoice(
+            options = qualities,
+            selected = selected,
+            label = { quality -> stringResource(quality.label) },
+            onSelect = onSelect
         )
     }
 }

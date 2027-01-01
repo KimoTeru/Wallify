@@ -1,11 +1,13 @@
 package org.kimoteru.wallify.core.presentation.photo
 
 import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
 import org.kimoteru.wallify.core.common.extensions.At
 import org.kimoteru.wallify.core.common.extensions.Bullet
 import org.kimoteru.wallify.core.common.extensions.Space
 import org.kimoteru.wallify.core.common.extensions.initials
 import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
+import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.Photo
 import org.kimoteru.wallify.core.model.user.User
 
@@ -14,6 +16,7 @@ import org.kimoteru.wallify.core.model.user.User
  * scrolls.
  */
 @Immutable
+@Serializable
 data class PhotoCardUi(
     val id: String,
     val imageUrl: String,
@@ -22,28 +25,28 @@ data class PhotoCardUi(
     val aspectRatio: Float?,
     /** The dominant color as `0xFFRRGGBB`, `null` when the backend sent none. */
     val colorArgb: Long?,
-    val author: AvatarUi?,
+    val author: AvatarUi? = null,
     /** For the one photo a screen shows much larger than a card; `null` where there is none. */
     val largeImageUrl: String? = null
 )
 
 @Immutable
+@Serializable
 data class AvatarUi(
     val name: String,
     val initials: String,
-    val imageUrl: String?
+    val imageUrl: String? = null
 )
 
 /** Without [withAuthor] the card shows no author: the photos of a profile are all the same author. */
 fun Photo.toCardUi(
-    imageUrl: String,
-    lowImageUrl: String,
+    quality: ImageQuality,
     largeImageUrl: String? = null,
     withAuthor: Boolean = true
 ): PhotoCardUi = PhotoCardUi(
     id = id,
-    imageUrl = imageUrl,
-    lowImageUrl = lowImageUrl,
+    imageUrl = urls.forQuality(quality),
+    lowImageUrl = urls.forQuality(ImageQuality.Low),
     aspectRatio = aspectRatioOrNull(),
     colorArgb = color.toArgbOrNull(),
     author = user?.takeIf { withAuthor }?.let { author -> author.toAvatarUi(imageUrl = author.profileImage?.small) },

@@ -2,7 +2,6 @@ package org.kimoteru.wallify.feature.collections.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,10 @@ internal fun CollectionHeader(
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -45,10 +47,29 @@ internal fun CollectionHeader(
     ) {
         uiState.collection?.let { collection ->
             CollectionFacts(collection = collection, author = uiState.author, obtainEvent = obtainEvent)
-            CollectionDescription(collection.description)
+
+            collection.description?.let { description ->
+                Text(
+                    modifier = Modifier.widthIn(max = appSize.panel.contentMaxWidth),
+                    text = description,
+                    style = appTypography.h6.regular,
+                    color = appColor.text.common
+                )
+            }
         }
 
-        CollectionTabs(selectedTab = uiState.selectedTab, obtainEvent = obtainEvent)
+        GlassSegmentedControl(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = appSize.panel.contentMaxWidth)
+                .fillMaxWidth(),
+            options = listOf(
+                stringResource(Res.string.profile_tab_photos),
+                stringResource(Res.string.collection_tab_related)
+            ),
+            selectedIndex = uiState.selectedTab.ordinal,
+            onSelect = { index -> obtainEvent(UiEvent.SelectTab(Tab.entries[index])) }
+        )
 
         if (uiState.selectedTab == Tab.Photos) {
             PhotoFilterChips(
@@ -73,7 +94,24 @@ private fun CollectionFacts(collection: PhotoCollection, author: AvatarUi?, obta
         verticalArrangement = Arrangement.spacedBy(appPadding.small),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
-        author?.let { avatar -> CollectionAuthor(author = avatar, onClick = { obtainEvent(UiEvent.OpenAuthor) }) }
+        author?.let { avatar ->
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .debouncedClickable(role = Role.Button, onClick = { obtainEvent(UiEvent.OpenAuthor) })
+                    .padding(end = appPadding.mediumSpecial),
+                horizontalArrangement = Arrangement.spacedBy(appPadding.small),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                UserAvatar(avatar = avatar)
+
+                Text(
+                    text = avatar.name,
+                    style = appTypography.h6.semiBold,
+                    color = appColor.text.title
+                )
+            }
+        }
 
         Text(
             text = stringResource(Res.string.profile_collection_photos, collection.totalPhotos),
@@ -89,62 +127,4 @@ private fun CollectionFacts(collection: PhotoCollection, author: AvatarUi?, obta
             )
         }
     }
-}
-
-@Composable
-private fun CollectionAuthor(author: AvatarUi, onClick: () -> Unit) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .debouncedClickable(role = Role.Button, onClick = onClick)
-            .padding(end = appPadding.mediumSpecial),
-        horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        UserAvatar(avatar = author)
-
-        Text(
-            text = author.name,
-            style = appTypography.h6.semiBold,
-            color = appColor.text.title
-        )
-    }
-}
-
-@Composable
-private fun CollectionDescription(description: String?) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    description?.let { text ->
-        Text(
-            modifier = Modifier.widthIn(max = appSize.panel.contentMaxWidth),
-            text = text,
-            style = appTypography.h6.regular,
-            color = appColor.text.common
-        )
-    }
-}
-
-@Composable
-private fun ColumnScope.CollectionTabs(selectedTab: Tab, obtainEvent: (UiEvent) -> Unit) {
-    val appSize = AppTheme.size
-
-    GlassSegmentedControl(
-        modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .widthIn(max = appSize.panel.contentMaxWidth)
-            .fillMaxWidth(),
-        options = listOf(
-            stringResource(Res.string.profile_tab_photos),
-            stringResource(Res.string.collection_tab_related)
-        ),
-        selectedIndex = selectedTab.ordinal,
-        onSelect = { index -> obtainEvent(UiEvent.SelectTab(Tab.entries[index])) }
-    )
 }

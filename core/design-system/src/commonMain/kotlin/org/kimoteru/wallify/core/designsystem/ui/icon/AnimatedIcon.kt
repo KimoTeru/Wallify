@@ -171,10 +171,7 @@ private class AnimatedIconNode(
 
     /** A motion that runs is not started over: the pointer comes to a control right before it is pressed. */
     fun play() {
-        val duration = currentValueOf(LocalDurationAnim).medium
-        val isRunning = job?.isActive == true
-
-        if (!isRunning) startOnce(duration)
+        if (job?.isActive != true) startOnce(currentValueOf(LocalDurationAnim).medium)
     }
 
     private fun startOnce(duration: Int) {
@@ -189,9 +186,7 @@ private class AnimatedIconNode(
 
     /** The press that has started the work moves the icon already: the loop goes on from there, not from the start. */
     private fun loop() {
-        val duration = currentValueOf(LocalDurationAnim).large
-
-        if (currentValueOf(LocalMotion).isEnabledPresses) repeatAfterCurrent(duration)
+        if (currentValueOf(LocalMotion).isEnabledPresses) repeatAfterCurrent(currentValueOf(LocalDurationAnim).large)
     }
 
     private fun repeatAfterCurrent(duration: Int) {

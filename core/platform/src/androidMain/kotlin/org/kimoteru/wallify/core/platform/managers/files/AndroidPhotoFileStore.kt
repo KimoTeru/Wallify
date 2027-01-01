@@ -112,8 +112,7 @@ class AndroidPhotoFileStore(
     private fun appFolder() = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), ALBUM)
 
     private fun addToAppFolder(file: File, fileName: String): Uri {
-        val folder = appFolder().apply { mkdirs() }
-        val target = File(folder, fileName)
+        val target = File(appFolder().apply { mkdirs() }, fileName)
         target.writeWhole { part -> file.copyTo(part, overwrite = true) }
         showInGallery(target)
 

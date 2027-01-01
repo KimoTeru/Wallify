@@ -37,9 +37,8 @@ interface PhotoTopReader {
  * rocks a fill of one color would be seen as a patch.
  */
 fun PhotoTop.isCalm(): Boolean {
-    val height = pixels.size / width
     val across = minOf(PATCHES_ACROSS, width)
-    val down = minOf(PATCHES_DOWN, height)
+    val down = minOf(PATCHES_DOWN, pixels.size / width)
     val hasNeighbours = across >= 2 && down >= 1
 
     return hasNeighbours && isEven(across, down)

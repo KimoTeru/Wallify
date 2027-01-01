@@ -62,8 +62,10 @@ fun SplashUi(
 
     LaunchedEffect(Unit) {
         if (!uiState.hasSystemSplash) {
-            val duration = if (appDurationAnim.medium > 0) WRITING_MILLIS else 0
-            progress.animateTo(1f, tween(duration, easing = LinearEasing))
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(if (appDurationAnim.medium > 0) WRITING_MILLIS else 0, easing = LinearEasing)
+            )
         }
         obtainEvent(UiEvent.EndAnimation)
     }

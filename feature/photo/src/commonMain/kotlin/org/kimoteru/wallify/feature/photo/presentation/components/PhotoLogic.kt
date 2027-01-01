@@ -57,7 +57,8 @@ class PhotoLogic(
     private val notifierManager: NotifierManager
 ) : BaseLogic<UiState, UiEvent, PhotoNavigationEvent>() {
 
-    private val screenState = MutableStateFlow(UiState(canReveal = repository.canReveal))
+    private val screenState =
+        MutableStateFlow(UiState(canReveal = repository.canReveal, image = args.card?.toImageUi()))
 
     override val uiState: StateFlow<UiState> = combineState(
         coroutineScope,
@@ -114,7 +115,7 @@ class PhotoLogic(
 
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
-            is UiEvent.Retry -> reloadPhoto()
+            is UiEvent.Retry -> photoReloadKey.update { it.inc() }
             is UiEvent.Download -> download()
             is UiEvent.ShowWallpaper -> showWallpaper()
             is UiEvent.Wallpaper -> wallpaperLogic.obtainUiEvent(event.event)
@@ -129,10 +130,6 @@ class PhotoLogic(
             is UiEvent.Edit -> editLogic.obtainUiEvent(event.event)
             is UiEvent.SaveEdit -> saveEdit()
         }
-    }
-
-    private fun reloadPhoto() {
-        photoReloadKey.update { it.inc() }
     }
 
     private fun download() {
@@ -193,9 +190,7 @@ class PhotoLogic(
     }
 
     private fun toggleCollection(collectionId: String) {
-        val isPending = collectionId in screenState.value.pendingCollectionIds
-
-        if (!isPending) {
+        if (collectionId !in screenState.value.pendingCollectionIds) {
             coroutineScope.launch { changeCollection(collectionId) }
         }
     }

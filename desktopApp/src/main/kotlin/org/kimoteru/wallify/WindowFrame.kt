@@ -61,8 +61,6 @@ internal fun FrameWindowScope.WindowFrame(
     val appPadding = AppTheme.padding
     val appBorderWidth = AppTheme.borderWidth
 
-    val isMaximized = windowState.placement == WindowPlacement.Maximized
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -85,7 +83,7 @@ internal fun FrameWindowScope.WindowFrame(
 
         WindowButtons(
             modifier = Modifier.align(Alignment.TopEnd),
-            isMaximized = isMaximized,
+            isMaximized = windowState.placement == WindowPlacement.Maximized,
             onMinimize = { windowState.isMinimized = true },
             onToggleMaximize = { windowState.toggleMaximized() },
             onClose = onClose
@@ -104,6 +102,7 @@ internal fun FrameWindowScope.WindowFrame(
 @Composable
 private fun BoxScope.WindowMenu(commands: AppCommands) {
     val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
     var isMenuOpen by remember { mutableStateOf(false) }
@@ -120,33 +119,19 @@ private fun BoxScope.WindowMenu(commands: AppCommands) {
         )
     }
 
-    MenuButton(
-        modifier = Modifier.align(Alignment.TopStart),
-        onClick = { isMenuOpen = !isMenuOpen }
-    )
-}
-
-@Composable
-private fun MenuButton(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val appSize = AppTheme.size
-    val appCorner = AppTheme.corner
-
     Box(
-        modifier = modifier
+        modifier = Modifier
+            .align(Alignment.TopStart)
             .height(appSize.window.titleBarHeight)
             .glassSurface(
                 level = GlassLevel.Floating,
-                shape = RoundedCornerShape(bottomEnd = appCorner.mediumSpecial),
-                edges = emptySet()
+                shape = RoundedCornerShape(bottomEnd = appCorner.mediumSpecial)
             )
     ) {
         WindowButton(
             icon = AppIcons.Menu,
             contentDescription = stringResource(Res.string.nav_menu),
-            onClick = onClick
+            onClick = { isMenuOpen = !isMenuOpen }
         )
     }
 }
@@ -168,8 +153,7 @@ private fun WindowButtons(
             .height(appSize.window.titleBarHeight)
             .glassSurface(
                 level = GlassLevel.Floating,
-                shape = RoundedCornerShape(bottomStart = appCorner.mediumSpecial),
-                edges = emptySet()
+                shape = RoundedCornerShape(bottomStart = appCorner.mediumSpecial)
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -216,8 +200,6 @@ private fun WindowButton(
         isHovered -> appColor.basic.primary.withAlpha(appAlpha.small)
         else -> Color.Transparent
     }
-    val tint = if (isDangerLit) appColor.text.reversed else appColor.text.title
-
     Box(
         modifier = Modifier
             .width(appSize.window.titleButtonWidth)
@@ -235,7 +217,7 @@ private fun WindowButton(
         AppIcon(
             icon = icon,
             contentDescription = contentDescription,
-            tint = tint,
+            tint = if (isDangerLit) appColor.text.reversed else appColor.text.title,
             size = appSize.icon.small,
             isActive = isHovered
         )

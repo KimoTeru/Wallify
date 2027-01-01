@@ -75,7 +75,7 @@ class BrowseScreensTest {
         events.assertNext(TopicsContract.UiEvent.SelectTopic("nature"))
 
         press("Kim")
-        events.assertNext(TopicsContract.UiEvent.OpenPhoto("p1"))
+        events.assertNext(TopicsContract.UiEvent.OpenPhoto(card("p1", "Kim")))
     }
 
     @Test
@@ -101,7 +101,7 @@ class BrowseScreensTest {
         events.assertNext(RandomContract.UiEvent.Shuffle)
 
         press("Kim")
-        events.assertNext(RandomContract.UiEvent.OpenPhoto("p1"))
+        events.assertNext(RandomContract.UiEvent.OpenPhoto(card("p1", "Kim")))
     }
 
     /** The filters are in the bar, so they are there while the set loads and when it has failed. */
@@ -502,8 +502,7 @@ class BrowseScreensTest {
                 override fun getUiState() = TopicsContract.UiState(selectedSlug = "travel")
 
                 override fun obtainUiEvent(event: TopicsContract.UiEvent) {
-                    // The lists report their state by themselves, nobody pressed that.
-                    if (event !is TopicsContract.UiEvent.ListRefreshError) events.add(event)
+                    events.add(event)
                 }
             }
         )
@@ -573,7 +572,7 @@ class BrowseScreensTest {
                 colorArgb = 0xFF336699L,
                 aspectRatio = 1.5f
             ),
-            author = AvatarUi(name = "Jane Example", initials = "J", imageUrl = null),
+            author = AvatarUi(name = "Jane Example", initials = "J"),
             memberCollectionIds = setOf("1"),
             isLoading = false
         )

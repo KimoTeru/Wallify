@@ -18,11 +18,9 @@ import org.kimoteru.wallify.core.model.topic.Topic
 import org.kimoteru.wallify.core.presentation.base.BaseComponent
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.base.BaseNavigationEvent
-import org.kimoteru.wallify.core.presentation.paging.ListRetries
 import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.core.presentation.paging.cachedForScreen
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
 import org.kimoteru.wallify.feature.topics.domain.TopicsScreenRepository
@@ -45,8 +43,6 @@ class TopicsLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
-
     /** Kept for the life of the screen so that a return to it needs no new load. */
     val topics: Flow<PagingData<Topic>> = repository.topics.cachedForScreen(coroutineScope)
 
@@ -63,12 +59,7 @@ class TopicsLogic(
         .cachedCards(
             scope = coroutineScope,
             quality = uiState.mapDistinctBy { state -> state.listImageQuality }
-        ) { photo, quality ->
-            photo.toCardUi(
-                imageUrl = photo.urls.forQuality(quality),
-                lowImageUrl = photo.urls.forQuality(ImageQuality.Low)
-            )
-        }
+        ) { photo, quality -> photo.toCardUi(quality) }
 
     override fun onCreate() {
         coroutineScope.launch {
@@ -85,10 +76,9 @@ class TopicsLogic(
             is UiEvent.FirstTopicShown -> selectFirstTopic(event.slug)
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
             is UiEvent.SelectOrder -> updateOrder(event.order)
-            is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.photoId))
-            is UiEvent.ListRefreshError ->
-                showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
-            is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
+            is UiEvent.OpenPhoto -> navigate(TopicsNavigationEvent.OpenPhoto(event.card))
+            is UiEvent.RefreshFailed ->
+                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
         }
     }
 
@@ -112,13 +102,9 @@ class TopicsLogic(
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
     }
-
-    private fun updateListRetries(retries: Set<Long>) {
-        uiState.update { it.copy(listRetries = retries) }
-    }
 }
 
 sealed interface TopicsNavigationEvent : BaseNavigationEvent {
 
-    data class OpenPhoto(val photoId: String) : TopicsNavigationEvent
+    data class OpenPhoto(val card: PhotoCardUi) : TopicsNavigationEvent
 }

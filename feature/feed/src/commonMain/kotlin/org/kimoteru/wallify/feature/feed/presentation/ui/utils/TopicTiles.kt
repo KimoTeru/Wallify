@@ -5,23 +5,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.LazyPagingItems
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
-import org.kimoteru.wallify.core.designsystem.ui.paging.keyAt
 import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
+import org.kimoteru.wallify.core.presentation.collection.CoverTile
 import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
-import org.kimoteru.wallify.core.presentation.topic.TopicTile
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
 
 /** Topics beside the photo of the day on a wide window: whole rows of both two and three columns. */
 private const val TOPIC_COUNT = 6
+
+/** A longer title is cut, so it does not cover the cover. */
+private const val TITLE_MAX_LINES = 2
 
 @Composable
 internal fun TopicMosaic(
@@ -47,77 +49,51 @@ internal fun TopicMosaic(
         ) {
             // A shorter row shares the whole width too, so no hole is left in the mosaic.
             List(count) { index -> index }.chunked(columns).forEach { row ->
-                MosaicRow(
-                    modifier = Modifier.weight(1f),
-                    cards = row.map { index -> topics[index] },
-                    obtainEvent = obtainEvent
-                )
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(appSize.photoGrid.spacing)
+                ) {
+                    row.map { index -> topics[index] }.forEach { card ->
+                        TopicItem(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            card = card,
+                            obtainEvent = obtainEvent
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MosaicRow(
-    modifier: Modifier = Modifier,
-    cards: List<TopicCardUi?>,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val appSize = AppTheme.size
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(appSize.photoGrid.spacing)
-    ) {
-        cards.forEach { card ->
-            TopicItem(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                card = card,
-                obtainEvent = obtainEvent
-            )
-        }
-    }
-}
-
-@Composable
-internal fun TopicRow(
-    topics: LazyPagingItems<TopicCardUi>,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val appSize = AppTheme.size
-
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(appSize.photoGrid.spacing)
-    ) {
-        items(
-            count = topics.itemCount.takeIf { it > 0 } ?: PLACEHOLDER_TILES,
-            key = { index -> if (topics.itemCount > 0) topics.keyAt(index) { it.slug } else index }
-        ) { index ->
-            TopicItem(
-                modifier = Modifier.size(appSize.showcase.topic),
-                card = if (topics.itemCount > 0) topics[index] else null,
-                obtainEvent = obtainEvent
-            )
-        }
-    }
-}
-
-@Composable
-private fun TopicItem(
+internal fun TopicItem(
     modifier: Modifier = Modifier,
     card: TopicCardUi?,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
     if (card == null) {
         ShimmerBox(modifier = modifier, shape = RectangleShape)
     } else {
-        TopicTile(
+        CoverTile(
             modifier = modifier,
-            card = card,
+            coverUrl = card.coverUrl,
             onClick = { obtainEvent(UiEvent.OpenTopic(card.slug)) }
-        )
+        ) {
+            Text(
+                text = card.title,
+                style = appTypography.h6.semiBold,
+                color = appColor.basic.white,
+                maxLines = TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

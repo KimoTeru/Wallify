@@ -51,7 +51,8 @@ internal fun FeedBar(
     val appPadding = AppTheme.padding
 
     val searchFocus = remember { FocusRequester() }
-    CommandHandler(AppCommand.Search) { searchFocus.requestFocus() }
+
+    CommandHandler { on(AppCommand.Search) { searchFocus.requestFocus() } }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -91,7 +92,6 @@ private fun SearchRow(
             GlassIconButton(
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
-                level = GlassLevel.Floating,
                 onClick = callback
             )
         }
@@ -155,7 +155,6 @@ private fun FiltersButton(
         GlassIconButton(
             icon = AppIcons.Tune,
             contentDescription = stringResource(Res.string.feed_filters_title),
-            level = GlassLevel.Floating,
             onClick = { obtainEvent(UiEvent.ShowFilters) }
         )
 

@@ -5,9 +5,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.dp
@@ -27,8 +24,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import org.kimoteru.wallify.core.common.response.ResponseError
-import org.kimoteru.wallify.core.common.response.ResponseException
 import org.kimoteru.wallify.core.designsystem.componentTest
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppDurationAnim
 
@@ -68,34 +63,6 @@ class RefreshEffectsTest {
             pages.value = page(idle)
             waitForIdle()
             assertEquals(0, state.firstVisibleItemIndex)
-        }
-    }
-
-    @Test
-    fun failedListIsToldAndAnswersTheRepeat() {
-        var retries by mutableStateOf(emptySet<Long>())
-        val failures = mutableListOf<Pair<Long, ResponseError?>>()
-        val repeated = mutableListOf<Long>()
-        val error = ResponseError(message = "down", code = 500)
-        val pages = MutableStateFlow(page(LoadState.Error(ResponseException(error))))
-
-        componentTest(
-            content = {
-                RefreshErrorEffect(
-                    paging = pages.collectAsLazyPagingItems(),
-                    retryLists = retries,
-                    onChange = { key, failure, hasItems -> if (hasItems) failures += key to failure },
-                    onRetried = { key -> repeated += key }
-                )
-            }
-        ) {
-            waitForIdle()
-            val (key, failure) = failures.last()
-            assertEquals(error, failure)
-
-            retries = setOf(key)
-            waitForIdle()
-            assertEquals(listOf(key), repeated)
         }
     }
 

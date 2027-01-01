@@ -17,7 +17,7 @@ fun PhotoCard(
     mode: PhotoGridMode = LocalPhotoGridMode.current,
     onClick: () -> Unit
 ) {
-    val flightStart = rememberPhotoFlightStart(card)
+    val flightStart = rememberPhotoFlightStart(card.id)
 
     PhotoCard(
         modifier = modifier.applyIfNotNull { flightStart.modifier },

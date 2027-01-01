@@ -32,16 +32,11 @@ internal fun rememberWindowState(geometry: WindowGeometry): WindowState {
     val x = geometry.x
     val y = geometry.y
     val isSavedPositionVisible = x != null && y != null && isOnScreen(x, y, geometry.width)
-    val position = if (isSavedPositionVisible) {
-        WindowPosition(x.dp, y.dp)
-    } else {
-        WindowPosition.PlatformDefault
-    }
 
     return rememberWindowState(
         // The entries of both enums mirror each other by name.
         placement = WindowPlacement.valueOf(geometry.placement.name),
-        position = position,
+        position = if (isSavedPositionVisible) WindowPosition(x.dp, y.dp) else WindowPosition.PlatformDefault,
         size = DpSize(geometry.width.dp, geometry.height.dp)
     )
 }

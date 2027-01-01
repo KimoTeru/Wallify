@@ -45,7 +45,7 @@ internal fun RandomGrid(
                 PhotoCard(
                     card = card,
                     mode = PhotoGridMode.Grid,
-                    onClick = { obtainEvent(UiEvent.OpenPhoto(card.id)) }
+                    onClick = { obtainEvent(UiEvent.OpenPhoto(card)) }
                 )
             }
         }

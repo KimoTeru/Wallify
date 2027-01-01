@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -102,6 +101,10 @@ private fun LockScreenChoice(
     onSameFrameChange: (Boolean) -> Unit,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appMotion = AppTheme.motion
+    val appPadding = AppTheme.padding
+    val appDurationAnim = AppTheme.durationAnim
+
     when (wallpaper.lockScreen) {
         LockScreenWallpaper.Own -> Column {
             GlassSegmentedControl(
@@ -109,16 +112,27 @@ private fun LockScreenChoice(
                 options = WallpaperTargetUi.entries.map { target -> stringResource(target.label) },
                 selectedIndex = wallpaper.target.ordinal,
                 onSelect = { index ->
-                    val target = WallpaperTargetUi.entries[index]
-                    obtainEvent(UiEvent.Wallpaper(SetupEvent.UpdateTarget(target)))
+                    obtainEvent(UiEvent.Wallpaper(SetupEvent.UpdateTarget(WallpaperTargetUi.entries[index])))
                 }
             )
 
-            SameFrameRow(
-                isShown = wallpaper.target == WallpaperTargetUi.Both,
-                isSame = wallpaper.hasSameFrame,
-                onChange = onSameFrameChange
-            )
+            val durationMillis = if (appMotion.isEnabledTransitions) appDurationAnim.medium else 0
+            val sizeSpec = tween<IntSize>(durationMillis, easing = SetupEasing)
+            val alphaSpec = tween<Float>(durationMillis, easing = SetupEasing)
+
+            // The panel makes room for the row and takes it back in step with the screens.
+            AnimatedVisibility(
+                visible = wallpaper.target == WallpaperTargetUi.Both,
+                enter = expandVertically(sizeSpec, expandFrom = Alignment.Top) + fadeIn(alphaSpec),
+                exit = shrinkVertically(sizeSpec, shrinkTowards = Alignment.Top) + fadeOut(alphaSpec)
+            ) {
+                GlassSwitchRow(
+                    modifier = Modifier.padding(top = appPadding.mediumSpecial),
+                    text = stringResource(Res.string.wallpaper_same_frame),
+                    checked = wallpaper.hasSameFrame,
+                    onChange = onSameFrameChange
+                )
+            }
         }
 
         LockScreenWallpaper.SameAsHome -> SetupNote(stringResource(Res.string.wallpaper_lock_same))
@@ -134,35 +148,6 @@ private fun LockScreenChoice(
         }
 
         LockScreenWallpaper.Unknown -> Unit
-    }
-}
-
-/** The panel makes room for the row and takes it back in step with the screens. */
-@Composable
-private fun ColumnScope.SameFrameRow(
-    isShown: Boolean,
-    isSame: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    val appMotion = AppTheme.motion
-    val appPadding = AppTheme.padding
-    val appDurationAnim = AppTheme.durationAnim
-
-    val durationMillis = if (appMotion.isEnabledTransitions) appDurationAnim.medium else 0
-    val sizeSpec = tween<IntSize>(durationMillis, easing = SetupEasing)
-    val alphaSpec = tween<Float>(durationMillis, easing = SetupEasing)
-
-    AnimatedVisibility(
-        visible = isShown,
-        enter = expandVertically(sizeSpec, expandFrom = Alignment.Top) + fadeIn(alphaSpec),
-        exit = shrinkVertically(sizeSpec, shrinkTowards = Alignment.Top) + fadeOut(alphaSpec)
-    ) {
-        GlassSwitchRow(
-            modifier = Modifier.padding(top = appPadding.mediumSpecial),
-            text = stringResource(Res.string.wallpaper_same_frame),
-            checked = isSame,
-            onChange = onChange
-        )
     }
 }
 

@@ -62,8 +62,7 @@ abstract class BaseNavigationDefaultComponentCore<
     }
 
     protected fun navigate(config: Config) {
-        val configurations = stack.items.map { it.configuration }
-        val existingIndex = configurations.indexOfFirst { it == config }
+        val existingIndex = stack.items.indexOfFirst { it.configuration == config }
         if (existingIndex == -1) {
             navigation.navigate { it + config }
         } else {
@@ -76,10 +75,8 @@ abstract class BaseNavigationDefaultComponentCore<
     }
 
     override fun onBackClicked() {
-        val hasBackStack = stack.value.backStack.isNotEmpty()
-
         when {
-            hasBackStack -> navigation.pop()
+            stack.value.backStack.isNotEmpty() -> navigation.pop()
             navigateBackCallback != null -> navigateBack(result = null)
             else -> finishApp?.invoke()
         }

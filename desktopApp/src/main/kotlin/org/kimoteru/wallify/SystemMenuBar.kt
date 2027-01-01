@@ -5,35 +5,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
-import androidx.compose.ui.window.WindowPlacement
-import androidx.compose.ui.window.WindowState
 import java.awt.Desktop
 import org.jetbrains.compose.resources.stringResource
-import org.kimoteru.wallify.core.designsystem.ui.pull_to_refresh.RefreshRequests
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.AppMenu
-import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 
 private val GroupStarts = setOf(AppCommand.CloseWindow, AppCommand.ZoomIn, AppCommand.Feed)
-
-@Composable
-internal fun WindowCommands(
-    windowState: WindowState,
-    refreshRequests: RefreshRequests,
-    onClose: () -> Unit
-) {
-    CommandHandler(AppCommand.Refresh, isFallback = true) { refreshRequests.request() }
-    CommandHandler(AppCommand.CloseWindow, isFallback = true, onRun = onClose)
-    CommandHandler(AppCommand.Minimize, isFallback = true) { windowState.isMinimized = true }
-    CommandHandler(AppCommand.FullScreen, isFallback = true) {
-        windowState.placement = if (windowState.placement == WindowPlacement.Fullscreen) {
-            WindowPlacement.Floating
-        } else {
-            WindowPlacement.Fullscreen
-        }
-    }
-}
 
 /**
  * Where the system has no menu bar it would take a strip of the window: there the commands open from a button in its

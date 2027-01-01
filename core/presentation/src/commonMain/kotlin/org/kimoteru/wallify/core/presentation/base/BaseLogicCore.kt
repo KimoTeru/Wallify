@@ -48,8 +48,6 @@ abstract class BaseLogicCore<
 
     private var retrySnackbar: NotifierModel? = null
 
-    private val listFailures = ListRefreshFailures()
-
     val navigateBack: StateEventFlowWithContent<ScreenBackResult?>
         field = MutableStateEventFlowWithContent()
 
@@ -143,16 +141,12 @@ abstract class BaseLogicCore<
         if (error.type == ResponseErrorType.RateLimited) {
             notifierManager.showError(error)
         } else {
-            showRetrySnackbar(error, onRetry)
-        }
-    }
-
-    private suspend fun showRetrySnackbar(error: ResponseError, onRetry: suspend () -> Unit) {
-        retrySnackbar = notifierManager.showWithAction(
-            message = error.errorMessage(),
-            actionLabel = getString(Res.string.common_retry)
-        ) {
-            coroutineScope.launch { onRetry() }
+            retrySnackbar = notifierManager.showWithAction(
+                message = error.errorMessage(),
+                actionLabel = getString(Res.string.common_retry)
+            ) {
+                coroutineScope.launch { onRetry() }
+            }
         }
     }
 
@@ -205,21 +199,6 @@ abstract class BaseLogicCore<
             is ApiFailure.Retryable -> showErrorWithRetry(error, onRetry)
         }
     }
-
-    /**
-     * `null` [error] with [hasItems] means the failure is over. A failure is shown once per list until then: a screen
-     * recreated after a rotation reports it again. [onRetry] does not hold the list: the screen puts the press in its
-     * state ([withListRetry]), and the failed list on screen repeats itself.
-     */
-    protected fun showListRefreshError(listKey: Long, error: ResponseError?, hasItems: Boolean, onRetry: () -> Unit) {
-        val isNewFailure = listFailures.report(listKey, error, hasItems)
-        if (isNewFailure && error != null) {
-            coroutineScope.launch { showErrorWithRetry(error) { onRetry() } }
-        }
-    }
-
-    protected fun withListRetry(retries: Set<Long>, listKey: Long): Set<Long> =
-        listFailures.addRetry(retries, listKey)
 
     override fun onDestroy() {
         // A repeat belongs to this screen: its snackbar must not stay over the next one. The repeat itself could not

@@ -11,9 +11,7 @@ import java.util.Locale
  */
 @Composable
 internal actual fun ApplyAppLocale(languageTag: String) {
-    val configuration = LocalConfiguration.current
-
-    remember(configuration, languageTag) {
+    remember(LocalConfiguration.current, languageTag) {
         Locale.forLanguageTag(languageTag).also(Locale::setDefault)
     }
 }

@@ -17,9 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -47,8 +45,6 @@ fun CommandMenu(
     contentPadding: PaddingValues,
     onDismiss: () -> Unit
 ) {
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-
     // Esc is taken by the focus and not by a back handler: that one would take the place of «Back» of the screen here.
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
@@ -58,12 +54,12 @@ fun CommandMenu(
             .fillMaxSize()
             .onKeyEvent { event ->
                 val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-                if (isEscape) currentOnDismiss()
+                if (isEscape) onDismiss()
                 isEscape
             }
             .focusRequester(focusRequester)
             .focusable()
-            .pointerInput(Unit) { detectTapGestures { currentOnDismiss() } }
+            .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
             .padding(contentPadding)
     ) {
         CommandMenuPanel(

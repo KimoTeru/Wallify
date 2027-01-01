@@ -2,7 +2,7 @@ package org.kimoteru.wallify.core.database
 
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.database.builder.DatabaseBuilder
-import org.kimoteru.wallify.core.database.builder.build
+import org.kimoteru.wallify.core.database.builder.buildDatabase
 import org.kimoteru.wallify.core.database.dao.CollectionDao
 import org.kimoteru.wallify.core.database.dao.ListDao
 import org.kimoteru.wallify.core.database.dao.PhotoDao
@@ -20,7 +20,7 @@ import org.koin.core.annotation.Singleton
 class DatabaseModule {
     @Singleton
     fun appDatabase(builder: DatabaseBuilder, appDispatchers: AppDispatchers): AppDatabase =
-        builder.build(appDispatchers)
+        builder.builder().buildDatabase(appDispatchers)
 
     @Singleton
     fun photoDao(database: AppDatabase): PhotoDao = database.photoDao()

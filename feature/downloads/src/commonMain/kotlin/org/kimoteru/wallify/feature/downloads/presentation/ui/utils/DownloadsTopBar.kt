@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -24,7 +23,6 @@ internal fun DownloadsTopBar(
             GlassIconButton(
                 icon = AppIcons.Back,
                 contentDescription = stringResource(Res.string.common_back),
-                level = GlassLevel.Floating,
                 onClick = onBackClick
             )
         },
@@ -33,7 +31,6 @@ internal fun DownloadsTopBar(
                 GlassIconButton(
                     icon = AppIcons.Delete,
                     contentDescription = stringResource(Res.string.downloads_clear),
-                    level = GlassLevel.Floating,
                     onClick = onClearClick
                 )
             }

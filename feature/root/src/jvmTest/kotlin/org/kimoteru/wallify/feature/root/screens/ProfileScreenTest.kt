@@ -37,7 +37,7 @@ class ProfileScreenTest {
             UiEvent.ShowEdit,
             UiEvent.Upload,
             UiEvent.SelectTab(Tab.Collections),
-            UiEvent.OpenPhoto("p1")
+            UiEvent.OpenPhoto(card("p1", "Kim"))
         )
     }
 
@@ -98,7 +98,7 @@ class ProfileScreenTest {
 
     @Test
     fun formIsSaved() = screenTest(
-        screen = { Profile(OwnState.copy(editForm = EmptyForm.copy(username = "jane"))) }
+        screen = { Profile(OwnState.copy(editForm = EmptyForm.with(EditField.Username, "jane"))) }
     ) {
         press("Save")
 
@@ -114,7 +114,7 @@ class ProfileScreenTest {
 
     @Test
     fun formIsLockedWhileItIsSaved() = screenTest(
-        screen = { Profile(OwnState.copy(editForm = EmptyForm.copy(username = "jane"), isSaving = true)) }
+        screen = { Profile(OwnState.copy(editForm = EmptyForm.with(EditField.Username, "jane"), isSaving = true)) }
     ) {
         control("Save").assertIsNotEnabled()
         onNode(hasSetTextAction() and hasText("FIRST NAME")).assertDoesNotExist()
@@ -143,8 +143,7 @@ class ProfileScreenTest {
                 override fun getUiState(): UiState = state
 
                 override fun obtainUiEvent(event: UiEvent) {
-                    // The lists report their state by themselves, nobody pressed that.
-                    if (event !is UiEvent.ListRefreshError) events.add(event)
+                    events.add(event)
                     if (event is UiEvent.UpdateEditField) onChange(event)
                 }
 
@@ -161,15 +160,6 @@ class ProfileScreenTest {
             isLoading = false,
             isOwn = true
         )
-        val EmptyForm = EditForm(
-            username = "",
-            firstName = "",
-            lastName = "",
-            email = "",
-            portfolio = "",
-            location = "",
-            bio = "",
-            instagram = ""
-        )
+        val EmptyForm = EditForm(values = EditField.entries.associateWith { "" })
     }
 }

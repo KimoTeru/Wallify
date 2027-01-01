@@ -110,7 +110,7 @@ layout over the whole content of the feature (`code/presentation.md` § Action f
    `toPresentation()`); screens do not create their own error strings. A list error is `refreshError?.responseError`.
    An empty list is `ContentMessageLayout(title)`, the same design without a button; do not lay out a third variant.
 2. With content: the root `GlassSnackbar` with the text `ResponseErrorTypeUi.description` and "Try again"
-   (`handleResponse`, `showErrorWithRetry`, `RefreshErrorEffect`). The request limit is the same snackbar without a
+   (`handleResponse`, `showErrorWithRetry`). The request limit is the same snackbar without a
    button. Ordinary messages (`showShort` / `showLong`, "no internet") are drawn by the same `GlassSnackbar` without a
    button: the project has one kind of snackbar.
 3. Only the root knows the network state (like `NiaAppState.isOffline` in Now in Android): `RootGraphLogic` holds the
@@ -192,7 +192,7 @@ gives grain.
    make their dependencies implicit
    ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)).
    The Ui receives a ready model and `forQuality`, color parsing, ratios and initials it does not compute:
-   - a list card is `PhotoCardUi` (`core:presentation`, `photo.toCardUi(imageUrl, lowImageUrl, withAuthor)`): the logic
+   - a list card is `PhotoCardUi` (`core:presentation`, `photo.toCardUi(quality, withAuthor)`): the logic
      returns `Flow<PagingData<PhotoCardUi>>` from `cachedCards(scope, quality) { … }` (`core:presentation`), the Ui
      draws `PhotoCard(card = card, onClick)`;
    - an avatar is `AvatarUi` (`user.toAvatarUi(imageUrl)` with a picture of the needed size), the Ui is
@@ -302,8 +302,8 @@ What to look for in `core:design-system/.../ui/` before laying out your own:
   grid header is `Modifier.mosaicHeaderPadding(contentPadding)`, a grid of cards with text is `isEdgeToEdge = false`.
   A header made of a photo starts at the top edge of the window, under the floating search or button:
   `HeaderPhotoGrid(isHeaderEdgeToEdge = true)` (references: `FeedHome`, `ProfileHeader`). Text over a photo is on the
-  `gradient.blackOverlayGradient` gradient or on a `GlassLevel.Floating` panel. Mosaic tiles are `TopicTile`,
-  `CollectionTile`, `PhotoColorTile` (`core:presentation`), their sizes are `size.showcase`.
+  `gradient.blackOverlayGradient` gradient or on a `GlassLevel.Floating` panel. Mosaic tiles are `CoverTile` (a
+  cover with any text on it), `CollectionCard`, `PhotoColorTile` (`core:presentation`), their sizes are `size.showcase`.
 - A photo list is `PagingPhotoGrid` (all states inside). For a grid with a header use `HeaderPhotoGrid` from
   `core:presentation`: the header stays the same element while the list under it is loading, empty or replaced; cards
   are added by `photoItems`, `collectionItems` and `statusItems` (references: `feature:profile`, `feature:topics`).
@@ -311,10 +311,8 @@ What to look for in `core:design-system/.../ui/` before laying out your own:
   disappears together with an empty list: the choice could not be undone. Many filters (search) are a sheet with a
   draft and an "Apply" button.
 - A list refresh error: while there are no items, `ErrorContentLayout` in place of the list (`PagingPhotoGrid` does it
-  itself); over shown items the list stays, and the failure goes to a snackbar with "Try again": `PagingPhotoGrid` does
-  it itself by the parameters `refreshRetries`, `onRefreshError` and `onRefreshRetried`, your own list connects
-  `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`, without its own state)
-  (`code/presentation.md` § Action failure).
+  itself); over shown items the list stays, and the failure goes to a snackbar with "Try again": the screen
+  sends its `UiEvent.RefreshFailed` (`code/presentation.md` § Action failure).
   Compute a text from resources (`stringResource`) before the `LazyStaggeredGridScope` lambda: it is not composable.
 - While a list is loading, show `ShimmerBox`, not an empty screen. The shimmer light is one for the whole window:
   placeholders take it by their place and the frame time, so do not start your own loading animation next to it.

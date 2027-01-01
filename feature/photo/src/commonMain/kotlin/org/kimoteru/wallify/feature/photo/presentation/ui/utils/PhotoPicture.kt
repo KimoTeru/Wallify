@@ -94,7 +94,7 @@ internal fun PhotoImage(
     modifier: Modifier = Modifier,
     image: PhotoImageUi,
     zoomState: ZoomState,
-    contentScale: ContentScale
+    contentScale: ContentScale = ContentScale.Crop
 ) {
     val isFullNeeded by remember(zoomState) { derivedStateOf { zoomState.scale >= FULL_PHOTO_SCALE } }
 

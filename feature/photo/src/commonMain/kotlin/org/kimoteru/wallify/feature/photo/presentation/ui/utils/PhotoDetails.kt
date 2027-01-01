@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.toArgbOrNull
@@ -25,6 +26,8 @@ import org.kimoteru.wallify.core.model.photo.PhotoExif
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.feed_filter_orientation
 import org.kimoteru.wallify.core.resources.generated.resources.photo_about
+import org.kimoteru.wallify.core.resources.generated.resources.photo_collections_empty
+import org.kimoteru.wallify.core.resources.generated.resources.photo_collections_title
 import org.kimoteru.wallify.core.resources.generated.resources.photo_coordinates
 import org.kimoteru.wallify.core.resources.generated.resources.photo_dimensions
 import org.kimoteru.wallify.core.resources.generated.resources.photo_downloads_count
@@ -64,7 +67,9 @@ internal fun PhotoDetails(
     collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appColor = AppTheme.color
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
     Column(
         modifier = modifier.enteringBlock(order = 1),
@@ -74,12 +79,53 @@ internal fun PhotoDetails(
 
         FileSection(photo = photo, originalSizeBytes = uiState.originalSizeBytes)
 
-        CameraSection(exif = photo.exif)
+        val camera = photo.exif?.cameraName()
+        val exifSettings = cameraSettings(photo.exif)
+        val isCameraShared = camera != null || exifSettings.isNotEmpty()
 
-        CollectionsSection(collections = collections, uiState = uiState, obtainEvent = obtainEvent)
+        if (isCameraShared) {
+            DetailSection(title = stringResource(Res.string.photo_exif_title)) {
+                if (camera != null) {
+                    PhotoFact(
+                        icon = AppIcons.Camera,
+                        label = stringResource(Res.string.photo_exif_camera),
+                        value = camera
+                    )
+                }
+
+                exifSettings.forEach { (label, value) -> DetailRow(label = label, value = value) }
+            }
+        }
+
+        val paging = collections.collectAsLazyPagingItems()
+
+        DetailSection(title = stringResource(Res.string.photo_collections_title)) {
+            if (paging.itemCount == 0) {
+                Text(
+                    text = stringResource(Res.string.photo_collections_empty),
+                    style = appTypography.h6.regular,
+                    color = appColor.text.subtitle
+                )
+            } else {
+                CollectionChips(paging = paging, uiState = uiState, obtainEvent = obtainEvent)
+            }
+        }
 
         if (photo.tags.isNotEmpty()) {
-            TagsSection(tags = photo.tags, onClick = { tag -> obtainEvent(UiEvent.OpenTag(tag)) })
+            DetailSection(title = stringResource(Res.string.photo_tags)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(appPadding.small),
+                    verticalArrangement = Arrangement.spacedBy(appPadding.small)
+                ) {
+                    photo.tags.forEach { tag ->
+                        GlassChip(
+                            text = tag,
+                            level = GlassLevel.Elevated,
+                            onClick = { obtainEvent(UiEvent.OpenTag(tag)) }
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -105,7 +151,14 @@ private fun AboutSection(photo: Photo) {
         DateRow(label = stringResource(Res.string.photo_promoted), date = photo.promotedAt)
         DateRow(label = stringResource(Res.string.photo_updated), date = photo.updatedAt)
 
-        photo.isPublicDomain?.let { isPublicDomain -> LicenseRow(isPublicDomain = isPublicDomain) }
+        photo.isPublicDomain?.let { isPublicDomain ->
+            DetailRow(
+                label = stringResource(Res.string.photo_license),
+                value = stringResource(
+                    if (isPublicDomain) Res.string.photo_license_public else Res.string.photo_license_service
+                )
+            )
+        }
     }
 }
 
@@ -130,13 +183,6 @@ private fun ColumnScope.Description(photo: Photo) {
             color = appColor.text.subtitle
         )
     }
-}
-
-@Composable
-private fun LicenseRow(isPublicDomain: Boolean) {
-    val license = if (isPublicDomain) Res.string.photo_license_public else Res.string.photo_license_service
-
-    DetailRow(label = stringResource(Res.string.photo_license), value = stringResource(license))
 }
 
 @Composable
@@ -172,7 +218,6 @@ private fun SizeRows(width: Int, height: Int) {
 
     if (ratio != null) {
         val orientation = orientationOf(width, height)
-        val megapixels = (width.toLong() * height).toMillionsString()
 
         PhotoFact(
             icon = orientation.icon,
@@ -182,7 +227,7 @@ private fun SizeRows(width: Int, height: Int) {
 
         DetailRow(
             label = stringResource(Res.string.photo_megapixels),
-            value = stringResource(Res.string.photo_megapixels_value, megapixels)
+            value = stringResource(Res.string.photo_megapixels_value, (width.toLong() * height).toMillionsString())
         )
 
         DetailRow(label = stringResource(Res.string.photo_ratio), value = ratio)
@@ -191,27 +236,6 @@ private fun SizeRows(width: Int, height: Int) {
             label = stringResource(Res.string.feed_filter_orientation),
             value = stringResource(orientation.label)
         )
-    }
-}
-
-@Composable
-private fun CameraSection(exif: PhotoExif?) {
-    val camera = exif?.cameraName()
-    val settings = cameraSettings(exif)
-    val isShared = camera != null || settings.isNotEmpty()
-
-    if (isShared) {
-        DetailSection(title = stringResource(Res.string.photo_exif_title)) {
-            if (camera != null) {
-                PhotoFact(
-                    icon = AppIcons.Camera,
-                    label = stringResource(Res.string.photo_exif_camera),
-                    value = camera
-                )
-            }
-
-            settings.forEach { (label, value) -> DetailRow(label = label, value = value) }
-        }
     }
 }
 
@@ -228,19 +252,3 @@ private fun cameraSettings(exif: PhotoExif?): List<Pair<String, String>> = listO
         stringResource(Res.string.photo_exif_focal) to stringResource(Res.string.photo_exif_focal_value, it)
     }
 )
-
-@Composable
-private fun TagsSection(tags: List<String>, onClick: (String) -> Unit) {
-    val appPadding = AppTheme.padding
-
-    DetailSection(title = stringResource(Res.string.photo_tags)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(appPadding.small),
-            verticalArrangement = Arrangement.spacedBy(appPadding.small)
-        ) {
-            tags.forEach { tag ->
-                GlassChip(text = tag, level = GlassLevel.Elevated, onClick = { onClick(tag) })
-            }
-        }
-    }
-}

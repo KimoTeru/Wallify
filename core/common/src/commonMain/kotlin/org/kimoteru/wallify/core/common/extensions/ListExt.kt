@@ -10,16 +10,14 @@ fun <T> List<T>.diffById(
     newList: List<T>,
     getId: (T) -> Long
 ): DiffListResult<T> {
-    val oldMap = this.associateBy(getId)
-    val newMap = newList.associateBy(getId)
+    val oldMap = associateBy(getId)
 
     val added = newList.filter { getId(it) !in oldMap }
     val updated = newList.filter { item ->
-        val id = getId(item)
-        val existing = oldMap[id]
+        val existing = oldMap[getId(item)]
         existing != null && existing != item
     }
-    val removed = (oldMap.keys - newMap.keys)
+    val removed = (oldMap.keys - newList.associateBy(getId).keys)
         .mapNotNull { oldMap[it] }
 
     return DiffListResult(added, updated, removed)
@@ -31,5 +29,5 @@ fun <T> List<T>?.listsEqualById(
 ): Boolean = if (this == null || listsEqual == null) {
     this == null && listsEqual == null
 } else {
-    this.size == listsEqual.size && this.map(idSelector).toSet() == listsEqual.map(idSelector).toSet()
+    size == listsEqual.size && map(idSelector).toSet() == listsEqual.map(idSelector).toSet()
 }

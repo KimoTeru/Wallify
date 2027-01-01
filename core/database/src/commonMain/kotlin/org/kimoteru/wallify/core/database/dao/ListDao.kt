@@ -46,8 +46,8 @@ interface ListDao {
     @Query("SELECT isEnded FROM list_state WHERE listKey = :listKey")
     suspend fun isEnded(listKey: String): Boolean?
 
-    @Query("UPDATE list_state SET isEnded = :isEnded WHERE listKey = :listKey")
-    suspend fun setEnded(listKey: String, isEnded: Boolean)
+    @Query("UPDATE list_state SET isEnded = 1 WHERE listKey = :listKey")
+    suspend fun setEnded(listKey: String)
 
     /**
      * Stale lists are loaded again when opened, while their saved items stay on screen until the new ones arrive.

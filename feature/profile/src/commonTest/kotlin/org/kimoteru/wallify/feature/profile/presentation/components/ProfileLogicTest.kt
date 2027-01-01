@@ -25,6 +25,7 @@ import org.kimoteru.wallify.core.model.user.UpdateUserParams
 import org.kimoteru.wallify.core.model.user.User
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
@@ -159,23 +160,12 @@ class ProfileLogicTest {
         val events = mutableListOf<ProfileNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.OpenPhoto("lake"))
+        val card = PhotoCardUi(id = "lake", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
+
+        logic.obtainUiEvent(UiEvent.OpenPhoto(card))
         runCurrent()
 
-        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenPhoto("lake")), events)
-    }
-
-    @Test
-    fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
-        val logic = createLogic(ProfileArgs.Username("kim"))
-
-        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = FAILURE, hasItems = true))
-        assertNotNull(notifierManager.awaitShown().onAction)()
-        runCurrent()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
-
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
+        assertEquals(listOf<ProfileNavigationEvent>(ProfileNavigationEvent.OpenPhoto(card)), events)
     }
 
     @Test
@@ -256,7 +246,7 @@ class ProfileLogicTest {
         logic.obtainUiEvent(UiEvent.SaveEdit)
         val repeat = assertNotNull(notifierManager.awaitShown().onAction)
         runCurrent()
-        assertEquals("One", logic.uiState.value.editForm?.bio)
+        assertEquals("One", logic.uiState.value.editForm?.get(EditField.Bio))
 
         logic.obtainUiEvent(UiEvent.UpdateEditField(EditField.Bio, "Two"))
         userRepository.updateAnswer = { Response.Success(user()) }
@@ -328,6 +318,18 @@ class ProfileLogicTest {
         assertEquals(listOf(userRepository.uploadPageUrl), intentNavigator.openedUrls)
         assertEquals(listOf("jane"), userRepository.invalidated)
         assertEquals(listOf("jane", "jane"), userRepository.photoRequests)
+    }
+
+    @Test
+    fun failedRefreshIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
+        val logic = createLogic(ProfileArgs.Username("kim"))
+        var retries = 0
+
+        logic.obtainUiEvent(UiEvent.RefreshFailed(FAILURE, onRetry = { retries++ }))
+        assertNotNull(notifierManager.awaitShown().onAction)()
+        runCurrent()
+
+        assertEquals(1, retries)
     }
 
     private fun createOwnLogic(): ProfileLogic {

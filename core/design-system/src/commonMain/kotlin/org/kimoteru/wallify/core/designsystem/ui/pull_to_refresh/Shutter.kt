@@ -57,13 +57,12 @@ internal fun Shutter(
     val appColor = AppTheme.color
 
     val color = appColor.basic.primary
-    val strokeWidth = appSize.progressIndicator.strokeWidthSmall
 
     Spacer(
         modifier = modifier
             .size(appSize.refreshIndicator.size)
             .drawWithCache {
-                val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
+                val stroke = Stroke(width = appSize.progressIndicator.strokeWidthSmall.toPx(), cap = StrokeCap.Round)
                 val radius = (size.minDimension - stroke.width) / 2
                 val blades = Path().apply { fillType = PathFillType.EvenOdd }
                 val edges = Path()

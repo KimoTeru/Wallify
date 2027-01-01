@@ -11,9 +11,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 
-fun KoinComponent.getDescriptionClickableTextLogic(): DescriptionClickableTextLogic {
-    return get { parametersOf() }
-}
+fun KoinComponent.getDescriptionClickableTextLogic(): DescriptionClickableTextLogic = get { parametersOf() }
 
 @Factory
 class DescriptionClickableTextLogic :

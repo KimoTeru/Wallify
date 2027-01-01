@@ -44,9 +44,12 @@ fun GlassDrawer(
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
+    val caption = LocalWindowCaption.current
     val footerStart = items.size - footerCount
 
     Column(
@@ -57,7 +60,19 @@ fun GlassDrawer(
             .padding(appPadding.mediumSpecial),
         verticalArrangement = Arrangement.spacedBy(appPadding.smallExtra)
     ) {
-        DrawerTitle(title = title)
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .applyIfNotNull { caption.dragModifier }
+                .padding(
+                    start = appPadding.mediumSpecial,
+                    top = if (caption.startWidth > 0.dp) caption.height else appPadding.small,
+                    bottom = appPadding.medium
+                ),
+            text = title,
+            style = appTypography.h4.bold,
+            color = appColor.text.title
+        )
 
         Column(
             modifier = Modifier
@@ -82,29 +97,6 @@ fun GlassDrawer(
             onSelect = onSelect
         )
     }
-}
-
-@Composable
-private fun DrawerTitle(title: String) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-    val appTypography = AppTheme.typography
-
-    val caption = LocalWindowCaption.current
-
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .applyIfNotNull { caption.dragModifier }
-            .padding(
-                start = appPadding.mediumSpecial,
-                top = if (caption.startWidth > 0.dp) caption.height else appPadding.small,
-                bottom = appPadding.medium
-            ),
-        text = title,
-        style = appTypography.h4.bold,
-        color = appColor.text.title
-    )
 }
 
 @Composable

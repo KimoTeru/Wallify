@@ -28,8 +28,7 @@ internal class ReachabilityPoll(
 
     @Synchronized
     fun start() {
-        val isPolling = job?.isActive == true
-        if (!isPolling) job = scope.launch { poll() }
+        if (job?.isActive != true) job = scope.launch { poll() }
     }
 
     /** The last answer stays. */

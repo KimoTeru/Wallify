@@ -37,6 +37,7 @@ import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.window.WindowGeometry
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
+import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -47,6 +48,7 @@ import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphUi
 
 private const val WINDOW_SAVE_DELAY_MILLIS = 500L
 
+@OptIn(FlowPreview::class)
 @Composable
 internal fun ApplicationScope.AppWindow(
     rootComponent: RootGraphComponent,
@@ -59,14 +61,18 @@ internal fun ApplicationScope.AppWindow(
     val requestedWindowType = uiState.screenLayout.windowType
     val windowSizes = AppTheme.size.window
     val minSize = DpSize(windowSizes.minimumWidth(requestedWindowType), windowSizes.minHeight)
-    val title = stringResource(Res.string.app_name)
-
     // F5 and Cmd/Ctrl+R refresh the list on screen: `AppTheme` hands the requests to the refresh line of the lists.
     val refreshRequests = rememberRefreshRequests()
     val commands = remember(uiState.hasCommandKey) { appCommands(uiState.hasCommandKey) }
 
     WindowWidthByLayoutEffect(windowState, uiState.isSettingsLoaded, requestedWindowType, windowSizes)
-    SaveWindowEffect(windowState, geometrySaver)
+
+    // Resizing fires many changes; the geometry is written once the user stops.
+    LaunchedEffect(windowState) {
+        snapshotFlow { Triple(windowState.size, windowState.position, windowState.placement) }
+            .debounce(WINDOW_SAVE_DELAY_MILLIS)
+            .collect { geometrySaver.save(windowState) }
+    }
 
     val closeWindow = {
         geometrySaver.saveBlocking(windowState)
@@ -76,13 +82,16 @@ internal fun ApplicationScope.AppWindow(
     Window(
         onCloseRequest = closeWindow,
         state = windowState,
-        title = title,
+        title = stringResource(Res.string.app_name),
         // The system frame stays with a transparent title bar; without it the app draws the frame itself.
         undecorated = !uiState.hasSystemFrame,
         onPreviewKeyEvent = { event -> event.toAppCommand(uiState.hasCommandKey)?.let(commands::run) == true },
         onKeyEvent = { event -> event.isBack() && commands.run(AppCommand.Back) }
     ) {
-        MinimumSizeEffect(minSize.width, minSize.height)
+        // A window already below the new minimum is enlarged by the platform.
+        LaunchedEffect(minSize) {
+            window.minimumSize = Dimension(minSize.width.value.toInt(), minSize.height.value.toInt())
+        }
 
         LifecycleController(
             lifecycleRegistry = lifecycle,
@@ -114,7 +123,22 @@ private fun FrameWindowScope.ThemedContent(
 ) {
     val isDarkTheme = uiState.themeMode.isDarkTheme()
 
-    if (uiState.hasSystemFrame) SystemTitleBarEffect(isDarkTheme)
+    if (uiState.hasSystemFrame) {
+        // The same for every theme and set during the first composition, before the window is shown: changed on a shown
+        // window, they make macOS recompute the frame and the stored size drifts.
+        remember(window) {
+            window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
+            window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
+            window.rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
+        }
+
+        LaunchedEffect(isDarkTheme) {
+            window.rootPane.putClientProperty(
+                "apple.awt.windowAppearance",
+                if (isDarkTheme) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua"
+            )
+        }
+    }
 
     AppTheme(
         isDarkTheme = isDarkTheme,
@@ -130,7 +154,18 @@ private fun FrameWindowScope.ThemedContent(
         windowCaption = rememberWindowCaption(windowState, uiState.hasSystemFrame)
     ) {
         CompositionLocalProvider(LocalAppCommands provides commands) {
-            WindowCommands(windowState = windowState, refreshRequests = refreshRequests, onClose = onClose)
+            CommandHandler {
+                on(AppCommand.Refresh) { refreshRequests.request() }
+                on(AppCommand.CloseWindow, onClose)
+                on(AppCommand.Minimize) { windowState.isMinimized = true }
+                on(AppCommand.FullScreen) {
+                    windowState.placement = if (windowState.placement == WindowPlacement.Fullscreen) {
+                        WindowPlacement.Floating
+                    } else {
+                        WindowPlacement.Fullscreen
+                    }
+                }
+            }
 
             if (uiState.hasSystemFrame) {
                 SystemMenuBar(commands = commands)
@@ -210,48 +245,9 @@ private fun WindowWidthByLayoutEffect(
     }
 }
 
-/** Resizing fires many changes; the geometry is written once the user stops. */
-@OptIn(FlowPreview::class)
-@Composable
-private fun SaveWindowEffect(windowState: WindowState, geometrySaver: WindowGeometrySaver) {
-    LaunchedEffect(windowState) {
-        snapshotFlow { Triple(windowState.size, windowState.position, windowState.placement) }
-            .debounce(WINDOW_SAVE_DELAY_MILLIS)
-            .collect { geometrySaver.save(windowState) }
-    }
-}
-
 /** A forced layout needs the room of its navigation. */
 private fun WindowSizes.minimumWidth(windowType: WindowType?): Dp = when (windowType) {
     WindowType.Medium -> mediumMinWidth
     WindowType.Expanded -> expandedMinWidth
     WindowType.Compact, null -> minWidth
-}
-
-/** A window already below the new minimum is enlarged by the platform. */
-@Composable
-private fun FrameWindowScope.MinimumSizeEffect(minimumWidth: Dp, minimumHeight: Dp) {
-    LaunchedEffect(minimumWidth, minimumHeight) {
-        window.minimumSize = Dimension(minimumWidth.value.toInt(), minimumHeight.value.toInt())
-    }
-}
-
-@Composable
-private fun FrameWindowScope.SystemTitleBarEffect(isDarkTheme: Boolean) {
-    val rootPane = window.rootPane
-
-    // The same for every theme and set during the first composition, before the window is shown: changed on a shown
-    // window, they make macOS recompute the frame and the stored size drifts.
-    remember(window) {
-        rootPane.putClientProperty("apple.awt.fullWindowContent", true)
-        rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
-        rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
-    }
-
-    LaunchedEffect(isDarkTheme) {
-        rootPane.putClientProperty(
-            "apple.awt.windowAppearance",
-            if (isDarkTheme) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua"
-        )
-    }
 }

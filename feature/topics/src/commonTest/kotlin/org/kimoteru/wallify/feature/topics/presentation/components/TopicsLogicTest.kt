@@ -19,6 +19,7 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.PhotosOrder
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
+import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeIntentNavigator
 import org.kimoteru.wallify.core.testing.fake.FakeNotifierManager
@@ -126,21 +127,22 @@ class TopicsLogicTest {
         val events = mutableListOf<TopicsNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
-        logic.obtainUiEvent(UiEvent.OpenPhoto("photo"))
+        val card = PhotoCardUi(id = "photo", imageUrl = "", lowImageUrl = "", aspectRatio = null, colorArgb = null)
 
-        assertEquals(listOf<TopicsNavigationEvent>(TopicsNavigationEvent.OpenPhoto("photo")), events)
+        logic.obtainUiEvent(UiEvent.OpenPhoto(card))
+
+        assertEquals(listOf<TopicsNavigationEvent>(TopicsNavigationEvent.OpenPhoto(card)), events)
     }
 
     @Test
-    fun failedRefreshIsRepeatedByTheListOnScreen() = runTest(dispatcher) {
+    fun failedRefreshIsRepeatedFromTheSnackbar() = runTest(dispatcher) {
         val logic = createLogic()
+        var retries = 0
 
-        logic.obtainUiEvent(UiEvent.ListRefreshError(listKey = 1, error = ResponseError("down", 500), hasItems = true))
+        logic.obtainUiEvent(UiEvent.RefreshFailed(ResponseError("down", 500), onRetry = { retries++ }))
         assertNotNull(notifierManager.awaitShown().onAction)()
-        assertEquals(setOf(1L), logic.uiState.value.listRetries)
 
-        logic.obtainUiEvent(UiEvent.ListRefreshRetried(listKey = 1))
-        assertTrue(logic.uiState.value.listRetries.isEmpty())
+        assertEquals(1, retries)
     }
 
     private fun TestScope.collectPhotos(logic: TopicsLogic) {

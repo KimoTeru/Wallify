@@ -25,6 +25,7 @@ import org.kimoteru.wallify.core.designsystem.ui.chart.ShareBar
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassCard
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.image.ProgressiveAsyncImage
 import org.kimoteru.wallify.core.model.download.DownloadStatus
@@ -49,7 +50,11 @@ internal fun DownloadCard(
     canReveal: Boolean,
     obtainEvent: (UiEvent) -> Unit
 ) {
+    val appSize = AppTheme.size
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
+
+    val openPhotoName = stringResource(Res.string.downloads_open_photo)
 
     GlassCard(
         modifier = modifier,
@@ -61,9 +66,18 @@ internal fun DownloadCard(
                 horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DownloadPreview(
-                    url = download.previewUrl,
-                    onClick = { obtainEvent(UiEvent.OpenPhoto(download.photoId)) }
+                ProgressiveAsyncImage(
+                    modifier = Modifier
+                        .size(appSize.avatar.large)
+                        .clip(RoundedCornerShape(appCorner.small))
+                        .semantics { contentDescription = openPhotoName }
+                        .debouncedClickable(
+                            role = Role.Button,
+                            onClick = { obtainEvent(UiEvent.OpenPhoto(download.photoId)) }
+                        ),
+                    color = null,
+                    lowUrl = null,
+                    highUrl = download.previewUrl
                 )
 
                 DownloadLabels(modifier = Modifier.weight(1f), download = download)
@@ -77,31 +91,10 @@ internal fun DownloadCard(
 }
 
 @Composable
-private fun DownloadPreview(url: String, onClick: () -> Unit) {
-    val appSize = AppTheme.size
-    val appCorner = AppTheme.corner
-
-    val name = stringResource(Res.string.downloads_open_photo)
-
-    ProgressiveAsyncImage(
-        modifier = Modifier
-            .size(appSize.avatar.large)
-            .clip(RoundedCornerShape(appCorner.small))
-            .semantics { contentDescription = name }
-            .debouncedClickable(role = Role.Button, onClick = onClick),
-        color = null,
-        lowUrl = null,
-        highUrl = url
-    )
-}
-
-@Composable
 private fun DownloadLabels(modifier: Modifier = Modifier, download: PhotoDownload) {
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
-
-    val quality = stringResource(download.quality.toPresentation().label)
 
     Column(
         modifier = modifier,
@@ -116,7 +109,8 @@ private fun DownloadLabels(modifier: Modifier = Modifier, download: PhotoDownloa
         )
 
         Text(
-            text = listOf(quality, download.stateText()).joinToString(String.Space + String.Bullet + String.Space),
+            text = listOf(stringResource(download.quality.toPresentation().label), download.stateText())
+                .joinToString(String.Space + String.Bullet + String.Space),
             style = appTypography.h7.medium.tabularNumbers(),
             color = if (download.status == DownloadStatus.Failed) appColor.basic.error else appColor.text.subtitle,
             maxLines = 1,
@@ -155,6 +149,7 @@ private fun DownloadActions(
             GlassIconButton(
                 icon = AppIcons.Refresh,
                 contentDescription = stringResource(Res.string.common_retry),
+                level = GlassLevel.Elevated,
                 onClick = { obtainEvent(UiEvent.Retry(download.id)) }
             )
         }
@@ -163,6 +158,7 @@ private fun DownloadActions(
             GlassIconButton(
                 icon = AppIcons.Folder,
                 contentDescription = stringResource(Res.string.downloads_reveal),
+                level = GlassLevel.Elevated,
                 onClick = { obtainEvent(UiEvent.RevealFile(download.id)) }
             )
         }
@@ -172,6 +168,7 @@ private fun DownloadActions(
             contentDescription = stringResource(
                 if (download.isActive) Res.string.downloads_cancel else Res.string.downloads_remove
             ),
+            level = GlassLevel.Elevated,
             onClick = { obtainEvent(UiEvent.Remove(download.id)) }
         )
     }

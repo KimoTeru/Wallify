@@ -51,13 +51,10 @@ internal fun Modifier.underHeader(
     state: HazeState,
     headerHeight: Int,
     bottomFade: Dp
-): Modifier {
-    val layered = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-
-    return layered
+): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         .maskedUnderHeader(headerHeight = headerHeight, bottomFade = bottomFade)
         .hazeSource(state)
-}
 
 private fun Modifier.maskedUnderHeader(headerHeight: Int, bottomFade: Dp): Modifier = drawWithCache {
     val header = (headerHeight / size.height).coerceIn(0f, 1f)
@@ -93,9 +90,8 @@ private fun contentFade(
 @Composable
 internal fun Modifier.headerGlass(state: HazeState): Modifier {
     val look = LocalGlassLook.current
-    val isPlain = look.material == GlassMaterial.Plain
 
-    return if (isPlain) this else blurredHeader(state, look)
+    return if (look.material == GlassMaterial.Plain) this else blurredHeader(state, look)
 }
 
 @Composable

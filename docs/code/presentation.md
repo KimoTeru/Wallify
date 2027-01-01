@@ -24,14 +24,15 @@ Reference for the layout: `feature/root`: component and logic in `presentation/c
 
 The `XxxUi.kt` file holds only the preview, the arguments of the screen (`code/navigation.md` § Screen arguments), the
 contract and the screen itself. Everything else the screen needs lives in `presentation/ui/utils/` (package
-`…presentation.ui.utils`): layout blocks (`FeedFiltersOverlay`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
+`…presentation.ui.utils`): layout blocks (`FeedResults`, `ProfileGrid`), constants (`SPLASH_DURATION_MS`),
 helpers. Everything top-level there is `internal`, a helper used inside one file may be `private`; only `XxxUi` and
 `XxxArgs` leave the feature module. A type that is part of `UiState` or `UiEvent` (`ProfileContract.EditForm`) is part
 of the contract: it is nested in `XxxContract` and stays public, it cannot be made `internal`.
 
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
-and in what order; a title, a mapper or a constant after it gets in the way. `DownloadsTitle`, called only by
-`DownloadsUi`, still lies in `utils/DownloadsTitle.kt` and is `internal`.
+and in what order; a title, a mapper or a constant after it gets in the way. `CollectionBar`, called only by
+`CollectionUi`, still lies in `utils/CollectionBar.kt` and is `internal`. A block that is one ready component needs no
+function at all (`code/code-style.md` § Plain code, item 9).
 
 | Who uses the block | Where it lies |
 |---|---|
@@ -40,7 +41,7 @@ and in what order; a title, a mapper or a constant after it gets in the way. `Do
 | Several screens, and it knows a model of the app (`PhotoCardUi`) or has a logic of its own | `core:presentation`: the design system does not see models |
 
 - A block moves up at the second feature that needs it, not before: until then it is a guess. Move it, do not copy it.
-- On the way it loses what ties it to one screen: names (`DownloadsTitle` → `ScreenTitle`), texts and `UiEvent` become
+- On the way it loses what ties it to one screen: names (`CollectionBar` → `TitleBar`), texts and `UiEvent` become
   parameters.
 - `utils` is not a store of everything: one block, one file, and its name says what is inside. No `DownloadsUtils.kt`.
 
@@ -204,21 +205,13 @@ retry happens only by the user's button.
    remove the indicator after the call, it is `suspend` and returns when it completes.
 5. Your own display of a failure with retry (loading failed over data already shown) is `showErrorWithRetry(error)
    { … }` of the base logic: the same rules for the limit and the network.
-6. A refresh of a paged list that failed over items already shown: Ui does not call `NotifierManager`. The event and
-   the retries are in the feature's contract, `BaseContract` does not know about lists:
-   `UiEvent.ListRefreshError(list: Long, error: ResponseError?, hasItems: Boolean)`,
-   `UiEvent.ListRefreshRetried(list)` and `UiState.listRetries: Set<Long>`. The screen passes them to the list
-   explicitly: `PagingPhotoGrid(refreshRetries = uiState.listRetries, onRefreshError = …, onRefreshRetried = …)`, its
-   own list uses `RefreshErrorEffect(paging, retryLists, onChange, onRetried)` (`ui/paging`). The effect holds no
-   state of its own: the logic decides "is the failure shown" and "is the retry handled". The event carries only data,
-   no lambdas: a lambda from Ui kept in the logic survives a screen rotation and holds old Compose objects. The logic
-   answers with `showListRefreshError(list, error, hasItems) { listRetries.add(list) }` and `listRetries.remove(list)`
-   on `ListRefreshRetried`, where `listRetries` is a `ListRetries(::withListRetry) { … }` of the logic: a list's failure
-   is shown once, until the list reports that the failure is over (after a rotation the same failure arrives again;
-   `null` without items is the start of a new composition, not the end of the failure), "Try again" adds the list to
-   `listRetries`, and the failed list itself calls `retry()` and reports `ListRefreshRetried`
-   (`design/foundations.md` § Lists).
-   `ListRefreshFailures` keeps track of the failures shown (the test is next to it).
+6. A refresh of a paged list that failed over items already shown is seen only on the screen: `loadState` and `retry()`
+   belong to `LazyPagingItems`. So a screen with such a list has `UiEvent.RefreshFailed(error, onRetry)` in its own
+   contract, sends it from a `LaunchedEffect(refreshError)` next to the list, and the logic answers with
+   `showErrorWithRetry(event.error) { event.onRetry() }`. This is the only event with a lambda: the logic cannot repeat
+   the refresh itself, and nothing else keeps the lambda after the snackbar. The base contract and the base component
+   know nothing about lists. While the list stays failed, the snackbar comes again on return to the screen. Rejected:
+   the retry kept in `UiState`, and a way to the snackbar through the root.
 7. A snackbar with retry does not outlive the screen: the retry is launched in the logic's `coroutineScope`, and on
    `onDestroy` the logic closes its snackbar (`NotifierManager.dismiss`). A retry from an already closed screen would
    not run anyway: the scope is cancelled.
@@ -266,7 +259,10 @@ fun XxxUi(
 - `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the splash delay); the key is what really
   restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if its change must
   not restart it: otherwise the effect works with an old value
-  ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)).
+  ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)). A lambda is a key by default:
+  `LaunchedEffect(refreshError, obtainEvent)`. `rememberUpdatedState` is only for a restart that would break something: a
+  wait or an animation that must not start over (`FadingSplash`), an observer that must not be added twice
+  (`LifecycleHandler`).
 - A block gets only what it draws, a value and a lambda. The whole `UiState` goes only to the top blocks of a screen
   ([State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
 - One component solves one problem. A variant with another look or behavior is a function of its own over a shared
@@ -280,7 +276,7 @@ fun XxxUi(
 - Every meaningful layout block is a separate composable that knows nothing about the component: it takes data and
   lambdas.
 - Do not store handler lambdas and slots in a `val` inside a composable
-  (`val onRefreshError: (…) -> Unit = { … }`, `val screens: @Composable (Modifier) -> Unit`): write the lambda right
+  (`val onRetry: () -> Unit = { … }`, `val screens: @Composable (Modifier) -> Unit`): write the lambda right
   in the call argument, move repeated layout into a composable of its own in `utils`.
 - Call dialogs, sheets and overlays (`ScreenOverlay`, `GlassOverlay`, `DefaultDescriptionDialog`, `XxxManagerUi`) at
   the top level of the `XxxUi` function, after the main container of the screen, not inside it. This way they do not
@@ -295,7 +291,7 @@ fun XxxUi(
   ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)): theme tokens, the user's
   app-wide choice from the root (`LocalPhotoGridMode`, `LocalWindowTypeOverride`), the environment
   (`LocalNavigationPadding`) and design system infrastructure (`LocalOverlayHost`). What one or two components need is
-  passed as a parameter (`mode`, `onRefreshError`), and a link with scroll through inversion of control
+  passed as a parameter (`mode`, `onRetry`), and a link with scroll through inversion of control
   (`nestedScroll` on the owner's container). A screen does not provide a local again to change the behavior of one
   component: it passes a parameter. The theme (`AppTheme`) is the exception: like `MaterialTheme`, it explicitly
   provides all of its tokens, so that a nested theme resets outer overrides and does not depend on the locals'

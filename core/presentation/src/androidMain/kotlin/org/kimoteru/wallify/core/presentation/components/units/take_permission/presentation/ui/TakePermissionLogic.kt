@@ -6,11 +6,9 @@ import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.common.flow.awaitUntil
-import org.kimoteru.wallify.core.common.flow.mapDistinctBy
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
 import org.kimoteru.wallify.core.presentation.base.BaseComponentLogic
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.domain.TakePermissionRepository
@@ -26,14 +24,12 @@ fun KoinComponent.getTakePermissionLogic(
     args: TakePermissionArgs,
     coroutineScope: CoroutineScope,
     onDenyPermission: () -> Unit = {}
-): TakePermissionLogic {
-    return get {
-        parametersOf(
-            args,
-            coroutineScope,
-            onDenyPermission
-        )
-    }
+): TakePermissionLogic = get {
+    parametersOf(
+        args,
+        coroutineScope,
+        onDenyPermission
+    )
 }
 
 @Factory
@@ -56,12 +52,6 @@ class TakePermissionLogic(
 
     /** The first answer about the permission, `null` until the Ui has told it. */
     private val isInitialPermissionGranted = MutableStateFlow<Boolean?>(null)
-
-    init {
-        coroutineScope.launch {
-            uiState.mapDistinctBy { it.shouldRequestPermission }.collectLatest { }
-        }
-    }
 
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
@@ -106,11 +96,10 @@ class TakePermissionLogic(
         val isNotificationsGranted = isGranted && args.permission == Permission.REMOTE_NOTIFICATION
         if (isNotificationsGranted) enablePushNotifications()
 
-        val isFirstAnswer = isInitialPermissionGranted.value == null
         val isCameraDenied = !isGranted && args.permission == Permission.CAMERA
 
         when {
-            isFirstAnswer -> saveInitialAnswer(isGranted)
+            isInitialPermissionGranted.value == null -> saveInitialAnswer(isGranted)
             isCameraDenied -> updateIsVisibleDialog(true)
             else -> applyAnswer(isGranted)
         }

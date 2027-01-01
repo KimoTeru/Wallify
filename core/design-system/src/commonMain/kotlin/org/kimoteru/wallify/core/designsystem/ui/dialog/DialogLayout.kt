@@ -106,6 +106,8 @@ fun DefaultDialogLayout(
     content: @Composable (() -> Unit)? = null
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
+    val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
     val bottomPadding = dialogBottomPadding()
@@ -126,12 +128,34 @@ fun DefaultDialogLayout(
                 .widthIn(max = appSize.panel.dialogMaxWidth),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            DialogCard(content = content)
+            // A press on the card is taken here, so it does not dismiss the dialog.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .debouncedClickable(animateClick = false)
+                    .clip(RoundedCornerShape(appCorner.panel))
+                    .background(appColor.basic.card.basic)
+                    .padding(
+                        horizontal = appPadding.medium,
+                        vertical = appPadding.largeSpecial
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                content?.invoke()
+            }
 
             Spacer(Modifier.padding(top = if (isVisibleCloseButton) appPadding.large else appPadding.medium))
 
             if (isVisibleCloseButton) {
-                DialogCloseButton(onClick = { dismissRequested = true })
+                IconClose(
+                    modifier = Modifier
+                        .padding(bottom = appPadding.medium)
+                        .iconContainer(
+                            color = appColor.basic.card.basic,
+                            onClick = { dismissRequested = true }
+                        ),
+                    tint = appColor.text.title
+                )
             }
         }
     }
@@ -145,44 +169,4 @@ private fun dialogBottomPadding(): Dp {
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     return (keyboardHeight - navigationBarHeight + appPadding.small).coerceAtLeast(Dp.Hairline)
-}
-
-/** A press on the card is taken here, so it does not dismiss the dialog. */
-@Composable
-private fun DialogCard(content: @Composable (() -> Unit)?) {
-    val appColor = AppTheme.color
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .debouncedClickable(animateClick = false)
-            .clip(RoundedCornerShape(appCorner.panel))
-            .background(appColor.basic.card.basic)
-            .padding(
-                horizontal = appPadding.medium,
-                vertical = appPadding.largeSpecial
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        content?.invoke()
-    }
-}
-
-/** The surface of the dialog and the title color: a white-on-translucent button vanished on the day scheme. */
-@Composable
-private fun DialogCloseButton(onClick: () -> Unit) {
-    val appColor = AppTheme.color
-    val appPadding = AppTheme.padding
-
-    IconClose(
-        modifier = Modifier
-            .padding(bottom = appPadding.medium)
-            .iconContainer(
-                color = appColor.basic.card.basic,
-                onClick = onClick
-            ),
-        tint = appColor.text.title
-    )
 }

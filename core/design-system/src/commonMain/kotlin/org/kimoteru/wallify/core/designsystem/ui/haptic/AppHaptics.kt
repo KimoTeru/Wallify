@@ -61,7 +61,7 @@ class AppHaptics(
             Haptic.Success, Haptic.Failure -> look.isEnabledResults
         }
 
-        if (isOn) preview(haptic = haptic, strength = look.strength)
+        if (isOn) preview(haptic)
     }
 
     /** Lets the user feel a choice at once, before it is saved. */

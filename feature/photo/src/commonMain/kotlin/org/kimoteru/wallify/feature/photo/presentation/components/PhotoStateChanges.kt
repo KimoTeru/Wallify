@@ -17,5 +17,5 @@ internal fun UiState.withPhoto(photo: Photo): UiState = copy(
 internal fun UiState.withImageQualities(detailQuality: ImageQuality, listQuality: ImageQuality): UiState = copy(
     detailImageQuality = detailQuality,
     listImageQuality = listQuality,
-    image = photo?.toImageUi(detailQuality = detailQuality, listQuality = listQuality)
+    image = photo?.toImageUi(detailQuality = detailQuality, listQuality = listQuality) ?: image
 )

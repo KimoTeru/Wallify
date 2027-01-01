@@ -58,8 +58,7 @@ class RequestStatsRepositoryImpl(
 
     init {
         scope.launch(dispatchers.io) {
-            val saved = responseOf { local.read() }.getOrNull() ?: RequestStats.Empty
-            stats.value = saved.withHourReset()
+            stats.value = (responseOf { local.read() }.getOrNull() ?: RequestStats.Empty).withHourReset()
             loaded.complete(Unit)
 
             launch {
@@ -91,8 +90,7 @@ class RequestStatsRepositoryImpl(
 
     override suspend fun reset(): Response<Unit> = withContext(dispatchers.io) {
         loaded.await()
-        val cleared = stats.updateAndGet { current -> RequestStats.Empty.copy(rateLimit = current.rateLimit) }
-        write(cleared)
+        write(stats.updateAndGet { current -> RequestStats.Empty.copy(rateLimit = current.rateLimit) })
     }
 
     // The backend does not document its window, so the full limit after the hour changed is a guess: it is marked

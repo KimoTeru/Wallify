@@ -15,9 +15,10 @@ class ApiFailureTest {
 
     @Test
     fun takenReturnAddressHasATextOfItsOwn() {
-        val error = ResponseError.RETURN_ADDRESS_BUSY_CODE.toApiError<AuthApiError>()
-
-        assertEquals(AuthApiError.RETURN_ADDRESS_BUSY, error)
+        assertEquals(
+            AuthApiError.RETURN_ADDRESS_BUSY,
+            ResponseError.RETURN_ADDRESS_BUSY_CODE.toApiError<AuthApiError>()
+        )
     }
 
     @Test

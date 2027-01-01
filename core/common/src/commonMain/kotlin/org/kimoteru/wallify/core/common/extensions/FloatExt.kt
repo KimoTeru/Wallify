@@ -23,6 +23,6 @@ fun Float.mapRange(
 ): Float = if (fromMin == fromMax) {
     toMin
 } else {
-    val clamped = this.coerceIn(fromMin.coerceAtMost(fromMax), fromMin.coerceAtLeast(fromMax))
+    val clamped = coerceIn(fromMin.coerceAtMost(fromMax), fromMin.coerceAtLeast(fromMax))
     (clamped - fromMin) / (fromMax - fromMin) * (toMax - toMin) + toMin
 }

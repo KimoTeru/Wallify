@@ -21,8 +21,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 internal fun SettingsTitleBar(screenPadding: ScreenPadding) {
     val appTypography = AppTheme.typography
 
-    val isShortWindow = rememberIsShortWindow()
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -36,7 +34,7 @@ internal fun SettingsTitleBar(screenPadding: ScreenPadding) {
         DefaultTopBar(
             modifier = Modifier.widthIn(max = rememberSettingsMaxWidth()),
             title = stringResource(Res.string.nav_settings),
-            titleStyle = if (isShortWindow) appTypography.h5.semiBold else appTypography.h2.bold,
+            titleStyle = if (rememberIsShortWindow()) appTypography.h5.semiBold else appTypography.h2.bold,
             paddingValues = PaddingValues()
         )
     }

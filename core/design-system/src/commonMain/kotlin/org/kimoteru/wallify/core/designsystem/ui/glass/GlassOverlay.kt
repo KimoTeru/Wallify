@@ -57,7 +57,6 @@ fun GlassOverlay(
     val appPadding = AppTheme.padding
 
     var isDismissRequested by remember { mutableStateOf(false) }
-    val close = { isDismissRequested = true }
 
     DefaultDialogContainer(
         onDismiss = onDismiss,
@@ -70,7 +69,7 @@ fun GlassOverlay(
                 .padding(appPadding.small),
             isSheet = isSheet,
             title = title,
-            close = close,
+            close = { isDismissRequested = true },
             footer = footer,
             content = content
         )
@@ -88,6 +87,7 @@ private fun OverlayPanel(
 ) {
     val appSize = AppTheme.size
     val appCorner = AppTheme.corner
+    val appPadding = AppTheme.padding
 
     Column(
         modifier = modifier
@@ -117,27 +117,19 @@ private fun OverlayPanel(
             content = { content(close) }
         )
 
-        footer?.let { OverlayFooter(footer = it, close = close) }
+        footer?.let { footerContent ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = appPadding.mediumSpecial,
+                        end = appPadding.mediumSpecial,
+                        bottom = appPadding.mediumSpecial
+                    ),
+                content = { footerContent(close) }
+            )
+        }
     }
-}
-
-@Composable
-private fun OverlayFooter(
-    footer: @Composable ColumnScope.(close: () -> Unit) -> Unit,
-    close: () -> Unit
-) {
-    val appPadding = AppTheme.padding
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = appPadding.mediumSpecial,
-                end = appPadding.mediumSpecial,
-                bottom = appPadding.mediumSpecial
-            ),
-        content = { footer(close) }
-    )
 }
 
 @Composable

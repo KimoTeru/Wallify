@@ -39,7 +39,7 @@ fun LazyStaggeredGridScope.photoItems(
     photos: KnownItems<PhotoCardUi>,
     mode: PhotoGridMode = PhotoGridMode.Grid,
     skip: Int = 0,
-    onOpen: (photoId: String) -> Unit
+    onOpen: (card: PhotoCardUi) -> Unit
 ) {
     items(
         count = (photos.count - skip).coerceAtLeast(0),
@@ -56,7 +56,7 @@ fun LazyStaggeredGridScope.photoItems(
                 PhotoCard(
                     card = card,
                     mode = mode,
-                    onClick = { onOpen(card.id) }
+                    onClick = { onOpen(card) }
                 )
             } else {
                 PhotoCardPlaceholder(mode = mode)

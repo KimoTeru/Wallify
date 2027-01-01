@@ -55,6 +55,9 @@ fun GlassSlider(
     percentText: @Composable (Int) -> String,
     onChange: (Int) -> Unit
 ) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
+
     val haptics = LocalHaptics.current
     val state = remember { SliderState(percent.toFloat(), MAX_PERCENT / PERCENT_STEP - 1, 0f..MAX_PERCENT.toFloat()) }
     val shown = state.value.roundToInt()
@@ -84,7 +87,23 @@ fun GlassSlider(
                 }
             },
             thumb = { SliderThumb(isDragging = state.isDragging) },
-            track = { SliderTrack(fraction = shown.toFloat() / MAX_PERCENT) }
+            track = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(appSize.slider.track)
+                        .clip(CircleShape)
+                        .background(appColor.glass.elevated),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(shown.toFloat() / MAX_PERCENT)
+                            .height(appSize.slider.track)
+                            .background(appColor.basic.primary)
+                    )
+                }
+            }
         )
     }
 }
@@ -147,26 +166,4 @@ private fun SliderThumb(isDragging: Boolean) {
             .background(appColor.basic.white, CircleShape)
             .border(appBorderWidth.small, appColor.glass.edge, CircleShape)
     )
-}
-
-@Composable
-private fun SliderTrack(fraction: Float) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(appSize.slider.track)
-            .clip(CircleShape)
-            .background(appColor.glass.elevated),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(fraction)
-                .height(appSize.slider.track)
-                .background(appColor.basic.primary)
-        )
-    }
 }

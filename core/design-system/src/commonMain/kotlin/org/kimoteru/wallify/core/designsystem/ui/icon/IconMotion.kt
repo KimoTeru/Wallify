@@ -29,11 +29,11 @@ private val BookmarkMotion = IconMotion { _, moment ->
 private val IconMotions: Map<String, IconMotion> = mapOf(
     "Back" to IconMotion { _, moment -> translate(left = -3f * thereAndBack(moment)) },
     "ChevronRight" to IconMotion { _, moment -> translate(left = 3f * thereAndBack(moment)) },
-    "Close" to turn(degrees = 90f),
-    "Add" to turn(degrees = 90f),
+    "Close" to turn(),
+    "Add" to turn(),
     "Refresh" to turn(degrees = 360f),
     "Settings" to turn(degrees = 180f),
-    "LightMode" to turn(degrees = 90f, pivot = Offset(12f, 11.5f)),
+    "LightMode" to turn(pivot = Offset(12f, 11.5f)),
     "DarkMode" to swing(degrees = 25f),
     "Share" to swing(degrees = 14f, pivot = Offset(6f, 12f)),
     "Edit" to swing(degrees = 12f, pivot = Offset(3f, 21f)),
@@ -74,10 +74,10 @@ private val IconMotions: Map<String, IconMotion> = mapOf(
         if (part == 1) shrink(by = 0.6f * thereAndBack(moment))
     },
     "Download" to IconMotion { part, moment ->
-        if (part == 0) passThrough(distance = 16f, moment = moment, top = 0f, bottom = 17f)
+        if (part == 0) passThrough(distance = 16f, moment = moment)
     },
     "Upload" to IconMotion { part, moment ->
-        if (part == 0) passThrough(distance = -16f, moment = moment, top = 0f, bottom = 17f)
+        if (part == 0) passThrough(distance = -16f, moment = moment)
     },
     "Check" to IconMotion(isDrawnIn = true) { _, moment ->
         clipRect(left = 0f, top = 0f, right = ICON_VIEWPORT * eased(moment), bottom = ICON_VIEWPORT)
@@ -122,7 +122,7 @@ private val PlainMotion = IconMotion { _, moment -> shrink(by = 0.2f * thereAndB
 
 internal fun iconMotion(name: String): IconMotion = IconMotions[name] ?: PlainMotion
 
-private fun turn(degrees: Float, pivot: Offset = IconCenter) = IconMotion { _, moment ->
+private fun turn(degrees: Float = 90f, pivot: Offset = IconCenter) = IconMotion { _, moment ->
     rotate(degrees = degrees * eased(moment), pivot = pivot)
 }
 
@@ -133,9 +133,9 @@ private fun swing(degrees: Float, pivot: Offset = IconCenter) = IconMotion { _, 
 private fun DrawTransform.shrink(by: Float, pivot: Offset = IconCenter) =
     scale(scaleX = 1f - by, scaleY = 1f - by, pivot = pivot)
 
-/** Leaves the band from [top] to [bottom] on one side and comes back into it from the other. */
-private fun DrawTransform.passThrough(distance: Float, moment: Float, top: Float, bottom: Float) {
-    clipRect(top = top, bottom = bottom, left = 0f, right = ICON_VIEWPORT)
+/** Leaves the band above the tray of the icon on one side and comes back into it from the other. */
+private fun DrawTransform.passThrough(distance: Float, moment: Float) {
+    clipRect(top = 0f, bottom = 17f, left = 0f, right = ICON_VIEWPORT)
 
     val way = 2f * eased(moment)
     translate(top = distance * if (way < 1f) way else way - 2f)

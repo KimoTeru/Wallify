@@ -10,8 +10,6 @@ interface DatabaseBuilder {
     fun builder(): RoomDatabase.Builder<AppDatabase>
 }
 
-fun DatabaseBuilder.build(appDispatchers: AppDispatchers): AppDatabase = builder().buildDatabase(appDispatchers)
-
 /** The database is only a copy of the backend's data: with another schema it is created anew, not migrated. */
 internal fun RoomDatabase.Builder<AppDatabase>.buildDatabase(appDispatchers: AppDispatchers): AppDatabase =
     setDriver(SchemaResetDriver(BundledSQLiteDriver(), AppDatabaseConstructor.initialize().schemaHash()))

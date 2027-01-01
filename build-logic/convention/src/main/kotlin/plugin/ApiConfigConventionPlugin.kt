@@ -41,12 +41,11 @@ class ApiConfigConventionPlugin : Plugin<Project> {
     }
 
     private fun missingKeysMessage(missing: List<String>): String {
-        val example = missing.joinToString(separator = "\n") { "    $it=<your value>" }
         return """
             |Missing required backend keys: ${missing.joinToString()}.
             |The app cannot reach the backend without them, so the project does not sync or build.
             |Add them to local.properties in the project root:
-            |$example
+            |${missing.joinToString(separator = "\n") { "    $it=<your value>" }}
             |or set environment variables with the same names, then sync again.
             |See docs/setup/config-and-secrets.md.
         """.trimMargin()

@@ -113,6 +113,9 @@ private fun BoxScope.MovingScreen(
     zoomState: ZoomState,
     time: DeviceTime
 ) {
+    val appColor = AppTheme.color
+    val appTypography = AppTheme.typography
+
     val side = movement.transition.animateFloat({ movement.spec }) { target -> screen.sideIn(target) }
     val shown = movement.transition.animateFloat({ movement.spec }) { target -> screen.shownIn(target) }
     val isShown by remember { derivedStateOf { shown.value > 0f } }
@@ -137,7 +140,7 @@ private fun BoxScope.MovingScreen(
             if (screen == WallpaperScreen.Lock) LockSketch(time) else HomeSketch(time)
         }
 
-        ScreenLabel(
+        Box(
             modifier = Modifier
                 .height(labelHeight)
                 .graphicsLayer {
@@ -147,8 +150,18 @@ private fun BoxScope.MovingScreen(
                     translationX = position.shift.x + movement.slideOffsetX(position, screen)
                     translationY = movement.place()?.labelTop ?: 0f
                 },
-            screen = screen
-        )
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Text(
+                text = stringResource(
+                    if (screen == WallpaperScreen.Lock) Res.string.wallpaper_lock else Res.string.wallpaper_home
+                ),
+                style = appTypography.h6.medium,
+                color = appColor.text.title,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1
+            )
+        }
     }
 }
 
@@ -162,8 +175,9 @@ private fun rememberScreensMovement(
     val appDurationAnim = AppTheme.durationAnim
 
     val spec = tween<Float>(if (appMotion.isEnabledTransitions) appDurationAnim.medium else 0, easing = SetupEasing)
-    val canBeChosen = wallpaper.lockScreen == LockScreenWallpaper.Own
-    val transition = updateTransition(if (canBeChosen) wallpaper.target else WallpaperTargetUi.Home)
+    val transition = updateTransition(
+        if (wallpaper.lockScreen == LockScreenWallpaper.Own) wallpaper.target else WallpaperTargetUi.Home
+    )
     val pair = transition.animateFloat({ spec }) { target -> if (target == WallpaperTargetUi.Both) 1f else 0f }
 
     return ScreensMovement(transition = transition, spec = spec, pair = pair, motion = motion, place = place)
@@ -181,27 +195,6 @@ private fun WallpaperScreen.sideIn(target: WallpaperTargetUi): Float = when {
 }
 
 private fun WallpaperScreen.shownIn(target: WallpaperTargetUi): Float = if (this in target.screens) 1f else 0f
-
-@Composable
-private fun ScreenLabel(
-    modifier: Modifier = Modifier,
-    screen: WallpaperScreen
-) {
-    val appColor = AppTheme.color
-    val appTypography = AppTheme.typography
-
-    val label = if (screen == WallpaperScreen.Lock) Res.string.wallpaper_lock else Res.string.wallpaper_home
-
-    Box(modifier = modifier, contentAlignment = Alignment.BottomCenter) {
-        Text(
-            text = stringResource(label),
-            style = appTypography.h6.medium,
-            color = appColor.text.title,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1
-        )
-    }
-}
 
 /**
  * As large as a screen of [ratio] is in this window: what is drawn on it keeps its real size before it shrinks. In a

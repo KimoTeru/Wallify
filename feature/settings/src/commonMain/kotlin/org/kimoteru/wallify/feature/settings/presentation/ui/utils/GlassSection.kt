@@ -22,7 +22,6 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
-import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSlider
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
@@ -45,11 +44,11 @@ internal fun GlassSection(
         GlassSample()
 
         if (uiState.glassModes.size > 1) {
-            GlassSegmentedControl(
-                modifier = Modifier.fillMaxWidth(),
-                options = uiState.glassModes.map { mode -> stringResource(mode.label) },
-                selectedIndex = uiState.glassModes.indexOf(uiState.glassMode),
-                onSelect = { index -> obtainEvent(UiEvent.SelectGlass(uiState.glassModes[index])) }
+            SettingsChoice(
+                options = uiState.glassModes,
+                selected = uiState.glassMode,
+                label = { mode -> stringResource(mode.label) },
+                onSelect = { mode -> obtainEvent(UiEvent.SelectGlass(mode)) }
             )
         }
 

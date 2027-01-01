@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.core.designsystem.ui.dialog
 
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -61,7 +60,6 @@ class DialogsTest {
     fun pressBesideTheDialogClosesIt() = componentTest(
         content = {
             DefaultDialogLayout(
-                alignment = Alignment.BottomCenter,
                 isVisibleCloseButton = false,
                 onDismiss = { events += "dismiss" }
             ) { Text("Body") }

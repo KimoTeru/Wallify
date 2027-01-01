@@ -14,6 +14,3 @@ internal fun createPreferencesDataStore(path: String): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(
         corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
     ) { path.toPath() }
-
-internal fun createDataStore(pathProvider: DataStorePathProvider): DataStore<Preferences> =
-    createPreferencesDataStore(pathProvider.producePath())

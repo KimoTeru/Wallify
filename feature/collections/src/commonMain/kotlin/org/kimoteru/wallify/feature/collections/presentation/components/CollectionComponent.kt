@@ -16,7 +16,7 @@ sealed interface CollectionNavigationEvent : BaseNavigationEvent {
     /** The collection is gone: its screen leaves, wherever it lies in the stack. */
     data object Close : CollectionNavigationEvent
 
-    data class OpenPhoto(val photoId: String) : CollectionNavigationEvent
+    data class OpenPhoto(val card: PhotoCardUi) : CollectionNavigationEvent
 
     data class OpenCollection(val collectionId: String) : CollectionNavigationEvent
 

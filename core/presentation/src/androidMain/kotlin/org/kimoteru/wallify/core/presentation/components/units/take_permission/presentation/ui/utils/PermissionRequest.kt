@@ -1,55 +1,14 @@
 package org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.utils
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
 import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.PermissionState
 import dev.icerock.moko.permissions.PermissionsController
 import dev.icerock.moko.permissions.RequestCanceledException
-import kotlinx.coroutines.launch
-import org.kimoteru.wallify.core.designsystem.ui.compose.LifecycleHandler
 import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiEvent
-import org.kimoteru.wallify.core.presentation.components.units.take_permission.presentation.ui.TakePermissionContract.UiState
 
-@Composable
-internal fun RequestPermissionEffect(
-    uiState: UiState,
-    controller: PermissionsController,
-    obtainUiEvent: (UiEvent) -> Unit
-) {
-    LaunchedEffect(uiState.shouldRequestPermission) {
-        uiState.permission?.let { permission ->
-            val stateBefore = controller.getPermissionState(permission)
-
-            if (uiState.shouldRequestPermission) {
-                controller.requestIfMissing(permission, stateBefore, obtainUiEvent)
-            }
-        }
-    }
-}
-
-/** Checks at every return to the screen: the settings may have changed the permission. */
-@Composable
-internal fun CheckPermissionOnStart(
-    permission: Permission,
-    controller: PermissionsController,
-    obtainUiEvent: (UiEvent) -> Unit
-) {
-    val coroutineScope = rememberCoroutineScope()
-
-    LifecycleHandler(
-        onStart = {
-            coroutineScope.launch {
-                obtainUiEvent(UiEvent.GrantPermission(controller.isPermissionGranted(permission)))
-            }
-        }
-    )
-}
-
-private suspend fun PermissionsController.requestIfMissing(
+internal suspend fun PermissionsController.requestIfMissing(
     permission: Permission,
     stateBefore: PermissionState,
     obtainUiEvent: (UiEvent) -> Unit

@@ -56,9 +56,7 @@ object CollectionContract {
         val isSaving: Boolean = false,
         val isVisibleDelete: Boolean = false,
         val isDeleting: Boolean = false,
-        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality,
-        /** Lists with a pressed "Try again" on a failed refresh, until they repeat ([UiEvent.ListRefreshError]). */
-        val listRetries: Set<Long> = emptySet()
+        val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
     ) : BaseContract.UiState {
 
         val isOwn: Boolean
@@ -74,7 +72,7 @@ object CollectionContract {
 
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
 
-        data class OpenPhoto(val photoId: String) : UiEvent
+        data class OpenPhoto(val card: PhotoCardUi) : UiEvent
 
         data class OpenCollection(val collectionId: String) : UiEvent
 
@@ -94,10 +92,8 @@ object CollectionContract {
 
         data object Delete : UiEvent
 
-        /** A `null` [error] means the failure of the refresh is over. */
-        data class ListRefreshError(val listKey: Long, val error: ResponseError?, val hasItems: Boolean) : UiEvent
-
-        data class ListRefreshRetried(val listKey: Long) : UiEvent
+        /** The list keeps its old items; [onRetry] repeats the refresh. */
+        data class RefreshFailed(val error: ResponseError, val onRetry: () -> Unit) : UiEvent
     }
 }
 

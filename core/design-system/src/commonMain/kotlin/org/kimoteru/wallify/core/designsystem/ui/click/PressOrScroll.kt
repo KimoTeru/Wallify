@@ -1,8 +1,5 @@
 package org.kimoteru.wallify.core.designsystem.ui.click
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -12,16 +9,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 /**
  * Leaves the event to the content: what floats over it folds, and the pressed photo still opens with the same press.
  */
-@Composable
-fun Modifier.onPressOrScroll(
-    isEnabled: Boolean,
-    onEvent: () -> Unit
-): Modifier {
-    val currentOnEvent by rememberUpdatedState(onEvent)
-
-    return pointerInput(isEnabled) {
-        if (isEnabled) reportPressOrScroll { currentOnEvent() }
-    }
+fun Modifier.onPressOrScroll(isEnabled: Boolean, onEvent: () -> Unit): Modifier = pointerInput(isEnabled, onEvent) {
+    if (isEnabled) reportPressOrScroll(onEvent)
 }
 
 private suspend fun PointerInputScope.reportPressOrScroll(onEvent: () -> Unit) {

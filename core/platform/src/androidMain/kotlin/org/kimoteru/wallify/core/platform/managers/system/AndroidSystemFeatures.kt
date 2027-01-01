@@ -25,7 +25,6 @@ class AndroidSystemFeatures(context: Context) : SystemFeatures {
 
 private fun Context.deviceSpecs(): DeviceSpecs {
     val activityManager = getSystemService(ActivityManager::class.java)
-    val memory = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
     val cores = Runtime.getRuntime().availableProcessors()
 
     return DeviceSpecs(
@@ -35,7 +34,7 @@ private fun Context.deviceSpecs(): DeviceSpecs {
             0
         },
         isLowRam = activityManager.isLowRamDevice,
-        memoryBytes = memory.totalMem,
+        memoryBytes = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo).totalMem,
         cores = cores,
         maxFrequencyKhz = (0 until cores).mapNotNull(::maxFrequencyKhz).maxOrNull()
     )

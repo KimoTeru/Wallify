@@ -19,10 +19,8 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.collection.toCardUi
 import org.kimoteru.wallify.core.presentation.errors.CollectionApiError
-import org.kimoteru.wallify.core.presentation.paging.ListRetries
 import org.kimoteru.wallify.core.presentation.paging.cachedCards
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.core.presentation.photo.forQuality
 import org.kimoteru.wallify.core.presentation.photo.toAvatarUi
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
 import org.kimoteru.wallify.core.presentation.photo.toggled
@@ -46,8 +44,6 @@ class CollectionLogic(
     override val uiState: StateFlow<UiState>
         field = MutableStateFlow(UiState())
 
-    private val listRetries = ListRetries(::withListRetry) { retries -> updateListRetries(retries) }
-
     /** Every change follows the collection in the database again, and the backend is asked again (a retry). */
     private val reloadKey = MutableStateFlow(0)
 
@@ -58,12 +54,7 @@ class CollectionLogic(
     val photos: Flow<PagingData<PhotoCardUi>> = uiState
         .mapDistinctBy { state -> state.orientation }
         .flatMapLatest { orientation -> repository.getPhotosFlow(id = args.collectionId, orientation = orientation) }
-        .cachedCards(coroutineScope, listImageQuality) { photo, quality ->
-            photo.toCardUi(
-                imageUrl = photo.urls.forQuality(quality),
-                lowImageUrl = photo.urls.forQuality(ImageQuality.Low)
-            )
-        }
+        .cachedCards(coroutineScope, listImageQuality) { photo, quality -> photo.toCardUi(quality) }
 
     override fun onCreate() {
         coroutineScope.launch {
@@ -101,7 +92,7 @@ class CollectionLogic(
             is UiEvent.RetryRelated -> relatedReloadKey.update { it.inc() }
             is UiEvent.SelectTab -> updateSelectedTab(event.tab)
             is UiEvent.ToggleOrientation -> toggleOrientation(event.orientation)
-            is UiEvent.OpenPhoto -> navigate(CollectionNavigationEvent.OpenPhoto(event.photoId))
+            is UiEvent.OpenPhoto -> navigate(CollectionNavigationEvent.OpenPhoto(event.card))
             is UiEvent.OpenCollection -> navigate(CollectionNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenAuthor -> openAuthor()
             is UiEvent.ShowEdit -> showEdit()
@@ -111,9 +102,8 @@ class CollectionLogic(
             is UiEvent.ShowDelete -> updateIsVisibleDelete(true)
             is UiEvent.HideDelete -> updateIsVisibleDelete(false)
             is UiEvent.Delete -> deleteCollection()
-            is UiEvent.ListRefreshError ->
-                showListRefreshError(event.listKey, event.error, event.hasItems) { listRetries.add(event.listKey) }
-            is UiEvent.ListRefreshRetried -> listRetries.remove(event.listKey)
+            is UiEvent.RefreshFailed ->
+                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
         }
     }
 
@@ -161,9 +151,8 @@ class CollectionLogic(
 
     private fun deleteCollection() {
         updateIsVisibleDelete(false)
-        val isIdle = !uiState.value.isDeleting
 
-        if (isIdle) sendDelete()
+        if (!uiState.value.isDeleting) sendDelete()
     }
 
     /** Closes exactly its screen: another one may lie over it by the time of the answer. */
@@ -255,9 +244,5 @@ class CollectionLogic(
 
     private fun updateListImageQuality(quality: ImageQuality) {
         uiState.update { it.copy(listImageQuality = quality) }
-    }
-
-    private fun updateListRetries(retries: Set<Long>) {
-        uiState.update { it.copy(listRetries = retries) }
     }
 }
