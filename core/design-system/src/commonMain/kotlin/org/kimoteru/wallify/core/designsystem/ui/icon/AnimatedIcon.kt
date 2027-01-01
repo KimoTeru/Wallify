@@ -164,14 +164,11 @@ private class AnimatedIconNode(
      * That shows nothing new: a motion goes on from where it was, and an icon that was drawn in stays.
      */
     override fun onAttach() {
-        // A preview shows only the first frame, where a drawn in icon is empty.
-        val isPreview = currentValueOf(LocalInspectionMode)
-
         isLooping = (findNearestAncestor(IconStateKey) as? IconStateNode)?.isLooping == true
         when {
             isLooping -> loop()
             moment.value < REST -> finish()
-            icon.motion.isDrawnIn && !wasShown && !isPreview -> play()
+            icon.motion.isDrawnIn && !wasShown -> play()
         }
         wasShown = true
     }
@@ -199,7 +196,10 @@ private class AnimatedIconNode(
     }
 
     override fun ContentDrawScope.draw() {
-        drawIcon(parts = parts, motion = icon.motion, moment = moment.value, tint = tint.takeOrElse { Color.Black })
+        // A preview shows only the first frame, where a drawn in icon is empty.
+        val drawnMoment = if (currentValueOf(LocalInspectionMode)) REST else moment.value
+
+        drawIcon(parts = parts, motion = icon.motion, moment = drawnMoment, tint = tint.takeOrElse { Color.Black })
     }
 
     fun update(icon: MovingIcon, tint: Color) {
