@@ -52,7 +52,6 @@ private const val HOURS_OF_HALF_DAY = 12
 
 @Composable
 internal fun LockSketch(time: DeviceTime) {
-    val appSize = AppTheme.size
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
@@ -72,7 +71,7 @@ internal fun LockSketch(time: DeviceTime) {
             verticalArrangement = Arrangement.spacedBy(appPadding.small),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconLock(modifier = Modifier.size(appSize.icon.medium), tint = appColor.basic.white)
+            IconLock(tint = appColor.basic.white)
 
             SketchText(
                 text = time.toText(),

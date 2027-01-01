@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,7 +37,6 @@ fun DefaultTopBar(
     onClose: (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit) = {}
 ) {
-    val appSize = AppTheme.size
     val appColor = AppTheme.color
 
     DefaultTopBar(
@@ -50,9 +48,7 @@ fun DefaultTopBar(
         actionsLeft = {
             onBack?.let { callback ->
                 IconBack(
-                    modifier = Modifier
-                        .iconContainer(onClick = callback)
-                        .size(appSize.icon.medium),
+                    modifier = Modifier.iconContainer(onClick = callback),
                     contentDescription = stringResource(Res.string.common_back),
                     tint = appColor.basic.primary
                 )
@@ -62,9 +58,7 @@ fun DefaultTopBar(
             actions()
             onClose?.let { callback ->
                 IconClose(
-                    modifier = Modifier
-                        .iconContainer(onClick = callback)
-                        .size(appSize.icon.medium),
+                    modifier = Modifier.iconContainer(onClick = callback),
                     contentDescription = stringResource(Res.string.common_close),
                     tint = appColor.basic.primary
                 )

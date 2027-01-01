@@ -3,14 +3,12 @@ package org.kimoteru.wallify.feature.settings.presentation.ui.utils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -100,7 +98,7 @@ private fun GlassSample() {
             horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconAutoAwesome(modifier = Modifier.size(appSize.icon.medium), tint = appColor.basic.primary)
+            IconAutoAwesome(tint = appColor.basic.primary)
 
             Text(
                 text = stringResource(Res.string.settings_glass_sample),
@@ -112,7 +110,7 @@ private fun GlassSample() {
 }
 
 @Composable
-private fun BoxScope.Stripes() {
+private fun Stripes() {
     val appPhotoColor = AppTheme.color.photo
 
     Row(modifier = Modifier.fillMaxSize()) {

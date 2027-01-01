@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -157,8 +156,7 @@ fun DefaultDialogLayout(
                         .iconContainer(
                             color = appColor.basic.card.basic,
                             onClick = { dismissRequested = true }
-                        )
-                        .size(appSize.icon.medium),
+                        ),
                     contentDescription = stringResource(Res.string.common_close),
                     tint = appColor.text.title
                 )
