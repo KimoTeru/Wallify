@@ -45,8 +45,7 @@ flowchart TB
     logic -- "SelectTab" --> component
     logic -- "selected tab" --> ui
     component -- "stack" --> tabs["tab components"]
-    ui --> tabScreens["MainTabs"]
-    tabScreens --> transition["rememberTabTransition"]
+    ui --> transition["rememberTabTransition"]
     transition --> shape["RevealShape"]
     component -- "openPhoto, openCollection, openProfile, openDownloads" --> rootComponent["RootGraphDefaultComponent"]
     ui --> commands["CommandHandler"]

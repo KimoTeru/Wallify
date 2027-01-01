@@ -9,20 +9,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDelete
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
+import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
 import org.kimoteru.wallify.core.designsystem.ui.layout.ContentMessageLayout
+import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.downloads_clear
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_empty
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_empty_description
 import org.kimoteru.wallify.feature.downloads.presentation.components.DownloadsComponent
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiEvent
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiState
 import org.kimoteru.wallify.feature.downloads.presentation.ui.utils.DownloadsList
-import org.kimoteru.wallify.feature.downloads.presentation.ui.utils.DownloadsTopBar
 
 object DownloadsContract {
     @Immutable
@@ -68,6 +73,7 @@ fun DownloadsUi(
 ) {
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
+    val obtainBaseEvent = component::obtainBaseEvent
     val screenPadding = rememberScreenPadding()
     val listState = rememberLazyListState()
 
@@ -76,11 +82,24 @@ fun DownloadsUi(
         scrolledPx = { listState.scrolledPx() },
         isBarPinned = true,
         bar = {
-            DownloadsTopBar(
+            DefaultTopBar(
                 paddingValues = screenPadding.startHeader,
-                isVisibleClear = uiState.hasEnded,
-                onBackClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) },
-                onClearClick = { obtainEvent(UiEvent.RemoveEnded) }
+                actionsLeft = {
+                    GlassIconButton(
+                        icon = { IconBack() },
+                        contentDescription = stringResource(Res.string.common_back),
+                        onClick = { obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
+                    )
+                },
+                actionsRight = {
+                    if (uiState.hasEnded) {
+                        GlassIconButton(
+                            icon = { IconDelete() },
+                            contentDescription = stringResource(Res.string.downloads_clear),
+                            onClick = { obtainEvent(UiEvent.RemoveEnded) }
+                        )
+                    }
+                }
             )
         }
     ) { topPadding ->

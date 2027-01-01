@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.arkivanov.decompose.extensions.compose.stack.Children
 import org.jetbrains.compose.resources.StringResource
 import org.kimoteru.wallify.core.designsystem.theme.icon.IconAutoAwesome
 import org.kimoteru.wallify.core.designsystem.theme.icon.IconBookmarkBorder
@@ -26,6 +27,7 @@ import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
+import org.kimoteru.wallify.core.presentation.ui.ReportContentShown
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.nav_collections
 import org.kimoteru.wallify.core.resources.generated.resources.nav_feed
@@ -33,14 +35,21 @@ import org.kimoteru.wallify.core.resources.generated.resources.nav_random
 import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 import org.kimoteru.wallify.core.resources.generated.resources.nav_studio
 import org.kimoteru.wallify.core.resources.generated.resources.nav_topics
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionsUi
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
 import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent
+import org.kimoteru.wallify.feature.main.presentation.components.MainGraphComponent.Child
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
 import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.LastPress
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainNavigation
-import org.kimoteru.wallify.feature.main.presentation.ui.utils.MainTabs
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.command
+import org.kimoteru.wallify.feature.main.presentation.ui.utils.rememberTabTransition
 import org.kimoteru.wallify.feature.main.presentation.ui.utils.remembersPress
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileUi
+import org.kimoteru.wallify.feature.random.presentation.ui.RandomUi
+import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsUi
+import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsUi
 
 object MainGraphContract {
 
@@ -110,16 +119,28 @@ fun MainGraphUi(
         Box(modifier = modifier.fillMaxSize().remembersPress(lastPress)) {
             // The scroll of any list of the screens reaches the dock through nested scroll (the screens know
             // nothing about it); with the rail nobody reads it, so it is harmless there.
-            MainTabs(
+            Children(
+                stack = component.stack,
                 modifier = Modifier
                     .fillMaxSize()
                     .onPressOrScroll(isEnabled = uiState.isRailExpanded) {
                         obtainEvent(UiEvent.UpdateIsRailExpanded(isExpanded = false))
                     }
                     .nestedScroll(dockScroll),
-                stack = component.stack,
-                lastPress = lastPress
-            )
+                animation = rememberTabTransition(lastPress)
+            ) { child ->
+                // The feed tells it itself, when its photos are here; the app may be restored on another tab.
+                if (child.instance !is Child.Feed) ReportContentShown()
+
+                when (val screen = child.instance) {
+                    is Child.Feed -> FeedUi(component = screen.component)
+                    is Child.Topics -> TopicsUi(component = screen.component)
+                    is Child.Collections -> CollectionsUi(component = screen.component)
+                    is Child.Random -> RandomUi(component = screen.component)
+                    is Child.Studio -> ProfileUi(component = screen.component)
+                    is Child.Settings -> SettingsUi(component = screen.component)
+                }
+            }
 
             MainNavigation(
                 windowType = windowType,

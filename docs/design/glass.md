@@ -85,7 +85,7 @@ Rules:
    over a scrolled list is recomputed on every frame, so only a few floating elements of a screen have real glass, not
    the list cards.
    Glass inside scrollable content takes its background from `GlassBackdrop(backdrop = { photo }) { panel }`
-   (references: `PhotoCompactContent`, `ProfileHeader`), without it it stays a dense `glass.floating` tone.
+   (references: `PhotoSheetContent`, `ProfileHeader`), without it it stays a dense `glass.floating` tone.
    Do not stretch headers and forms on a wide window: limit them to `AppTheme.size.panel.contentMaxWidth` and center
    them (reference: the feed search, `FeedBar`).
    A list with a panel floating over it (title, chips, search) starts below it and goes under it when scrolled: build

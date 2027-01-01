@@ -2,6 +2,7 @@ package org.kimoteru.wallify.feature.topics.presentation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,7 +19,11 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
+import org.kimoteru.wallify.core.designsystem.ui.paging.isRefreshing
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
+import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
+import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridShimmer
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
@@ -32,8 +37,9 @@ import org.kimoteru.wallify.core.presentation.photo.PhotosOrderUi
 import org.kimoteru.wallify.feature.topics.presentation.components.TopicsComponent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent
 import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiState
+import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicGrid
 import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsBar
-import org.kimoteru.wallify.feature.topics.presentation.ui.utils.TopicsContent
+import org.kimoteru.wallify.feature.topics.presentation.ui.utils.descriptionOf
 
 object TopicsContract {
 
@@ -126,18 +132,32 @@ fun TopicsUi(
             )
         }
     ) { topPadding ->
-        TopicsContent(
-            uiState = uiState,
-            topics = topics,
-            photos = photos,
-            gridState = gridState,
-            contentPadding = PaddingValues(
-                start = screenPadding.start,
-                top = topPadding,
-                end = screenPadding.end,
-                bottom = screenPadding.bottom
-            ),
-            obtainEvent = obtainEvent
+        val hasNoTopics = topics.itemCount == 0
+        val topicsError = topics.refreshError?.takeIf { hasNoTopics }
+        val contentPadding = PaddingValues(
+            start = screenPadding.start,
+            top = topPadding,
+            end = screenPadding.end,
+            bottom = screenPadding.bottom
         )
+
+        when {
+            topicsError != null -> ErrorContentLayout(error = topicsError.responseError, onRetry = { topics.retry() })
+
+            hasNoTopics && topics.isRefreshing -> PhotoGridShimmer(
+                mode = PhotoGridMode.Grid,
+                contentPadding = contentPadding
+            )
+
+            else -> TopicGrid(
+                modifier = Modifier.fillMaxSize(),
+                uiState = uiState,
+                description = topics.descriptionOf(uiState.selectedSlug),
+                photos = photos,
+                state = gridState,
+                contentPadding = contentPadding,
+                obtainEvent = obtainEvent
+            )
+        }
     }
 }

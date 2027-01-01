@@ -138,7 +138,9 @@ The code is read like a list of actions, and the names tell what each part does.
    to 16 lines that is called once stays in place: the screen is read whole, without jumps. It becomes a function when it
    is used twice, has a state of its own, keeps a value that changes every frame away from its caller, or the caller is
    past its limit (`code/quality.md` § Size and complexity). An effect is not a reason: `LaunchedEffect` and
-   `CommandHandler` stand in the screen they work for, not in a `TopicsEffects` called once.
+   `CommandHandler` stand in the screen they work for, not in a `TopicsEffects` called once. The body of the screen is
+   not a block either, however long: the `Children` of a graph, the choice between loading, error and content stand in
+   `XxxUi` itself while it is within its limit, not in `MainTabs` or `RandomContent`.
 8. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
    in a function with a plain name, so the caller stays plain.
 9. **No empty wrapper.** A function or a class that only passes a call on is deleted, the caller calls the target

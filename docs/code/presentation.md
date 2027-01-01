@@ -32,7 +32,8 @@ of the contract: it is nested in `XxxContract` and stays public, it cannot be ma
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
 and in what order; a title, a mapper or a constant after it gets in the way. `CollectionBar`, called only by
 `CollectionUi`, still lies in `utils/CollectionBar.kt` and is `internal`. A block that is one ready component needs no
-function at all (`code/code-style.md` § Plain code, item 9).
+function at all (`code/code-style.md` § Plain code, item 9). The body of the screen stands in `XxxUi` itself: the
+`Children` of a graph, the choice between loading, error and content (`code/code-style.md` § Plain code, item 7).
 
 | Who uses the block | Where it lies |
 |---|---|

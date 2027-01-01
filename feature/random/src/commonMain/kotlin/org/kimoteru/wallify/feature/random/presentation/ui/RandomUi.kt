@@ -2,6 +2,7 @@ package org.kimoteru.wallify.feature.random.presentation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -14,6 +15,9 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
+import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
+import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridShimmer
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.presentation.base.BaseContract
@@ -25,7 +29,7 @@ import org.kimoteru.wallify.feature.random.presentation.components.RandomCompone
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiEvent
 import org.kimoteru.wallify.feature.random.presentation.ui.RandomContract.UiState
 import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomBar
-import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomContent
+import org.kimoteru.wallify.feature.random.presentation.ui.utils.RandomGrid
 
 object RandomContract {
 
@@ -89,16 +93,36 @@ fun RandomUi(
             )
         }
     ) { topPadding ->
-        RandomContent(
-            uiState = uiState,
-            gridState = gridState,
-            contentPadding = PaddingValues(
-                start = screenPadding.start,
-                top = topPadding,
-                end = screenPadding.end,
-                bottom = screenPadding.bottomUnderAction
-            ),
-            obtainEvent = obtainEvent
+        val isEmpty = uiState.photos.isEmpty()
+        val isFirstLoad = uiState.isLoading && isEmpty
+        val hasOnlyError = uiState.error != null && isEmpty
+        val contentPadding = PaddingValues(
+            start = screenPadding.start,
+            top = topPadding,
+            end = screenPadding.end,
+            bottom = screenPadding.bottomUnderAction
         )
+
+        // A set of random photos is shown as a grid of equal cards whatever layout the feed uses.
+        when {
+            isFirstLoad -> PhotoGridShimmer(
+                modifier = Modifier.fillMaxSize(),
+                mode = PhotoGridMode.Grid,
+                contentPadding = contentPadding
+            )
+
+            hasOnlyError -> ErrorContentLayout(
+                error = uiState.error,
+                onRetry = { obtainEvent(UiEvent.Shuffle) }
+            )
+
+            else -> RandomGrid(
+                modifier = Modifier.fillMaxSize(),
+                uiState = uiState,
+                state = gridState,
+                contentPadding = contentPadding,
+                obtainEvent = obtainEvent
+            )
+        }
     }
 }

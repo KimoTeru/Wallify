@@ -1,6 +1,7 @@
 package org.kimoteru.wallify.feature.photo.presentation.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -17,10 +18,13 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
 import org.kimoteru.wallify.core.designsystem.ui.blur.screenCover
+import org.kimoteru.wallify.core.designsystem.ui.full_screen_loader.DefaultFullScreenLoader
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
+import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.download.PhotoDownload
@@ -50,8 +54,9 @@ import org.kimoteru.wallify.feature.photo.presentation.components.PhotoEditContr
 import org.kimoteru.wallify.feature.photo.presentation.components.WallpaperSetupContract
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiEvent
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
-import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBody
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBesidePanelContent
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoSheetContent
 
 /** [card] is drawn while the photo is read from the database. */
 @Serializable
@@ -256,14 +261,36 @@ fun PhotoUi(
             )
         }
     ) { _ ->
-        PhotoBody(
-            uiState = uiState,
-            hasPanelBeside = hasPanelBeside,
-            sheetScroll = sheetScroll,
-            panelScroll = panelScroll,
-            collections = component.collections,
-            obtainEvent = obtainEvent
-        )
+        val image = uiState.image
+        val isFailed = uiState.photo == null && !uiState.isLoading
+        // A short fade hides the jump when the photo takes the place of the loader and when the sheet becomes a panel.
+        val contentModifier = Modifier.fadeOnChange((image != null) to hasPanelBeside)
+
+        when {
+            isFailed -> ErrorContentLayout(error = uiState.error, onRetry = { obtainEvent(UiEvent.Retry) })
+
+            image == null -> DefaultFullScreenLoader(modifier = Modifier.fillMaxSize())
+
+            hasPanelBeside -> PhotoBesidePanelContent(
+                modifier = contentModifier,
+                photo = uiState.photo,
+                image = image,
+                uiState = uiState,
+                scroll = panelScroll,
+                collections = component.collections,
+                obtainEvent = obtainEvent
+            )
+
+            else -> PhotoSheetContent(
+                modifier = contentModifier,
+                photo = uiState.photo,
+                image = image,
+                uiState = uiState,
+                scroll = sheetScroll,
+                collections = component.collections,
+                obtainEvent = obtainEvent
+            )
+        }
     }
 
     PhotoOverlays(uiState = uiState, windowType = windowType, obtainEvent = obtainEvent)
