@@ -136,19 +136,9 @@ private fun Modifier.realGlass(
     level: GlassLevel,
     shape: RoundedCornerShape
 ): Modifier {
-    val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
-    val appElevation = AppTheme.elevation
 
-    val shadowColor = appColor.basic.black.copy(alpha = appAlpha.smallSpecial)
-    val shadow = remember(appElevation, shadowColor) {
-        Shadow(
-            radius = appElevation.largeExtra,
-            color = shadowColor,
-            offset = DpOffset(x = 0.dp, y = appElevation.small)
-        )
-    }
-    val lifted = dropShadow(shape = shape, shadow = shadow)
+    val lifted = glassShadow(shape)
 
     val isPanel = level == GlassLevel.Panel
 
@@ -163,6 +153,24 @@ private fun Modifier.realGlass(
             .frostedBackdrop()
             .background(look.tone(if (isPanel) appColor.glass.panel else appColor.glass.dock))
     }
+}
+
+@Composable
+internal fun Modifier.glassShadow(shape: Shape): Modifier {
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+    val appElevation = AppTheme.elevation
+
+    val shadowColor = appColor.basic.black.copy(alpha = appAlpha.smallSpecial)
+    val shadow = remember(appElevation, shadowColor) {
+        Shadow(
+            radius = appElevation.largeExtra,
+            color = shadowColor,
+            offset = DpOffset(x = 0.dp, y = appElevation.small)
+        )
+    }
+
+    return dropShadow(shape = shape, shadow = shadow)
 }
 
 /**

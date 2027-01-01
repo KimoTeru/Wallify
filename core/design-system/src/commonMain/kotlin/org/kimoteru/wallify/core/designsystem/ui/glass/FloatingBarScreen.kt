@@ -36,7 +36,7 @@ import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
  * [bar] brings its own top margin (status bar included, see [rememberScreenPadding]). [content] gets the height the
  * list keeps free above its first item as `topPadding`, the gap under the bar included. The dock gets smaller with
  * the scroll by itself (its host listens to the nested scroll of the screens). [action] is the main action of the list
- * ([GlassActionButton]): it floats at the lower corner over the dock, and the list ends above it
+ * ([GlassActionButton]): it floats at the lower corner, over the dock if there is one, and the list ends above it
  * ([ScreenPadding.bottomUnderAction]).
  *
  * The bar is measured before the content is composed, in the same frame (the way `Scaffold` does it), so the list
@@ -111,7 +111,7 @@ private fun FloatingBarLayout(
         }.map { measurable -> measurable.measure(constraints) }
 
         val actionPlaceables = subcompose(FloatingBarSlot.Action) {
-            Box(modifier = Modifier.padding(end = screenPadding.end, bottom = screenPadding.bottom)) { action() }
+            Box(modifier = Modifier.padding(end = screenPadding.end, bottom = screenPadding.actionBottom)) { action() }
         }.map { measurable -> measurable.measure(looseConstraints) }
 
         layout(constraints.maxWidth, constraints.maxHeight) {

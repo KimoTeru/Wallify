@@ -420,6 +420,28 @@ class AppNavigationTest : AppTest() {
     }
 
     @Test
+    fun actionOfAWideWindowIsInLineWithTheMenuButton() = appTest(TestWindow.Desktop) {
+        waitForControl(FEED_PHOTO)
+        val menu = control("Menu").getUnclippedBoundsInRoot()
+
+        tap("Menu")
+        tap("Collections")
+        waitForControl("New collection")
+
+        assertEquals(menu.bottom, control("New collection").getUnclippedBoundsInRoot().bottom)
+    }
+
+    @Test
+    fun actionOfAPhoneIsOverTheDock() = appTest {
+        waitForControl(FEED_PHOTO)
+        tap("Collections")
+        waitForControl("New collection")
+
+        val dock = control("Settings").getUnclippedBoundsInRoot()
+        assertTrue(control("New collection").getUnclippedBoundsInRoot().bottom < dock.top)
+    }
+
+    @Test
     fun menuOfAWideWindowFoldsAndLetsThePressThrough() = appTest(TestWindow.Desktop) {
         waitForControl(FEED_PHOTO)
         onAllNodes(hasText("Settings")).assertCountEquals(0)

@@ -47,6 +47,8 @@ data class ScreenPadding(
     val centeredTop: Dp = top,
     /** Top of a panel in the end corner, where Windows and Linux have their window buttons. */
     val endPanelTop: Dp = top,
+    /** Bottom of a [GlassActionButton]: over the dock, and in line with the menu button, which has its own corner. */
+    val actionBottom: Dp = bottom,
     /** Bottom of a list with a [GlassActionButton] over it: its last card can be scrolled clear of the button. */
     val bottomUnderAction: Dp = bottom
 ) {
@@ -95,9 +97,12 @@ fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
         navigation.calculateTopPadding()
     val underButtonsTop = max(top, caption.height + appPadding.small)
     // The three buttons of Windows on one side and the same room on the other leave a narrow window no search at all.
-    val hasRoomBesideButtons = caption.endWidth == 0.dp || rememberWindowType() != WindowType.Compact
+    val isCompact = rememberWindowType() == WindowType.Compact
+    val hasRoomBesideButtons = caption.endWidth == 0.dp || !isCompact
 
-    val bottom = gutter + systemBars.calculateBottomPadding() + navigation.calculateBottomPadding()
+    val edgeBottom = gutter + systemBars.calculateBottomPadding()
+    val bottom = edgeBottom + navigation.calculateBottomPadding()
+    val actionBottom = if (isCompact) bottom else edgeBottom
     // Window buttons at the start push a header down, and so does a window too narrow to step aside for them.
     val isUnderStartButtons = caption.startWidth > 0.dp || !hasRoomBesideButtons
 
@@ -106,7 +111,8 @@ fun rememberScreenPadding(gutter: Dp = AppTheme.padding.medium): ScreenPadding {
         top = top,
         end = end,
         bottom = bottom,
-        bottomUnderAction = bottom + appSize.control.actionButton + appPadding.small,
+        actionBottom = actionBottom,
+        bottomUnderAction = max(bottom, actionBottom + appSize.control.actionButton + appPadding.small),
         headerStart = if (hasRoomBesideButtons) max(start, caption.startWidth) else start,
         headerEnd = if (hasRoomBesideButtons) max(end, caption.endWidth) else end,
         underButtonsTop = if (isUnderStartButtons) underButtonsTop else top,

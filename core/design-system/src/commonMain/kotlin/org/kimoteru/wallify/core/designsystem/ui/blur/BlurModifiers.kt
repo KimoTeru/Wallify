@@ -106,7 +106,10 @@ fun Modifier.blurSource(): Modifier {
  * surface puts its own tint over it. Without a [BlurHost] it draws nothing, and the surface stays translucent.
  */
 @Composable
-internal fun Modifier.frostedBackdrop(level: BlurLevel = BlurLevel.Large): Modifier {
+internal fun Modifier.frostedBackdrop(
+    level: BlurLevel = BlurLevel.Large,
+    alpha: () -> Float = { 1f }
+): Modifier {
     val appBlur = AppTheme.blur
     val appColor = AppTheme.color
 
@@ -115,12 +118,13 @@ internal fun Modifier.frostedBackdrop(level: BlurLevel = BlurLevel.Large): Modif
     val radius = LocalGlassLook.current.blurRadius(level.radius(appBlur.small, appBlur.medium, appBlur.large))
     val base = appColor.basic.background
 
-    val style = remember(radius, base) {
+    val style = remember(radius, base, alpha) {
         HazeBlurStyle {
             blurRadius(radius)
             noiseFactor(0f)
             backgroundColor(base)
             colorEffects(listOf(VividColors))
+            alpha(alpha())
         }
     }
 

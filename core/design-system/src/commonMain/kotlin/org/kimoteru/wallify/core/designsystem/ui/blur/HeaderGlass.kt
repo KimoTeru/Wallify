@@ -1,6 +1,5 @@
 package org.kimoteru.wallify.core.designsystem.ui.blur
 
-import androidx.compose.animation.core.EaseInCubic
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -14,7 +13,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -86,7 +85,10 @@ private fun contentFade(
     1f to atBottom
 )
 
-/** A header without an edge: what scrolls under it ([underHeader]) melts into the panel. */
+/**
+ * A header without an edge: what scrolls under it ([underHeader]) melts into the panel. The mask melts it, the blur is
+ * the same everywhere: a progressive one looks alike and costs many times more on every frame of the scroll.
+ */
 @Composable
 internal fun Modifier.headerGlass(state: HazeState): Modifier {
     val look = LocalGlassLook.current
@@ -120,11 +122,14 @@ private fun Modifier.frostedHeader(state: HazeState, radius: Dp): Modifier {
             blurRadius(radius)
             noiseFactor(0f)
             backgroundColor(Color.Transparent)
-            progressive(TowardsTop)
         }
     }
 
-    return this.hazeBlur(input = HazeInput.Backdrop(state), style = style)
+    return this.hazeBlur(
+        input = HazeInput.Backdrop(state),
+        style = style,
+        performanceMode = HazePerformanceMode.Performance
+    )
 }
 
 @Composable
@@ -149,18 +154,15 @@ private fun Modifier.liquidHeader(state: HazeState, radius: Dp): Modifier {
                 GlassOptics.clear.copy(
                     refractionStrength = look.scaled(LIQUID_REFRACTION, by = look.refraction),
                     blurRadius = OpticalSizeValue.Fixed(radius),
-                    progressive = TowardsTop
+                    refractionDetailIntensity = 0f
                 )
             )
         }
     }
 
-    return this.hazeGlass(input = HazeInput.Backdrop(state), style = style)
+    return this.hazeGlass(
+        input = HazeInput.Backdrop(state),
+        style = style,
+        performanceMode = HazePerformanceMode.Performance
+    )
 }
-
-/** The blur stays strong under the title and lets go only at the bottom of the header. */
-private val TowardsTop = HazeProgressive.verticalGradient(
-    easing = EaseInCubic,
-    startIntensity = 1f,
-    endIntensity = 0f
-)

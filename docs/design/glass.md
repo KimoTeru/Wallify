@@ -56,9 +56,18 @@ does not check the material: `glassSurface` draws both kinds. A number that sets
 are what draws the border. Do not remove `edgeSoftness`: without it steps are visible on the arcs. Below Android 13
 Haze draws a simplified look itself.
 
-Do not animate the size of glass: the blur is rebuilt for every size and is lost on some frames, and the shape turns
-square on the way. A panel that opens from a button is a second glass of constant size, it appears by the opacity and
-scale of a layer (reference: `GlassRail`).
+A panel that opens from a button unfolds out of it and folds back into it (reference: `GlassRail`). How, depends on the
+glass:
+
+- Matte glass does not change its size: the blur is rebuilt for every size and is lost on some frames. The panel is laid
+  out whole, and only the visible part of it grows (`Modifier.openPanel`).
+- Liquid glass is one piece for the button and the panel, and its size grows (`Modifier.growToPanel`). The rows are
+  uncovered by the same `openPanel`. At the end the panel turns matte (`GlassLevel.Panel`), and the liquid piece is not
+  drawn any more: under the dense tone it is not seen, but costs three times as much on every frame of a scroll.
+- Rejected: `hazeGlassContainer`
+  ([Haze containers](https://chrisbanes.github.io/haze/latest/effects/glass/containers/)). It melts separate pieces of
+  glass into each other, but the button lies inside the panel, so there is nothing to see, and the open menu cost four
+  times as much. Take it only for pieces that stand side by side.
 
 Several lines of text over a photo are `GlassLevel.Panel`, not `Floating`, and the secondary text there is
 `text.common`: `text.subtitle` is meant for the screen background and gets lost on a light photo.
@@ -99,8 +108,9 @@ Rules:
    (`BarScroll`). Over photos it lies on matte glass (`ScrollGlassBar`), at the top of the list there is no glass:
    text without glass never stays over a photo.
    The header holds the title and the list filters. The main action of a list (create, refresh) is at the bottom, under
-   the thumb: `GlassActionButton` in the `action` parameter. It does not hide but shrinks together with the dock
-   (`LocalDockSqueeze`); the list under it ends with the `bottomUnderAction` padding.
+   the thumb: `GlassActionButton` in the `action` parameter. On a phone it is over the dock, in a wide window it is in
+   the corner, in line with the menu button (`ScreenPadding.actionBottom`). It does not hide but shrinks together with
+   the dock (`LocalDockSqueeze`); the list under it ends with the `bottomUnderAction` padding.
    `FloatingBarScreen` marks its content as the blur source itself. The dock shrinks on scrolling down. A screen does
    not care about this: the `nestedScroll` of the tab host does it; the profile only marks its grid with
    `blurSource()`.
@@ -162,7 +172,8 @@ Rules:
    - Do not read the scroll value in composition (§ Glass, rule 2): recomposing the screen on every frame costs more
      than any blur.
    - Panel glass is `HazePerformanceMode.Performance`: a panel is redrawn on every scroll frame, and at its radius the
-     difference from `Balanced` is invisible. Overlays stay in the default mode: they are over a still screen.
+     difference from `Balanced` is invisible. The blur of the screen under an overlay stays in the default mode: the
+     screen is still, and the fast mode gains nothing there.
    - The source is `HazeInputSharing.Auto`: the top bar and the dock read one scrolled source, and Android renders it
      once for both effects, not once for each. On Desktop `Auto` behaves like `Never` (shared rendering is not reused
      there and would cost more). The API is experimental (`ExperimentalHazeApi`), opt in only in `ui/blur`.
@@ -170,8 +181,9 @@ Rules:
      overlay is created conditionally (`if (…) ScreenOverlay { … }`). A source without effects does not record a layer
      and costs nothing.
    - Blur only on a few small panels: the effect area is the main multiplier of the cost.
-   - Progressive blur (`HazeProgressive`) is only on the title of a sheet and a dialog (`headerGlass`): it costs more
-     than the ordinary one, and the area under a title is small. Elsewhere use `mask` or `alpha` for fading.
+   - No progressive blur (`HazeProgressive`): an edge melts by a mask over an even blur (`fadingEdge`, reference:
+     `headerGlass`). Under the title of a sheet the two look alike, but on Desktop the progressive one took nine times
+     as long to draw.
 
 ### Graphics by device power
 
