@@ -11,7 +11,6 @@ data class AppAlphas(
     val largeSpecial: Float = 0.6f,
     val large: Float = 0.7f,
     val largeExtra: Float = 0.8f,
-
     val full: Float = 1f,
     val transparent: Float = 0f
 )

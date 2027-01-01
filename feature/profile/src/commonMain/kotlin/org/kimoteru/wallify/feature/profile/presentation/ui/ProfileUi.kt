@@ -16,13 +16,13 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.UserPhotosOrder
@@ -124,9 +124,7 @@ object ProfileContract {
         val order: UserPhotosOrder = UserPhotosOrder.Latest,
         val isLoading: Boolean = true,
         val error: ResponseError? = null,
-
         val isOwn: Boolean = false,
-
         /** `null` while the form is closed. */
         val editForm: EditForm? = null,
         val isSaving: Boolean = false,
@@ -135,25 +133,15 @@ object ProfileContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
-
         data class SelectTab(val tab: Tab) : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class SelectOrder(val order: UserPhotosOrder) : UiEvent
-
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
-
         data object Upload : UiEvent
-
         data object ShowEdit : UiEvent
-
         data object HideEdit : UiEvent
-
         data class UpdateEditField(val field: EditField, val value: String) : UiEvent
-
         data object SaveEdit : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */
@@ -207,7 +195,7 @@ fun ProfileUi(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(screenPadding.startHeader),
-                icon = AppIcons.Back,
+                icon = { IconBack() },
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = { component.obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }
             )

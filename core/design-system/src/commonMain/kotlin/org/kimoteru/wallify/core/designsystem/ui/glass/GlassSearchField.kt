@@ -30,10 +30,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconSearch
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.edit_text.rememberValueFieldState
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_clear
 
@@ -64,11 +65,9 @@ fun GlassSearchField(
         horizontalArrangement = Arrangement.spacedBy(appPadding.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppIcon(
-            icon = AppIcons.Search,
-            tint = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.subtitle,
-            size = appSize.icon.mediumSpecial,
-            isActive = isFocused
+        IconSearch(
+            modifier = Modifier.iconState(isActive = isFocused),
+            tint = if (level == GlassLevel.Floating) appColor.text.title else appColor.text.subtitle
         )
 
         SearchInput(
@@ -84,14 +83,12 @@ fun GlassSearchField(
         )
 
         if (value.isNotEmpty()) {
-            AppIcon(
+            IconClose(
                 modifier = Modifier
                     .clip(CircleShape)
                     .debouncedClickable(role = Role.Button, onClick = onClear),
-                icon = AppIcons.Close,
                 contentDescription = stringResource(Res.string.common_clear),
-                tint = appColor.text.subtitle,
-                size = appSize.icon.mediumSpecial
+                tint = appColor.text.subtitle
             )
         }
 

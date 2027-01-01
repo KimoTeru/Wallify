@@ -41,6 +41,8 @@ import org.kimoteru.wallify.core.designsystem.componentTest
 import org.kimoteru.wallify.core.designsystem.movingTest
 import org.kimoteru.wallify.core.designsystem.picture
 import org.kimoteru.wallify.core.designsystem.press
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAdd
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurHost
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
@@ -49,7 +51,6 @@ import org.kimoteru.wallify.core.designsystem.ui.blur.blurContent
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurSource
 import org.kimoteru.wallify.core.designsystem.ui.blur.headerGlass
 import org.kimoteru.wallify.core.designsystem.ui.blur.underHeader
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 
 /** Black and white stripes under the glass: what is blurred has no pure black and white left. */
 @OptIn(ExperimentalTestApi::class)
@@ -265,7 +266,7 @@ class GlassTest {
     @Test
     fun drawerOpensItsDestinations() {
         var selected by mutableIntStateOf(0)
-        val items = listOf("Feed", "Topics", "Settings").map { GlassNavItem(AppIcons.Download, it) }
+        val items = listOf("Feed", "Topics", "Settings").map { name -> GlassNavItem({ IconDownload() }, name) }
 
         componentTest(
             content = {
@@ -295,7 +296,7 @@ class GlassTest {
                 GlassButton(modifier = Modifier.testTag("wide"), text = "Wait", progress = ButtonProgress.Endless) {}
                 GlassIconButton(
                     modifier = Modifier.testTag("round"),
-                    icon = AppIcons.Download,
+                    icon = { IconDownload() },
                     contentDescription = "Download",
                     level = GlassLevel.Elevated,
                     progress = ButtonProgress.Endless,
@@ -341,7 +342,7 @@ class GlassTest {
         componentTest(
             content = {
                 CompositionLocalProvider(LocalDockSqueeze provides { squeeze }) {
-                    GlassActionButton(icon = AppIcons.Add, contentDescription = "New", onClick = {})
+                    GlassActionButton(icon = { IconAdd() }, contentDescription = "New", onClick = {})
                 }
             }
         ) {

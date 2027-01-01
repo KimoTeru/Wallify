@@ -37,7 +37,7 @@ flowchart TB
     window --> ui["RootGraphUi"]
     window -->|saves| saver["WindowGeometrySaver"]
     saver --> repo
-    window -->|keys| keys["toAppCommand"]
+    window -->|keys| keys["KeyMapping"]
     window --> commands["SystemMenuBar"]
     window -->|without system frame| frame["WindowFrame"]
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
@@ -56,7 +56,7 @@ flowchart TB
 |---|---|
 | App launch | [Main.kt](src/main/kotlin/org/kimoteru/wallify/Main.kt) |
 | Window, its commands, theme, minimum size | [AppWindow.kt](src/main/kotlin/org/kimoteru/wallify/AppWindow.kt) |
-| Keyboard shortcuts | [CommandKeys.kt](src/main/kotlin/org/kimoteru/wallify/CommandKeys.kt) |
+| Keyboard shortcuts | [KeyMapping.kt](../core/presentation/src/commonMain/kotlin/org/kimoteru/wallify/core/presentation/commands/KeyMapping.kt) |
 | Menu bar of the system | [SystemMenuBar.kt](src/main/kotlin/org/kimoteru/wallify/SystemMenuBar.kt) |
 | Custom window frame | [WindowFrame.kt](src/main/kotlin/org/kimoteru/wallify/WindowFrame.kt) |
 | Installers and build | [DesktopApplicationConventionPlugin.kt][plugin] |

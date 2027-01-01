@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.getString
 import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.domain.repository.DownloadResult
@@ -39,6 +40,8 @@ import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerLogic
 import org.kimoteru.wallify.core.presentation.settings.toPresentation
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.downloads_saved
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
 import org.kimoteru.wallify.core.testing.fake.FakeAuthRepository
@@ -199,6 +202,19 @@ class RootGraphLogicTest {
         assertTrue(state.isSettingsLoaded)
         assertEquals(ThemeMode.Night.toPresentation(), state.themeMode)
         assertEquals(3, state.photoColumns)
+    }
+
+    @Test
+    fun stringsFollowTheLanguageOfTheSettings() = runTest(dispatcher) {
+        settingsRepository.settings.value = UserSettings(languageTag = "ru")
+        createLogic()
+        runCurrent()
+        assertEquals("Фото сохранено", getString(Res.string.downloads_saved))
+
+        settingsRepository.settings.value = UserSettings(languageTag = "en")
+        runCurrent()
+
+        assertEquals("The photo is saved", getString(Res.string.downloads_saved))
     }
 
     /** The frame of a window cannot be changed once it is shown, so the first state has to be right already. */

@@ -14,9 +14,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconChevronRight
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.UserAvatar
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -54,6 +53,6 @@ internal fun AuthorRow(
             overflow = TextOverflow.Ellipsis
         )
 
-        AppIcon(icon = AppIcons.ChevronRight, tint = appColor.text.subtitle, size = appSize.icon.medium)
+        IconChevronRight(tint = appColor.text.subtitle)
     }
 }

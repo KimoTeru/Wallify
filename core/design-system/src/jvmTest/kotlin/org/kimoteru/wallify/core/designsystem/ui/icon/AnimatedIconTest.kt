@@ -3,7 +3,9 @@ package org.kimoteru.wallify.core.designsystem.ui.icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,9 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
@@ -27,6 +32,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppMotion
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCheck
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 
 @OptIn(ExperimentalTestApi::class)
@@ -83,6 +90,34 @@ class AnimatedIconTest {
         }
     }
 
+    @Test
+    fun iconHasItsOwnSizeUntilTheModifierGivesAnother() = iconTest(
+        content = {
+            Row {
+                IconCheck(modifier = Modifier.testTag(OUTER_ICON))
+                IconCheck(modifier = Modifier.testTag(INNER_ICON).size(40.dp))
+            }
+        }
+    ) {
+        onNodeWithTag(OUTER_ICON).assertWidthIsEqualTo(24.dp).assertHeightIsEqualTo(24.dp)
+        onNodeWithTag(INNER_ICON).assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
+    }
+
+    @Test
+    fun iconMovesWhenItChangesItsLook() {
+        var isDone by mutableStateOf(true)
+
+        iconTest(content = { IconDownload(modifier = Modifier.testTag(OUTER_ICON), isDone = isDone) }) {
+            mainClock.advanceTimeBy(LONG)
+            isDone = false
+            mainClock.advanceTimeBy(HALFWAY)
+            assertFalse(isArrowInPlace(OUTER_ICON))
+
+            mainClock.advanceTimeBy(LONG)
+            assertTrue(isArrowInPlace(OUTER_ICON))
+        }
+    }
+
     /** A transition of screens ends with the screen moved to another place of the tree: nothing new is shown then. */
     @Test
     fun movedIconIsNotDrawnAnew() {
@@ -91,7 +126,7 @@ class AnimatedIconTest {
         iconTest(
             content = {
                 val icon = remember {
-                    movableContentOf { AppIcon(modifier = Modifier.testTag(OUTER_ICON), icon = AppIcons.Check) }
+                    movableContentOf { IconCheck(modifier = Modifier.testTag(OUTER_ICON)) }
                 }
                 if (isMoved) Row { icon() } else Column { icon() }
             }
@@ -105,6 +140,18 @@ class AnimatedIconTest {
 
             assertEquals(drawn, inkOfTheIcon())
         }
+    }
+
+    /** A preview draws only the first frame, where an icon that is drawn in is still empty. */
+    @Test
+    fun drawnInIconIsWholeInAPreview() = iconTest(
+        content = {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                IconCheck(modifier = Modifier.testTag(OUTER_ICON))
+            }
+        }
+    ) {
+        assertTrue(inkOfTheIcon() > 0)
     }
 
     private fun ComposeUiTest.inkOfTheIcon(): Int {
@@ -162,12 +209,7 @@ class AnimatedIconTest {
 
     @Composable
     private fun TestIcon(tag: String = OUTER_ICON, isActive: Boolean = false, isLooping: Boolean = false) {
-        AppIcon(
-            modifier = Modifier.testTag(tag),
-            icon = AppIcons.Download,
-            isActive = isActive,
-            isLooping = isLooping
-        )
+        IconDownload(modifier = Modifier.testTag(tag).iconState(isActive = isActive, isLooping = isLooping))
     }
 
     private companion object {

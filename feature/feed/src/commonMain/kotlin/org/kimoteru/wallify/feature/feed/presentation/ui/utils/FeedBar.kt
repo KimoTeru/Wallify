@@ -23,13 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconTune
 import org.kimoteru.wallify.core.designsystem.ui.badge.DefaultBadge
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSearchField
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
 import org.kimoteru.wallify.core.resources.generated.resources.Res
@@ -90,7 +91,7 @@ private fun SearchRow(
     ) {
         onBack?.let { callback ->
             GlassIconButton(
-                icon = AppIcons.Back,
+                icon = { IconBack() },
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = callback
             )
@@ -153,7 +154,7 @@ private fun FiltersButton(
 
     Box {
         GlassIconButton(
-            icon = AppIcons.Tune,
+            icon = { IconTune() },
             contentDescription = stringResource(Res.string.feed_filters_title),
             onClick = { obtainEvent(UiEvent.ShowFilters) }
         )

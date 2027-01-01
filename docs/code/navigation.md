@@ -12,12 +12,16 @@ Related: `code/presentation.md`, `code/di.md`.
    component; `data object` for screens without arguments, `data class Photo(val args: PhotoArgs)` with arguments
    (§ Screen arguments).
 3. `child(config, componentContext)` creates the child component and passes it **navigation callbacks**
-   (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next.
+   (`navigateNext = { … }`), not a reference to the graph. A screen does not know where it goes next. The component is
+   created right in the branch of its `Config`: all the transitions of a screen are seen in one place, and none of them
+   belongs to a neighbor.
 4. `Logic` starts a transition through `navigate(NavigationEvent)`; the component catches the event in
    `obtainNavigateEvent` and calls the graph's `navigate(config)` / `navigateClearBackStack(config)`.
 5. Navigation events are `sealed interface XxxNavigationEvent : BaseNavigationEvent`, one per screen/graph.
-6. Back is `onBackClicked()`; an empty stack closes the app through the `finishApp` callback that the platform gives
-   (Android: `finishAffinity`, Desktop: `exitApplication`).
+6. The button "back" of a screen and its own back handler send one event, `BaseContract.UiEvent.NavigateBack`. What it
+   does is decided by the `Logic` in `obtainBaseEvent` (`FeedLogic` closes the search first), not by the Ui. In the
+   graph back is `onBackClicked()`; an empty stack closes the app through the `finishApp` callback that the platform
+   gives (Android: `finishAffinity`, Desktop: `exitApplication`).
 7. The platform creates the root component once, and it gets `componentContext` from Decompose
    (Android: `defaultComponentContext()`, Desktop: `DefaultComponentContext(LifecycleRegistry)` +
    `LifecycleController`). Desktop creates it on the UI thread (`runOnUiThread`).
@@ -86,8 +90,9 @@ calls it itself on creation.
 
 1. A feature modeled on `splash` (`code/presentation.md`).
 2. If the screen is opened with data, its `XxxArgs` (§ Screen arguments).
-3. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` the creation of the component.
-4. In `RootGraphUi` (`when` over `Child`) a call of `XxxUi`.
+3. In the graph's `Config` a new element, in `Child` a new `class`, in `child(...)` a branch that creates the component
+   with all its transitions.
+4. In the Ui of the graph (`RootGraphUi`, for a tab `MainGraphUi`) a call of `XxxUi` in the `when` over `Child`.
 5. The transition: an event in the logic → `obtainNavigateEvent` → `navigate(...)`.
 6. The graph's dependency on the feature module is in the graph's `build.gradle.kts`; add the feature module to
    `graphProjects` (`code/di.md`).
@@ -104,7 +109,10 @@ on the root.
    own `BackCallback`: from any tab except the start one (`Feed`) it leads to it, on the start one it is disabled, and
    "back" goes further to the root (the photo closes, otherwise the app finishes). Take the selected tab from the
    active child of the stack (`stack.subscribeAsState()`), do not keep it in state: otherwise "back" gets it out of
-   sync.
+   sync. Everything about the tabs is in `feature:main`, the root does not know the type `Tab`: the commands of the
+   tabs, of the search and of the downloads are in the `CommandHandler` of `MainGraphUi`. So they work only while the
+   tabs are on the screen: over a photo its own commands are available, a tab is opened after "back". The events of the
+   root itself are only about the session, `Main` and `Auth`.
 2. A tab screen knows nothing about the root: transitions outward (open a photo, a collection, a profile) go through
    callbacks that the tab graph gets from the root and passes to its children (`openPhoto`, `openCollection`). A photo,
    a collection and another user's profile sit in the root stack over the whole navigation (`Config.Photo`,
@@ -120,10 +128,19 @@ on the root.
 
 The computer's menu and keys are built from one list, `AppCommand` (`core:presentation`, `commands`): the macOS menu
 bar, the menu button in the corner of the Windows and Linux window (`CommandMenu`), key handling and the card in the
-settings. A key is pressed with Cmd on macOS and with Ctrl on other systems, so there are no separate lists per
-platform.
+settings. The keys are apart from the commands, in a table for each system, `MacKeyMapping` and `WindowsKeyMapping`: the
+common part is pressed with Cmd on macOS and with Ctrl elsewhere, and what a system does its own way (`Cmd+[` and
+`Alt+←`, `Ctrl+Cmd+F` and `F11`) stands in its table. Compose does the same with the keys of a text field, and so do
+[Zed](https://zed.dev/docs/key-bindings) and
+[VS Code](https://code.visualstudio.com/api/references/contribution-points#contributes.keybindings).
 
-- A new command is an `AppCommand` value (the key is not repeated, `AppCommandsTest` checks this) and a line
+- A key is the first letter of the verb (Download is `D`, Install the wallpaper is `I`, Open is `O`), unless people know
+  another one from other programs
+  ([macOS](https://support.apple.com/102650),
+  [Windows](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec),
+  [Chrome](https://support.google.com/chrome/answer/157179)). One more key for a command is one more line of the table;
+  the menus show the first.
+- A new command is an `AppCommand` value, a line in the table of the keys (`KeyMappingTest` checks it) and a line
   `on(command) { … }` in the `CommandHandler` of the screen that performs it, with the same event as the button.
 - A screen has one `CommandHandler { … }` with all its commands, not a call per command. A command that is not available
   now is not added: a plain `if` with the button's condition around `on(…)`; the menu item becomes inactive by itself.
@@ -137,10 +154,10 @@ platform.
   }
   ```
 - A command that both a screen and the whole app have (search, "back") is run by the screen: the last opened one goes
-  first. So the `CommandHandler` of `RootGraphUi` stands before the screens.
+  first. So the `CommandHandler` of a graph (`RootGraphUi`, `MainGraphUi`) stands before its screens.
 - A command on a screen that is still opening is `AppCommands.runWhenOpened`.
-- Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. Add a new letter to
-  `RussianLetters` too: in the Russian keyboard layout the system may report the letter instead of the key.
+- Only the window catches keys (`AppWindow.kt`), screens do not subscribe to them. A Russian keyboard layout needs
+  nothing: with Cmd or Ctrl held the system reports the Latin key.
 
 ## Animations
 

@@ -1,6 +1,8 @@
 package org.kimoteru.wallify.feature.collections.presentation.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -13,6 +15,7 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
 import org.kimoteru.wallify.core.designsystem.ui.photo.rememberPhotoGridState
 import org.kimoteru.wallify.core.model.collection.PhotoCollection
 import org.kimoteru.wallify.core.model.photo.ImageQuality
@@ -24,9 +27,10 @@ import org.kimoteru.wallify.core.presentation.photo.AvatarUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoOrientationUi
 import org.kimoteru.wallify.feature.collections.presentation.components.CollectionComponent
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionBar
-import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionContent
+import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionGrid
 import org.kimoteru.wallify.feature.collections.presentation.ui.utils.CollectionOverlays
 
 @Serializable
@@ -65,31 +69,18 @@ object CollectionContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Retry : UiEvent
-
         data object RetryRelated : UiEvent
-
         data class SelectTab(val tab: Tab) : UiEvent
-
         data class ToggleOrientation(val orientation: PhotoOrientation) : UiEvent
-
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
-
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data object OpenAuthor : UiEvent
-
         data object ShowEdit : UiEvent
-
         data object HideEdit : UiEvent
-
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
-
         data object SaveEdit : UiEvent
-
         data object ShowDelete : UiEvent
-
         data object HideDelete : UiEvent
-
         data object Delete : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */
@@ -139,13 +130,28 @@ fun CollectionUi(
             )
         }
     ) { topPadding ->
-        CollectionContent(
-            uiState = uiState,
-            photos = component.photos,
-            state = gridState,
-            topPadding = topPadding,
-            obtainEvent = obtainEvent
-        )
+        val error = uiState.error.takeIf { uiState.collection == null && !uiState.isLoading }
+
+        if (error != null) {
+            ErrorContentLayout(
+                error = error,
+                onRetry = { obtainEvent(UiEvent.Retry) }
+            )
+        } else {
+            CollectionGrid(
+                modifier = Modifier.fillMaxSize(),
+                uiState = uiState,
+                photos = component.photos,
+                state = gridState,
+                contentPadding = PaddingValues(
+                    start = screenPadding.start,
+                    top = topPadding,
+                    end = screenPadding.end,
+                    bottom = screenPadding.bottom
+                ),
+                obtainEvent = obtainEvent
+            )
+        }
     }
 
     CollectionOverlays(uiState = uiState, obtainEvent = obtainEvent)

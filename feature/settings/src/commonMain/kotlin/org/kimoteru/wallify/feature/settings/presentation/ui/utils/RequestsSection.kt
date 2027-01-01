@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.toCompactString
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconRefresh
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.stats.RateLimit
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_requests_description
@@ -67,7 +67,7 @@ internal fun RequestsSection(
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.settings_requests_reset),
-            icon = AppIcons.Refresh,
+            icon = { IconRefresh() },
             enabled = uiState.canResetRequestStats,
             onClick = { obtainEvent(UiEvent.ResetRequestStats) }
         )

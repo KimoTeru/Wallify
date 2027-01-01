@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -24,19 +25,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconMaximize
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconMenu
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconMinimize
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNullComposable
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
@@ -129,7 +134,7 @@ private fun BoxScope.WindowMenu(commands: AppCommands) {
             )
     ) {
         WindowButton(
-            icon = AppIcons.Menu,
+            icon = { IconMenu(modifier = Modifier.size(appSize.icon.small)) },
             contentDescription = stringResource(Res.string.nav_menu),
             onClick = { isMenuOpen = !isMenuOpen }
         )
@@ -146,7 +151,11 @@ private fun WindowButtons(
     onClose: () -> Unit
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appCorner = AppTheme.corner
+
+    val closeInteractions = remember { MutableInteractionSource() }
+    val isCloseHovered by closeInteractions.collectIsHoveredAsState()
 
     Row(
         modifier = modifier
@@ -158,13 +167,13 @@ private fun WindowButtons(
         verticalAlignment = Alignment.CenterVertically
     ) {
         WindowButton(
-            icon = AppIcons.Minimize,
+            icon = { IconMinimize(modifier = Modifier.size(appSize.icon.small)) },
             contentDescription = stringResource(Res.string.window_minimize),
             onClick = onMinimize
         )
 
         WindowButton(
-            icon = if (isMaximized) AppIcons.Restore else AppIcons.CropSquare,
+            icon = { IconMaximize(modifier = Modifier.size(appSize.icon.small), isMaximized = isMaximized) },
             contentDescription = stringResource(
                 if (isMaximized) Res.string.window_restore else Res.string.window_maximize
             ),
@@ -172,9 +181,15 @@ private fun WindowButtons(
         )
 
         WindowButton(
-            icon = AppIcons.Close,
+            icon = {
+                IconClose(
+                    modifier = Modifier.size(appSize.icon.small),
+                    tint = if (isCloseHovered) appColor.text.reversed else appColor.text.title
+                )
+            },
             contentDescription = stringResource(Res.string.common_close),
-            isClose = true,
+            hoverColor = appColor.basic.error,
+            interactionSource = closeInteractions,
             onClick = onClose
         )
     }
@@ -182,44 +197,32 @@ private fun WindowButtons(
 
 @Composable
 private fun WindowButton(
-    icon: ImageVector,
+    icon: @Composable () -> Unit,
     contentDescription: String,
-    isClose: Boolean = false,
+    hoverColor: Color = AppTheme.color.basic.primary.withAlpha(AppTheme.alpha.small),
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     onClick: () -> Unit
 ) {
     val appSize = AppTheme.size
-    val appAlpha = AppTheme.alpha
-    val appColor = AppTheme.color
 
-    val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
-    val isDangerLit = isHovered && isClose
 
-    val background = when {
-        isDangerLit -> appColor.basic.error
-        isHovered -> appColor.basic.primary.withAlpha(appAlpha.small)
-        else -> Color.Transparent
-    }
     Box(
         modifier = Modifier
             .width(appSize.window.titleButtonWidth)
             .fillMaxHeight()
-            .background(background)
+            .background(if (isHovered) hoverColor else Color.Transparent)
             .hoverable(interactionSource)
+            .semantics { this.contentDescription = contentDescription }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
                 onClick = onClick
-            ),
+            )
+            .iconState(isActive = isHovered),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(
-            icon = icon,
-            contentDescription = contentDescription,
-            tint = if (isDangerLit) appColor.text.reversed else appColor.text.title,
-            size = appSize.icon.small,
-            isActive = isHovered
-        )
+        icon()
     }
 }

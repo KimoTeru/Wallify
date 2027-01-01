@@ -33,7 +33,7 @@ flowchart TB
     mainComponent["MainGraphDefaultComponent"] -- "SelectTopic from the feed" --> component["TopicsDefaultComponent"]
     ui["TopicsUi"] --> bar["TopicsBar"]
     bar --> chips["TopicChips"]
-    ui --> content["TopicsContent"] --> grid["TopicGrid"]
+    ui --> grid["TopicGrid"]
     ui -- "UiEvent" --> component
     component --> logic["TopicsLogic"]
     logic -- "UiState, PagingData" --> ui
@@ -43,7 +43,7 @@ flowchart TB
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
-    class ui,bar,chips,content,grid,component,logic,repository self
+    class ui,bar,chips,grid,component,logic,repository self
     class mainComponent ui
     class topics,settings domain
 ```

@@ -16,7 +16,6 @@ object PhotoEditContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Hide : UiEvent
-
         data class UpdateField(val field: EditField, val value: String) : UiEvent
     }
 }

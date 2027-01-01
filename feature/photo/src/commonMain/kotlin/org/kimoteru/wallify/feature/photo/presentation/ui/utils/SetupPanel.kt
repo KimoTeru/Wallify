@@ -26,13 +26,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconWallpaper
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSwitchRow
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.wallpaper_apply
@@ -58,6 +58,7 @@ internal fun SetupPanel(
     obtainEvent: (UiEvent) -> Unit
 ) {
     val appSize = AppTheme.size
+    val appColor = AppTheme.color
     val appCorner = AppTheme.corner
     val appPadding = AppTheme.padding
 
@@ -89,7 +90,7 @@ internal fun SetupPanel(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.wallpaper_apply),
             style = GlassButtonStyle.Solid,
-            icon = AppIcons.Wallpaper,
+            icon = { IconWallpaper(tint = appColor.text.reversed) },
             onClick = onSet
         )
     }

@@ -19,41 +19,14 @@ import org.koin.core.annotation.Factory
 
 interface MainGraphComponent : BaseNavigationComponentCore<UiState, UiEvent, MainGraphComponent.Child, Nothing> {
 
-    sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {
-
-        class Feed(
-            val component: FeedComponent
-        ) : Child
-
-        class Topics(
-            val component: TopicsComponent
-        ) : Child
-
-        class Collections(
-            val component: CollectionsComponent
-        ) : Child
-
-        class Random(
-            val component: RandomComponent
-        ) : Child
-
-        class Studio(
-            val component: ProfileComponent
-        ) : Child
-
-        class Settings(
-            val component: SettingsComponent
-        ) : Child
+    sealed class Child(val tab: Tab) : BaseNavigationComponentCore.BaseNavigationChild {
+        class Feed(val component: FeedComponent) : Child(Tab.Feed)
+        class Topics(val component: TopicsComponent) : Child(Tab.Topics)
+        class Collections(val component: CollectionsComponent) : Child(Tab.Collections)
+        class Random(val component: RandomComponent) : Child(Tab.Random)
+        class Studio(val component: ProfileComponent) : Child(Tab.Studio)
+        class Settings(val component: SettingsComponent) : Child(Tab.Settings)
     }
-}
-
-fun MainGraphComponent.Child.toTab(): Tab = when (this) {
-    is MainGraphComponent.Child.Feed -> Tab.Feed
-    is MainGraphComponent.Child.Topics -> Tab.Topics
-    is MainGraphComponent.Child.Collections -> Tab.Collections
-    is MainGraphComponent.Child.Random -> Tab.Random
-    is MainGraphComponent.Child.Studio -> Tab.Studio
-    is MainGraphComponent.Child.Settings -> Tab.Settings
 }
 
 @Factory
@@ -65,6 +38,7 @@ class MainGraphLogic : BaseNavigationLogicCore<UiState, UiEvent, MainGraphNaviga
     override fun obtainUiEvent(event: UiEvent) {
         when (event) {
             is UiEvent.SelectTab -> selectTab(event.tab)
+            is UiEvent.OpenDownloads -> navigate(MainGraphNavigationEvent.OpenDownloads)
             is UiEvent.UpdateIsRailExpanded -> updateIsRailExpanded(event.isExpanded)
         }
     }
@@ -90,8 +64,6 @@ class MainGraphLogic : BaseNavigationLogicCore<UiState, UiEvent, MainGraphNaviga
 }
 
 sealed interface MainGraphNavigationEvent : BaseNavigationEvent {
-
-    data class SelectTab(
-        val tab: Tab
-    ) : MainGraphNavigationEvent
+    data class SelectTab(val tab: Tab) : MainGraphNavigationEvent
+    data object OpenDownloads : MainGraphNavigationEvent
 }

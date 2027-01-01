@@ -32,7 +32,8 @@ of the contract: it is nested in `XxxContract` and stays public, it cannot be ma
 **No extra functions in `XxxUi.kt`, not even a small `private` one.** The file is opened to see what the screen shows
 and in what order; a title, a mapper or a constant after it gets in the way. `CollectionBar`, called only by
 `CollectionUi`, still lies in `utils/CollectionBar.kt` and is `internal`. A block that is one ready component needs no
-function at all (`code/code-style.md` § Plain code, item 9).
+function at all (`code/code-style.md` § Plain code, item 9). The body of the screen stands in `XxxUi` itself: the
+`Children` of a graph, the choice between loading, error and content (`code/code-style.md` § Plain code, item 7).
 
 | Who uses the block | Where it lies |
 |---|---|
@@ -90,10 +91,10 @@ directly.
    with that screen, so it is seen whose event it is:
 
    ```kotlin
-   import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.UiEvent as MainUiEvent
+   import org.kimoteru.wallify.feature.topics.presentation.ui.TopicsContract.UiEvent as TopicsUiEvent
 
-   main.component.obtainUiEvent(MainUiEvent.SelectTab(tab))                  // we write
-   main.component.obtainUiEvent(MainGraphContract.UiEvent.SelectTab(tab))    // we do not write
+   topics.component.obtainUiEvent(TopicsUiEvent.SelectTopic(slug))             // we write
+   topics.component.obtainUiEvent(TopicsContract.UiEvent.SelectTopic(slug))    // we do not write
    ```
 
    The only event with a prefix is the shared one, `obtainBaseEvent(BaseContract.UiEvent.NavigateBack)`: it belongs to
@@ -131,7 +132,9 @@ directly.
            launch {
                observeUserSettings()
                    .mapDistinctBy { settings -> settings.listImageQuality }
-                   .collect { quality -> updateListImageQuality(quality) }
+                   .collect { quality ->
+                       updateListImageQuality(quality)
+                   }
            }
        }
 
@@ -256,12 +259,12 @@ fun XxxUi(
   the `ui-tooling` preview renderer into the module's `androidRuntimeClasspath`: an Android-KMP library has no debug
   variant, and without the renderer Android Studio does not show the module's preview.
 - The contract is `object XxxContract` (or `interface`) in the Ui file; mark `UiState` with `@Immutable`.
-- `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the splash delay); the key is what really
-  restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if its change must
-  not restart it: otherwise the effect works with an old value
+- `LaunchedEffect(Unit)` is for one-time effects of the screen (for example, the animation of the splash); the key
+  is what really restarts the effect. Every value the effect reads is a key, or goes through `rememberUpdatedState` if
+  its change must not restart it: otherwise the effect works with an old value
   ([Side-effects](https://developer.android.com/develop/ui/compose/side-effects)). A lambda is a key by default:
   `LaunchedEffect(refreshError, obtainEvent)`. `rememberUpdatedState` is only for a restart that would break something: a
-  wait or an animation that must not start over (`FadingSplash`), an observer that must not be added twice
+  wait or an animation that must not start over (`SplashMark`), an observer that must not be added twice
   (`LifecycleHandler`).
 - A block gets only what it draws, a value and a lambda. The whole `UiState` goes only to the top blocks of a screen
   ([State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
@@ -287,12 +290,16 @@ fun XxxUi(
   the handling of a `UiEvent` in the logic. Ui reports a fact (`FirstTopicShown(slug)`, `ToggleColor(color)`), the
   logic decides what to do with it; Ui is left with layout, texts from resources and mapping the state to component
   parameters.
+- No `LaunchedEffect` that sends a value of `UiState` back to the logic as an event: the logic knows it already and
+  subscribes to its source in `onCreate()`. An effect with an event is only for what is known to Compose alone: the
+  `loadState` of a paged list, the end of an animation.
 - `CompositionLocal` is only for what any descendant of the subtree needs and has a good default value
   ([CompositionLocal](https://developer.android.com/develop/ui/compose/compositionlocal)): theme tokens, the user's
   app-wide choice from the root (`LocalPhotoGridMode`, `LocalWindowTypeOverride`), the environment
-  (`LocalNavigationPadding`) and design system infrastructure (`LocalOverlayHost`). What one or two components need is
-  passed as a parameter (`mode`, `onRetry`), and a link with scroll through inversion of control
-  (`nestedScroll` on the owner's container). A screen does not provide a local again to change the behavior of one
+  (`LocalNavigationPadding`) and design system infrastructure (`LocalOverlayHost`). The object
+  behind a local comes from its `rememberXxx()` in place: `LocalPhotoFlight provides rememberPhotoFlight()`. What one
+  or two components need is passed as a parameter (`mode`, `onRetry`), and a link with scroll through inversion of
+  control (`nestedScroll` on the owner's container). A screen does not provide a local again to change the behavior of one
   component: it passes a parameter. The theme (`AppTheme`) is the exception: like `MaterialTheme`, it explicitly
   provides all of its tokens, so that a nested theme resets outer overrides and does not depend on the locals'
   default values.
@@ -306,6 +313,11 @@ fun XxxUi(
   with strong skipping, a lambda that captured `uiState` is created anew on any change of it (a character in search,
   in a form), and all visible cards recompose. For the same reason do not copy a paged list in composition
   (`itemSnapshotList`): one item is `paging.peek(index)`.
+- `remember` holds an object with a name and a purpose, never a makeshift one. An identity is
+  `currentCompositeKeyHashCode`, not `remember { Any() }`. A memory of the previous value is the state of a class or of a
+  `Modifier.Node` (`Modifier.fadeOnChange`), not `remember { arrayOf(key) }`. What a
+  remembered object works with is in its constructor and is its key (`rememberSaveable(scrolledPx, …)` of `BarScroll`):
+  a field is not assigned in the body of a composable.
 
 ## Shared blocks (`core:presentation`)
 

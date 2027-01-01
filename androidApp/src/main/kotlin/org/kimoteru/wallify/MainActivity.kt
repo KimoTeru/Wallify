@@ -1,9 +1,11 @@
 package org.kimoteru.wallify
 
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.window.SplashScreenView
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.arkivanov.decompose.defaultComponentContext
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.platform.managers.auth.AuthRedirectBus
+import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
 import org.kimoteru.wallify.core.presentation.settings.isDarkTheme
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphDefaultComponent
@@ -27,7 +30,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) keepSplashUntilContent()
+        // No animation of the system: under its splash `SplashUi` already shows the same mark in the same place. A
+        // restored app opens past `SplashUi`, so there the splash of the system fades by itself.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && savedInstanceState == null) {
+            splashScreen.setOnExitAnimationListener(SplashScreenView::remove)
+        }
+        // The mark of `launch_window` is only for the time before the first frame.
+        window.setBackgroundDrawableResource(R.color.launch_background)
 
         val rootComponent = RootGraphDefaultComponent(
             componentContext = defaultComponentContext(),
@@ -50,9 +59,17 @@ class MainActivity : ComponentActivity() {
         val uiState = rootComponent.getUiState()
         val isDarkTheme = uiState.themeMode.isDarkTheme()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            LaunchedEffect(uiState.isSettingsLoaded, uiState.themeMode) {
-                if (uiState.isSettingsLoaded) keepSplashTheme(uiState.themeMode)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && uiState.isSettingsLoaded) {
+            // For the next start: the system remembers it, but by itself knows only its own scheme, and a black splash
+            // in front of a light feed is a flash.
+            LaunchedEffect(uiState.themeMode) {
+                splashScreen.setSplashScreenTheme(
+                    when (uiState.themeMode) {
+                        ThemeModeUi.System -> Resources.ID_NULL
+                        ThemeModeUi.Day -> R.style.Theme_Wallify_Day
+                        ThemeModeUi.Night -> R.style.Theme_Wallify_Night
+                    }
+                )
             }
         }
 

@@ -23,7 +23,9 @@ class SessionExpiryHandler(
     fun start() {
         if (job?.isActive != true) {
             job = scope.launch {
-                sessionExpiry.rejectedAuthorizations.collect { authorization -> endSessionIfCurrent(authorization) }
+                sessionExpiry.rejectedAuthorizations.collect { authorization ->
+                    endSessionIfCurrent(authorization)
+                }
             }
         }
     }

@@ -4,83 +4,66 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppMotion
+import org.kimoteru.wallify.core.designsystem.ui.blur.BlurHost
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLook
 import org.kimoteru.wallify.core.designsystem.ui.haptic.HapticLook
 import org.kimoteru.wallify.core.model.settings.SupportedLanguages
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.commands.AppCommand
 import org.kimoteru.wallify.core.presentation.commands.CommandHandler
-import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerContract
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerUi
-import org.kimoteru.wallify.core.presentation.photo.PhotoFlight
+import org.kimoteru.wallify.core.presentation.photo.LocalPhotoFlight
+import org.kimoteru.wallify.core.presentation.photo.rememberPhotoFlight
 import org.kimoteru.wallify.core.presentation.settings.AnimationSpeedUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
-import org.kimoteru.wallify.core.presentation.ui.ContentShown
-import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphContract.Tab
+import org.kimoteru.wallify.feature.auth.presentation.ui.AuthUi
+import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionUi
+import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsUi
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedUi
+import org.kimoteru.wallify.feature.main.presentation.ui.MainGraphUi
+import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoUi
+import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileUi
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent
 import org.kimoteru.wallify.feature.root.presentation.components.RootGraphComponent.Child
 import org.kimoteru.wallify.feature.root.presentation.ui.RootGraphContract.UiEvent
-import org.kimoteru.wallify.feature.root.presentation.ui.utils.RootScreens
-import org.kimoteru.wallify.feature.root.presentation.ui.utils.command
-import org.kimoteru.wallify.feature.splash.presentation.ui.SplashCover
+import org.kimoteru.wallify.feature.root.presentation.ui.utils.rememberRootAnimation
+import org.kimoteru.wallify.feature.splash.presentation.ui.SplashUi
 
 object RootGraphContract {
 
     @Immutable
     data class UiState(
         val hasSystemFrame: Boolean = false,
-
         val hasCommandKey: Boolean = false,
-
-        val hasSystemSplash: Boolean = false,
-
         val notifierManagerState: NotifierManagerContract.UiState = NotifierManagerContract.UiState(),
-
         val themeMode: ThemeModeUi = ThemeModeUi.System,
-
         val glassLook: GlassLook = GlassLook(),
-
         val animationSpeed: AnimationSpeedUi = AnimationSpeedUi.Normal,
-
         val motion: AppMotion = AppMotion(),
-
         val haptics: HapticLook = HapticLook(),
-
         val photoLayout: PhotoLayoutUi = PhotoLayoutUi.Masonry,
-
         /** `null` to count the columns by the width. */
         val photoColumns: Int? = null,
-
         val screenLayout: ScreenLayoutUi = ScreenLayoutUi.Auto,
-
         /** One of [SupportedLanguages]. */
         val languageTag: String = SupportedLanguages.first().tag,
-
         /** Until then the values above are defaults. */
         val isSettingsLoaded: Boolean = false
     ) : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data class NotifierManagerEvent(val event: NotifierManagerContract.UiEvent) : UiEvent
-
-        data class OpenTab(val tab: Tab) : UiEvent
-
-        data object OpenDownloads : UiEvent
-
-        data object LanguageApplied : UiEvent
     }
 }
 
@@ -97,31 +80,13 @@ fun RootGraphUi(
 
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
-    val flight = remember { PhotoFlight() }
-    val content = remember { ContentShown() }
     val stack by component.stack.subscribeAsState()
-    // An app restored past the splash has nothing to cover.
-    val hasStartedWithSplash = rememberSaveable { component.stack.value.active.instance is Child.Splash }
-
-    val commands = LocalAppCommands.current
 
     // Before the screens: a screen opened later goes first in a command they both have.
     CommandHandler {
-        if (stack.items.first().instance is Child.Main) {
-            Tab.entries.forEach { tab -> on(tab.command) { obtainEvent(UiEvent.OpenTab(tab)) } }
-            // The search field is on the tab of the feed: it takes the focus as soon as the tab is open.
-            on(AppCommand.Search) {
-                commands?.runWhenOpened(AppCommand.Search)
-                obtainEvent(UiEvent.OpenTab(Tab.Feed))
-            }
-            on(AppCommand.Downloads) { obtainEvent(UiEvent.OpenDownloads) }
+        if (stack.backStack.isNotEmpty()) on(AppCommand.Back) {
+            component.onBackClicked()
         }
-
-        if (stack.backStack.isNotEmpty()) on(AppCommand.Back) { component.onBackClicked() }
-    }
-
-    LaunchedEffect(uiState.isSettingsLoaded, uiState.languageTag) {
-        if (uiState.isSettingsLoaded) obtainEvent(UiEvent.LanguageApplied)
     }
 
     Box(
@@ -129,12 +94,27 @@ fun RootGraphUi(
             .fillMaxSize()
             .background(appColor.basic.background)
     ) {
-        RootScreens(component = component, flight = flight, content = content)
+        CompositionLocalProvider(LocalPhotoFlight provides rememberPhotoFlight()) {
+            Children(
+                stack = component.stack,
+                modifier = Modifier.fillMaxSize(),
+                animation = rememberRootAnimation()
+            ) { child ->
+                BlurHost(modifier = Modifier.fillMaxSize()) {
+                    when (val screen = child.instance) {
+                        is Child.Splash -> SplashUi(component = screen.component)
+                        is Child.Main -> MainGraphUi(component = screen.component)
+                        is Child.Search -> FeedUi(component = screen.component)
+                        is Child.Photo -> PhotoUi(component = screen.component)
+                        is Child.Profile -> ProfileUi(component = screen.component)
+                        is Child.Collection -> CollectionUi(component = screen.component)
+                        is Child.Downloads -> DownloadsUi(component = screen.component)
+                        is Child.Auth -> AuthUi(component = screen.component)
+                    }
+                }
+            }
+        }
     }
-
-    val isCoverNeeded = hasStartedWithSplash && !uiState.hasSystemSplash && stack.active.instance !is Child.Splash
-
-    if (isCoverNeeded) SplashCover(isContentShown = content.isShown)
 
     NotifierManagerUi(
         uiState = uiState.notifierManagerState,

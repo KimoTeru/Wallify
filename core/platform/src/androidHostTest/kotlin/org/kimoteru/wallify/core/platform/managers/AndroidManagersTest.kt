@@ -191,14 +191,7 @@ class AndroidManagersTest {
 
         assertFalse(features.hasSystemFrame)
         assertFalse(features.hasCommandKey)
-        assertTrue(features.hasSystemSplash)
         assertTrue(features.deviceTier in DeviceTier.entries)
-    }
-
-    @Test
-    @Config(sdk = [OLD_ANDROID])
-    fun oldAndroidHasNoSplash() {
-        assertFalse(AndroidSystemFeatures(context).hasSystemSplash)
     }
 
     @Test

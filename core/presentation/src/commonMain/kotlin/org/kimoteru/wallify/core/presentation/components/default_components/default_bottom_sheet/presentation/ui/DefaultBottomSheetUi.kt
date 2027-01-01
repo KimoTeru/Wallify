@@ -41,7 +41,6 @@ interface DefaultBottomSheetContract : BaseContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object Show : UiEvent
-
         data object Close : UiEvent
 
         /** A drag starts (`false`: the sheet follows the finger) or ends (`true`: it goes to an edge by itself). */
@@ -49,7 +48,6 @@ interface DefaultBottomSheetContract : BaseContract {
 
         /** A positive [delta] is down the screen. */
         data class DragBy(val delta: Dp) : UiEvent
-
         data class UpdateSheetHeight(val height: Dp) : UiEvent
     }
 }

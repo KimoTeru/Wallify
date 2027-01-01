@@ -1,20 +1,10 @@
 package org.kimoteru.wallify.feature.collections.presentation.ui.utils
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
-import androidx.paging.PagingData
-import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
-import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.layout.ErrorContentLayout
-import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.ui.ConfirmOverlay
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.collection_delete
@@ -23,39 +13,6 @@ import org.kimoteru.wallify.core.resources.generated.resources.collection_delete
 import org.kimoteru.wallify.core.resources.generated.resources.collection_edit
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiEvent
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionContract.UiState
-
-@Composable
-internal fun CollectionContent(
-    uiState: UiState,
-    photos: Flow<PagingData<PhotoCardUi>>,
-    state: LazyStaggeredGridState,
-    topPadding: Dp,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val screenPadding = rememberScreenPadding()
-    val error = uiState.error.takeIf { uiState.collection == null && !uiState.isLoading }
-
-    if (error != null) {
-        ErrorContentLayout(
-            error = error,
-            onRetry = { obtainEvent(UiEvent.Retry) }
-        )
-    } else {
-        CollectionGrid(
-            modifier = Modifier.fillMaxSize(),
-            uiState = uiState,
-            photos = photos,
-            state = state,
-            contentPadding = PaddingValues(
-                start = screenPadding.start,
-                top = topPadding,
-                end = screenPadding.end,
-                bottom = screenPadding.bottom
-            ),
-            obtainEvent = obtainEvent
-        )
-    }
-}
 
 @Composable
 internal fun CollectionOverlays(uiState: UiState, obtainEvent: (UiEvent) -> Unit) {

@@ -87,7 +87,9 @@ class DownloadRepositoryImpl(
             downloads
                 .map { allDownloads -> allDownloads.take(HISTORY_SIZE).map { download -> download.toSaved() } }
                 .distinctUntilChanged()
-                .collect { savedDownloads -> responseOf { history.write(savedDownloads) } }
+                .collect { savedDownloads ->
+                    responseOf { history.write(savedDownloads) }
+                }
         }
     }
 

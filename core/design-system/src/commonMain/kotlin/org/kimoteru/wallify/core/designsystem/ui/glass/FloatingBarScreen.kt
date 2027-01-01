@@ -9,9 +9,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,13 +54,13 @@ fun FloatingBarScreen(
 ) {
     val appDurationAnim = AppTheme.durationAnim
 
-    val currentScrolledPx by rememberUpdatedState(scrolledPx)
     val settleMillis = appDurationAnim.smallExtra
-    val barScroll = rememberSaveable(saver = BarScroll.saver(settleMillis)) { BarScroll(settleMillis) }
-    barScroll.scrolledPx = { currentScrolledPx() }
-    val blurKey = remember { Any() }
+    // Another list has its own lambda and starts with its own bar.
+    val barScroll = rememberSaveable(scrolledPx, saver = BarScroll.saver(settleMillis, scrolledPx)) {
+        BarScroll(settleMillis, scrolledPx)
+    }
 
-    CompositionLocalProvider(LocalBlurKey provides blurKey) {
+    CompositionLocalProvider(LocalBlurKey provides currentCompositeKeyHashCode) {
         FloatingBarLayout(
             modifier = modifier,
             barScroll = barScroll,

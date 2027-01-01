@@ -3,15 +3,22 @@ package org.kimoteru.wallify.feature.settings.presentation.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
+import org.kimoteru.wallify.core.designsystem.ui.top_bar.DefaultTopBar
 import org.kimoteru.wallify.core.model.settings.AppLanguage
 import org.kimoteru.wallify.core.model.settings.GlassSettings
 import org.kimoteru.wallify.core.model.settings.HapticSettings
@@ -33,11 +40,13 @@ import org.kimoteru.wallify.core.presentation.settings.PhotoColumnsUi
 import org.kimoteru.wallify.core.presentation.settings.PhotoLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ScreenLayoutUi
 import org.kimoteru.wallify.core.presentation.settings.ThemeModeUi
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.nav_settings
 import org.kimoteru.wallify.feature.settings.presentation.components.SettingsComponent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
 import org.kimoteru.wallify.feature.settings.presentation.ui.utils.SettingsList
-import org.kimoteru.wallify.feature.settings.presentation.ui.utils.SettingsTitleBar
+import org.kimoteru.wallify.feature.settings.presentation.ui.utils.rememberSettingsMaxWidth
 
 object SettingsContract {
     @Immutable
@@ -100,41 +109,23 @@ object SettingsContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class SelectTheme(val themeMode: ThemeModeUi) : UiEvent
-
         data class SelectGraphics(val graphicsMode: GraphicsModeUi) : UiEvent
-
         data class SelectGlass(val glassMode: GlassModeUi) : UiEvent
-
         data class ChangeGlass(val parameter: GlassParameterUi, val percent: Int) : UiEvent
-
         data object ResetGlass : UiEvent
-
         data class SelectAnimationSpeed(val animationSpeed: AnimationSpeedUi) : UiEvent
-
         data class ToggleMotion(val motion: MotionUi, val isOn: Boolean) : UiEvent
-
         data class SelectHapticStrength(val strength: HapticStrengthUi) : UiEvent
-
         data class ToggleHaptic(val kind: HapticKindUi, val isOn: Boolean) : UiEvent
-
         data class SelectPhotoLayout(val photoLayout: PhotoLayoutUi) : UiEvent
-
         data class SelectPhotoColumns(val columns: PhotoColumnsUi) : UiEvent
-
         data class SelectScreenLayout(val screenLayout: ScreenLayoutUi) : UiEvent
-
         data class SelectListImageQuality(val quality: ImageQualityUi) : UiEvent
-
         data class SelectDetailImageQuality(val quality: ImageQualityUi) : UiEvent
-
         data class SelectDownloadImageQuality(val quality: ImageQualityUi) : UiEvent
-
         data class SelectLanguage(val languageTag: String) : UiEvent
-
         data object OpenDownloads : UiEvent
-
         data object SignOut : UiEvent
-
         data object ResetRequestStats : UiEvent
     }
 }
@@ -158,6 +149,8 @@ fun SettingsUi(
     modifier: Modifier = Modifier,
     component: SettingsComponent
 ) {
+    val appTypography = AppTheme.typography
+
     val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
     val screenPadding = rememberScreenPadding()
@@ -167,7 +160,19 @@ fun SettingsUi(
         modifier = modifier,
         scrolledPx = { listState.scrolledPx() },
         isBarPinned = false,
-        bar = { SettingsTitleBar(screenPadding = screenPadding) }
+        bar = {
+            DefaultTopBar(
+                // As wide as the columns and centered like them, so the title starts over the first card.
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = screenPadding.start, top = screenPadding.underButtonsTop, end = screenPadding.end)
+                    .wrapContentWidth()
+                    .widthIn(max = rememberSettingsMaxWidth()),
+                title = stringResource(Res.string.nav_settings),
+                titleStyle = if (rememberIsShortWindow()) appTypography.h5.semiBold else appTypography.h2.bold,
+                paddingValues = PaddingValues()
+            )
+        }
     ) { topPadding ->
         SettingsList(
             modifier = Modifier.fillMaxSize(),

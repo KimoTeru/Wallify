@@ -24,9 +24,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.extensions.Empty
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCamera
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconFlashlight
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLock
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.platform.time.DeviceTime
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.photo_months
@@ -51,8 +52,6 @@ private const val HOURS_OF_HALF_DAY = 12
 
 @Composable
 internal fun LockSketch(time: DeviceTime) {
-    val appSize = AppTheme.size
-    val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
@@ -72,7 +71,7 @@ internal fun LockSketch(time: DeviceTime) {
             verticalArrangement = Arrangement.spacedBy(appPadding.small),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AppIcon(icon = AppIcons.Lock, tint = appColor.basic.white, size = appSize.icon.medium)
+            IconLock(tint = appColor.basic.white)
 
             SketchText(
                 text = time.toText(),
@@ -89,19 +88,28 @@ internal fun LockSketch(time: DeviceTime) {
                 .padding(horizontal = appPadding.large, vertical = appPadding.largeExtra),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            listOf(AppIcons.Flashlight, AppIcons.Camera).forEach { icon ->
-                Box(
-                    modifier = Modifier
-                        .size(appSize.avatar.large)
-                        .background(color = appColor.basic.black.withAlpha(appAlpha.medium), shape = CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(icon = icon, tint = appColor.basic.white, size = appSize.icon.medium)
-                }
-            }
+            LockButton(icon = { IconFlashlight(tint = appColor.basic.white) })
+
+            LockButton(icon = { IconCamera(tint = appColor.basic.white) })
         }
 
         HomeIndicator(modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun LockButton(icon: @Composable () -> Unit) {
+    val appSize = AppTheme.size
+    val appAlpha = AppTheme.alpha
+    val appColor = AppTheme.color
+
+    Box(
+        modifier = Modifier
+            .size(appSize.avatar.large)
+            .background(color = appColor.basic.black.withAlpha(appAlpha.medium), shape = CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        icon()
     }
 }
 

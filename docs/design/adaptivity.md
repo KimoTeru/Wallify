@@ -72,7 +72,7 @@ number of columns, one pane instead of two. Do not animate every pixel: the card
   recomposes on every pixel. Reference: `rememberPhotoColumns`: on a large window there are as many columns as cards of
   `photoGrid.minCardWidth` fit, unless the user chose the number.
 - A screen with text on a full window splits into two columns by `rememberIsWideWindow()` (reference:
-  `SettingsColumns`).
+  `SettingsList`).
 
 ### Checking adaptivity
 

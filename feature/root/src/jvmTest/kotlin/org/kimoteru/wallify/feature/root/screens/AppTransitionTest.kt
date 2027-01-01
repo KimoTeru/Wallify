@@ -93,6 +93,7 @@ class AppTransitionTest : AppTest() {
         stopKoinAfterTest()
         startKoinWithFakes()
         authRepository.session.tryEmit(true)
+        settingsRepository.settings.value = UserSettings()
 
         appTest {
             waitForControl(FEED_PHOTO)
@@ -129,8 +130,9 @@ class AppTransitionTest : AppTest() {
         var backs = 0
         while (goBack()) assertTrue(backs++ < STEPS_OF_A_WALK, "back never ends")
 
+        // A walk may choose the other language in the settings.
         assertTrue(
-            listOf("All photos", "Sign in with Unsplash").any { home ->
+            listOf("All photos", "Все фото", "Sign in with Unsplash", "Войти через Unsplash").any { home ->
                 onAllNodes(hasText(home) or hasContentDescription(home)).fetchSemanticsNodes().isNotEmpty()
             },
             "neither the feed nor the sign-in"

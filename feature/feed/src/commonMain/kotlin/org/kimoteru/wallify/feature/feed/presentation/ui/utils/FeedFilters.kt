@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.feature.feed.presentation.ui.utils
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -10,14 +9,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.WindowType
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberWindowType
+import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.glass.ColorSwatch
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
@@ -26,6 +28,7 @@ import org.kimoteru.wallify.core.designsystem.ui.glass.GlassOverlay
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSegmentedControl
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenOverlay
 import org.kimoteru.wallify.core.presentation.photo.ContentFilterUi
+import org.kimoteru.wallify.core.presentation.photo.IconOrientation
 import org.kimoteru.wallify.core.presentation.photo.SearchOrderUi
 import org.kimoteru.wallify.core.presentation.photo.sample
 import org.kimoteru.wallify.core.presentation.photo.secondSample
@@ -88,22 +91,7 @@ private fun FeedFiltersContent(
             )
         }
 
-        FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(appPadding.small)
-            ) {
-                uiState.orientations.forEach { orientation ->
-                    GlassOption(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        text = stringResource(orientation.label),
-                        icon = orientation.icon,
-                        selected = uiState.draftFilters.orientation == orientation.toDomain(),
-                        onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
-                    )
-                }
-            }
-        }
+        OrientationFilter(uiState = uiState, obtainEvent = obtainEvent)
 
         ColorFilter(uiState = uiState, obtainEvent = obtainEvent)
 
@@ -165,6 +153,48 @@ private fun FeedFiltersButtons(
 }
 
 @Composable
+private fun OrientationFilter(
+    uiState: UiState,
+    obtainEvent: (UiEvent) -> Unit
+) {
+    val appSize = AppTheme.size
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
+
+    FilterSection(title = stringResource(Res.string.feed_filter_orientation)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(appPadding.small)
+        ) {
+            uiState.orientations.forEach { orientation ->
+                val isSelected = uiState.draftFilters.orientation == orientation.toDomain()
+                val contentColor = animateColor(if (isSelected) appColor.text.reversed else appColor.text.common)
+
+                GlassOption(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    selected = isSelected,
+                    onClick = { obtainEvent(UiEvent.ToggleOrientation(orientation.toDomain())) }
+                ) {
+                    IconOrientation(
+                        modifier = Modifier.size(appSize.icon.largeSpecial),
+                        orientation = orientation,
+                        tint = contentColor
+                    )
+
+                    Text(
+                        text = stringResource(orientation.label),
+                        style = appTypography.h7.semiBold,
+                        color = contentColor,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ColorFilter(
     uiState: UiState,
     obtainEvent: (UiEvent) -> Unit
@@ -177,18 +207,16 @@ private fun ColorFilter(
             uiState.colors.chunked(COLORS_IN_ROW).forEach { row ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     row.forEach { color ->
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            ColorSwatch(
-                                color = color.sample(appPhotoColor),
-                                secondColor = color.secondSample(appPhotoColor),
-                                contentDescription = stringResource(color.label),
-                                selected = uiState.draftFilters.color == color.toDomain(),
-                                onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
-                            )
-                        }
+                        ColorSwatch(
+                            modifier = Modifier
+                                .weight(1f)
+                                .wrapContentWidth(),
+                            color = color.sample(appPhotoColor),
+                            secondColor = color.secondSample(appPhotoColor),
+                            contentDescription = stringResource(color.label),
+                            selected = uiState.draftFilters.color == color.toDomain(),
+                            onClick = { obtainEvent(UiEvent.ToggleColor(color.toDomain())) }
+                        )
                     }
 
                     // The last row is shorter: its samples stay under the ones above.

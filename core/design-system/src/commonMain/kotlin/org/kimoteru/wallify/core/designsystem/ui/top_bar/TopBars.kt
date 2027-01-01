@@ -16,12 +16,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.extensions.half
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
-import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_back
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 @Composable
 fun DefaultTopBar(
@@ -47,9 +47,8 @@ fun DefaultTopBar(
         paddingValues = paddingValues,
         actionsLeft = {
             onBack?.let { callback ->
-                AppIcon(
+                IconBack(
                     modifier = Modifier.iconContainer(onClick = callback),
-                    icon = AppIcons.Back,
                     contentDescription = stringResource(Res.string.common_back),
                     tint = appColor.basic.primary
                 )
@@ -60,6 +59,7 @@ fun DefaultTopBar(
             onClose?.let { callback ->
                 IconClose(
                     modifier = Modifier.iconContainer(onClick = callback),
+                    contentDescription = stringResource(Res.string.common_close),
                     tint = appColor.basic.primary
                 )
             }

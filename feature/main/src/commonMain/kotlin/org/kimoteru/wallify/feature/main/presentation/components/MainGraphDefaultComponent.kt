@@ -63,13 +63,14 @@ class MainGraphDefaultComponent(
 
         stack.subscribe { state ->
             backToFeedCallback.isEnabled = state.active.configuration !is Config.Feed
-            logic.updateShownTab(state.active.instance.toTab())
+            logic.updateShownTab(state.active.instance.tab)
         }
     }
 
     override fun obtainNavigateEvent(event: MainGraphNavigationEvent) {
         when (event) {
             is MainGraphNavigationEvent.SelectTab -> navigation.bringToFront(event.tab.toConfig())
+            is MainGraphNavigationEvent.OpenDownloads -> openDownloads()
         }
     }
 
@@ -77,46 +78,55 @@ class MainGraphDefaultComponent(
         config: Config,
         componentContext: ComponentContext
     ): Child = when (config) {
-        is Config.Feed -> createFeed(componentContext)
-        is Config.Topics -> createTopics(componentContext)
-        is Config.Collections -> createCollections(componentContext)
-        is Config.Random -> createRandom(componentContext)
-        is Config.Studio -> createStudio(componentContext)
-        is Config.Settings -> createSettings(componentContext)
+        is Config.Feed -> Child.Feed(
+            FeedDefaultComponent(
+                componentContext = componentContext,
+                openPhoto = openPhoto,
+                openCollection = openCollection,
+                openProfile = openProfile,
+                openTopic = ::openTopic
+            )
+        )
+
+        is Config.Topics -> Child.Topics(
+            TopicsDefaultComponent(
+                componentContext = componentContext,
+                openPhoto = openPhoto
+            )
+        )
+
+        is Config.Collections -> Child.Collections(
+            CollectionsDefaultComponent(
+                componentContext = componentContext,
+                openCollection = openCollection
+            )
+        )
+
+        is Config.Random -> Child.Random(
+            RandomDefaultComponent(
+                componentContext = componentContext,
+                openPhoto = openPhoto
+            )
+        )
+
+        is Config.Studio -> Child.Studio(
+            ProfileDefaultComponent(
+                componentContext = componentContext,
+                args = ProfileArgs.CurrentUser,
+                // A tab has no way back.
+                navigateBack = null,
+                openPhoto = openPhoto,
+                openCollection = openCollection
+            )
+        )
+
+        is Config.Settings -> Child.Settings(
+            SettingsDefaultComponent(
+                componentContext = componentContext,
+                openDownloads = openDownloads
+            )
+        )
     }
-
-    private fun createFeed(context: ComponentContext): Child = Child.Feed(
-        FeedDefaultComponent(
-            componentContext = context,
-            openPhoto = openPhoto,
-            openCollection = openCollection,
-            openProfile = openProfile,
-            openTopic = ::openTopic
-        )
-    )
-
-    private fun createTopics(context: ComponentContext): Child =
-        Child.Topics(TopicsDefaultComponent(componentContext = context, openPhoto = openPhoto))
-
-    private fun createCollections(context: ComponentContext): Child =
-        Child.Collections(CollectionsDefaultComponent(componentContext = context, openCollection = openCollection))
-
-    private fun createRandom(context: ComponentContext): Child =
-        Child.Random(RandomDefaultComponent(componentContext = context, openPhoto = openPhoto))
-
-    private fun createStudio(context: ComponentContext): Child = Child.Studio(
-        ProfileDefaultComponent(
-            componentContext = context,
-            args = ProfileArgs.CurrentUser,
-            // A tab has no way back.
-            navigateBack = null,
-            openPhoto = openPhoto,
-            openCollection = openCollection
-        )
-    )
-
-    private fun createSettings(context: ComponentContext): Child =
-        Child.Settings(SettingsDefaultComponent(componentContext = context, openDownloads = openDownloads))
 
     private fun openTopic(slug: String) {
         navigation.bringToFront(Config.Topics)
@@ -137,7 +147,6 @@ class MainGraphDefaultComponent(
 
     @Serializable
     sealed interface Config : BaseNavigationConfig {
-
         @Serializable
         data object Feed : Config
 

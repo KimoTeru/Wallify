@@ -31,14 +31,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.HidingVerticalTopAnimated
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateFloat
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
 import org.kimoteru.wallify.core.designsystem.ui.blur.blurBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.icon.iconContainer
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
 /** [onDismiss] is called only once the layer has animated away. */
 @Composable
@@ -154,6 +157,7 @@ fun DefaultDialogLayout(
                             color = appColor.basic.card.basic,
                             onClick = { dismissRequested = true }
                         ),
+                    contentDescription = stringResource(Res.string.common_close),
                     tint = appColor.text.title
                 )
             }

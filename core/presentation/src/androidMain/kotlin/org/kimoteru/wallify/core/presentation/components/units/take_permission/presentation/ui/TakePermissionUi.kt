@@ -38,15 +38,10 @@ interface TakePermissionContract : BaseContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object CloseDialog : UiEvent
-
         data object ShowDialog : UiEvent
-
         data object StartPermissionRequest : UiEvent
-
         data object RequestAppSettingsPermission : UiEvent
-
         data object ResetPermissionRequest : UiEvent
-
         data class GrantPermission(val isGranted: Boolean) : UiEvent
     }
 }

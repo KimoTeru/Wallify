@@ -19,10 +19,10 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
 import org.kimoteru.wallify.core.designsystem.ui.glass.ButtonProgress
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 
 @OptIn(ExperimentalTestApi::class)
 class ButtonProgressTest {
@@ -84,7 +84,7 @@ class ButtonProgressTest {
                     modifier = Modifier.fillMaxWidth(),
                     text = "Download",
                     style = GlassButtonStyle.Solid,
-                    icon = AppIcons.Download,
+                    icon = { IconDownload() },
                     progress = progress,
                     stage = progress != null,
                     onClick = {}

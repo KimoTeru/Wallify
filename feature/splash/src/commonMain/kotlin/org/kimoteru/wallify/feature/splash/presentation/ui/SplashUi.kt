@@ -1,32 +1,33 @@
 package org.kimoteru.wallify.feature.splash.presentation.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.resources.generated.resources.Res
+import org.kimoteru.wallify.core.resources.generated.resources.app_name
 import org.kimoteru.wallify.feature.splash.presentation.components.SplashComponent
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiEvent
 import org.kimoteru.wallify.feature.splash.presentation.ui.SplashContract.UiState
-import org.kimoteru.wallify.feature.splash.presentation.ui.utils.SplashPicture
-import org.kimoteru.wallify.feature.splash.presentation.ui.utils.WRITING_MILLIS
+import org.kimoteru.wallify.feature.splash.presentation.ui.utils.SplashMark
 
 sealed interface SplashContract {
 
     @Immutable
-    data class UiState(
-        val hasSystemSplash: Boolean = false
-    ) : BaseContract.UiState
+    class UiState : BaseContract.UiState
 
     sealed interface UiEvent : BaseContract.UiEvent {
-
         data object EndAnimation : UiEvent
     }
 }
@@ -44,36 +45,40 @@ fun PreviewSplashUi() {
     }
 }
 
-/**
- * Writes the letter to its end and only then lets the app go on: the first screen is heavy, and composed under the
- * letter it would tear its strokes. After it [SplashCover] shows the same picture until the first screen is ready.
- */
+/** Goes on from the splash of the system: the same mark in the same place, in the middle of the window. */
 @Composable
 fun SplashUi(
     modifier: Modifier = Modifier,
     component: SplashComponent
 ) {
-    val appDurationAnim = AppTheme.durationAnim
+    val appColor = AppTheme.color
+    val appPadding = AppTheme.padding
+    val appTypography = AppTheme.typography
 
-    val uiState = component.getUiState()
     val obtainEvent = component::obtainUiEvent
 
-    val progress = remember { Animatable(0f) }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(appColor.basic.background),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.weight(1f))
 
-    LaunchedEffect(Unit) {
-        if (!uiState.hasSystemSplash) {
-            progress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(if (appDurationAnim.medium > 0) WRITING_MILLIS else 0, easing = LinearEasing)
-            )
-        }
-        obtainEvent(UiEvent.EndAnimation)
+        SplashMark(
+            onEndAnimation = {
+                obtainEvent(UiEvent.EndAnimation)
+            }
+        )
+
+        Text(
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = appPadding.largeSpecial)
+                .enteringBlock(),
+            text = stringResource(Res.string.app_name),
+            style = appTypography.h3.semiBold,
+            color = appColor.text.title
+        )
     }
-
-    SplashPicture(
-        modifier = modifier,
-        progress = progress::value,
-        nameModifier = Modifier.enteringBlock(),
-        isEmpty = uiState.hasSystemSplash
-    )
 }

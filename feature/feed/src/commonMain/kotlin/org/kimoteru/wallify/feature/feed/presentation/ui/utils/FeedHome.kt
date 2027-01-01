@@ -86,10 +86,7 @@ internal fun FeedHome(
     }
 }
 
-/**
- * Holds the splash until the photo of the day is drawn: the first thing the user sees is the photo, not its color.
- * A failed one is not waited for.
- */
+/** The start of the app is measured up to the photo of the day; a failed one is not waited for. */
 @Composable
 private fun rememberOnPhotoOfTheDaySettled(photos: LazyPagingItems<*>): () -> Unit {
     var isSettled by remember { mutableStateOf(false) }

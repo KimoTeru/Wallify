@@ -47,7 +47,9 @@ class RandomLogic(
             launch {
                 combine(loadedPhotos, repository.listImageQuality) { photos, quality ->
                     photos.map { photo -> photo.toCardUi(quality) }
-                }.collect { cards -> updatePhotos(cards) }
+                }.collect { cards ->
+                    updatePhotos(cards)
+                }
             }
         }
 
@@ -129,6 +131,5 @@ class RandomLogic(
 }
 
 sealed interface RandomNavigationEvent : BaseNavigationEvent {
-
     data class OpenPhoto(val card: PhotoCardUi) : RandomNavigationEvent
 }

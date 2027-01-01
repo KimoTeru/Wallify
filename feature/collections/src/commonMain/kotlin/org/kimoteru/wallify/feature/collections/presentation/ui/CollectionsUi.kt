@@ -15,12 +15,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.common.response.ResponseError
 import org.kimoteru.wallify.core.common.response.responseError
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAdd
 import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsShortWindow
 import org.kimoteru.wallify.core.designsystem.ui.glass.FloatingBarScreen
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassActionButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.scrolledPx
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.paging.refreshError
 import org.kimoteru.wallify.core.designsystem.ui.photo.PagingPhotoGrid
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoGridMode
@@ -51,13 +51,9 @@ object CollectionsContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data class OpenCollection(val collectionId: String) : UiEvent
-
         data object ShowForm : UiEvent
-
         data object HideForm : UiEvent
-
         data class UpdateForm(val change: CollectionForm.Change) : UiEvent
-
         data object SaveForm : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */
@@ -115,7 +111,7 @@ fun CollectionsUi(
         },
         action = {
             GlassActionButton(
-                icon = AppIcons.Add,
+                icon = { IconAdd() },
                 contentDescription = stringResource(Res.string.collection_new),
                 onClick = { obtainEvent(UiEvent.ShowForm) }
             )

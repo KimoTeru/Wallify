@@ -15,22 +15,15 @@ import org.kimoteru.wallify.feature.splash.presentation.components.SplashCompone
 interface RootGraphComponent : BaseNavigationComponentCore<UiState, UiEvent, RootGraphComponent.Child, Nothing> {
 
     sealed interface Child : BaseNavigationComponentCore.BaseNavigationChild {
-
         class Splash(val component: SplashComponent) : Child
-
         class Main(val component: MainGraphComponent) : Child
-
         class Search(val component: FeedComponent) : Child
 
         /** [photoId] tells the transition which card the photo flies from. */
         class Photo(val photoId: String, val component: PhotoComponent) : Child
-
         class Profile(val component: ProfileComponent) : Child
-
         class Collection(val component: CollectionComponent) : Child
-
         class Downloads(val component: DownloadsComponent) : Child
-
         class Auth(val component: AuthComponent) : Child
     }
 }

@@ -48,7 +48,9 @@ class WallpaperSetupLogic(
         uiState
             .mapDistinctBy { state -> state.wallpaper != null }
             .flatMapLatest { isOpen -> if (isOpen) deviceClock.minutes() else emptyFlow() }
-            .collect { time -> updateTime(time) }
+            .collect { time ->
+                updateTime(time)
+            }
     }
 
     private fun updateTime(time: DeviceTime) {

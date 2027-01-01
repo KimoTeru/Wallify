@@ -11,8 +11,5 @@ interface SystemFeatures {
 
     val hasCommandKey: Boolean
 
-    /** The system shows the animated mark of the app at the start (Android 12+), so the app does not need its own. */
-    val hasSystemSplash: Boolean
-
     val deviceTier: DeviceTier
 }

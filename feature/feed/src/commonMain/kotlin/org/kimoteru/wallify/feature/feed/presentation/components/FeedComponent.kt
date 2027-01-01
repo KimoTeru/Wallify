@@ -27,10 +27,7 @@ interface FeedComponent : BaseComponent<UiState, UiEvent> {
 
 sealed interface FeedNavigationEvent : BaseNavigationEvent {
     data class OpenPhoto(val card: PhotoCardUi) : FeedNavigationEvent
-
     data class OpenTopic(val slug: String) : FeedNavigationEvent
-
     data class OpenCollection(val collectionId: String) : FeedNavigationEvent
-
     data class OpenProfile(val username: String) : FeedNavigationEvent
 }

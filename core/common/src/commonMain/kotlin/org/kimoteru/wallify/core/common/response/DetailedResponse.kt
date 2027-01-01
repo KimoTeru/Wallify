@@ -5,9 +5,7 @@ import kotlinx.coroutines.CancellationException
 /** [ErrorMessage] carries failures that have no typed error, such as network exceptions. */
 sealed class DetailedResponse<out T, out E> {
     data class Success<T>(val data: T) : DetailedResponse<T, Nothing>()
-
     data class Error<E>(val error: E) : DetailedResponse<Nothing, E>()
-
     data class ErrorMessage(val errorMessage: String) : DetailedResponse<Nothing, Nothing>()
 }
 

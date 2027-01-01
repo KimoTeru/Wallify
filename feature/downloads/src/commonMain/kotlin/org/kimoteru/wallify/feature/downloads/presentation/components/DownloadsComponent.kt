@@ -32,7 +32,9 @@ class DownloadsLogic(
 
     override fun onCreate() {
         coroutineScope.launch {
-            repository.downloads.collect { downloads -> updateDownloads(downloads) }
+            repository.downloads.collect { downloads ->
+                updateDownloads(downloads)
+            }
         }
     }
 

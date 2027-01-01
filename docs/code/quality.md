@@ -123,7 +123,7 @@ size to aim at: a usual function here has 3–10 lines.
 |---|---|---|
 | Function | 25 lines | Name the steps and make each a function; the first one becomes the list of them |
 | Composable | 60 lines | Extract a block with a name of its own: a header, a card, a row of buttons. Below the limit a small block stays in place (`code/code-style.md` § Plain code, item 7) |
-| `when` over events or screens | one line per branch | The work of a branch goes into a function (`obtainUiEvent`, `child`) |
+| `when` over events or screens | one line per branch | The work of a branch goes into a function (`obtainUiEvent`); `child` of a graph is an exception, see below |
 | Parameters of a function | 4 | Group what always goes together into a `data class`. A composable is not limited, but a block with more than 8 gets one state |
 | Dependencies in a constructor | 6 | The class does several jobs: split it: a part of a screen with a state of its own is a `BaseComponentLogic` (`code/presentation.md` § Splitting a logic) |
 | Nesting (`if`, `when`, `for`, `try`) | 2 levels | Extract the inner part |
@@ -147,6 +147,8 @@ size to aim at: a usual function here has 3–10 lines.
 - **`onCreate` of a `Logic` has no limit of lines:** all subscriptions of a screen are seen in one place
   (`code/presentation.md` § Rules, item 8). It holds only subscriptions; what a subscription does with a value is a
   function. The `onCreate` of an activity is a usual function.
+- **`child` of a graph has no limit of lines:** every screen is created in its own branch together with all its
+  transitions, without `photoChild` beside it (`code/navigation.md` § Rules, item 3).
 
 detekt still allows 100 lines (`LongMethod`): its limit goes down together with the old code. Until then the limit of
 the table is checked by the author and the reviewer.

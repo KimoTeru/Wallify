@@ -11,8 +11,6 @@ class JvmSystemFeatures : SystemFeatures {
 
     override val hasCommandKey: Boolean = isMacOs
 
-    override val hasSystemSplash: Boolean = false
-
     /** Even an old computer has more power than the panels of the app need. */
     override val deviceTier: DeviceTier = DeviceTier.High
 }

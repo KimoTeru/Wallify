@@ -281,9 +281,9 @@ What to look for in `core:design-system/.../ui/` before laying out your own:
   `DefaultTopBar`), dialogs (`dialog`: `DefaultDialog`, `DefaultDescriptionDialog`);
 - indicators and loaders (`indicator`, `full_screen_loader`), skeleton placeholder (`shimmer`: `ShimmerBox`), the
   aperture of list refresh and append (`pull_to_refresh`: `rememberRefreshIndicator`, `AppendIndicator`);
-- images (`image`), icons (`icon`: `AppIcons`, `iconContainer`), shadows (`shadow`), modifiers and animations
-  (`modifier`, `animation`, `compose`), layouts (`layout`: error and empty state over the whole content:
-  `ErrorContentLayout`, `ContentMessageLayout`);
+- images (`image`), icons (`theme/icon`: `IconClose` and others; `icon`: `iconContainer`, `iconState`), shadows
+  (`shadow`), modifiers and animations (`modifier`, `animation`, `compose`), layouts (`layout`: error and empty state
+  over the whole content: `ErrorContentLayout`, `ContentMessageLayout`);
 - snackbar (`glass`: `GlassSnackbar`, only the root draws it), error text by type (`network`: `networkErrorTitle`,
   `networkErrorDescription`);
 - clicks (`click`), texts with links (`text`), info blocks (`info`).

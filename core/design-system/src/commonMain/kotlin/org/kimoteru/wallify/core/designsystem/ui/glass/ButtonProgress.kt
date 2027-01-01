@@ -25,10 +25,8 @@ private const val WAVE_SHARE = 0.5f
 
 @Immutable
 sealed interface ButtonProgress {
-
     /** The done part, 0…1. The number in the text of the button is percents. */
     data class Share(val value: Float) : ButtonProgress
-
     data object Endless : ButtonProgress
 }
 

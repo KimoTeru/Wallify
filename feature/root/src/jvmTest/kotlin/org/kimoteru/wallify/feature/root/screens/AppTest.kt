@@ -37,6 +37,7 @@ import org.kimoteru.wallify.core.platform.managers.system.SystemFeatures
 import org.kimoteru.wallify.core.platform.time.DeviceClock
 import org.kimoteru.wallify.core.presentation.commands.AppCommands
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
+import org.kimoteru.wallify.core.presentation.commands.MacKeyMapping
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.data.NotifierManagerImpl
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.presentation.ui.NotifierManagerLogic
@@ -98,7 +99,7 @@ abstract class AppTest {
     internal val downloadRepository = FakeDownloadRepository()
     internal val shareManager = FakeShareManager()
     internal val intentNavigator = FakeIntentNavigator()
-    internal val commands = AppCommands(modifierName = "⌘", shiftName = "⇧")
+    internal val commands = AppCommands(MacKeyMapping)
     internal var feedPhotos = SampleData.photos
     internal var allCollections = SampleData.collections
     private val back = BackDispatcher()
@@ -201,7 +202,7 @@ abstract class AppTest {
 
     private val logics = module {
         factory { (scope: CoroutineScope) -> NotifierManagerLogic(scope) }
-        factory { SplashLogic(get()) }
+        factory { SplashLogic() }
         factory { MainGraphLogic() }
     }
 }

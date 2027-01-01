@@ -55,6 +55,18 @@ class MainGraphLogicTest {
     }
 
     @Test
+    fun downloadsAreOpenedByTheGraphOfTheTabs() = runTest(dispatcher) {
+        val logic = createLogic()
+        val events = mutableListOf<MainGraphNavigationEvent>()
+        backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
+
+        logic.obtainUiEvent(UiEvent.OpenDownloads)
+        runCurrent()
+
+        assertEquals(listOf<MainGraphNavigationEvent>(MainGraphNavigationEvent.OpenDownloads), events)
+    }
+
+    @Test
     fun railIsOneButtonUntilItIsOpened() {
         val logic = createLogic()
         assertFalse(logic.uiState.value.isRailExpanded)

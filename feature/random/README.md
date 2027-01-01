@@ -31,7 +31,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     ui["RandomUi"] --> bar["RandomBar"]
-    ui --> content["RandomContent"] --> grid["RandomGrid"]
+    ui --> grid["RandomGrid"]
     ui -- "Shuffle, filters" --> component["RandomDefaultComponent"]
     component --> logic["RandomLogic"]
     logic -- "UiState" --> ui
@@ -41,7 +41,7 @@ flowchart TB
     logic -- "OpenPhoto" --> component
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef domain fill:#3a2a12,stroke:#ffb84d,color:#fff
-    class ui,bar,content,grid,component,logic,repository self
+    class ui,bar,grid,component,logic,repository self
     class photos,settings domain
 ```
 

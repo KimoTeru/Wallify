@@ -22,21 +22,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAutoAwesome
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBookmark
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconCamera
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconFolder
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconGridView
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLanguage
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLightMode
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconLocation
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconPerson
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconPhone
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconSearch
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconSettings
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.platform.time.DeviceTime
-
-private val AppRows = listOf(
-    listOf(AppIcons.Location, AppIcons.LightMode, AppIcons.Bookmark, AppIcons.Folder),
-    listOf(AppIcons.AutoAwesome, AppIcons.Person, AppIcons.Download, AppIcons.Settings)
-)
-
-private val DockApps = listOf(AppIcons.Phone, AppIcons.Language, AppIcons.Camera, AppIcons.GridView)
 
 @Composable
 internal fun HomeSketch(time: DeviceTime) {
@@ -77,15 +80,14 @@ internal fun HomeSketch(time: DeviceTime) {
             Spacer(modifier = Modifier.weight(1f))
 
             if (isUpright) {
-                AppRows.forEach { apps ->
-                    // The margins of the dock, so the apps stand over those in it.
-                    AppRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = appPadding.mediumSpecial),
-                        apps = apps
-                    )
-                }
+                // The margins of the dock, so the apps stand over those in it.
+                val rowPlace = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = appPadding.mediumSpecial)
+
+                Row(modifier = rowPlace, horizontalArrangement = Arrangement.SpaceBetween) { UpperApps() }
+
+                Row(modifier = rowPlace, horizontalArrangement = Arrangement.SpaceBetween) { LowerApps() }
             }
 
             val dockPlace = Modifier
@@ -96,13 +98,14 @@ internal fun HomeSketch(time: DeviceTime) {
 
             // A wide screen has no rows of apps over the dock, so there are more of them in it.
             if (isUpright) {
-                AppRow(modifier = dockPlace.fillMaxWidth(), apps = DockApps)
+                Row(modifier = dockPlace.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    DockApps()
+                }
             } else {
-                AppRow(
-                    modifier = dockPlace,
-                    apps = DockApps + AppRows.first(),
-                    arrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-                )
+                Row(modifier = dockPlace, horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)) {
+                    DockApps()
+                    UpperApps()
+                }
             }
         }
 
@@ -133,7 +136,7 @@ private fun UprightHeader(time: DeviceTime) {
                 .padding(horizontal = appPadding.medium),
             contentAlignment = Alignment.CenterStart
         ) {
-            AppIcon(icon = AppIcons.Search, tint = appColor.basic.black, size = appSize.icon.mediumSpecial)
+            IconSearch(tint = appColor.basic.black)
         }
     }
 }
@@ -165,18 +168,37 @@ private fun Battery() {
 }
 
 @Composable
-private fun AppRow(
-    modifier: Modifier = Modifier,
-    apps: List<ImageVector>,
-    arrangement: Arrangement.Horizontal = Arrangement.SpaceBetween
-) {
-    Row(modifier = modifier, horizontalArrangement = arrangement) {
-        apps.forEach { icon -> App(icon) }
-    }
+private fun RowScope.UpperApps() {
+    val appColor = AppTheme.color
+
+    App(icon = { IconLocation(tint = appColor.basic.black) })
+    App(icon = { IconLightMode(tint = appColor.basic.black) })
+    App(icon = { IconBookmark(tint = appColor.basic.black) })
+    App(icon = { IconFolder(tint = appColor.basic.black) })
 }
 
 @Composable
-private fun RowScope.App(icon: ImageVector) {
+private fun RowScope.LowerApps() {
+    val appColor = AppTheme.color
+
+    App(icon = { IconAutoAwesome(tint = appColor.basic.black) })
+    App(icon = { IconPerson(tint = appColor.basic.black) })
+    App(icon = { IconDownload(tint = appColor.basic.black) })
+    App(icon = { IconSettings(tint = appColor.basic.black) })
+}
+
+@Composable
+private fun RowScope.DockApps() {
+    val appColor = AppTheme.color
+
+    App(icon = { IconPhone(tint = appColor.basic.black) })
+    App(icon = { IconLanguage(tint = appColor.basic.black) })
+    App(icon = { IconCamera(tint = appColor.basic.black) })
+    App(icon = { IconGridView(tint = appColor.basic.black) })
+}
+
+@Composable
+private fun RowScope.App(icon: @Composable () -> Unit) {
     val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
@@ -192,6 +214,6 @@ private fun RowScope.App(icon: ImageVector) {
             ),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(icon = icon, tint = appColor.basic.black, size = appSize.icon.medium)
+        icon()
     }
 }

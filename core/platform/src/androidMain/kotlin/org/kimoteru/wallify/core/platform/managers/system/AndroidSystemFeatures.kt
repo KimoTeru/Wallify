@@ -18,8 +18,6 @@ class AndroidSystemFeatures(context: Context) : SystemFeatures {
 
     override val hasCommandKey: Boolean = false
 
-    override val hasSystemSplash: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
     override val deviceTier: DeviceTier = context.deviceSpecs().tier()
 }
 

@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconBack
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDelete
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconEdit
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.ScreenPadding
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.collection_delete
 import org.kimoteru.wallify.core.resources.generated.resources.collection_edit
@@ -47,7 +49,7 @@ internal fun CollectionBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         GlassIconButton(
-            icon = AppIcons.Back,
+            icon = { IconBack() },
             contentDescription = stringResource(Res.string.common_back),
             onClick = onBack
         )
@@ -74,13 +76,13 @@ internal fun CollectionBar(
 
         if (uiState.isOwn) {
             GlassIconButton(
-                icon = AppIcons.Edit,
+                icon = { IconEdit() },
                 contentDescription = stringResource(Res.string.collection_edit),
                 onClick = { obtainEvent(UiEvent.ShowEdit) }
             )
 
             GlassIconButton(
-                icon = AppIcons.Delete,
+                icon = { IconDelete() },
                 contentDescription = stringResource(Res.string.collection_delete),
                 onClick = { obtainEvent(UiEvent.ShowDelete) }
             )

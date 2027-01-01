@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -27,7 +28,7 @@ import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.rememberSlidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.animation.slidingDrop
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 
 /** The icons get smaller with the dock, but less than it: they must still be told apart. */
 private const val SQUEEZED_ICON_SCALE = 0.86f
@@ -120,8 +121,6 @@ private fun GlassNavIcon(
     squeeze: () -> Float = { 0f },
     onClick: () -> Unit
 ) {
-    val appSize = AppTheme.size
-    val appColor = AppTheme.color
     val appScale = AppTheme.scale
 
     // The chosen icon springs up a little; the value is read in the layer, the icon is not composed for it.
@@ -134,22 +133,22 @@ private fun GlassNavIcon(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .semantics { this.selected = selected }
-            .debouncedClickable(role = Role.Tab, onClick = onClick),
+            .semantics {
+                this.selected = selected
+                contentDescription = item.label
+            }
+            .debouncedClickable(role = Role.Tab, onClick = onClick)
+            .iconState(isActive = selected),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(
+        Box(
             modifier = Modifier.graphicsLayer {
                 val shown = scale.value * lerp(1f, SQUEEZED_ICON_SCALE, squeeze())
                 scaleX = shown
                 scaleY = shown
-            },
-            icon = item.icon,
-            contentDescription = item.label,
-            // One color for all: the photo shows through the glass, and an accent is lost on some of them.
-            tint = appColor.text.title,
-            size = appSize.icon.medium,
-            isActive = selected
-        )
+            }
+        ) {
+            item.icon()
+        }
     }
 }

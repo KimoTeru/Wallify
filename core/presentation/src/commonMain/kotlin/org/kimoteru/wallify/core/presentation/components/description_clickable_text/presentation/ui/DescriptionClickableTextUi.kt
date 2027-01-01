@@ -35,9 +35,7 @@ interface DescriptionClickableTextContract : BaseContract {
 
     sealed interface UiEvent : BaseContract.UiEvent {
         data object NavigateOnPrivacyPolicy : UiEvent
-
         data object NavigateOnTermsOfService : UiEvent
-
         data object NavigateOnSubscriptionPolicy : UiEvent
     }
 }

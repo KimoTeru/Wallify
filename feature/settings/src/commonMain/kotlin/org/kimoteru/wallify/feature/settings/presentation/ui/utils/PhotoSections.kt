@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.designsystem.ui.photo.PhotoLayoutCard
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
@@ -101,7 +101,7 @@ internal fun DownloadsSection(obtainEvent: (UiEvent) -> Unit) {
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.settings_downloads_open),
-            icon = AppIcons.Download,
+            icon = { IconDownload() },
             onClick = { obtainEvent(UiEvent.OpenDownloads) }
         )
 

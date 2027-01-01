@@ -28,7 +28,7 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.withAlpha
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.animateColor
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
+import org.kimoteru.wallify.core.designsystem.ui.icon.iconState
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.designsystem.ui.window.LocalWindowCaption
 
@@ -124,7 +124,6 @@ fun GlassDrawerItem(
     role: Role = Role.Tab,
     onClick: () -> Unit
 ) {
-    val appSize = AppTheme.size
     val appAlpha = AppTheme.alpha
     val appColor = AppTheme.color
     val appPadding = AppTheme.padding
@@ -143,11 +142,12 @@ fun GlassDrawerItem(
             .background(background)
             .semantics { this.selected = selected }
             .debouncedClickable(enabled = enabled, role = role, onClick = onClick)
+            .iconState(isActive = selected)
             .padding(appPadding.mediumSpecial),
         horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppIcon(icon = item.icon, tint = contentColor, size = appSize.icon.mediumSpecial, isActive = selected)
+        item.icon()
 
         Text(
             text = item.label,

@@ -22,6 +22,8 @@ import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
 import org.kimoteru.wallify.core.platform.managers.intent.IntentNavigator
+import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.base.navigation.ScreenBackResult
 import org.kimoteru.wallify.core.presentation.components.units.notifier_manager.domain.NotifierManager
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.testing.fake.FakeAppDispatchers
@@ -251,16 +253,38 @@ class FeedLogicTest {
     }
 
     @Test
-    fun closedSearchReturnsToTheFeedWithoutItsFilters() = runTest(dispatcher) {
+    fun backFromASearchReturnsToTheFeedWithoutItsFilters() = runTest(dispatcher) {
         val logic = createLogic()
         logic.obtainUiEvent(UiEvent.OpenColor(PhotoColor.Blue))
 
-        logic.obtainUiEvent(UiEvent.CloseSearch)
+        logic.obtainBaseEvent(BaseContract.UiEvent.NavigateBack)
 
         val uiState = logic.uiState.value
         assertFalse(uiState.isSearching)
         assertEquals("", uiState.queryInput)
         assertEquals(SearchFilters(), uiState.filters)
+    }
+
+    @Test
+    fun backFromASearchOfTheFeedDoesNotLeaveTheScreen() = runTest(dispatcher) {
+        val logic = createLogic()
+        val backs = collectBacks(logic)
+        logic.obtainUiEvent(UiEvent.OpenColor(PhotoColor.Blue))
+
+        logic.obtainBaseEvent(BaseContract.UiEvent.NavigateBack)
+
+        assertEquals(0, backs.size)
+    }
+
+    @Test
+    fun backFromASearchOpenedOverAnotherScreenLeavesIt() = runTest(dispatcher) {
+        val logic = createLogic(FeedArgs(initialQuery = "sea"))
+        val backs = collectBacks(logic)
+
+        logic.obtainBaseEvent(BaseContract.UiEvent.NavigateBack)
+
+        assertEquals(1, backs.size)
+        assertEquals("sea", logic.uiState.value.query)
     }
 
     @Test
@@ -291,6 +315,12 @@ class FeedLogicTest {
 
     /** The texts the photos were asked for, in order; a blank one is the feed. */
     private fun askedTexts(): List<String> = repository.photoQueries.map { query -> query.query }
+
+    private fun TestScope.collectBacks(logic: FeedLogic): List<ScreenBackResult?> {
+        val backs = mutableListOf<ScreenBackResult?>()
+        backgroundScope.launch { logic.navigateBack.collectLatest { result -> backs += result } }
+        return backs
+    }
 
     private fun createLogic(args: FeedArgs = FeedArgs()): FeedLogic = FeedLogic(
         args = args,

@@ -3,7 +3,6 @@ package org.kimoteru.wallify.feature.settings.presentation.ui.utils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,13 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconAutoAwesome
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconRefresh
 import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassSlider
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcon
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass
 import org.kimoteru.wallify.core.resources.generated.resources.settings_glass_description
@@ -65,7 +64,7 @@ internal fun GlassSection(
         GlassButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.settings_glass_reset),
-            icon = AppIcons.Refresh,
+            icon = { IconRefresh() },
             enabled = uiState.canResetGlass,
             onClick = { obtainEvent(UiEvent.ResetGlass) }
         )
@@ -99,7 +98,7 @@ private fun GlassSample() {
             horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIcon(icon = AppIcons.AutoAwesome, tint = appColor.basic.primary, size = appSize.icon.medium)
+            IconAutoAwesome(tint = appColor.basic.primary)
 
             Text(
                 text = stringResource(Res.string.settings_glass_sample),
@@ -111,7 +110,7 @@ private fun GlassSample() {
 }
 
 @Composable
-private fun BoxScope.Stripes() {
+private fun Stripes() {
     val appPhotoColor = AppTheme.color.photo
 
     Row(modifier = Modifier.fillMaxSize()) {

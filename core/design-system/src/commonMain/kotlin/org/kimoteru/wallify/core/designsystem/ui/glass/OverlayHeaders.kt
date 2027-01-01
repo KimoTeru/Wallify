@@ -19,8 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconClose
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_close
 
@@ -85,7 +85,7 @@ internal fun DialogHeader(
 
         GlassIconButton(
             modifier = Modifier.align(Alignment.CenterEnd),
-            icon = AppIcons.Close,
+            icon = { IconClose() },
             contentDescription = stringResource(Res.string.common_close),
             level = GlassLevel.Elevated,
             onClick = close

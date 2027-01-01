@@ -23,9 +23,7 @@ data class CollectionForm(
 
     sealed interface Change {
         data class Title(val value: String) : Change
-
         data class Description(val value: String) : Change
-
         data class Privacy(val isPrivate: Boolean) : Change
     }
 

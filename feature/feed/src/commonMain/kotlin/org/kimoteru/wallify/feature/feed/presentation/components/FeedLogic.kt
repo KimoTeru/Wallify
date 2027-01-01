@@ -16,6 +16,7 @@ import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchPhotosQuery
+import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.base.BaseLogic
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.collection.toCardUi
@@ -84,7 +85,9 @@ class FeedLogic(
 
     override fun onCreate() {
         coroutineScope.launch {
-            repository.listImageQuality.collect { quality -> updateListImageQuality(quality) }
+            repository.listImageQuality.collect { quality ->
+                updateListImageQuality(quality)
+            }
         }
     }
 
@@ -93,7 +96,6 @@ class FeedLogic(
             is UiEvent.UpdateQuery -> updateQueryInput(event.query)
             is UiEvent.Search -> updateQuery(uiState.value.queryInput.trim())
             is UiEvent.ClearQuery -> clearQuery()
-            is UiEvent.CloseSearch -> closeSearch()
             is UiEvent.SelectTab -> updateSelectedTab(event.tab)
             is UiEvent.ShowFilters -> showFilters()
             is UiEvent.HideFilters -> updateIsVisibleFilters(false)
@@ -109,7 +111,20 @@ class FeedLogic(
             is UiEvent.OpenTopic -> navigate(FeedNavigationEvent.OpenTopic(event.slug))
             is UiEvent.OpenColor -> searchByColor(event.color)
             is UiEvent.RefreshFailed ->
-                coroutineScope.launch { showErrorWithRetry(event.error) { event.onRetry() } }
+                coroutineScope.launch {
+                    showErrorWithRetry(event.error) {
+                        event.onRetry()
+                    }
+                }
+        }
+    }
+
+    /** A search of the feed closes in place; the one opened with a query lies over another screen and is left whole. */
+    override fun obtainBaseEvent(baseEvent: BaseContract.UiEvent) {
+        val isSearchOfFeed = args.initialQuery.isEmpty() && uiState.value.isSearching
+
+        when (baseEvent) {
+            is BaseContract.UiEvent.NavigateBack -> if (isSearchOfFeed) closeSearch() else navigateBack()
         }
     }
 

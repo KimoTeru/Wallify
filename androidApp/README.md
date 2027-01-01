@@ -33,7 +33,7 @@ flowchart TB
     activity -->|setContent| theme["AppTheme"]
     theme --> ui["RootGraphUi"]
     root -.->|theme, language, look| activity
-    activity --> splash["keepSplashUntilContent"]
+    activity --> splash["splashScreen"]
     activity -->|return link after sign-in| bus["AuthRedirectBus"]
     bench["BenchmarkApplication"] -->|extends| app
     bench -->|replaces repositories| koin
@@ -50,9 +50,8 @@ flowchart TB
 
 | Task | File |
 |---|---|
-| Window, theme, system bars, links | [MainActivity.kt](src/main/kotlin/org/kimoteru/wallify/MainActivity.kt) |
+| Window, theme, system bars, system splash, links | [MainActivity.kt](src/main/kotlin/org/kimoteru/wallify/MainActivity.kt) |
 | Start of the dependency graph | [MainApplication.kt](src/main/kotlin/org/kimoteru/wallify/MainApplication.kt) |
-| Splash | [SystemSplash.kt](src/main/kotlin/org/kimoteru/wallify/SystemSplash.kt) |
 | Manifest: permissions, app link | [AndroidManifest.xml](src/main/AndroidManifest.xml) |
 | Data for measurements and demonstration | [src/benchmark](src/benchmark) |
 | Build configuration | [AndroidApplicationConventionPlugin.kt][plugin] |

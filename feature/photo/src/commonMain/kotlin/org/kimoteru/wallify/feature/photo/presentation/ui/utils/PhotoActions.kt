@@ -8,18 +8,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.theme.compositions.tabularNumbers
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconDownload
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconEdit
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconOpenInNew
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconShare
+import org.kimoteru.wallify.core.designsystem.theme.icon.IconWallpaper
 import org.kimoteru.wallify.core.designsystem.ui.glass.ButtonProgress
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassButtonStyle
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassIconButton
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
-import org.kimoteru.wallify.core.designsystem.ui.icon.AppIcons
 import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.Photo
@@ -69,7 +72,7 @@ internal fun QuietActions(
 
         PhotoAction(
             modifier = Modifier.weight(1f),
-            icon = AppIcons.Share,
+            icon = { IconShare() },
             label = stringResource(Res.string.photo_action_share),
             contentDescription = stringResource(Res.string.photo_share),
             onClick = { obtainEvent(UiEvent.Share) }
@@ -78,7 +81,7 @@ internal fun QuietActions(
         if (photo.htmlUrl != null) {
             PhotoAction(
                 modifier = Modifier.weight(1f),
-                icon = AppIcons.OpenInNew,
+                icon = { IconOpenInNew() },
                 label = stringResource(Res.string.photo_action_source),
                 contentDescription = stringResource(Res.string.photo_open_source),
                 onClick = { obtainEvent(UiEvent.OpenSource) }
@@ -88,7 +91,7 @@ internal fun QuietActions(
         if (uiState.isOwn) {
             PhotoAction(
                 modifier = Modifier.weight(1f),
-                icon = AppIcons.Edit,
+                icon = { IconEdit() },
                 label = stringResource(Res.string.photo_action_edit),
                 contentDescription = stringResource(Res.string.photo_edit),
                 onClick = { obtainEvent(UiEvent.ShowEdit) }
@@ -113,7 +116,7 @@ private fun DownloadAction(
 
     PhotoAction(
         modifier = modifier,
-        icon = if (isDone) AppIcons.Check else AppIcons.Download,
+        icon = { IconDownload(isDone = isDone) },
         label = when {
             isDone -> stringResource(Res.string.photo_action_open)
             isActive && !isSizeUnknown -> stringResource(Res.string.settings_percent, percents)
@@ -139,7 +142,7 @@ private fun DownloadAction(
 @Composable
 private fun PhotoAction(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
+    icon: @Composable () -> Unit,
     label: String,
     contentDescription: String,
     progress: ButtonProgress? = null,
@@ -179,6 +182,11 @@ internal fun WallpaperButton(
     stage: WallpaperStage?,
     onClick: () -> Unit
 ) {
+    val appColor = AppTheme.color
+
+    // The button is empty then, and what the fill has reached it repaints itself.
+    val isFilling = stage is WallpaperStage.Preparing || stage is WallpaperStage.Downloading
+
     GlassButton(
         modifier = modifier,
         text = when (stage) {
@@ -191,7 +199,12 @@ internal fun WallpaperButton(
             is WallpaperStage.Done -> stringResource(Res.string.photo_wallpaper_done)
         },
         style = GlassButtonStyle.Solid,
-        icon = if (stage is WallpaperStage.Done) AppIcons.Check else AppIcons.Wallpaper,
+        icon = {
+            IconWallpaper(
+                tint = if (isFilling) appColor.text.title else appColor.text.reversed,
+                isDone = stage is WallpaperStage.Done
+            )
+        },
         progress = when (stage) {
             is WallpaperStage.Preparing -> ButtonProgress.Share(0f)
             is WallpaperStage.Downloading -> ButtonProgress.Share(stage.progress)

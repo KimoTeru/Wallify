@@ -138,7 +138,9 @@ The code is read like a list of actions, and the names tell what each part does.
    to 16 lines that is called once stays in place: the screen is read whole, without jumps. It becomes a function when it
    is used twice, has a state of its own, keeps a value that changes every frame away from its caller, or the caller is
    past its limit (`code/quality.md` § Size and complexity). An effect is not a reason: `LaunchedEffect` and
-   `CommandHandler` stand in the screen they work for, not in a `TopicsEffects` called once.
+   `CommandHandler` stand in the screen they work for, not in a `TopicsEffects` called once. The body of the screen is
+   not a block either, however long: the `Children` of a graph, the choice between loading, error and content stand in
+   `XxxUi` itself while it is within its limit, not in `MainTabs` or `RandomContent`.
 8. **Plain means first of all, not everywhere.** A step that needs a formula (glass, zoom, flight of a photo) is hidden
    in a function with a plain name, so the caller stays plain.
 9. **No empty wrapper.** A function or a class that only passes a call on is deleted, the caller calls the target
@@ -172,6 +174,23 @@ The code is read like a list of actions, and the names tell what each part does.
     read easier than the row and have no flags (§ No repetition). A line that already says everything stays whole where
     it is, even if it repeats: a transition in a graph (`openProfile = { username -> navigate(Config.Profile(…)) }`), the
     arguments of `AppTheme` in the window of each platform. A function or a wrapper around it only hides what it does.
+14. **No `Box` only to place one component.** To place, limit or pad a single component use its own `modifier`. A `Box`
+    is for several elements over each other, or when it is something itself: the circle under an icon, the area of a
+    press, the viewport of a zoom. In the middle of a wide window with a limited width:
+
+    ```kotlin
+    DefaultTopBar(
+        modifier = Modifier
+            .fillMaxWidth()                 // takes the whole width
+            .wrapContentWidth()             // lets the content be narrower and centers it
+            .widthIn(max = maxWidth)        // the limit itself
+    )
+    ```
+
+    In a corner or at an edge it is `fillMaxSize().wrapContentSize(Alignment.BottomCenter)`, in a cell of a `Row`
+    `weight(1f).wrapContentWidth()`. The order matters: every modifier changes the limits for the next one. Inside a
+    `Column` or a `LazyColumn` `horizontalAlignment` of the parent does the same. Source:
+    [Constraints and modifier order](https://developer.android.com/develop/ui/compose/layouts/constraints-modifiers).
 
 Plain is not careless: no `!!`, no empty `onError = { }`, no commented-out code, no double empty lines, no files of
 a thousand lines.
@@ -223,9 +242,54 @@ files.
 - **`when` over types.** If the branches are types from a `sealed` hierarchy (`class`, `data class`, `data object`),
   always write `is`: `is UiEvent.Close -> …`, `is Child.Home -> …`. Without `is` only values: `enum` and constants
   (`BlurLevel.Small -> …`).
+- **What an element always has is its property**, not a `when (this)` in an extension beside it: `Child(val tab: Tab)`,
+  `Tab.command`. A `when` is for actions and for what the type must not know about (`Tab` knows no `Config`).
 - **Empty lines.** One empty line between class members and between blocks of logic; never two in a row. No empty lines
   at the start and end of the body of a function, lambda or `when`; one empty line is allowed after the header of a
-  class or interface.
+  class or interface. The exception is a list of elements or fields, see the next item.
+- **Elements of a `sealed` type** (`Child`, `UiEvent`, `XxxNavigationEvent`) **and fields of a constructor** (`UiState`,
+  any `data class`) are a list: each one is on one line, with no empty lines between them and none after the header.
+  Reference: `MainGraphComponent`.
+
+  ```kotlin
+  sealed class Child(val tab: Tab) : BaseNavigationComponentCore.BaseNavigationChild {        // we write
+      class Feed(val component: FeedComponent) : Child(Tab.Feed)
+      class Topics(val component: TopicsComponent) : Child(Tab.Topics)
+  }
+
+  sealed class Child(val tab: Tab) : BaseNavigationComponentCore.BaseNavigationChild {        // we do not write
+
+      class Feed(
+          val component: FeedComponent
+      ) : Child(Tab.Feed)
+
+      class Topics(
+          val component: TopicsComponent
+      ) : Child(Tab.Topics)
+  }
+  ```
+
+  A `sealed interface` is the usual choice; a `sealed class` only when all the elements share a value, as `tab` here.
+
+  The parameters of an element go on lines of their own only when it is longer than 120 characters. An element with
+  an annotation or a comment (`@Serializable` in `Config`) keeps an empty line before it, unless it is the first one:
+  detekt requires it. An element with a body keeps an empty line around it. In `UiState` a field with a comment has no
+  empty line before it either (reference: `MainGraphContract.UiState`). It stays in the models of `core` where every
+  field has a comment or an annotation (`UserSettings`, `@SerialName` in a response): there it separates the pairs.
+- **Braces of a coroutine.** The body of `collect { … }` and `collectLatest { … }` is always on a line of its own, and a
+  `launch { … }` with another lambda inside opens every brace: what is listened to and what is done with it stand on
+  different lines. Only a `launch` with one plain call stays in a line: `coroutineScope.launch { sendChanges(changes) }`.
+  Short lambdas of tests are not touched.
+
+  ```kotlin
+  launch {                                                                          // we write
+      repository.downloadResults.collect { result ->
+          showDownloadResult(result)
+      }
+  }
+
+  launch { repository.downloadResults.collect { result -> showDownloadResult(result) } }    // we do not write
+  ```
 - **Imports.** One flat alphabetical list, no empty lines between groups, no wildcard imports and no unused ones.
 - **Reformat Code.** Before handing the work over, the user may run Reformat Code with Optimize imports over the project
   in the IDE: the formatter rules are in `.editorconfig` (turn on "Enable EditorConfig support" in the Code Style
@@ -246,7 +310,11 @@ files.
 
   The block holds only these aliases, an empty line separates it from the rest. Other `val`s keep the order of their
   meaning, and outside Ui (`Logic`, repositories, models) the rule does not apply.
-- The event callback of a component is a local `val obtainEvent = component::obtainUiEvent`.
+- The event callback of a component is a local `val obtainEvent = component::obtainUiEvent`, of the base events
+  `val obtainBaseEvent = component::obtainBaseEvent`. Only the reference is kept in a `val`, the lambda stands in the
+  argument: `onBack = { obtainBaseEvent(BaseContract.UiEvent.NavigateBack) }`, not
+  `val navigateBack = { component.obtainBaseEvent(…) }`. A button that may be absent is
+  `onBack = runIfOrNull(hasResults) { { obtainBaseEvent(…) } }`.
 - Take string constants of one or two characters (`""`, `"/"`, `"_"`, `"; "`) from `String.Companion` in
   `core:common/.../extensions/StringExt.kt`: `String.Empty`, `String.Slash`, `String.Underscore`,
   `joinToString(String.SemicolonSpace)`. If the constant you need is missing, add it there instead of writing a
