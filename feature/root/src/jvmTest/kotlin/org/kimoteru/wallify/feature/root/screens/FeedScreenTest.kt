@@ -74,9 +74,10 @@ class FeedScreenTest {
     @Test
     fun searchIsTypedAndSentWithTheKeyboard() = screenTest(screen = { Feed() }) {
         control("Search photos").performTextInput("s")
+        waitForIdle()
         events.assertNext(UiEvent.UpdateQuery("s"))
 
-        control("Search photos").performImeAction()
+        control("s").performImeAction()
         events.assertNext(UiEvent.Search)
     }
 

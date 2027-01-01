@@ -37,7 +37,7 @@ import org.kimoteru.wallify.core.model.download.DownloadStatus
 import org.kimoteru.wallify.core.model.download.PhotoDownload
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.JvmCacheDirectoryProvider
 import org.kimoteru.wallify.core.testing.data.photo
 import org.kimoteru.wallify.core.testing.data.user
 import org.kimoteru.wallify.core.testing.fake.FakePhotoFileStore
@@ -283,7 +283,7 @@ class DownloadRepositoryImplTest {
                     }
                 }
             ),
-            directoryProvider = CacheDirectoryProvider(),
+            directoryProvider = JvmCacheDirectoryProvider(),
             dispatchers = dispatchers
         ),
         fileStore = files,

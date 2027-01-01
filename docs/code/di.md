@@ -37,14 +37,14 @@ Related: `code/presentation.md`, `architecture/layers.md`, `setup/gradle-convent
    ready object with `@Provided` on the constructor parameter (narrowly: the parameter, not the class).
 7. Do not add named bindings (`@Named`) without a reason: if two clients of one type are needed, a wrapper type is
    better (`DownloadHttpClient` is done this way).
-8. Platform bindings are an annotation on the `actual` class or on a class in `androidMain` / `jvmMain`; the
-   `@ComponentScan` of the module's root class picks it up. `expect fun platformXxxModule()` are not needed. `Context`
-   comes from `androidContext()` and needs no `@Provided` in the graph check. Do not take a system object of one
-   platform that has no annotation (`java.awt.Desktop`) statically in managers: a function of the `actual` module
-   `PlatformSystemModule` provides it (`@Module expect class` in `commonMain`, `PlatformModule` connects it through
-   `includes`; this is what the Koin Compiler Plugin guide for KMP advises), and the manager gets it in its
-   constructor. If the object can throw on creation (`Desktop` without desktop support), the parameter is `Lazy<T>`:
-   the object is taken only at the moment of the action, inside error handling, and the graph does not fail at startup.
+8. Platform bindings are an annotation on a class in `androidMain` / `jvmMain`; the `@ComponentScan` of the module's
+   root class picks it up. `expect fun platformXxxModule()` are not needed. `Context` comes from `androidContext()` and
+   needs no `@Provided` in the graph check. Do not take a system object of one platform that has no annotation
+   (`java.awt.Desktop`) statically in managers: a function of a `@Module @Configuration` class in the source set of
+   that platform provides it (`DesktopSystemModule` in `jvmMain`, found by itself like any configuration module), and
+   the manager gets it in its constructor. If the object can throw on creation (`Desktop` without desktop support), the
+   parameter is `Lazy<T>`: the object is taken only at the moment of the action, inside error handling, and the graph
+   does not fail at startup.
 9. Business code does not depend on Koin: classes get dependencies through the constructor. Annotations are allowed in
    `core:data`, `core:network`, `core:database`, `core:datastore`, `core:platform`,
    `core:presentation` and `feature:*`; `core:common`, `core:model`, `core:domain` have none. `KoinComponent` is

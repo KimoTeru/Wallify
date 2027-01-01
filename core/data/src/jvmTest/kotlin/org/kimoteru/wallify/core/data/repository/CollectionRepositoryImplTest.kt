@@ -10,11 +10,11 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.common.response.ResponseError
@@ -112,7 +112,7 @@ class CollectionRepositoryImplTest {
         cache.store.saveCollectionList(USER_LIST, listOf(collection(id = "1")))
         val answer = CompletableDeferred<Response<Unit>>()
         remote.deletion = { answer.await() }
-        val screen = launch(UnconfinedTestDispatcher(testScheduler)) { repository.deleteCollection(id = "1") }
+        val screen = launch(start = CoroutineStart.UNDISPATCHED) { repository.deleteCollection(id = "1") }
 
         screen.cancel()
         answer.complete(Response.Success(Unit))

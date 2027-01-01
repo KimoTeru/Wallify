@@ -3,7 +3,6 @@ package org.kimoteru.wallify.core.data.cache
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.common.response.Response
 import org.kimoteru.wallify.core.data.prefs.FakeDataStorePrefs

@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.kimoteru.wallify.core.datastore.prefs.DataStorePrefsImpl
-import org.kimoteru.wallify.core.datastore.storage.DataStorePathProvider
+import org.kimoteru.wallify.core.datastore.storage.JvmDataStorePathProvider
 
 /** The real file in a home of its own: what is written is there after a restart of the app. */
 class DataStorePrefsTest {
@@ -29,7 +29,7 @@ class DataStorePrefsTest {
 
     @Test
     fun valueIsKeptInTheDirectoryOfTheAppUntilItIsRemoved() = runTest {
-        val preferences = DataStorePrefsImpl(DataStoreModule().preferencesDataStore(DataStorePathProvider()))
+        val preferences = DataStorePrefsImpl(DataStoreModule().preferencesDataStore(JvmDataStorePathProvider()))
         assertEquals("default", preferences.get(Key, defValue = "default"))
         assertNull(preferences.getNullable(Key))
 

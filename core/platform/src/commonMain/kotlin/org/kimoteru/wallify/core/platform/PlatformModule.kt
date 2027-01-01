@@ -9,7 +9,7 @@ import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
 
-@Module(includes = [PlatformSystemModule::class])
+@Module
 @Configuration
 @ComponentScan("org.kimoteru.wallify.core.platform")
 class PlatformModule {

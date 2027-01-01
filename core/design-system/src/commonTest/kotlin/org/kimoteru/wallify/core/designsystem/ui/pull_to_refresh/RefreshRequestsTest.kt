@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class RefreshRequestsTest {
@@ -69,4 +69,7 @@ class RefreshRequestsTest {
         runCurrent()
         assertEquals(2, received)
     }
+
+    /** The function of the library with this name is experimental, the one of its scheduler is stable. */
+    private fun TestScope.runCurrent() = testScheduler.runCurrent()
 }

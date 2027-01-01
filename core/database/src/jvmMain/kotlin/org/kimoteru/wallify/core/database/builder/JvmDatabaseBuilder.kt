@@ -7,8 +7,8 @@ import org.kimoteru.wallify.core.database.AppDatabase
 import org.koin.core.annotation.Singleton
 
 @Singleton
-actual class DatabaseBuilder {
-    actual fun builder(): RoomDatabase.Builder<AppDatabase> {
+class JvmDatabaseBuilder : DatabaseBuilder {
+    override fun builder(): RoomDatabase.Builder<AppDatabase> {
         val file = appDirectory().resolve(AppDatabase.FILE_NAME)
         return Room.databaseBuilder<AppDatabase>(name = file.absolutePath)
     }

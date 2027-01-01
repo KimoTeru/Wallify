@@ -36,7 +36,7 @@ Related: `code/quality.md`, `architecture/layers.md`, `code/presentation.md`.
 |---|---|---|
 | Factory method | Creation needs rules or a name | function `of` in a `companion object`: `ResponseErrorType.of` |
 | Factory | An object is assembled from several dependencies or in different kinds | `HttpClientFactory` (`create`, `createPlain`) |
-| Abstract factory | A family of objects depends on the platform | `expect`/`actual`: `DatabaseBuilder` |
+| Abstract factory | A family of objects depends on the platform | an interface and platform classes: `DatabaseBuilder` |
 | Builder | Many steps or a nested structure | named arguments with default values; for nesting, the library DSL (`HttpClient { … }`), `buildList`. Do not write your own `Builder` class for a model |
 | Singleton | One instance per app | `@Singleton` of Koin. `object` only without state (`EndpointTemplates`) |
 | Prototype | A changed copy | `data class` and `copy()` |

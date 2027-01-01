@@ -205,9 +205,9 @@ The API (Unsplash) rules that the code follows:
   directories are excluded both in `data_extraction_rules.xml` (cloud and transfer) and in `backup_rules.xml`
   (Android 11 and lower). If data worth transferring appears (only settings), make a separate DataStore file without
   the token and `include` only it.
-- Platform providers (`expect`/`actual`) give the paths to files and the database; there are no paths like `/data/...`
-  in `commonMain`. On Desktop everything lies in `~/.wallify`, and take the path only from `appDirectory()`
-  (`core:common`, `jvmMain`): it closes the directory to other users of the computer, the token lies in it.
+- Platform providers (`AndroidXxx` / `JvmXxx`) give the paths to files and the database; there are no paths like
+  `/data/...` in `commonMain`. On Desktop everything lies in `~/.wallify`, and take the path only from
+  `appDirectory()` (`core:common`, `jvmMain`): it closes the directory to other users of the computer, the token lies in it.
 - User settings are `UserSettings` (`core:model`) through `UserSettingsRepository`; read the language and other fields
   from there, not from DataStore directly. Change them with a function of the saved value
   (`update { settings -> settings.copy(…) }`): the repository applies changes one after another. A ready object

@@ -330,9 +330,11 @@ Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions
 
 ## expect / actual
 
-- `expect` is a minimal interface of a platform capability; the logic on top of it stays in `commonMain`.
-- For services prefer an interface in `commonMain` + implementations in `androidMain`/`jvmMain` marked `@Singleton`
-  (`code/di.md`); use `expect class` for path providers and builders (database, DataStore).
+- No `expect class`: it is in Beta. A platform capability is a minimal interface in `commonMain` + `AndroidXxx` /
+  `JvmXxx` in `androidMain` / `jvmMain` marked `@Singleton` (`code/di.md`), path providers and builders included.
+  The logic on top of it stays in `commonMain`.
+- `expect fun` and `expect val` are fine. The only `expect` type is the constructor object that Room requires
+  (`AppDatabaseConstructor`).
 - Platform code does not pull in UI: no `Context` or `Activity` in the public API of a shared module.
 
 ## Other
@@ -343,6 +345,10 @@ Sources: [Kotlin: property names](https://kotlinlang.org/docs/coding-conventions
 - An error is not lost: every `catch` and `runCatching` returns a `Response`, writes a `log` or explains in a comment
   why the failure does not matter. No empty `catch`.
 - New code compiles without compiler warnings.
+- No experimental, beta or deprecated API where a stable one does the same: it changes with any update of the library. A
+  warning is fixed by the stable API, not by `@OptIn`, `@Suppress` or a compiler flag. Nothing stable exists
+  (`flatMapLatest`, `RemoteMediator`, the UI tests of Compose): `@OptIn` on the exact class or function, not on the
+  module.
 - A composable that is inlined in place (`forEach`, `Row { }`) has no early `return@…`: it breaks Compose groups, and
   the screen crashes on the next recomposition. Write a plain `if`.
 - To log use `log(tag) { "…" }` or `log { "…" }` (tag `Wallify`) from `core:common` (`log/Log.kt`); inside it is

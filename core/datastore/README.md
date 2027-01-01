@@ -60,14 +60,14 @@ flowchart TB
 |---|---|
 | What you can do with preferences | [DataStorePrefs.kt][prefs] |
 | File creation, corrupted file | [CreatePreferencesDataStore.kt][create] |
-| Path on Android | [DataStorePathProvider.android.kt][path-android] |
-| Path on Desktop | [DataStorePathProvider.jvm.kt][path-jvm] |
+| Path on Android | [AndroidDataStorePathProvider.kt][path-android] |
+| Path on Desktop | [JvmDataStorePathProvider.kt][path-jvm] |
 | Reference usage | [DataStoreUserSettingsDataSource.kt][settings-source] |
 
 [prefs]: src/commonMain/kotlin/org/kimoteru/wallify/core/datastore/prefs/DataStorePrefs.kt
 [create]: src/commonMain/kotlin/org/kimoteru/wallify/core/datastore/storage/CreatePreferencesDataStore.kt
-[path-android]: src/androidMain/kotlin/org/kimoteru/wallify/core/datastore/storage/DataStorePathProvider.android.kt
-[path-jvm]: src/jvmMain/kotlin/org/kimoteru/wallify/core/datastore/storage/DataStorePathProvider.jvm.kt
+[path-android]: src/androidMain/kotlin/org/kimoteru/wallify/core/datastore/storage/AndroidDataStorePathProvider.kt
+[path-jvm]: src/jvmMain/kotlin/org/kimoteru/wallify/core/datastore/storage/JvmDataStorePathProvider.kt
 [settings-source]: ../data/src/commonMain/kotlin/org/kimoteru/wallify/core/data/settings/DataStoreUserSettingsDataSource.kt
 
 ## Rules

@@ -6,7 +6,7 @@ import org.kimoteru.wallify.core.common.dispatcher.AppDispatchers
 import org.kimoteru.wallify.core.database.AppDatabase
 import org.kimoteru.wallify.core.database.AppDatabaseConstructor
 
-expect class DatabaseBuilder {
+interface DatabaseBuilder {
     fun builder(): RoomDatabase.Builder<AppDatabase>
 }
 

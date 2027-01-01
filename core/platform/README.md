@@ -33,7 +33,7 @@ interface from Koin.
 
 ```mermaid
 flowchart TB
-    module["PlatformModule"] -->|"includes"| system["expect PlatformSystemModule"]
+    system["DesktopSystemModule (jvmMain)"] -->|"java.awt.Desktop"| intent
     auth["AuthRepositoryImpl"] --> browser["AuthBrowser"]
     downloads["DownloadRepositoryImpl"] --> store["PhotoFileStore"]
     downloader["FileDownloader"] --> directory["CacheDirectoryProvider"]
@@ -48,7 +48,7 @@ flowchart TB
     classDef self fill:#241f4d,stroke:#a78bfa,stroke-width:3px,color:#fff
     classDef ui fill:#16233f,stroke:#6d8bff,color:#fff
     classDef data fill:#3a1a30,stroke:#ff6b9d,color:#fff
-    class module,system,browser,store,setter,top,intent,share,clock,time,commands,directory self
+    class system,browser,store,setter,top,intent,share,clock,time,commands,directory self
     class auth,downloads,downloader,wallpaper data
     class logic,photo ui
 ```

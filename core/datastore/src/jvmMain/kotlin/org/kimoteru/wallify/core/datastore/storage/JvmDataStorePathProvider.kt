@@ -4,6 +4,6 @@ import org.kimoteru.wallify.core.common.files.appDirectory
 import org.koin.core.annotation.Singleton
 
 @Singleton
-actual class DataStorePathProvider {
-    actual fun producePath(): String = appDirectory().resolve(PREFERENCES_FILE_NAME).absolutePath
+class JvmDataStorePathProvider : DataStorePathProvider {
+    override fun producePath(): String = appDirectory().resolve(PREFERENCES_FILE_NAME).absolutePath
 }

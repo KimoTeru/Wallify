@@ -50,6 +50,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
 
     private fun Project.configureApplication(application: JvmApplication) {
         application.mainClass = ProjectConfig.DESKTOP_MAIN_CLASS
+        application.jvmArgs(*ProjectConfig.nativeAccessArgs)
         // The `…Release…` tasks (`packageReleaseDmg`, `runRelease`) shrink and optimize with ProGuard.
         // Names stay unobfuscated (the default): Ktor and Koin look types up by them.
         application.buildTypes.release.proguard {
@@ -153,9 +154,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
     }
 
     private fun Project.addDesktopDependencies() {
-        val composeDependencies = extensions.getByType(ComposeExtension::class.java).dependencies
         dependencies {
-            implementation(composeDependencies.desktop.currentOs)
             implementation(library("kotlinx-coroutinesSwing"))
         }
     }

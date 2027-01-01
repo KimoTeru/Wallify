@@ -36,6 +36,13 @@ internal object ProjectConfig {
     val javaVersion: JavaVersion = JavaVersion.VERSION_11
 
     val jvmTarget: JvmTarget = JvmTarget.JVM_11
+
+    /**
+     * Java 25 lets a library load native code (Skia, SQLite) and use `sun.misc.Unsafe` (DataStore) only with a warning,
+     * and a later Java will refuse without this permission.
+     */
+    val nativeAccessArgs: Array<String> =
+        arrayOf("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
 }
 
 /** The ids are registered in `convention/build.gradle.kts`. */

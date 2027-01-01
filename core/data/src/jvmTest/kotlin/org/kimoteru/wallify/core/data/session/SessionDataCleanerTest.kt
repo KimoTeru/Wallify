@@ -26,7 +26,7 @@ import org.kimoteru.wallify.core.data.repository.CacheTestEnvironment
 import org.kimoteru.wallify.core.model.photo.ImageQuality
 import org.kimoteru.wallify.core.model.stats.RequestStats
 import org.kimoteru.wallify.core.network.client.DownloadHttpClient
-import org.kimoteru.wallify.core.platform.managers.files.CacheDirectoryProvider
+import org.kimoteru.wallify.core.platform.managers.files.JvmCacheDirectoryProvider
 import org.kimoteru.wallify.core.platform.managers.image.ImageCacheManager
 import org.kimoteru.wallify.core.testing.data.SampleData
 import org.kimoteru.wallify.core.testing.data.photo
@@ -55,7 +55,7 @@ class SessionDataCleanerTest {
     }
     private val fileDownloader = FileDownloader(
         client = DownloadHttpClient(httpClient),
-        directoryProvider = CacheDirectoryProvider(),
+        directoryProvider = JvmCacheDirectoryProvider(),
         dispatchers = FakeAppDispatchers(dispatcher)
     )
 

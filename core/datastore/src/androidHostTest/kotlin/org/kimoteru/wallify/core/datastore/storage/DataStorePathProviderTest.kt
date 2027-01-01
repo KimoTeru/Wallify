@@ -16,7 +16,7 @@ class DataStorePathProviderTest {
     /** The system empties the cache directory when it likes, and the session of the user would go with it. */
     @Test
     fun settingsLieAmongTheFilesOfTheAppAndNotInItsCache() {
-        val file = File(DataStorePathProvider(context).producePath())
+        val file = File(AndroidDataStorePathProvider(context).producePath())
 
         assertEquals(context.filesDir.absoluteFile, file.parentFile)
         assertEquals(PREFERENCES_FILE_NAME, file.name)

@@ -1,10 +1,13 @@
 package org.kimoteru.wallify.core.presentation.components.units.take_permission
 
 import android.Manifest
+import android.app.Activity
 import android.app.Application
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -128,8 +131,11 @@ class TakePermissionUiTest {
         val asked = shadowOf(checkNotNull(activity)).lastRequestedPermission
         if (isAllowed) shadowOf(context).grantPermissions(Manifest.permission.CAMERA)
         val result = if (isAllowed) PackageManager.PERMISSION_GRANTED else PackageManager.PERMISSION_DENIED
+        val answer = Intent()
+            .putExtra(RequestMultiplePermissions.EXTRA_PERMISSIONS, asked.requestedPermissions)
+            .putExtra(RequestMultiplePermissions.EXTRA_PERMISSION_GRANT_RESULTS, intArrayOf(result))
         runOnUiThread {
-            activity?.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, intArrayOf(result))
+            activity?.activityResultRegistry?.dispatchResult(asked.requestCode, Activity.RESULT_OK, answer)
         }
         waitForIdle()
 

@@ -7,11 +7,11 @@ import org.kimoteru.wallify.core.database.AppDatabase
 import org.koin.core.annotation.Singleton
 
 @Singleton
-actual class DatabaseBuilder(
+class AndroidDatabaseBuilder(
     private val context: Context
-) {
+) : DatabaseBuilder {
     /** Creates the folder first: before the first database there is none. */
-    actual fun builder(): RoomDatabase.Builder<AppDatabase> {
+    override fun builder(): RoomDatabase.Builder<AppDatabase> {
         val appContext = context.applicationContext
         val file = appContext.getDatabasePath(AppDatabase.FILE_NAME)
         file.parentFile?.mkdirs()

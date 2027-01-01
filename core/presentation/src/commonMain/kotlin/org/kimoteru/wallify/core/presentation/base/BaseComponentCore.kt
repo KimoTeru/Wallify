@@ -103,7 +103,7 @@ abstract class BaseDefaultComponentCore<
      * [factory] runs only when no instance is kept, so [BaseLogicCore.onCreate] runs once per logic, not per component.
      */
     protected inline fun <reified L : Logic> retainedLogic(factory: () -> L): L =
-        retainedInstance { factory().apply { onCreate() } }
+        retainedInstance(key = L::class) { factory().apply { onCreate() } }
 
     @Composable
     override fun getUiState(): UiState {

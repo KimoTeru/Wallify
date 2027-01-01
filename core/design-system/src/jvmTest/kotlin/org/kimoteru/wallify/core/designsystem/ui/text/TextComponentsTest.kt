@@ -22,7 +22,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,7 +47,7 @@ class TextComponentsTest {
 
     @Test
     fun fieldShowsItsHintUntilItHasATextAndKeepsTheLimit() {
-        var value by mutableStateOf(TextFieldValue())
+        var value by mutableStateOf("")
 
         componentTest(
             content = {
@@ -60,7 +59,7 @@ class TextComponentsTest {
                     maxLines = 1,
                     leadingIcon = { Text("@") },
                     icons = { Text("x") },
-                    filterInput = { input -> input.copy(text = input.text.lowercase()) }
+                    inputTransformation = { replace(0, length, asCharSequence().toString().lowercase()) }
                 )
             }
         ) {
@@ -68,24 +67,24 @@ class TextComponentsTest {
 
             onNode(hasSetTextAction()).performTextInput("JANE EXAMPLE")
             waitForIdle()
-            assertEquals("jane", value.text)
+            assertEquals("jane", value)
             onAllNodesWithText("Name").assertCountEquals(0)
 
             onNode(hasSetTextAction()).performTextReplacement("Kim")
             waitForIdle()
-            assertEquals("kim", value.text)
+            assertEquals("kim", value)
         }
     }
 
     /** The screen may put another text in, for example clear the field. */
     @Test
     fun fieldFollowsItsValue() {
-        var value by mutableStateOf(TextFieldValue("lake"))
+        var value by mutableStateOf("lake")
 
         componentTest(content = { DefaultTextField(value = value, onValueChange = { value = it }, hint = "Search") }) {
             onNodeWithText("lake").assertIsDisplayed()
 
-            value = TextFieldValue()
+            value = ""
             waitForIdle()
 
             onNodeWithText("Search").assertIsDisplayed()

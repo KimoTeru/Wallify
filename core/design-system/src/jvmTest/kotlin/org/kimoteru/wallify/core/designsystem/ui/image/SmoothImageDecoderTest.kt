@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.designsystem.ui.image
 import coil3.PlatformContext
 import coil3.decode.ImageSource
 import coil3.request.Options
+import coil3.size.Dimension
 import coil3.size.Precision
 import coil3.size.Scale
 import coil3.size.Size
@@ -47,6 +48,26 @@ class SmoothImageDecoderTest {
         val result = decode(size = Size(2, 40), image = stripes(width = 5, height = 100))
 
         assertEquals(2 to 40, result.width to result.height)
+    }
+
+    @Test
+    fun fillCoversTheSizeAndFitStaysInsideIt() {
+        assertEquals(0.5, decodeScale(srcWidth = 400, srcHeight = 200, size = Size(100, 100), scale = Scale.FILL))
+        assertEquals(0.25, decodeScale(srcWidth = 400, srcHeight = 200, size = Size(100, 100), scale = Scale.FIT))
+    }
+
+    @Test
+    fun sideThatIsNotSetFollowsTheOtherOne() {
+        val size = Size(Dimension.Undefined, Dimension(100))
+
+        assertEquals(0.5, decodeScale(srcWidth = 400, srcHeight = 200, size = size, scale = Scale.FILL))
+        assertEquals(0.5, decodeScale(srcWidth = 400, srcHeight = 200, size = size, scale = Scale.FIT))
+    }
+
+    @Test
+    fun largestSideIsLimited() {
+        assertEquals(0.5, decodeScale(srcWidth = 8_192, srcHeight = 100, size = Size.ORIGINAL, scale = Scale.FIT))
+        assertEquals(0.5, decodeScale(srcWidth = 100, srcHeight = 8_192, size = Size(200, 16_384), scale = Scale.FILL))
     }
 
     private suspend fun decode(size: Size, image: ByteArray = stripes()): Bitmap {
