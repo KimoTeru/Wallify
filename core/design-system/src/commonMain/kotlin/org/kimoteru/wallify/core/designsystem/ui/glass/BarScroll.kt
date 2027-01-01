@@ -21,13 +21,11 @@ import androidx.compose.ui.unit.Velocity
 @Stable
 internal class BarScroll(
     private val settleMillis: Int,
+    private val scrolledPx: () -> Int,
     initialPassed: Float = 0f,
     initialHidden: Float = 0f,
     initialHeight: Float = 0f
 ) : NestedScrollConnection {
-
-    /** The screen that owns the list sets it. */
-    var scrolledPx: () -> Int = { 0 }
 
     /**
      * Of the bar. It is measured before the list, so it is known before the first drag. A state, and kept with the
@@ -99,9 +97,9 @@ internal class BarScroll(
     }
 
     companion object {
-        fun saver(settleMillis: Int): Saver<BarScroll, Any> = listSaver(
+        fun saver(settleMillis: Int, scrolledPx: () -> Int): Saver<BarScroll, Any> = listSaver(
             save = { listOf(it.listPassedPx, it.hidden, it.height) },
-            restore = { (passed, hidden, height) -> BarScroll(settleMillis, passed, hidden, height) }
+            restore = { (passed, hidden, height) -> BarScroll(settleMillis, scrolledPx, passed, hidden, height) }
         )
     }
 }

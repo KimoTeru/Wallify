@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.designsystem.ui.blur
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositeKeyHashCode
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -26,9 +27,9 @@ internal val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 /**
  * Tells the content of one screen from another inside the same [BlurHost]: while one tab replaces another, both are
  * sources. The glass of a screen takes only the content marked with its own key, and glass without a key, the dock
- * over all of the tabs, takes everything.
+ * over all of the tabs, takes everything. The key is the place of the screen in the composition.
  */
-internal val LocalBlurKey = staticCompositionLocalOf<Any?> { null }
+internal val LocalBlurKey = staticCompositionLocalOf<CompositeKeyHashCode?> { null }
 
 @Composable
 internal fun rememberGlassInput(state: HazeState): HazeInput {

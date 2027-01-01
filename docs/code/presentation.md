@@ -313,6 +313,11 @@ fun XxxUi(
   with strong skipping, a lambda that captured `uiState` is created anew on any change of it (a character in search,
   in a form), and all visible cards recompose. For the same reason do not copy a paged list in composition
   (`itemSnapshotList`): one item is `paging.peek(index)`.
+- `remember` holds an object with a name and a purpose, never a makeshift one. An identity is
+  `currentCompositeKeyHashCode`, not `remember { Any() }`. A memory of the previous value is the state of a class or of a
+  `Modifier.Node` (`Modifier.fadeOnChange`), not `remember { arrayOf(key) }`. What a
+  remembered object works with is in its constructor and is its key (`rememberSaveable(scrolledPx, …)` of `BarScroll`):
+  a field is not assigned in the body of a composable.
 
 ## Shared blocks (`core:presentation`)
 

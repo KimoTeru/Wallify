@@ -10,9 +10,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositeKeyHashCode
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -36,6 +38,7 @@ import org.kimoteru.wallify.core.designsystem.componentTest
 import org.kimoteru.wallify.core.designsystem.picture
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurHost
+import org.kimoteru.wallify.core.designsystem.ui.blur.LocalBlurKey
 
 /**
  * The bar of a tab lies on glass over the middle of its list, whatever happens to the tab. Under it are black and white
@@ -49,6 +52,7 @@ class FloatingBarScreenTest {
     private var isShown by mutableStateOf(true)
     private var isDarkTheme by mutableStateOf(true)
     private var barHeight by mutableStateOf(BAR)
+    private var query by mutableStateOf("")
     private var window by mutableStateOf(DpSize(width = 160.dp, height = 240.dp))
     private lateinit var list: LazyListState
 
@@ -61,6 +65,30 @@ class FloatingBarScreenTest {
 
         repeat(3) { drag(from = 60f, to = 230f) }
         assertEquals(start, picture(BAR_TAG), "at the top")
+    }
+
+    /** While one tab replaces another both are drawn by the same line of code. */
+    @Test
+    fun everyTabHasABlurKeyOfItsOwn() {
+        val keys = mutableMapOf<String, CompositeKeyHashCode?>()
+
+        componentTest(
+            content = {
+                listOf("feed", "topics").forEach { tab ->
+                    key(tab) {
+                        FloatingBarScreen(
+                            scrolledPx = { 0 },
+                            isBarPinned = true,
+                            bar = { keys[tab] = LocalBlurKey.current }
+                        ) { }
+                    }
+                }
+            }
+        ) {
+            waitForIdle()
+
+            assertEquals(2, keys.values.filterNotNull().distinct().size)
+        }
     }
 
     @Test
@@ -83,6 +111,23 @@ class FloatingBarScreenTest {
 
         drag(from = 100f, to = 200f)
         assertGlass("back")
+    }
+
+    /** Another search is another list on the same screen: the bar follows it, not the one that is gone. */
+    @Test
+    fun barComesBackWithAnotherListAndFollowsIt() = everyGlass {
+        val start = picture(BAR_TAG)
+        drag(from = 230f, to = 30f)
+        assertAway("down the first list")
+
+        query = "sea"
+        waitForIdle()
+        assertEquals(start, picture(BAR_TAG), "at the top of the other list")
+
+        drag(from = 230f, to = 30f)
+        assertAway("down the other list")
+        drag(from = 100f, to = 200f)
+        assertGlass("back in the other list")
     }
 
     @Test
@@ -204,6 +249,7 @@ class FloatingBarScreenTest {
         isShown = true
         isDarkTheme = true
         barHeight = BAR
+        query = ""
         window = DpSize(width = 160.dp, height = 240.dp)
 
         componentTest(
@@ -257,7 +303,7 @@ class FloatingBarScreenTest {
 
     @Composable
     private fun Screen(colors: List<Color>, firstRow: Int = 0, tag: String = BAR_TAG) {
-        val state = rememberLazyListState(initialFirstVisibleItemIndex = firstRow)
+        val state = key(query) { rememberLazyListState(initialFirstVisibleItemIndex = firstRow) }
         SideEffect { list = state }
 
         FloatingBarScreen(

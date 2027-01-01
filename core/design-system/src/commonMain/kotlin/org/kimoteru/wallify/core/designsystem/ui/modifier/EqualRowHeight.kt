@@ -47,8 +47,8 @@ class EqualRowHeightsState(private val columns: Int) {
 }
 
 @Composable
-fun rememberEqualRowHeights(columns: Int = 2): EqualRowHeightsState {
-    return remember { EqualRowHeightsState(columns) }
+fun rememberEqualRowHeights(columns: Int = 2): EqualRowHeightsState = remember(columns) {
+    EqualRowHeightsState(columns)
 }
 
 fun Modifier.equalRowHeight(

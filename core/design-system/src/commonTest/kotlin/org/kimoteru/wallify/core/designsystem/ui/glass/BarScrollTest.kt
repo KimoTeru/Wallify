@@ -9,10 +9,11 @@ import kotlin.test.assertTrue
 class BarScrollTest {
 
     private var scrolledPx = 0
-    private val bar = BarScroll(settleMillis = 0).also {
-        it.scrolledPx = { scrolledPx }
-        it.height = 100f
-    }
+    private val bar = BarScroll(
+        settleMillis = 0,
+        scrolledPx = { scrolledPx },
+        initialHeight = 100f
+    )
 
     /** The list goes up by [px]; past its first item it only knows that it is not at its top. */
     private fun drag(px: Float, listShows: Int) {
