@@ -142,6 +142,12 @@
     <string name="feed_users_empty">Авторы не найдены</string>
     <!-- Title over the large photo at the top of the feed: one random photo, a new one every day -->
     <string name="feed_photo_of_the_day">Фото дня</string>
+    <!-- Tile over the feed that unfolds all the topics in place -->
+    <string name="feed_all_topics">Все темы</string>
+    <!-- The same tile when all the topics are shown: folds them back into one row -->
+    <string name="feed_fewer_topics">Свернуть</string>
+    <!-- Tile over the feed that opens the tab of the collections -->
+    <string name="feed_all_collections">Все коллекции</string>
     <!-- Title of the search filters sheet and dialog -->
     <string name="feed_filters_title">Фильтры поиска</string>
     <!-- Note under the title of the search filters: they work only together with a search text -->

@@ -108,14 +108,11 @@ class FeedLogic(
             is UiEvent.OpenPhoto -> navigate(FeedNavigationEvent.OpenPhoto(event.card))
             is UiEvent.OpenCollection -> navigate(FeedNavigationEvent.OpenCollection(event.collectionId))
             is UiEvent.OpenUser -> navigate(FeedNavigationEvent.OpenProfile(event.username))
+            is UiEvent.OpenCollections -> navigate(FeedNavigationEvent.OpenCollections)
             is UiEvent.OpenTopic -> navigate(FeedNavigationEvent.OpenTopic(event.slug))
+            is UiEvent.ToggleTopics -> updateIsTopicsExpanded(!uiState.value.isTopicsExpanded)
             is UiEvent.OpenColor -> searchByColor(event.color)
-            is UiEvent.RefreshFailed ->
-                coroutineScope.launch {
-                    showErrorWithRetry(event.error) {
-                        event.onRetry()
-                    }
-                }
+            is UiEvent.RefreshFailed -> showRefreshFailure(event)
         }
     }
 
@@ -125,6 +122,14 @@ class FeedLogic(
 
         when (baseEvent) {
             is BaseContract.UiEvent.NavigateBack -> if (isSearchOfFeed) closeSearch() else navigateBack()
+        }
+    }
+
+    private fun showRefreshFailure(event: UiEvent.RefreshFailed) {
+        coroutineScope.launch {
+            showErrorWithRetry(event.error) {
+                event.onRetry()
+            }
         }
     }
 
@@ -178,6 +183,10 @@ class FeedLogic(
 
     private fun updateSelectedTab(tab: Tab) {
         uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    private fun updateIsTopicsExpanded(isExpanded: Boolean) {
+        uiState.update { it.copy(isTopicsExpanded = isExpanded) }
     }
 
     private fun updateIsVisibleFilters(isVisible: Boolean) {

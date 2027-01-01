@@ -70,6 +70,7 @@ object FeedContract : BaseContract {
         val isVisibleFilters: Boolean = false,
         val orientations: List<PhotoOrientationUi> = PhotoOrientationUi.entries,
         val colors: List<PhotoColorUi> = PhotoColorUi.entries,
+        val isTopicsExpanded: Boolean = false,
         val orders: List<SearchOrderUi> = SearchOrderUi.entries,
         val contentFilters: List<ContentFilterUi> = ContentFilterUi.entries,
         val listImageQuality: ImageQuality = UserSettings.Default.listImageQuality
@@ -107,7 +108,9 @@ object FeedContract : BaseContract {
         data class OpenPhoto(val card: PhotoCardUi) : UiEvent
         data class OpenCollection(val collectionId: String) : UiEvent
         data class OpenUser(val username: String) : UiEvent
+        data object OpenCollections : UiEvent
         data class OpenTopic(val slug: String) : UiEvent
+        data object ToggleTopics : UiEvent
         data class OpenColor(val color: PhotoColor) : UiEvent
 
         /** The list keeps its old items; [onRetry] repeats the refresh. */
@@ -190,7 +193,7 @@ fun FeedUi(
             )
         } else {
             FeedHome(
-                colors = uiState.colors,
+                uiState = uiState,
                 photos = component.photos.collectAsLazyPagingItems(),
                 topics = component.topics.collectAsLazyPagingItems(),
                 showcase = component.showcase.collectAsLazyPagingItems(),

@@ -34,6 +34,9 @@ abstract class ScreenLayoutTest internal constructor(private val window: TestWin
     fun feedFits() = everywhere { SampleScreens.Feed(isFiltersVisible = false) }
 
     @Test
+    fun feedWithAllTheTopicsFits() = everywhere { SampleScreens.Feed(isTopicsExpanded = true) }
+
+    @Test
     fun filtersFit() = everywhere { SampleScreens.Feed(isFiltersVisible = true) }
 
     @Test

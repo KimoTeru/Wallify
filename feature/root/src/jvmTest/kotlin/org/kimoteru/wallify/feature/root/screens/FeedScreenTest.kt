@@ -3,13 +3,16 @@ package org.kimoteru.wallify.feature.root.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -32,8 +35,10 @@ import org.kimoteru.wallify.core.model.photo.PhotoColor
 import org.kimoteru.wallify.core.model.photo.PhotoOrientation
 import org.kimoteru.wallify.core.model.photo.SearchOrder
 import org.kimoteru.wallify.core.presentation.base.BaseContract
+import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
 import org.kimoteru.wallify.core.presentation.photo.toCardUi
+import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
 import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 import org.kimoteru.wallify.feature.feed.presentation.components.FeedComponent
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.SearchFilters
@@ -69,6 +74,71 @@ class FeedScreenTest {
 
             events.assertNext(event)
         }
+    }
+
+    @Test
+    fun noTileIsPastTheEdge() = TestWindow.entries.forEach { window ->
+        val topics = List(20) { index -> topicCard("topic-$index", "Topic $index") }
+        val showcase = List(20) { index -> collectionCard("$index", "Collection $index") }
+
+        screenTest(window = window, height = 1400f, screen = { Feed(topics = topics, showcase = showcase) }) {
+            val drawn = (topics.map { it.title } + showcase.map { it.title }).filter { name ->
+                onAllNodes(hasText(name)).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertTrue(drawn.count { name -> name.startsWith("Topic") } >= 2, "$window: $drawn")
+            assertTrue(drawn.count { name -> name.startsWith("Collection") } >= 2, "$window: $drawn")
+
+            (ColorNames + drawn).forEach { name ->
+                val tile = control(name).getUnclippedBoundsInRoot()
+
+                assertTrue(tile.left >= Dp(0f) && tile.right <= Dp(window.width), "$name in $window: $tile")
+                assertTrue(tile.right - tile.left >= Dp(48f), "$name in $window is narrow: $tile")
+            }
+        }
+    }
+
+    @Test
+    fun lastTilesLeadToTheRest() = TestWindow.entries.forEach { window ->
+        val topics = List(20) { index -> topicCard("topic-$index", "Topic $index") }
+        val showcase = List(20) { index -> collectionCard("$index", "Collection $index") }
+
+        screenTest(window = window, height = 1400f, screen = { Feed(topics = topics, showcase = showcase) }) {
+            press("All topics")
+            events.assertNext(UiEvent.ToggleTopics)
+
+            press("All collections")
+            events.assertNext(UiEvent.OpenCollections)
+        }
+    }
+
+    @Test
+    fun unfoldedTopicsAreAllThereOnce() = TestWindow.entries.forEach { window ->
+        val topics = List(20) { index -> topicCard("topic-$index", "Topic $index") }
+
+        screenTest(
+            window = window,
+            height = 2400f,
+            screen = { Feed(state = UiState(isTopicsExpanded = true), topics = topics) }
+        ) {
+            topics.forEach { topic -> onAllNodesWithText(topic.title).assertCountEquals(1) }
+
+            press("Show less")
+            events.assertNext(UiEvent.ToggleTopics)
+        }
+    }
+
+    @Test
+    fun fewTopicsNeedNoTileForTheRest() = screenTest(screen = { Feed() }) {
+        onAllNodesWithText("All topics").assertCountEquals(0)
+        onAllNodesWithText("All collections").assertCountEquals(0)
+    }
+
+    @Test
+    fun photosOfTheFeedStayCloseUnderTheTiles() = screenTest(height = 1400f, screen = { Feed() }) {
+        val photoOfTheDay = control("Kim").getUnclippedBoundsInRoot()
+        val firstPhoto = control("Lee").getUnclippedBoundsInRoot()
+
+        assertTrue(firstPhoto.top - photoOfTheDay.bottom <= Dp(400f), "$photoOfTheDay, $firstPhoto")
     }
 
     @Test
@@ -339,6 +409,8 @@ class FeedScreenTest {
     private fun Feed(
         state: UiState = UiState(),
         photos: Flow<PagingData<PhotoCardUi>> = loaded(card("p1", "Kim"), card("p2", "Lee")),
+        topics: List<TopicCardUi> = listOf(topicCard("nature", "Nature")),
+        showcase: List<CollectionCardUi> = listOf(collectionCard("9", "City")),
         canNavigateBack: Boolean = false
     ) {
         FeedUi(
@@ -347,8 +419,8 @@ class FeedScreenTest {
                 override val photos = photos
                 override val collections = loaded(collectionCard("7", "Sea"))
                 override val users = loaded(user().toCardUi())
-                override val topics = loaded(topicCard("nature", "Nature"))
-                override val showcase = loaded(collectionCard("9", "City"))
+                override val topics = loaded(*topics.toTypedArray())
+                override val showcase = loaded(*showcase.toTypedArray())
 
                 @Composable
                 override fun getUiState(): UiState = state
@@ -364,5 +436,9 @@ class FeedScreenTest {
 
     private companion object {
         val Searching = UiState(queryInput = "sea", query = "sea")
+
+        val ColorNames = listOf(
+            "Black and white", "Black", "White", "Yellow", "Orange", "Red", "Purple", "Magenta", "Green", "Teal", "Blue"
+        )
     }
 }

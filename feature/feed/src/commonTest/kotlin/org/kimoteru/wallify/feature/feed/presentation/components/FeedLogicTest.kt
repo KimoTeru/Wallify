@@ -288,14 +288,27 @@ class FeedLogicTest {
     }
 
     @Test
-    fun topicOpensItsScreen() = runTest(dispatcher) {
+    fun tilesOpenTheirScreens() = runTest(dispatcher) {
         val logic = createLogic()
         val events = mutableListOf<FeedNavigationEvent>()
         backgroundScope.launch { logic.navigateEvent.collectLatest { event -> events += event } }
 
         logic.obtainUiEvent(UiEvent.OpenTopic("nature"))
+        logic.obtainUiEvent(UiEvent.OpenCollections)
 
-        assertEquals(listOf<FeedNavigationEvent>(FeedNavigationEvent.OpenTopic("nature")), events)
+        assertEquals(listOf(FeedNavigationEvent.OpenTopic("nature"), FeedNavigationEvent.OpenCollections), events)
+    }
+
+    @Test
+    fun topicsUnfoldAndFoldBack() = runTest(dispatcher) {
+        val logic = createLogic()
+        assertFalse(logic.uiState.value.isTopicsExpanded)
+
+        logic.obtainUiEvent(UiEvent.ToggleTopics)
+        assertTrue(logic.uiState.value.isTopicsExpanded)
+
+        logic.obtainUiEvent(UiEvent.ToggleTopics)
+        assertFalse(logic.uiState.value.isTopicsExpanded)
     }
 
     @Test

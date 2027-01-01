@@ -304,6 +304,11 @@ What to look for in `core:design-system/.../ui/` before laying out your own:
   `HeaderPhotoGrid(isHeaderEdgeToEdge = true)` (references: `FeedHome`, `ProfileHeader`). Text over a photo is on the
   `gradient.blackOverlayGradient` gradient or on a `GlassLevel.Floating` panel. Mosaic tiles are `CoverTile` (a
   cover with any text on it), `CollectionCard`, `PhotoColorTile` (`core:presentation`), their sizes are `size.showcase`.
+- Tiles over a feed do not scroll sideways: people do not expect it and miss what is past the edge
+  ([NN/g](https://www.nngroup.com/articles/horizontal-scrolling/)). A short set is shown whole, what does not fit goes
+  to the next row (`ColorTiles`). A longer one is one row with a last tile that unfolds the rest in place (`TopicRows`),
+  an endless one has a tile that leads to its tab (`CollectionTiles`): several rows at once would push the photos of the
+  feed too far down. The tile that unfolds keeps its place, so that the next press folds back.
 - A photo list is `PagingPhotoGrid` (all states inside). For a grid with a header use `HeaderPhotoGrid` from
   `core:presentation`: the header stays the same element while the list under it is loading, empty or replaced; cards
   are added by `photoItems`, `collectionItems` and `statusItems` (references: `feature:profile`, `feature:topics`).

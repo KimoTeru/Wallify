@@ -44,6 +44,11 @@ class ScreenshotTest {
     fun feed() = look("feed") { SampleScreens.Feed(cards = photos) }
 
     @Test
+    fun feedWithAllTheTopics() = capture("feed-topics-phone-night") {
+        SampleScreens.Feed(isTopicsExpanded = true, cards = photos)
+    }
+
+    @Test
     fun filters() = look("filters") { SampleScreens.Feed(isFiltersVisible = true, cards = photos) }
 
     @Test

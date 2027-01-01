@@ -22,7 +22,6 @@ import org.kimoteru.wallify.core.designsystem.ui.photo.LocalPhotoGridMode
 import org.kimoteru.wallify.core.presentation.collection.CollectionCardUi
 import org.kimoteru.wallify.core.presentation.photo.HeaderPhotoGrid
 import org.kimoteru.wallify.core.presentation.photo.PhotoCardUi
-import org.kimoteru.wallify.core.presentation.photo.PhotoColorUi
 import org.kimoteru.wallify.core.presentation.photo.photoItems
 import org.kimoteru.wallify.core.presentation.photo.statusItems
 import org.kimoteru.wallify.core.presentation.topic.TopicCardUi
@@ -30,13 +29,14 @@ import org.kimoteru.wallify.core.presentation.ui.ReportContentShown
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.common_photos_empty
 import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiEvent
+import org.kimoteru.wallify.feature.feed.presentation.ui.FeedContract.UiState
 
 /** The first photo of the editorial feed is the photo of the day: a photo of its own would cost one more request. */
 private const val HERO_COUNT = 1
 
 @Composable
 internal fun FeedHome(
-    colors: List<PhotoColorUi>,
+    uiState: UiState,
     photos: LazyPagingItems<PhotoCardUi>,
     topics: LazyPagingItems<TopicCardUi>,
     showcase: LazyPagingItems<CollectionCardUi>,
@@ -68,7 +68,12 @@ internal fun FeedHome(
             Showcase(
                 photos = photos,
                 knownPhotos = knownPhotos,
-                tiles = ShowcaseTiles(topics = topics, collections = showcase, colors = colors),
+                tiles = ShowcaseTiles(
+                    topics = topics,
+                    isTopicsExpanded = uiState.isTopicsExpanded,
+                    collections = showcase,
+                    colors = uiState.colors
+                ),
                 scrolledPx = { state.scrolledPx() },
                 contentPadding = contentPadding,
                 onPhotoOfTheDaySettled = onPhotoOfTheDaySettled,
