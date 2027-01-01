@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.width
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -408,6 +409,15 @@ class AppNavigationTest : AppTest() {
     }
 
     @Test
+    fun tileOfAllCollectionsOpensTheirTab() = appTest {
+        waitForControl("All collections")
+
+        tap("All collections")
+
+        control("Collections").assertIsSelected()
+    }
+
+    @Test
     fun topicOverTheFeedOpensChosenOnItsTab() = appTest(TestWindow.Desktop) {
         waitForControl("Travel")
 
@@ -487,8 +497,10 @@ class AppNavigationTest : AppTest() {
                 onRoot().performTouchInput { swipeUp(startY = 700f, endY = 200f, durationMillis = 600) }
                 settle()
             }
+            // Whole under the search: a photo that is half past the edge cannot be pressed in its middle.
             val shown = (1 until FEED_SIZE).map { index -> "Author $index" }
-                .first { name -> onAllNodes(hasContentDescription(name)).fetchSemanticsNodes().isNotEmpty() }
+                .filter { name -> onAllNodes(hasContentDescription(name)).fetchSemanticsNodes().isNotEmpty() }
+                .first { name -> control(name).getUnclippedBoundsInRoot().top > Dp(100f) }
             val before = control(shown).getUnclippedBoundsInRoot()
 
             tap(shown)

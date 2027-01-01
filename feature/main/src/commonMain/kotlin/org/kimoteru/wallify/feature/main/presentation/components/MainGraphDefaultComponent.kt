@@ -84,7 +84,8 @@ class MainGraphDefaultComponent(
                 openPhoto = openPhoto,
                 openCollection = openCollection,
                 openProfile = openProfile,
-                openTopic = ::openTopic
+                openTopic = ::openTopic,
+                openCollections = { navigation.bringToFront(Config.Collections) }
             )
         )
 

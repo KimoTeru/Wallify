@@ -21,14 +21,16 @@ import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.click.PRESSED_CARD_SCALE
 import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.image.CachedAsyncImage
+import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfNotNull
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.profile_collection_photos
 
+/** `null` [aspectRatio] leaves the height to the [modifier]. */
 @Composable
 fun CollectionCard(
     modifier: Modifier = Modifier,
     card: CollectionCardUi,
-    aspectRatio: Float = AppTheme.ratio.image.landscape,
+    aspectRatio: Float? = AppTheme.ratio.image.landscape,
     onClick: () -> Unit
 ) {
     val appColor = AppTheme.color
@@ -37,7 +39,7 @@ fun CollectionCard(
     CoverTile(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(aspectRatio),
+            .applyIfNotNull { aspectRatio?.let { ratio -> aspectRatio(ratio) } },
         coverUrl = card.coverUrl,
         onClick = onClick
     ) {

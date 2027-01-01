@@ -21,8 +21,9 @@ class FeedDefaultComponent(
     private val openPhoto: (card: PhotoCardUi) -> Unit,
     private val openCollection: (collectionId: String) -> Unit,
     private val openProfile: (username: String) -> Unit,
-    /** The tiles of the topics are only in the feed itself; the search opened over another screen has none. */
-    private val openTopic: (slug: String) -> Unit = {}
+    /** The tiles are only in the feed itself; the search opened over another screen has none. */
+    private val openTopic: (slug: String) -> Unit = {},
+    private val openCollections: () -> Unit = {}
 ) : BaseDefaultComponent<FeedLogic, UiState, UiEvent, FeedNavigationEvent>(
     componentContext = componentContext,
     navigateBack = navigateBack
@@ -47,6 +48,7 @@ class FeedDefaultComponent(
         when (event) {
             is FeedNavigationEvent.OpenPhoto -> openPhoto(event.card)
             is FeedNavigationEvent.OpenCollection -> openCollection(event.collectionId)
+            is FeedNavigationEvent.OpenCollections -> openCollections()
             is FeedNavigationEvent.OpenProfile -> openProfile(event.username)
             is FeedNavigationEvent.OpenTopic -> openTopic(event.slug)
         }

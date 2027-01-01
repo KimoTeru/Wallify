@@ -62,6 +62,15 @@ internal object SampleScreens {
 
     private val SingleCard = listOf(card("p1", LONG_NAME))
 
+    /** More than one row in any window, like the backend has. */
+    private val ManyTopics = Array(20) { index ->
+        topicCard("topic-$index", if (index == 0) LONG_NAME else "Topic $index")
+    }
+
+    private val ManyCollections = Array(20) { index ->
+        collectionCard("$index", if (index == 0) LONG_NAME else "Collection $index")
+    }
+
     @Composable
     fun Splash() = SplashUi(
         component = object : SplashComponent {
@@ -81,12 +90,11 @@ internal object SampleScreens {
     @Composable
     fun Feed(
         isFiltersVisible: Boolean = false,
+        isTopicsExpanded: Boolean = false,
         cards: List<PhotoCardUi> = listOf(card("p1", LONG_NAME), card("p2", "Lee")),
         photoFlow: Flow<PagingData<PhotoCardUi>> = loaded(*cards.toTypedArray()),
-        topicFlow: Flow<PagingData<TopicCardUi>> =
-            loaded(topicCard("nature", LONG_NAME), topicCard("travel", "Travel")),
-        showcaseFlow: Flow<PagingData<CollectionCardUi>> =
-            loaded(collectionCard("7", LONG_NAME), collectionCard("8", "Sky"))
+        topicFlow: Flow<PagingData<TopicCardUi>> = loaded(*ManyTopics),
+        showcaseFlow: Flow<PagingData<CollectionCardUi>> = loaded(*ManyCollections)
     ) = FeedUi(
         component = object : FeedComponent {
             override val canNavigateBack = false
@@ -97,7 +105,10 @@ internal object SampleScreens {
             override val showcase = showcaseFlow
 
             @Composable
-            override fun getUiState() = FeedContract.UiState(isVisibleFilters = isFiltersVisible)
+            override fun getUiState() = FeedContract.UiState(
+                isVisibleFilters = isFiltersVisible,
+                isTopicsExpanded = isTopicsExpanded
+            )
         }
     )
 

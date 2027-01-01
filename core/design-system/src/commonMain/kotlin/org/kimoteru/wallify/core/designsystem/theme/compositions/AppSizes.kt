@@ -122,16 +122,19 @@ data class PhotoGridSize(
     val spacing: Dp = 3.dp
 )
 
-/** The photo of the day takes [heroShare] of the window height, from [heroMinHeight] to [heroMaxHeight]. */
+/**
+ * The photo of the day takes [heroShare] of the window height, from [heroMinHeight] to [heroMaxHeight]. The width of a
+ * tile is the smallest one: the tiles of a row share the whole width.
+ */
 data class ShowcaseSize(
     val heroShare: Float = 0.52f,
     val heroMinHeight: Dp = 280.dp,
     val heroMaxHeight: Dp = 560.dp,
-    val topic: Dp = 132.dp,
+    val topic: DpSize = DpSize(112.dp, 132.dp),
     val topicMediumColumns: Int = 2,
     val topicExpandedColumns: Int = 3,
-    val color: Dp = 56.dp,
-    val collection: DpSize = DpSize(216.dp, 144.dp)
+    val color: DpSize = DpSize(48.dp, 48.dp),
+    val collection: DpSize = DpSize(160.dp, 144.dp)
 )
 
 /** A pull of [threshold], counted after damping, asks for a refresh. */
