@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,7 @@ internal fun DetailSection(
     }
 }
 
+/** With a large font or in a narrow panel the value goes under its label. */
 @Composable
 internal fun DetailRow(
     label: String,
@@ -58,19 +60,23 @@ internal fun DetailRow(
     val appPadding = AppTheme.padding
     val appTypography = AppTheme.typography
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
         Text(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = appPadding.medium),
+            modifier = Modifier.padding(end = appPadding.medium),
             text = label,
             style = appTypography.h6.regular,
             color = appColor.text.subtitle
         )
 
-        leading()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            leading()
 
-        Text(text = value, style = appTypography.h6.semiBold, color = appColor.text.title)
+            Text(text = value, style = appTypography.h6.semiBold, color = appColor.text.title)
+        }
     }
 }
 

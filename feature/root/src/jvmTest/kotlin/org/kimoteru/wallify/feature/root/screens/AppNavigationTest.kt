@@ -464,7 +464,7 @@ class AppNavigationTest : AppTest() {
 
             appTest(window) {
                 waitForControl(FEED_PHOTO)
-                if (window != TestWindow.Phone) tap("Menu")
+                if (window !in listOf(TestWindow.Phone, TestWindow.SmallPhone)) tap("Menu")
                 tap("Settings")
 
                 // The mouse is still over the menu, so a chosen tab leaves it open.

@@ -23,6 +23,7 @@ import org.kimoteru.wallify.core.designsystem.ui.adaptive.rememberIsWideWindow
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.enteringBlock
 import org.kimoteru.wallify.core.designsystem.ui.animation.compose.fadeOnChange
 import org.kimoteru.wallify.core.designsystem.ui.haptic.LocalHaptics
+import org.kimoteru.wallify.core.designsystem.ui.scroll.scrollIndicator
 import org.kimoteru.wallify.core.presentation.commands.LocalAppCommands
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiEvent
 import org.kimoteru.wallify.feature.settings.presentation.ui.SettingsContract.UiState
@@ -54,7 +55,9 @@ internal fun SettingsList(
     val photoSections = photoSections(uiState = uiState, obtainEvent = obtainEvent)
 
     LazyColumn(
-        modifier = modifier.fadeOnChange(isWideWindow),
+        modifier = modifier
+            .scrollIndicator(state = state, contentPadding = contentPadding)
+            .fadeOnChange(isWideWindow),
         state = state,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(appPadding.medium),

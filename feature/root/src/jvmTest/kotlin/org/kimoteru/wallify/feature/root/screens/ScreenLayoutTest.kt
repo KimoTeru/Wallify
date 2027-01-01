@@ -8,8 +8,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -20,6 +22,7 @@ import org.kimoteru.wallify.core.designsystem.theme.compositions.AppPaddings
 import org.kimoteru.wallify.core.designsystem.theme.compositions.AppSizes
 import org.kimoteru.wallify.core.designsystem.ui.window.WindowCaption
 import org.kimoteru.wallify.core.model.wallpaper.LockScreenWallpaper
+import org.kimoteru.wallify.core.testing.ui.forgetLastPress
 import org.kimoteru.wallify.feature.collections.presentation.ui.CollectionForm
 import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract
 import org.kimoteru.wallify.feature.profile.presentation.ui.ProfileContract
@@ -44,6 +47,19 @@ abstract class ScreenLayoutTest internal constructor(private val window: TestWin
 
     @Test
     fun photoFits() = everywhere { SampleScreens.Photo() }
+
+    /** A phone on its side hides the details at first. */
+    @Test
+    fun detailsOfAPhotoFit() = everywhere(
+        prepare = {
+            val buttons = onAllNodes(
+                hasContentDescription("Show the details") or hasContentDescription("Показать сведения")
+            )
+            repeat(buttons.fetchSemanticsNodes().size) { index -> buttons[index].performClick() }
+        }
+    ) {
+        SampleScreens.Photo()
+    }
 
     @Test
     fun wallpaperChoiceFits() = LockScreenWallpaper.entries.forEach { lockScreen ->
@@ -85,7 +101,11 @@ abstract class ScreenLayoutTest internal constructor(private val window: TestWin
     @Test
     fun removalOfACollectionFits() = everywhere { SampleScreens.Collection(isDeleteVisible = true) }
 
-    private fun everywhere(height: Float? = null, screen: @Composable () -> Unit) {
+    private fun everywhere(
+        height: Float? = null,
+        prepare: SkikoComposeUiTest.() -> Unit = {},
+        screen: @Composable () -> Unit
+    ) {
         val problems = buildList {
             listOf("en", "ru").forEach { language ->
                 Looks.forEach { (isDarkTheme, fontScale) ->
@@ -97,6 +117,8 @@ abstract class ScreenLayoutTest internal constructor(private val window: TestWin
                         fontScale = fontScale,
                         screen = screen
                     ) {
+                        forgetLastPress()
+                        prepare()
                         waitForIdle()
                         cutTexts().forEach { text ->
                             add("$window $language dark=$isDarkTheme x$fontScale: $text")
@@ -202,4 +224,10 @@ class DesktopLayoutTest : ScreenLayoutTest(TestWindow.Desktop) {
 
 class ShortLayoutTest : ScreenLayoutTest(TestWindow.Short)
 
+class SmallPhoneLayoutTest : ScreenLayoutTest(TestWindow.SmallPhone)
+
+class SmallPhoneLandscapeLayoutTest : ScreenLayoutTest(TestWindow.SmallPhoneLandscape)
+
 class TabletLandscapeLayoutTest : ScreenLayoutTest(TestWindow.TabletLandscape)
+
+class MonitorLayoutTest : ScreenLayoutTest(TestWindow.Monitor)

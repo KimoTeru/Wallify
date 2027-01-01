@@ -60,6 +60,8 @@ internal object SampleScreens {
 
     const val LONG_NAME = "Jane Example of the Very Long Family Name"
 
+    const val PHOTO_COLOR = 0xFF336699L
+
     private val SingleCard = listOf(card("p1", LONG_NAME))
 
     @Composable
@@ -215,7 +217,7 @@ internal object SampleScreens {
 
     private fun photoState(wallpaper: PhotoContract.WallpaperUi?) = PhotoContract.UiState(
         photo = photo(),
-        image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = 0xFF336699L, aspectRatio = 1.5f),
+        image = PhotoContract.PhotoImageUi("p1", "", "", "", "", colorArgb = PHOTO_COLOR, aspectRatio = 1.5f),
         author = AvatarUi(name = LONG_NAME, initials = "J"),
         wallpaper = wallpaper,
         isLoading = false

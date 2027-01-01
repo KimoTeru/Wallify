@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
+import org.kimoteru.wallify.core.designsystem.ui.scroll.scrollIndicator
 import org.kimoteru.wallify.core.resources.generated.resources.Res
 import org.kimoteru.wallify.core.resources.generated.resources.downloads_title
 import org.kimoteru.wallify.feature.downloads.presentation.ui.DownloadsContract.UiEvent
@@ -32,7 +33,9 @@ internal fun DownloadsList(
     val appTypography = AppTheme.typography
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .scrollIndicator(state = state, contentPadding = contentPadding),
         state = state,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),

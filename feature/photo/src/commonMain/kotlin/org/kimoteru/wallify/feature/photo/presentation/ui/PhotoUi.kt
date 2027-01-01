@@ -57,6 +57,7 @@ import org.kimoteru.wallify.feature.photo.presentation.ui.PhotoContract.UiState
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoBesidePanelContent
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoOverlays
 import org.kimoteru.wallify.feature.photo.presentation.ui.utils.PhotoSheetContent
+import org.kimoteru.wallify.feature.photo.presentation.ui.utils.rememberSidePanelState
 
 /** [card] is drawn while the photo is read from the database. */
 @Serializable
@@ -232,7 +233,7 @@ fun PhotoUi(
     // An upright tablet has no room for a photo beside the panel, so it gets the sheet of a phone.
     val hasPanelBeside = windowType != WindowType.Compact && windowSize.width > windowSize.height
     val sheetScroll = rememberScrollState()
-    val panelScroll = rememberScrollState()
+    val sidePanel = rememberSidePanelState()
 
     CommandHandler {
         if (uiState.photo != null) {
@@ -245,7 +246,7 @@ fun PhotoUi(
 
     FloatingBarScreen(
         modifier = modifier,
-        scrolledPx = { if (hasPanelBeside) panelScroll.value else sheetScroll.value },
+        scrolledPx = { if (hasPanelBeside) sidePanel.scroll.value else sheetScroll.value },
         isBarPinned = true,
         bar = {
             DefaultTopBar(
@@ -276,7 +277,7 @@ fun PhotoUi(
                 photo = uiState.photo,
                 image = image,
                 uiState = uiState,
-                scroll = panelScroll,
+                panel = sidePanel,
                 collections = component.collections,
                 obtainEvent = obtainEvent
             )

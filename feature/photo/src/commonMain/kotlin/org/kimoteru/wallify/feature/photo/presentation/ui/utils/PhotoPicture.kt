@@ -35,13 +35,17 @@ private const val FULL_PHOTO_SCALE = 1.5f
 /** How much larger than its place the full photo is decoded. */
 private const val FULL_PHOTO_ENLARGEMENT = 2.5f
 
-/** The same photo, blurred, fills the rest of the window, so there are no empty bars around the sharp one. */
+/**
+ * The same photo, blurred, fills the rest of the window, so there are no empty bars around the sharp one. [isEnlarged]
+ * is for a photo that has got a larger place than it was loaded for: the loader does not ask for another size itself.
+ */
 @Composable
 internal fun WholePhoto(
     modifier: Modifier = Modifier,
     image: PhotoImageUi,
     zoomState: ZoomState,
-    photoPadding: PaddingValues
+    photoPadding: PaddingValues,
+    isEnlarged: Boolean = false
 ) {
     Box(
         modifier = modifier
@@ -64,6 +68,7 @@ internal fun WholePhoto(
                     .zoomContent(zoomState),
                 image = image,
                 zoomState = zoomState,
+                isEnlarged = isEnlarged,
                 contentScale = ContentScale.Fit
             )
         }
@@ -94,9 +99,10 @@ internal fun PhotoImage(
     modifier: Modifier = Modifier,
     image: PhotoImageUi,
     zoomState: ZoomState,
+    isEnlarged: Boolean = false,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    val isFullNeeded by remember(zoomState) { derivedStateOf { zoomState.scale >= FULL_PHOTO_SCALE } }
+    val isZoomedIn by remember(zoomState) { derivedStateOf { zoomState.scale >= FULL_PHOTO_SCALE } }
 
     Box(modifier = modifier) {
         ProgressiveAsyncImage(
@@ -109,7 +115,7 @@ internal fun PhotoImage(
             contentScale = contentScale
         )
 
-        if (isFullNeeded) {
+        if (isZoomedIn || isEnlarged) {
             EnlargedAsyncImage(
                 modifier = Modifier.fillMaxSize(),
                 url = image.fullUrl,

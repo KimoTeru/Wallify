@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -92,7 +93,7 @@ private fun GlassSample() {
         Row(
             modifier = Modifier
                 .align(Alignment.Center)
-                .height(appSize.navigation.dockHeight)
+                .heightIn(min = appSize.navigation.dockHeight)
                 .glassSurface(GlassLevel.Frosted, CircleShape)
                 .padding(horizontal = appPadding.largeSpecial),
             horizontalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial),

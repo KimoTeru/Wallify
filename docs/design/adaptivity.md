@@ -54,6 +54,10 @@ the numbers stay in `WindowType.kt`, screens take the ready answer.
 - A size is a share of the room or a minimum with a maximum (`weight`, `widthIn(max = …)`), not a number for one phone.
 - The order and the meaning of the blocks are the same in every window: they move apart, not disappear. What is hidden
   in a narrow window is reachable by one press.
+- A panel beside the content is open at first and can be put away when the content is what the user came for (reference:
+  `SidePanelState` of the photo). In a short window, a phone on its side, it is hidden at first. Its button
+  stands at the edge of the panel, slides to the edge of the window with it and brings it back; the content takes the
+  free room and stands in the middle. What the user has pressed is kept over the rule.
 - Check at both sides of every boundary (599 and 600, 839 and 840, 1199 and 1200), at 320 dp and in the largest window.
 
 ### Resizing the window
@@ -82,8 +86,9 @@ screen passes all of this:
 
 - **The window size, not the device.** The window chooses the layout: a tablet in split screen and a narrow Desktop
   window are `Compact`. Screens have no "is this a phone" or "is this Desktop" checks.
-- **Three widths and a low window:** `Compact`, `Medium`, `Expanded` and a phone on its side (`rememberIsShortWindow`).
-  All four are in `ScreenLayoutTest`.
+- **Every size, upright and on its side:** a phone, the smallest phone (320 dp), a tablet, a computer and a large
+  monitor. All of them are in `TestWindow`: `ScreenLayoutTest` has a class per window, and a test of a new control goes
+  over `TestWindow.entries` (reference: `PhotoPanelScreenTest`).
 - **The room is used.** A wide window has more columns or a second pane, not a stretched card and not empty margins.
   A line of text is not wider than `panel.contentMaxWidth`.
 - **State survives a window change:** scroll, typed text, the open tab and dialog. `Logic` or `rememberSaveable` holds

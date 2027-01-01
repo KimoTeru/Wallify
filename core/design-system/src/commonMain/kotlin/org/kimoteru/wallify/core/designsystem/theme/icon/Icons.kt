@@ -198,6 +198,19 @@ fun IconDownload(
 }
 
 @Composable
+fun IconInfo(
+    modifier: Modifier = Modifier,
+    tint: Color = AppTheme.color.text.title,
+    isShown: Boolean = false
+) {
+    AppIcon(
+        modifier = modifier,
+        icon = if (isShown) AppIcons.Info else AppIcons.InfoBorder,
+        tint = tint
+    )
+}
+
+@Composable
 fun IconCheck(
     modifier: Modifier = Modifier,
     tint: Color = AppTheme.color.text.title
@@ -673,6 +686,21 @@ internal object AppIcons {
             "M19 9h-4V3H9v6H5l7 7 7-7z",
             "M5 18v2h14v-2H5z",
             motion = IconMotion { part, moment -> if (part == 0) passThrough(distance = 16f, moment = moment) }
+        )
+    }
+
+    val Info: MovingIcon by lazy {
+        icon(
+            "Info",
+            "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+        )
+    }
+
+    val InfoBorder: MovingIcon by lazy {
+        icon(
+            "InfoBorder",
+            "M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" +
+                "m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
         )
     }
 

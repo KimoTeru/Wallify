@@ -1,7 +1,6 @@
 package org.kimoteru.wallify.feature.photo.presentation.ui.utils
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,7 @@ import org.kimoteru.wallify.core.designsystem.ui.blur.GlassBackdrop
 import org.kimoteru.wallify.core.designsystem.ui.glass.GlassLevel
 import org.kimoteru.wallify.core.designsystem.ui.glass.glassSurface
 import org.kimoteru.wallify.core.designsystem.ui.glass.rememberScreenPadding
-import org.kimoteru.wallify.core.designsystem.ui.shimmer.ShimmerBox
+import org.kimoteru.wallify.core.designsystem.ui.scroll.scrollIndicator
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomControls
 import org.kimoteru.wallify.core.designsystem.ui.zoom.ZoomState
 import org.kimoteru.wallify.core.designsystem.ui.zoom.zoomContent
@@ -83,6 +82,7 @@ internal fun PhotoSheetContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .scrollIndicator(state = scroll, contentPadding = rememberScreenPadding().full)
                 .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -159,7 +159,7 @@ internal fun PhotoBesidePanelContent(
     photo: Photo?,
     image: PhotoImageUi,
     uiState: UiState,
-    scroll: ScrollState,
+    panel: SidePanelState,
     collections: Flow<PagingData<PhotoCollection>>,
     obtainEvent: (UiEvent) -> Unit
 ) {
@@ -169,25 +169,48 @@ internal fun PhotoBesidePanelContent(
     val screenPadding = rememberScreenPadding()
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val panelWidth = minOf(appSize.panel.detailsWidth, windowWidth * PANEL_MAX_SHARE)
+    // A photo that starts without the panel is loaded for the whole window at once.
+    val wasOpen = remember { panel.isOpen }
+    val photoPadding = remember(panel, panelWidth, screenPadding, appPadding) {
+        BesidePanelPadding(
+            panel = panel,
+            open = PaddingValues(
+                start = screenPadding.start,
+                end = panelWidth + screenPadding.end + appPadding.medium
+            ),
+            // The camera takes one side only, and the photo alone still stands in the middle of the window.
+            hidden = PaddingValues(horizontal = maxOf(screenPadding.start, screenPadding.end))
+        )
+    }
 
     PhotoBehindPanel(
         modifier = modifier,
         image = image,
-        photoPadding = PaddingValues(
-            start = screenPadding.start,
-            end = panelWidth + screenPadding.end + appPadding.medium
-        )
+        isEnlarged = wasOpen && !panel.isOpen,
+        photoPadding = photoPadding
     ) {
-        PhotoPanel(
+        if (panel.isVisible) {
+            PhotoPanel(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .slideOut(panel = panel, distance = panelWidth + screenPadding.end)
+                    .padding(top = screenPadding.endPanelTop, end = screenPadding.end, bottom = screenPadding.bottom)
+                    .width(panelWidth)
+                    .asSidePanel(panel.scroll),
+                photo = photo,
+                uiState = uiState,
+                collections = collections,
+                obtainEvent = obtainEvent
+            )
+        }
+
+        SidePanelButton(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = screenPadding.endPanelTop, end = screenPadding.end, bottom = screenPadding.bottom)
-                .width(panelWidth)
-                .asSidePanel(scroll),
-            photo = photo,
-            uiState = uiState,
-            collections = collections,
-            obtainEvent = obtainEvent
+                .padding(top = screenPadding.endPanelTop, end = screenPadding.end)
+                .showAfterPhotoFlight(),
+            panel = panel,
+            distance = panelWidth + appPadding.small
         )
     }
 }
@@ -195,6 +218,7 @@ internal fun PhotoBesidePanelContent(
 @Composable
 private fun PhotoBehindPanel(
     image: PhotoImageUi,
+    isEnlarged: Boolean,
     photoPadding: PaddingValues,
     modifier: Modifier = Modifier,
     panel: @Composable BoxScope.() -> Unit
@@ -210,7 +234,8 @@ private fun PhotoBehindPanel(
                 modifier = Modifier.zoomGestures(zoomState, hasWheel = true),
                 image = image,
                 zoomState = zoomState,
-                photoPadding = photoPadding
+                photoPadding = photoPadding,
+                isEnlarged = isEnlarged
             )
         }
     ) {
@@ -235,55 +260,7 @@ private fun Modifier.asSidePanel(scroll: ScrollState): Modifier {
 
     return showAfterPhotoFlight()
         .glassSurface(level = GlassLevel.Panel, shape = RoundedCornerShape(appCorner.panel))
+        .scrollIndicator(state = scroll, contentPadding = PaddingValues(vertical = appCorner.panel))
         .verticalScroll(scroll)
         .padding(appPadding.mediumSpecial)
-}
-
-/** While the photo is read ([photo] is `null`), the image is on the screen already. */
-@Composable
-private fun PhotoPanel(
-    modifier: Modifier = Modifier,
-    photo: Photo?,
-    uiState: UiState,
-    collections: Flow<PagingData<PhotoCollection>>,
-    obtainEvent: (UiEvent) -> Unit
-) {
-    val appSize = AppTheme.size
-    val appCorner = AppTheme.corner
-    val appPadding = AppTheme.padding
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(appPadding.mediumSpecial)
-    ) {
-        if (photo == null) {
-            listOf(appSize.avatar.large, appSize.control.height, appSize.avatar.profile).forEach { height ->
-                ShimmerBox(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(height),
-                    shape = RoundedCornerShape(appCorner.medium)
-                )
-            }
-        } else {
-            photo.user?.let { user ->
-                AuthorRow(name = user.name, avatar = uiState.author, onClick = { obtainEvent(UiEvent.OpenAuthor) })
-            }
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(appPadding.medium)
-            ) {
-                WallpaperButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    stage = uiState.wallpaperStage,
-                    onClick = { obtainEvent(UiEvent.ShowWallpaper) }
-                )
-
-                QuietActions(photo = photo, uiState = uiState, obtainEvent = obtainEvent)
-            }
-
-            PhotoDetails(photo = photo, uiState = uiState, collections = collections, obtainEvent = obtainEvent)
-        }
-    }
 }

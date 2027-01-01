@@ -125,8 +125,7 @@ private fun BarChartEdges(
             modifier = Modifier.weight(1f),
             text = startLabel,
             style = labelStyle,
-            color = labelColor,
-            maxLines = 1
+            color = labelColor
         )
 
         Text(
@@ -134,8 +133,7 @@ private fun BarChartEdges(
             text = endLabel,
             style = labelStyle,
             color = labelColor,
-            textAlign = TextAlign.End,
-            maxLines = 1
+            textAlign = TextAlign.End
         )
     }
 }

@@ -27,7 +27,7 @@ fun GlassStat(
     Column(
         modifier = modifier
             .glassSurface(level, RoundedCornerShape(appCorner.small))
-            .padding(horizontal = appPadding.small, vertical = appPadding.mediumSpecial),
+            .padding(horizontal = appPadding.smallExtra, vertical = appPadding.mediumSpecial),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(appPadding.smallExtra, Alignment.CenterVertically)
     ) {

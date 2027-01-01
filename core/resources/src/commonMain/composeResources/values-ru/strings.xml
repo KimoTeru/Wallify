@@ -241,6 +241,10 @@
     <string name="photo_action_edit">Изменить</string>
 
     <string name="photo_action_open">Открыть</string>
+    <!-- Screen reader description of the button that slides the panel with the details of a photo out of a wide window -->
+    <string name="photo_details_hide">Скрыть сведения</string>
+    <!-- Screen reader description of the same button while the panel is hidden -->
+    <string name="photo_details_show">Показать сведения</string>
 
     <string name="photo_download">Скачать</string>
     <!-- The same button while the photo is downloaded and the weight is not known yet; opens the downloads -->

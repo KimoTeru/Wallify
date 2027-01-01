@@ -347,6 +347,10 @@ What to look for in `core:design-system/.../ui/` before laying out your own:
   the F5 and Cmd/Ctrl+R keys: the window creates `rememberRefreshRequests()`, passes it to `AppTheme(refreshRequests)`
   and calls `request()` on the keys; the list does not subscribe itself, `rememberRefreshIndicator` holds the
   subscription. Without keys (Android) the parameter is `null`.
+- What scrolls down and has a known length shows how much is left: `Modifier.scrollIndicator(state, contentPadding)`
+  (`ui/scroll`) before the scroll in the chain. It is `nonInteractiveScrollbar` of Material 3: it comes with a scroll,
+  fades after it and is never pressed. `GlassOverlay` has it inside. A grid of photos or collections has none, the
+  one of "Random" too: a paged list grows while it is scrolled, and the thumb would jump back.
 - System paddings and the keyboard are `WindowInsets`, not constants. `GlassOverlay` takes the keyboard under an overlay
   into account itself: the content shrinks to the room above it, so a long form inside scrolls
   (`weight(1f, fill = false)` and `verticalScroll`). On Android `MainActivity` has `adjustResize` for this.

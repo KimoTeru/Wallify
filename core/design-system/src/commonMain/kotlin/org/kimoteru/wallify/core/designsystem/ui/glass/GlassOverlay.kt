@@ -3,6 +3,7 @@ package org.kimoteru.wallify.core.designsystem.ui.glass
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import org.kimoteru.wallify.core.designsystem.ui.click.debouncedClickable
 import org.kimoteru.wallify.core.designsystem.ui.dialog.DefaultDialogContainer
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIf
 import org.kimoteru.wallify.core.designsystem.ui.modifier.applyIfComposable
+import org.kimoteru.wallify.core.designsystem.ui.scroll.scrollIndicator
 
 /**
  * [content] gets `close`, which plays the exit animation and then calls [onDismiss]. Put it into [ScreenOverlay]: the
@@ -143,6 +145,7 @@ private fun OverlayBody(
     val appPadding = AppTheme.padding
 
     val glass = rememberHazeState()
+    val scroll = rememberScrollState()
     var headerHeight by remember { mutableIntStateOf(0) }
     val gap = appPadding.mediumSpecial
     val top = if (!hasHeader) gap else with(LocalDensity.current) { headerHeight.toDp() }
@@ -150,12 +153,13 @@ private fun OverlayBody(
     Box(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
+                .scrollIndicator(state = scroll, contentPadding = PaddingValues(top = top, bottom = gap))
                 .underHeader(
                     state = glass,
                     headerHeight = headerHeight,
                     bottomFade = if (hasFooter) gap else Dp.Hairline
                 )
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .fillMaxWidth()
                 .padding(start = gap, top = top, end = gap, bottom = gap),
             horizontalAlignment = Alignment.CenterHorizontally,

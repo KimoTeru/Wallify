@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import org.kimoteru.wallify.core.designsystem.theme.AppTheme
 import org.kimoteru.wallify.core.designsystem.ui.blur.BlurLevel
 import org.kimoteru.wallify.core.designsystem.ui.button.DefaultTextButton
+import org.kimoteru.wallify.core.designsystem.ui.scroll.scrollIndicator
 import org.kimoteru.wallify.core.presentation.base.BaseContract
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.DefaultBottomSheetContract.UiEvent
 import org.kimoteru.wallify.core.presentation.components.default_components.default_bottom_sheet.presentation.ui.utils.SheetHeader
@@ -91,6 +92,7 @@ fun DefaultBottomSheet(
                         .fillMaxWidth()
                         .weight(1f, fill = false)
                         .padding(contentPaddingValues)
+                        .scrollIndicator(scrollState)
                 ) {
                     LazyColumn(modifier = modifier, state = scrollState) {
                         content(this) {
